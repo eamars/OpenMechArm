@@ -1,6 +1,6 @@
 # ADR-010: what follows from a design, and how it follows by itself
 
-**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built so far: steps 1 and 2 below.
+**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built so far: steps 1 to 3 below.
 **Closed when** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
 
 **What started it (owner, 2026-12-28):** "when one design is changed, I want agents to be able to track its downstream items, update the artifacts automatically if possible."
@@ -97,10 +97,12 @@ The last four kinds stand in `arm/notes/others.toml`, each with its reason. Nobo
 
 ## 2. What `make` does by itself
 
-1. Makes again what is behind and needs neither Fusion nor a look, the first things first: STEP files, then the simulator's shapes, then pictures and pages.
+1. Makes again what is behind and needs neither Fusion nor a look, the first things first: STEP files, then the simulator's shapes and the pages for the shop, then pictures. A shop's page whose tool paths are not of the part any more is refused, with the reason.
 2. Lays each picture that changed to the eye beside its old one in `out/`, and names it. A script cannot tell whether a changed picture is still a good one.
-3. Lists what needs Fusion, with the command: the model, the tool paths, the films, the pictures of the tool change.
+3. Then says what is left, of all areas: what needs Fusion, the manual, cables to be laid again.
 4. Commits nothing. Each area runs it for its own things, `python behind.py make mechanical`. What follows in seconds lands with the change that left it behind; what belongs to another area is listed for that area. Nothing waits for a push, as the owner pushes when they like; only the manual is made once before one.
+
+**Tried on a real change** in a copy: wrist bracket 2 was made 1 mm shorter in `CAD/dims.py`. One command drew it, wrote the screws' files anew and ran the scripts of all pictures, and every picture that looked the same stayed. What was left was what `behind.py "wrist bracket 2"` had foretold: the model's file, the tool paths, the page for the shop, the manual, and two of the 13 cables it had named. Nothing else came up.
 
 ## 3. The figures in the pages
 
@@ -123,9 +125,9 @@ With it stays the rule there is: the manual is made again once before a push, no
 
 ## The order of building
 
-1. The program that notes, and the pictures that Python makes. A picture without a note fails the check. **Built**, but for its place in `check.py`. The check passes.
-2. The question forward, for a part, a board or a cable. **Built.** Still to come: a part is changed for real in a copy, and what is behind then is held against what was foretold.
-3. `make`.
+1. The program that notes, and the pictures that Python makes. A picture without a note fails the check. **Built.**
+2. The question forward, for a part, a board or a cable. **Built.**
+3. `make`. **Built.**
 4. The makers in Fusion, a line each, as each is next used.
 5. "Read again" for the pages.
 

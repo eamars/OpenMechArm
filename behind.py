@@ -2,6 +2,9 @@
 
 Run:  python behind.py
       python behind.py "wrist bracket 2"        before a part, a board or a cable is changed: all that is made from it, each with its command (arm/follows.py)
+      python behind.py make mechanical          after it: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look. Then it says what is left
+
+`make` commits nothing. A picture that looks the same stays as it is; one that does not is laid beside its old one in out/noted, for a look.
 
 One line for each thing that is made from the arm, by area, and under it what has not followed and the command that makes it follow. It checks nothing by itself:
 each answer is that area's own check, asked only whether it is out of date. That something is up to date does not say that it is right: that is check.py's question.
@@ -12,16 +15,18 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
+import re
 import subprocess
 import sys
-from concurrent.futures import wait
+from concurrent.futures import ThreadPoolExecutor, wait
 from functools import partial
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO / "arm"))
 
-from workers import side_by_side  # noqa: E402
+from workers import side_by_side, starts  # noqa: E402
 
 
 def together(lines):
@@ -64,6 +69,13 @@ def sheets():
     return sheet.behind()
 
 
+def older_sheets():
+    import cam
+    import sheet
+    known = {cam.slug(n): n for n in sheet.described()}
+    return [known[slug] for slug, p in sheet.made().items() if slug in known and p["of"] != sheet.source(known[slug])]
+
+
 def pictures(area):
     import noted
     return noted.behind(area)
@@ -79,13 +91,17 @@ def shapes():
     return shapes_check.behind()
 
 
-ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn), ("mechanical design", "the arm's model in Fusion", model),
-        ("mechanical design", "the pages' pictures that a script draws", partial(pictures, "mechanical design")),
-        ("making and assembly", "the tool paths", paths), ("making and assembly", "the assembly manual", pages),
-        ("making and assembly", "the pages on how each part is made", sheets),
-        ("electronics", "the cables as they lie", laid),
-        ("software", "what touches in a tool change, in the simulator", shapes),
-        ("software", "the pages' pictures that a script draws", partial(pictures, "software"))]
+# whose, what, the question, and what `make` may run for it, or why it may not
+ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn, ("CAD/trials/trials.py", "CAD/bought/write_steps.py", "CAD/gripper/try_gripper.py")),
+        ("mechanical design", "the arm's model in Fusion", model, "only in Fusion"),
+        ("mechanical design", "the pages' pictures that a script draws", partial(pictures, "mechanical design"), ("arm/noted.py",)),
+        ("making and assembly", "the tool paths", paths, "only in Fusion"),
+        ("making and assembly", "the assembly manual", pages, "python CAD/manual.py page, once before a push"),
+        ("making and assembly", "the pages on how each part is made", sheets, ("CAD/sheet.py",)),
+        ("electronics", "the cables as they lie", laid, ("Hardware/cables/draw.py",)),
+        ("software", "what touches in a tool change, in the simulator", shapes, ("sim/shapes_check.py",)),
+        ("software", "the pages' pictures that a script draws", partial(pictures, "software"), ("arm/noted.py",))]
+ORDER = drawn, laid, shapes, sheets             # what comes first; pictures last, as they show the rest
 
 SOON = 15.0             # s: what is answered by then is shown at once
 
@@ -112,22 +128,84 @@ def say(answers):
     """The rows that are answered, by area. Says which areas are behind."""
     area, behind = "", []
     for k, answer in sorted(answers.items()):
-        (of, what, _), (told, lines) = ROWS[k], answer.result()
+        (of, what, _, how), (told, lines) = ROWS[k], answer.result()
         if of != area:
             print(f"\n{of}")
             area = of
-        print(f"  {'up to date' if told and not lines else 'BEHIND' if told else 'CANNOT TELL':<13}{what}", flush=True)
+        print(f"  {'up to date' if told and not lines else 'BEHIND' if told else 'CANNOT TELL':<13}{what}{f' ({how})' if lines and isinstance(how, str) else ''}", flush=True)
         for line in lines:
             print(f"{'':15}{line}", flush=True)
         behind += [of] if lines or not told else []
     return behind
 
 
+def alone(question, *words):
+    """One question in a program of its own, which reads every file anew."""
+    with side_by_side(1, max_tasks_per_child=1) as pool:
+        return pool.submit(question, *words).result()
+
+
+def commands(k):
+    """What may be run by itself for a row that is behind: [the words of a command]."""
+    _, _, question, may = ROWS[k]
+    if question is sheets:
+        names = alone(named)
+        return [["CAD/sheet.py", *names]] if names else []
+    _, lines = alone(asked, k)
+    found = [m[1].split() for line in lines if (m := re.search(r"(?:python|run) ((?:arm|CAD|Hardware|sim)/\S+\.py.*)$", line))]
+    return [list(c) for c in dict.fromkeys(map(tuple, found)) if c[0] in may]
+
+
+def named():
+    sys.path[:0] = [str(REPO / p) for p in ("CAD", "arm")]
+    return older_sheets()
+
+
+def ran(words):
+    done = subprocess.run([sys.executable, *words], cwd=REPO, env=starts({**os.environ, "PYTHONUTF8": "1"}), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return words, done.returncode, (done.stdout + done.stderr).strip().splitlines()
+
+
+def make(whose) -> int:
+    areas = [a for a in dict.fromkeys(of for of, *_ in ROWS) if whose == "all" or whose and a.startswith(whose)]
+    if not areas:
+        print("Whose things? python behind.py make mechanical, making, electronics or software, or all")
+        return 2
+    bad, look, open_ = 0, [], []
+    rows = sorted((k for k, (of, _, _, may) in enumerate(ROWS) if of in areas and not isinstance(may, str)), key=lambda k: ORDER.index(q) if (q := ROWS[k][2]) in ORDER else len(ORDER))
+    for k in rows:
+        for _ in range(3):                      # one thing made anew may leave the next of its kind behind: the screws follow the drawn parts
+            if not (todo := commands(k)):
+                break
+            print(f"\n{ROWS[k][0]}: {ROWS[k][1]}", flush=True)
+            with ThreadPoolExecutor(4 if len(todo) > 4 else 1) as pool:
+                for words, code, said in pool.map(ran, todo):
+                    print(f"  {'not done' if code else 'done':<10}python {' '.join(f'\"{w}\"' if ' ' in w else w for w in words)}", flush=True)
+                    look += [s for s in said if ": has changed" in s]
+                    open_ += [s.partition(": ")[2].partition(". In git")[0] for s in said if "not committed" in s]
+                    print("".join(f"{'':12}{s}\n" for s in said[-6:] * bool(code)), end="")
+                    bad += bool(code)
+            if ROWS[k][2] is not drawn:
+                break
+    if look:
+        print("\nThese look different now. Whether each is still a good picture, only a look tells:\n  " + "\n  ".join(look))
+    if open_:
+        print(f"\nMade from files that are not committed yet: {'; '.join(dict.fromkeys(open_))}. What was made belongs into the same commit, or into one after it")
+    print("\nWhat is left:")
+    return max(who(), bool(bad))
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:]:
+        if sys.argv[1] == "make":
+            return make(" ".join(sys.argv[2:]))
         import follows
         return follows.tell(" ".join(sys.argv[1:]))
+    return who()
+
+
+def who() -> int:
     print(latest(), flush=True)
     with side_by_side(len(ROWS), max_tasks_per_child=1) as pool:
         answers = {k: pool.submit(asked, k) for k in range(len(ROWS))}

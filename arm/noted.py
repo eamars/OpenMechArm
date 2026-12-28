@@ -10,6 +10,9 @@ out/noted, for a look: no script can tell whether it is still a good picture.
 
 Pictures that no script makes by itself stand in arm/notes/others.toml, each with the reason.
 
+Some pictures come about in several steps, with files in out/ between them, and one of the steps is Fusion's. Each step is run by this program. It keeps in out/noted/steps.json from what each file in
+out/ was made, and the next step takes that over. Fusion's script writes down the same beside its pictures (film/film_fusion.py, drawn.json).
+
 A file that a library opens by itself, past Python, is not heard. So whoever has it read a file of ours says so before: sys.audit("open", path, "r", 0).
 """
 
@@ -36,6 +39,8 @@ sys.path[:0] = [p for p in (str(REPO / "arm"),) if p not in sys.path]
 from workers import starts  # noqa: E402
 
 NOTES, OTHERS, BESIDE = REPO / "arm" / "notes", REPO / "arm" / "notes" / "others.toml", REPO / "out" / "noted"
+SUMS = ("out/noted/", "out/software/lock-sums.json")         # the notes' own files, and sums kept with the mark of the files they were made from, which are heard as well
+STEPS = BESIDE / "steps.json"                                  # {file in out/: [its content's mark, {file of the repo: its mark}]}
 PICTURES = ("docs/pictures/", "docs/developments_plans/")      # the manual and the pages on how each part is made have checks of their own
 SHOWS = (".png", ".jpg", ".svg")
 STARTS = ("arm/start/", "arm/notes/", "arm/noted.py", "arm/workers.py")         # how a script is started changes nothing that it makes
@@ -108,14 +113,44 @@ def beside(name, old, new):
     return (BESIDE / name.replace("/", "-")).relative_to(REPO).as_posix()
 
 
+def content(file):
+    return hashlib.sha256(Path(file).read_bytes()).hexdigest()[:16]
+
+
+def before(files):
+    """From what these files in out/ were made: ({file of the repo: its mark then}, what cannot be told, in words)."""
+    steps, of, unsure = json.loads(STEPS.read_text(encoding="utf-8")) if STEPS.is_file() else {}, {}, []
+    drawn = {}
+    for f in sorted(files):
+        if (at := (REPO / f).parent) not in drawn:             # Fusion's own word on the pictures of one folder
+            told = at / "drawn.json"
+            drawn[at] = json.loads(told.read_text(encoding="utf-8")) if told.is_file() else None
+        if drawn[at] is None:
+            sources = {f: None}
+        elif (group := drawn[at]["pictures"].get(Path(f).name)) is None:
+            unsure.append(f"{f}: drawn in Fusion before it wrote down from what")
+            continue
+        else:
+            sources = drawn[at]["from"][group]
+        for s, was in sources.items():
+            if s not in steps or not (REPO / s).is_file() or content(REPO / s) != steps[s][0]:
+                unsure.append(f"{s}: not made by a step that arm/noted.py ran")
+            elif was not in (None, steps[s][0]):
+                unsure.append(f"{f}: drawn in Fusion from an older {s}")
+            else:
+                of |= steps[s][1]
+    return of, list(dict.fromkeys(unsure))
+
+
 def heard(folder):
-    """(read, written), the repo's files only, from what every program of the run has written down."""
+    """(read, written), the files of the repo and those in out/, from what every program of the run has written down."""
     read, wrote = set(), set()
     for line in (line for f in Path(folder).glob("*.txt") for line in f.read_text(encoding="utf-8").splitlines()):
         what, path = line.split(" ", 1)
         if "__pycache__" in path and what == "read":
             path = importlib.util.source_from_cache(path)
-        if (name := ours().get(os.path.relpath(path, REPO).replace("\\", "/").lower() if path[:1].lower() == str(REPO)[:1].lower() else "")) and not name.startswith(STARTS):
+        here = os.path.relpath(path, REPO).replace("\\", "/") if path[:1].lower() == str(REPO)[:1].lower() else ""
+        if (name := ours().get(here.lower(), here if here.startswith("out/") else "")) and not name.startswith((*STARTS, *SUMS)):
             (read if what == "read" else wrote).add(name)
     return read - wrote, wrote
 
@@ -130,8 +165,21 @@ def run(command):
             return code
         ours.cache_clear()
         read, wrote = heard(folder)
+    between = {f for f in read | wrote if f.startswith("out/")}
+    read, wrote, between = read - between, wrote - between, (read & between, {f for f in wrote & between if (REPO / f).is_file()})
+    script = Path(command[0]).resolve().relative_to(REPO).as_posix()
+    mark.cache_clear()
+    of, unsure = before(between[0])
+    of |= {f: mark(f) for f in read | {script}}
+    if between[1] and not unsure:
+        steps = json.loads(STEPS.read_text(encoding="utf-8")) if STEPS.is_file() else {}
+        steps |= {f: [content(REPO / f), of] for f in between[1]}
+        STEPS.parent.mkdir(parents=True, exist_ok=True)
+        STEPS.write_text(json.dumps(steps), encoding="utf-8")
+    for u in unsure[:4]:
+        print(f"Cannot be told: {u}" + (f", and {len(unsure) - 4} more" if u == unsure[3:4] else ""))
     if not wrote:
-        print("It wrote nothing that git keeps, so there is nothing to note")
+        print(f"{len(between[1])} files in out/ noted for the next step" if between[1] and not unsure else "It wrote nothing that can be noted")
         return 0
     for name in sorted(wrote):
         file = REPO / name
@@ -145,10 +193,15 @@ def run(command):
         same = name in was and was[name].replace(b"\r\n", b"\n") == file.read_bytes().replace(b"\r\n", b"\n")
         print(f"{name}: " + ("as before" if same else f"has changed. Look at the old one beside the new one: {beside(name, was[name], file.read_bytes())}" if name in was and name.endswith(".png")
                              else "has changed" if name in was else "written"))
-    script = Path(command[0]).resolve().relative_to(REPO).as_posix()
+    if unsure:
+        print("So nothing is noted. Run the steps before this one by arm/noted.py as well")
+        return 1
     mark.cache_clear()
-    note = {"run": " ".join([script, *command[1:]]), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": {f: mark(f) for f in sorted(read | {script})}}
+    note = {"run": " ".join([script, *command[1:]]), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": dict(sorted(of.items()))}
     (NOTES / f"{re.sub(r'[^A-Za-z0-9]+', '-', note['run'].replace('.py', '')).strip('-')}.json").write_text(json.dumps(note, indent=1) + "\n", encoding="utf-8", newline="\n")
+    changed = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames"], cwd=REPO, capture_output=True).stdout.decode("utf-8").split("\0")
+    if open_ := sorted({c[3:] for c in changed} & set(note["read"])):
+        print(f"Made from files that are not committed yet: {', '.join(open_[:4])}{f' and {len(open_) - 4} more' if len(open_) > 4 else ''}. In git this picture belongs beside them, not before them")
     return 0
 
 

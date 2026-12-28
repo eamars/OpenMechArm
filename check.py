@@ -37,6 +37,7 @@ CHECKS = [
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
     ("every processor has the pins its firmware needs", ["Firmware/pins.py"]),
     ("programs that work side by side take no memory they do not use", ["arm/workers.py"]),
+    ("every picture on the pages has its maker, and is the one it made", ["arm/noted.py"]),
     ("the CAN lines: numbers, sizes, load", ["arm/buses.py"]),
     ("the control board's firmware on simulated joints", ["sim/bus_check.py"]),
     ("the watch: a wrong leader, broken gates, false alarms", ["sim/watch_check.py"]),
