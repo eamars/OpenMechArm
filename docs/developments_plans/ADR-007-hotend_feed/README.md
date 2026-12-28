@@ -132,7 +132,7 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 ![The hot tool with the Orbiter, and the same with the Rapido](../../pictures/hot-tool.png)
 
-[`Rapido-block.step`](../../../CAD/carriers/Rapido-block.step), by the same script: 45 x 40 x 35 mm, at most 23 g, printed standing on its upper face, without support.
+[`Rapido-block.step`](../../../CAD/carriers/Rapido-block.step), by the same script: 45 x 40 x 35 mm, 23 g, printed standing on its upper face, without support.
 
 - **One plate serves both heads.** The Rapido hangs in a printed block that takes the Orbiter's place: the same four M3 x 10 from behind, here into four inserts. Wedge, plate, board, cooling fan and duct stay as they are, and the nozzle's tip stands at the same place. A plate of its own would have repeated both posts for nothing.
 - **The heatsink hangs from above by its own four M2.5 threads,** which its maker gives for that; four M2.5 x 8 go 3.2 mm into them. So a push on the nozzle goes into the heatsink and on into the block, as the owner wants it.

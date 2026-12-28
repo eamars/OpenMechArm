@@ -282,6 +282,8 @@ def main() -> int:
         if name == "J1":
             near, far, half = D.TURN_LUG
             out.append(("hard stops", "the lug under the foot, bent", force * (D.FOOT_RAISE + j2["ring_to_output"] - D.BASE_SEAT - arm_) / ((far - near) * (2 * half) ** 2 / 6), YIELD, "MPa"))
+            # the hole for the mark's magnet ends below where it bends. As if the whole push of the ring went past it, through the two thin walls beside it, with the hole at its largest
+            out.append(("hard stops", "the lug under the foot, pressed beside the magnet's hole", force / (dynamics.stop_places()[name][1] * (far - near - D.MARK_MAGNET - 0.1)), YIELD, "MPa"))
         if name == "J2":
             # each ring hits a key, which is one piece with the upper arm and stands on its inner face over its whole length
             near, far, half = D.KEY

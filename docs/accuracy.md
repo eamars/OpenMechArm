@@ -17,7 +17,7 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 | Ask | Where | How tight | Why |
 |---|---|---|---|
-| Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall; the tool plate's four M6 and eight M3, from its bore; the probe foot's four holes, to each other; the base plate's 54 M3 and two reference holes, all as one pattern, from its bore Ø40 | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it, a bought tool's M6 0.3 |
+| Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall; the tool plate's four M6, four plain holes Ø3.4 and five M3, all as one pattern, from its bore; the probe foot's four holes, to each other; the base plate's 54 M3 and two reference holes, all as one pattern, from its bore Ø40 | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it, a bought tool's M6 0.3 |
 | Fit of each pocket and rim that centres a joint | six pockets, one rim | H7; H9 for J6's | the joint centres and still slides in |
 | Flatness of each face an output sits on | six faces, all milled | 0.03 mm. EYOU asks 0.01 for PHU joints, which takes grinding. At the tool the two differ by 0.03 mm at worst (`python arm/tolerance.py`) | the output bearing is loaded evenly |
 | **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |

@@ -240,11 +240,18 @@ fitted = "boards"
 box = [[45.0, -103.5, 22.6], [47.0, -91.5, 36.1]]
 mass = 0.0
 [[shape]]
-name = "clamp board"                # burns what a hard stop sends back into the trunk
+name = "clamp board"                # burns what a hard stop sends back into the trunk. Its fuse stands 16.2 over the board, by the makers' sheets; the board's own file has the holder without it
 on = "bench"
 fitted = "boards"
-box = [[72.0, -62.0, 21.0], [117.0, -22.0, 38.6]]
+box = [[72.0, -62.0, 21.0], [117.0, -22.0, 39.6]]
+board = "clamp"
 mass = 0.03
+[[shape]]
+name = "clamp board, room for a hand at its fuse"        # 25 over the board: the fuse is pulled upwards
+on = "bench"
+fitted = "boards"
+box = [[72.0, -62.0, 39.6], [117.0, -22.0, 47.6]]
+mass = 0.0
 [[shape]]
 name = "clamp board, pins"
 on = "bench"
