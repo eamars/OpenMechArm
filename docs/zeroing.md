@@ -12,6 +12,7 @@ For whoever sets the arm up or has to find a joint's zero again. The first half 
 - **Switching the power off loses nothing.** Every joint has a sensor on its output that knows the angle again as soon as there is power. No battery is needed, and nothing has to be driven to a stop at the start.
 - **When the arm doubts a joint's zero, it says so and runs no job** until that joint's pin has been in.
 - **Never switch the arm on with a pin in.** It cannot feel the pin.
+- **Never press "It is in: this is zero" unless the pin is in, all the way.** Nothing checks it. Without the pin the joint takes a wrong zero, by up to 10°, and keeps it.
 
 **Words used here:** *left, right, front* are the arm's own, as if one sat on it and looked forward. The *grip* is the handle on a cable that has to be held in its middle position for the arm to have power; let go or squeezed hard, it cuts it. *Reset* is the lamp button on the power box that gives the arm its power again. *The page* is the arm's own web page, opened on a laptop or tablet. *The travel* of a joint is all it may turn, from one limit to the other.
 
@@ -52,10 +53,10 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 2. **At the page:** "5° towards its 0", as often as it is offered, then "To its 0". Each joint took its zero from its pin while the arm was built, so there hole and slot stand in line. Look before each press: the arm does not know yet where it stands, so it cannot try a move first and refuse it, as it does later.
 3. **At the page:** "Brakes on". The drives are off now. Keep holding the grip. If it is let go, nothing is lost: once the pin is in and nobody has a hand at the arm, press reset and "Set the arm up", then go on with 5.
 4. **At the arm,** only now: put the pin in. It has to go in **without force and all the way**. If it does not: see "When the pin does not go in", below.
-5. **At the page:** "It is in: this is zero". The joint takes this place as 0° and saves it. Then its electronics start anew, with the drive off, and it is asked whether it says 0. That takes a few seconds.
+5. **At the page:** "It is in: this is zero". The joint takes this place as 0° and saves it. Then its electronics start anew, with the drive off, and it is asked whether it says 0. That takes a few seconds. **It says 0 wherever it stood, with the pin or without.** Of a zero taken without the pin the arm notices only the shoulder's and the elbow's, and those from about 8° on. If the button was pressed too early, go on with the other joints until the page offers "A joint was off, or was hit". Choose that joint there, and the page asks for its pin again. Its 0 is wrong then, so hole and slot are brought in line by eye, as below.
 6. **At the arm: take the pin out.** Then the next joint.
 
-**When the pin does not go in at the joint's own 0,** its link has moved on the joint since its first pin, or the joint is another one. **Take the pin out again**, go away from the arm, press "Not yet", and turn the joint by smaller steps until hole and slot stand in line: 1°, then 0.1°. By eye one gets to about 0.1 mm. The rest is trying: the slot leaves the pin 0.01 to 0.05 mm of room, that is 0.01 to 0.04° each way. So on from there by 0.02° (twice 0.01°), a try after each, first to the one side and then to the other. By sum that takes 5 to 8 tries, seldom more than 20.
+**When the pin does not go in at the joint's own 0,** its link has moved on the joint since its first pin, or the joint is another one. **Take the pin out again**, go away from the arm, press "Not yet", and turn the joint by smaller steps until hole and slot stand in line: 1°, then 0.1°. By eye one gets to about 0.1 mm. The rest is trying: slot and round hole together leave the pin 0.01 to 0.05 mm of room, that is 0.01 to 0.04° each way. So on from there by 0.02° (twice 0.01°), a try after each, first to the one side and then to the other. By sum that takes 5 to 8 tries, seldom more than 20.
 
 **In the pictures:** on the left how the arm stands, with a ring where the pin goes in. On the right the same place from near by. The pin is red and half way in; blue is the part that holds the joint, orange the part that it turns.
 
@@ -197,7 +198,7 @@ A link that slips a little on J1, J4, J5 or J6 is seen by nothing until the prob
 
 - **A battery or a held-up supply for a count of turns:** there is no count to lose. And 48 V held up behind the emergency stop would drive the arm on after it.
 - **Looking for the stops at every start:** J4 and J6 have none, and the rubber on the others gives by about a degree.
-- **Cameras and marks:** later, once the cameras are chosen.
+- **Cameras and marks:** not now. They are weighed with the other ways to set the zeros with less work, a study of its own ([`todo.md`](todo.md)).
 - **A metal stop at J4 and J6:** more metal on a forearm that has 0.1 kg to spare, against something that one step at assembly prevents. Nor could the free threads beside J4 take one: a stop 45 mm from the axis would get 1.0 to 1.4 kN, more than spare M3 threads hold and than the joint's bearing may bear.
 
 ## What only a joint on the bench can tell
@@ -213,4 +214,4 @@ The tests are in [`todo.md`](todo.md), with the other bench tests.
 
 ## How exact it is
 
-The slot is up to 0.03 mm wider than the pin. By sum the six zeros together put the tool about 0.26 mm off its place (`python arm/tolerance.py`); what else adds to that, and how the finished arm is measured, is in [`accuracy.md`](accuracy.md). The boards that feel gravity are for gross faults only. The zero itself comes from the pin alone.
+The pin has 0.01 to 0.05 mm of room, in its slot and in the round hole together, and the sum takes 0.03 mm to either side. By that the six zeros together put the tool about 0.26 mm off its place (`python arm/tolerance.py`); what else adds to that, and how the finished arm is measured, is in [`accuracy.md`](accuracy.md). The boards that feel gravity are for gross faults only. The zero itself comes from the pin alone.
