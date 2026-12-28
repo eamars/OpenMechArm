@@ -167,7 +167,7 @@ When a twisted J4 or J6 can come about, and what is against it:
 
 - **At assembly or after a repair:** the joint is turned by hand or with the maker's program. Against it: the pin in before the wires go through.
 - **With a wrong zero:** the limits lie wrong with it. Against it: a joint that wakes elsewhere than it stood, or is another one, is in doubt.
-- **Turned right round without power:** the stripe tells it, near the joint's 0. By the wires as they are laid the ring turns by 129° for a whole turn of J4 and by 105° for one of J6, so it lands on the other half. Against it: the page asks for a look.
+- **Turned right round without power:** the stripe tells it, near the joint's 0. By the wires as they are laid the ring turns by 129° for a whole turn of J4 and by 105° for one of J6, so it stands at the side then or below, and no longer near the top. Against it: the page asks for a look.
 - **When the arm runs away:** the limit is at 170°. A joint that is cut off there at full speed goes on by up to 20°, past 180° then. It wakes and says the angle from the other side: at 190° it says -170°, which would be just inside its travel. The control board knows where it stood before and takes it for 190°, so it is led back the way it went. That fails only if the control board loses its own power in the same moment.
 
 ## What the arm remembers

@@ -95,8 +95,9 @@ same = 0.1                  # degrees that this may differ by from one time to t
 shown = false               # whether a real joint has shown that: raw less angle stays when the joint is turned, and changes with a new zero. That it counts like the angle does is assumed as well.
 #                             Until then the arm knows only that it is the same joint, and asks a person whether anybody has set its zero with the maker's program
 no_stop = ["J4", "J6"]      # a whole turn more or less cannot be seen in what these say, and twists their wires: turned without power, a person looks at the stripe behind them, whatever the numbers say
-stripe = 45                 # degrees from their 0 in which that stripe tells it: on the upper half it is right. By the wires as they are laid the ring turns by 0.36 of what J4 does and by 0.29 of what J6 does,
-#                             so by 129 and 105 degrees for a whole turn. Far from 0 a good joint and one that is a turn off can both have it on the same half
+stripe = 45                 # degrees from their 0 in which that stripe tells it: near the top it is right, at the side or below the joint is a turn off. Far from 0 both can have it at the same place
+ring = 10                   # mm from the joint's back to the middle of the ring that has the stripe. The wire is gripped on both sides of the joint, so there it turns by a part of what the joint does only:
+#                             how much, buses.py reckons from the wires as they are laid
 
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85

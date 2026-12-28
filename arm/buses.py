@@ -196,6 +196,33 @@ def gravity_beside(text):
     return sum(text["gravity"]["askew"]) + 2 * math.degrees(math.sqrt(2) * text["gravity"]["off"] / 1000)
 
 
+def rings(text):
+    """By which part of what a joint without a stop turns the ring on the earth wire behind it turns: the wire is gripped in front of the ring and behind the joint, and its twist spreads evenly in between."""
+    import json
+    import numpy as np
+    sys.path[:0] = [str(HERE.parent / p) for p in ("Hardware/cables", "CAD")]
+    import draw, lay  # noqa: E401
+    laid, out = json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")), {}
+    for rope in lay.ropes():
+        if not rope["cable"].startswith("earth"):
+            continue
+        lay.begin(rope)
+        way = np.array(laid[rope["cable"]]["wires"][0]["way"])
+        along_wire = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]
+        at = lambda point: along_wire[np.linalg.norm(way - np.array(point), axis=1).argmin()]
+        for name in text["own_data"]["no_stop"]:
+            joint, (middle, axis) = lay.solids.joints()[name], draw.BORES[int(name[1]) - 1]
+            deep = (way - joint["face"]) @ axis
+            inside = (np.linalg.norm(way - middle - np.outer((way - middle) @ axis, axis), axis=1) < joint["spec"]["bore_d"]) & (deep < 0) & (deep > -joint["spec"]["body_len"])
+            if not inside.any():
+                continue
+            ring = along_wire[inside].min() - text["own_data"]["ring"]
+            grips = [0.0, along_wire[-1], *(at(point) for tie in rope["ties"] if tie[0] == name for point in tie[3:])]
+            before, behind = max(g for g in grips if g < ring), min(g for g in grips if g > along_wire[inside].max())
+            out[name] = (ring - before) / (behind - before)
+    return out
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     text, all_joints, bad = load(), joints(), 0
@@ -241,6 +268,10 @@ def main() -> int:
         left = push["behind"] - push["at_latest"] - j["speed_limit"] * told
         say(j["limit"][0] < push["at_latest"] < push["behind"] < push["front"] < j["limit"][1] and left > 0,
             f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
+    parts, stripe = rings(text), text["own_data"]["stripe"]
+    say(set(parts) == set(text["own_data"]["no_stop"]) and all(part * stripe < 20 and part * (360 - stripe) > 90 for part in parts.values()),
+        f"a whole turn of {' and one of '.join(parts)} turns the ring on the earth wire behind it by {' and '.join(f'{360 * part:.0f}' for part in parts.values())} degrees. Up to {stripe} degrees from the joint's 0 "
+        f"its stripe is {max(parts.values()) * stripe:.0f} from the top at most when all is well, and {min(parts.values()) * (360 - stripe):.0f} at the least when the wires are twisted by a turn")
     holds, down = text["gravity"], gravity()
     j = all_joints[down["joint"]]
     beside, two = gravity_beside(text), j["push"]["at_latest"] - holds["late"] - holds["rear_stop"]

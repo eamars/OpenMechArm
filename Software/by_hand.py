@@ -356,7 +356,7 @@ class ByHand(Steps):
         striped = [name for name in names if name in OWN["no_stop"]]
         if striped and stripes_are_right is not True:
             raise Stuck(f"{links.listed(striped)} can have been turned right round, which twists the wires and which no joint can tell. On the green earth wire behind that joint is a ring with a stripe. Ask the "
-                        "person whether the stripe is on the half that is up when the arm lies stretched out. If it is, say stripes_are_right = true as well")
+                        "person whether the stripe is near the top, as it is seen when the arm lies stretched out, and not at the side or below. If it is, say stripes_are_right = true as well")
 
         def steps():
             for name in names:
@@ -515,8 +515,8 @@ WHAT = {
     "zeros are ours": Action(ByHand._zeros_are_ours, "Joints that were only turned without power, or that a new control board has never seen and this computer has, keep their zeros, all of them at once and without "
                              "their zero pins. By its own number each is the joint that it was. But whether somebody has set its zero with the maker's program meanwhile, only a person can tell", {
         "nobody_set_them": {"type": "boolean", "needed": True, "about": "true when a person says that nobody has set a zero of these joints with the maker's program since the arm last ran"},
-        "stripes_are_right": {"type": "boolean", "about": "needed when J4 or J6 is one of them. true when a person has looked at the ring on the green earth wire behind that joint: its stripe is on the half that is up when the "
-                              "arm lies stretched out, so the wires are not twisted by a turn"}}),
+        "stripes_are_right": {"type": "boolean", "about": "needed when J4 or J6 is one of them. true when a person has looked at the ring on the green earth wire behind that joint: its stripe is near the top, as it is seen when the "
+                              "arm lies stretched out, and not at the side or below. So the wires are not twisted by a turn"}}),
     "renew boards": Action(ByHand._renew_boards, "Our own boards on the arm that run another program than the one that lies on this computer for them get that one, one after the other, some 13 seconds each. A board tries its new "
                            "program first, and has its old one back if that is no good. The arm has to be on its brakes, and stays there until all of them are done"),
     "lead out": Action(ByHand._lead_out, "After a stop in the middle of a tool change: out of the tool's holder and to the rest pose, with the tool if it is firmly on, else without it. "
