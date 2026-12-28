@@ -12,7 +12,7 @@
 - **The safety line can leave the arm, but not for software.** Watchdogs already do all that a watchdog can do here, and the line never did their work. It is a third way to stop on the button. That stays hardware and moves into the power box, as a second stop contactor. A joint on the bench has to bear this out first.
 - **The CAN lines stay as they are.** Classic CAN is at its top speed. One faster line saves 4 of 25 wires at J1 and none in the wrist, needs a new part on every board, and puts our boards on the joints' only line.
 - **The converter stays at 300 W.** The 150, 200 and 300 W parts are the same box of the same weight. Half the rating saves about 1.4 W and some 50 dollars, and no wire, fuse or contact.
-- **The boards as a set:** a house list of small parts and a panel for the T boards are taken up. For the lights, the largest block of all, the advice is to leave them as drawn and to halve their boards and cables when the skin is next drawn.
+- **The boards as a set:** a panel for the T boards is noted for the day they are ordered. A house list of small parts is worth little: one kind in ten could go, so it is used only where a board is opened anyway. For the lights, the largest block of all, the advice is to leave them as drawn and to halve their boards and cables when the skin is next drawn.
 
 ## Where the wires come from
 
@@ -104,7 +104,7 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 
 | Proposal | Saves | Electronics | Decided |
 |---|---|---|---|
-| A house list of small parts; today about 200 kinds, 49 of them resistors | fees at every order, stock | yes, at once; a third to a half of the kinds may go | taken; no copper moves |
+| A house list of small parts; the study counted about 200 kinds of part, 49 of them resistors | fees at every order, stock | worth little. Gone through circuit by circuit, 12 of 122 kinds of small parts and chips could go: 6 as they are, 3 with their circuit looked at again, 3 only when copper is moved anyway. Most odd values are odd for a reason, as a limit, a time or a voltage hangs on them. Only three swaps leave a board with fewer kinds, and the fee is asked for each board's order | no round of its own: each swap is made when its board is opened for another reason, and a new board starts from the list |
 | The T boards ordered as one panel of four | fixed fees: the board is two-sided and under 70 x 70 mm, the dearer class at JLCPCB | yes, when they are ordered | taken, a note for that day |
 | The scripts that drew the boards kept in git | how the boards were made | yes: one command draws all nine again | taken; they go in with the forearm board |
 | The six thin CAN reference wires left out | 6 wires, 6 crimps | yes, if a meter shows pin 3 of a joint's CAN socket is its shell and nothing else | the bench decides; it was on the list already |
@@ -123,7 +123,7 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 1. **The safety line: out of the arm, with a second stop contactor in the power box, if the bench bears it out.** Recommended. The other way is to keep the line whatever the bench says, for four thin wires and their crimps. The power box is the owner's own, so the contactor is theirs to take.
 2. **The lights: four pieces a link as drawn, and one stiff board a side when the skin is next drawn.** Recommended, as electronics proposes: 8 boards and 8 cables then, in place of 16 and 16. The lights are the largest block of boards, cables and plugs on the arm, so this is where the owner's reason weighs most. The other ways are a flexible strip a link, which electronics advises against, or fewer lights a link, which gives up marks the cameras are to find.
 
-**Decided for the owner, for their review:** the CAN lines stay; the converter stays; the T board at the base stays; no hub on the yoke; the house list of small parts and the panel are taken up; the air sensor at the base goes, with its two wires. Nothing but that sensor changes a wire of the arm, and nothing is changed before the owner has spoken.
+**Decided for the owner, for their review:** the CAN lines stay; the converter stays; the T board at the base stays; no hub on the yoke; the panel is a note for the day the T boards are ordered, and the house list is used only where a board is opened anyway; the air sensor at the base goes, with its two wires. Nothing but that sensor changes a wire of the arm, and nothing is changed before the owner has spoken.
 
 ## What only the bench tells
 

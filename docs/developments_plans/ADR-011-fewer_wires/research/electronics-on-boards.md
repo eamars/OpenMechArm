@@ -22,3 +22,17 @@ Given 2026-12-28 by the electronics session, which designed the boards. For the 
 
 - The scripts that draw the boards' circuits are in the repo now: all nine boards are drawn again by one command, `Hardware/boards/drawing/draw.py`.
 - The master coordinator's answer: the house list is counted, but no board is changed for it before the owner has spoken about the research.
+
+## The house list, counted (electronics, later the same day)
+
+The guess above, a third to a half of the kinds, was far too high: about one in ten. All 122 kinds of small parts and chips were gone through circuit by circuit, 74 of them on one design only. Most odd values are odd for a reason: a limit, a time or a voltage hangs on them.
+
+| | Kinds that go | What becomes what, and on which board |
+|---|---|---|
+| Same pads, value or type not critical | 6 | 8.2 kΩ to 4.7 (T, forearm, hotend); 470 Ω to 330 (T, forearm); transistor AO3400A to AO3422 (T, forearm, control); diode SS310 to SS510 (control); comparator LM2903 to LM2903B (forearm); two makes of one 10 µF capacitor (converter's board, hotend) |
+| Same pads, but the circuit has to be looked at again | 3 | 2.2 kΩ to 1 (control); 10 Ω to 47 (forearm); 22 µF 50 V to 100 V (control) |
+| Only when copper is moved anyway | 3 | 220 kΩ in one size (hotend, gripper); a 1 µF and a 10 µF in the size the others have (control) |
+
+**What it is worth:** little. The fee is asked for each kind on each order, and each board is its own order. Only three of these swaps leave a board with fewer kinds than before: the first two and the 2.2 kΩ. The rest help a drawer of spares, not a bill. Which parts are on the fabricator's basic list, without a fee, was not looked up.
+
+**So the advice changes:** no round of its own. Each swap is made when its board is opened for another reason, and a new board starts from the list.
