@@ -241,12 +241,14 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 
 ## Rules for machining
 
-- **3-axis, from one side.** A second side needs a written reason, a third one says what it buys. `python CAD/machining.py` counts them, and prints the reasons.
-- **Three parts take three clampings:** shoulder bracket, wrist bracket 1, forearm. The forearm's second cuts its seat on the elbow joint, the third only drills and taps six holes in its end.
+- **3-axis. A part held in a vice takes two clampings,** as what the vice held comes off from the other side. One is enough only for a flat plate as thick as the plate on sale, screwed down through its own holes while its outline is cut.
+  A third needs a written reason, and is a sign to split the part or change it. `python CAD/machining.py` counts them, and prints the reasons.
+- **One clamping:** base plate, base top, camera yoke, switch bridge, lock ring, tool plate and the holders' foot. The switch bridge is too thin for screws and is taped down.
+- **Two:** upper arm, tool flange, forearm end wall and the holders' plate. On the first two the second also mills the seat on the joint's output, on the flange the room for the lock ring too.
+- **Three:** shoulder bracket, wrist bracket 1, forearm, the touch probe's foot. The forearm's second cuts its seat on the elbow joint, the third only drills and taps six holes in its end; the foot's second and third only drill and tap.
   **Wrist bracket 2 takes four:** below for J5's seat, above for the screws' heads on its floor, behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind.
   Six screws would have saved that side; all eight are kept, as EYOU lists them. How each part is cut, and why: [`making.md`](making.md).
-- **Upper arm, tool flange, forearm end wall and the holders' plate take two:** the second mills the seat on the joint's output, on the flange also the room for the lock ring, and on the other two it takes off what the vice held.
-  The ring, the tool plate and the holders' foot take one.
+- **The vice gets 3 mm or more of block below the part. A seat is cut last,** with the part lying on a face milled together with the faces the seat has to be true to.
 - **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
 - **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them. The six zero slots are as wide as the Ø4, or take a Ø3: the deepest, in the shoulder bracket's foot, is 11 mm, and a Ø3 reaches 12.
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
