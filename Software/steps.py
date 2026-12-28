@@ -46,6 +46,7 @@ class Steps:
             self.done, self.says = True, "done"
         except Stuck as why:
             self.failed = self.says = str(why)
+            self.link.running = False                           # nothing more is sent of its path: or the arm would go on by itself when a wire that was out is in again
 
     def _still_well(self):
         """Raises Stuck when something came in between."""
@@ -97,7 +98,7 @@ class Steps:
             how, since = goes, self.link.now if goes != how or goes[2] else since
             if self.link.now - since > STILL:
                 self.link.running = False                       # nothing more is sent of it
-                raise Stuck(f"the arm does not go on {self.says}{self.where}")
+                raise Stuck(f"the arm does not go on {self.says}{f': {self.link.why}' if self.link.why else ''}{self.where}")
             yield
         if self.link.refused:
             raise Stuck(f"the board refuses the path {self.says}: {self.link.refused}{self.where}")

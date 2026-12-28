@@ -60,7 +60,7 @@ class ByHand(Steps):
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report else UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
+                "why": link.why if link.report else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
@@ -108,7 +108,7 @@ class ByHand(Steps):
         if what == "stop":
             return ""
         if link.report is None or link.gone:
-            return link.why if link.report else UNHEARD
+            return link.why if link.report else link.leader.wire or UNHEARD
         if self.busy or link.running or link.report["moves"]:
             return f"the arm is busy{': ' + self.doing if self.busy else ''}. It can be stopped"
         if state not in ("asleep", "ready", "stopped", "on"):

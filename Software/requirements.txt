@@ -1,0 +1,7 @@
+numpy
+scipy
+mujoco
+pillow
+cadquery-ocp
+coacd==1.0.14
+shapely

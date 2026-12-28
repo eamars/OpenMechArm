@@ -391,6 +391,7 @@ says = ["none", "loose", "metal", "shut", "touches", "doubt", "worn"]      # wha
 #                             the ring is seen open, which neither of the two can feign. worn = the probe that was known reads neither at rest nor touching: its contact lies in
 #                             this wire, and with some kOhm in it the wire would read another tool. A probe stays the probe until its ring is seen open
 opened = 20                 # ms it has to read "the ring is not shut" until that counts as seen. As a tool goes, the reading creeps through there within 8; a quick hand takes over 100
+shuts = [1.2, 3.1]          # degrees before the lock ring is locked: between these the switch under it has to change, as the arm reads it at every tool it takes. That says whether it was set right
 settles = 5                 # ms it has to read the same
 known = 50                  # ms it has to read the same tool until that counts: as a tool comes on or goes, the reading creeps past the ranges of others
 opens = 1.0                 # V: a probe that was known at rest touches something from the first reading above this. The range in its `touches` comes only 18 to 34 ms after the

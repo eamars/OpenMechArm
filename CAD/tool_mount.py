@@ -34,7 +34,8 @@ HOLDS = 3.3                     # N·m: what a tool's weight may ask of the moun
 SPRING = (12.5, 6.2, 0.35, 0.45)        # mm: outside, inside, thick, cone's height (DIN 2093; GB/T 1972)
 SPREAD = (0.925, 1.25)          # a disc spring's force may be this much off (DIN 2093, thinner than 1.25 mm)
 RUB = (0.08, 0.15)              # greased steel on steel (assumed)
-ENDS = tomllib.loads((HERE.parent / "arm" / "buses.toml").read_text(encoding="utf-8"))["touch"]["ring"]      # J6 takes a push of this share of its torque for the end of the ring's way
+_READ = tomllib.loads((HERE.parent / "arm" / "buses.toml").read_text(encoding="utf-8"))
+ENDS = _READ["touch"]["ring"]   # J6 takes a push of this share of its torque for the end of the ring's way
 LOSES = 0.4                     # what J6's gear may lose at worst (assumed: EYOU gives no figure). Its limits in arm/arm.toml count with the share in arm/buses.toml
 STEP, RAMP = (math.degrees(math.atan2(up, along)) for up, along in ((D.RING_SEAT, D.RING_WAY[1] - D.RING_WAY[0]), (D.RING_DROP, D.RING_WAY[2] - D.RING_WAY[1])))
 #                                 degrees: what the heads climb out of their seats as the ring opens, and up the ramp as it shuts
@@ -43,7 +44,7 @@ RATED = 4.2                     # GPa a ball bearing's balls may press at rest (
 SWITCH = (1.3, -4.25, 0.2)      # the small switch under the ring (Omron D2F-01L3, its sheet's page 4): radius of its lever's round end, mm; how far that stands to the side of the
                                 # switch's middle as it clicks, towards smaller angles; and how much it goes back towards the middle for each mm it comes out
 CLICKS_BACK = (0.15, 0.45)      # mm it comes out until it clicks open: the least assumed, the most from its sheet
-PROVEN, READS = (1.2, 3.1), 0.15        # degrees from locked at which the switch has to say shut, as the arm reads it at every tool it takes, and how well it reads. The first three say
+PROVEN, READS = _READ["present"]["shuts"], 0.15        # degrees from locked at which the switch has to say shut, as the arm reads it at every tool it takes, and how well it reads. The first three say
                                 # whether it was set right (docs/tool-change.md)
 KEY = 8.0                       # mm: the hex key between a lever end and the rest beside it, with which the switch is set (arm/order.toml). With it the switch has to say shut
 WASHER, WASHERS = 0.8, 0.1      # mm: a wide M3 washer laid beside the key, and how much its thickness varies (DIN 9021). With both the switch has to say open

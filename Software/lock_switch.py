@@ -12,16 +12,12 @@ What is remembered are its own first readings. They begin after set_anew(), are 
 
 from __future__ import annotations
 
-import sys
+import tomllib
 from pathlib import Path
 
-CAD = str(Path(__file__).resolve().parents[1] / "CAD")
-sys.path[:0] = [CAD] if CAD not in sys.path else []
+import kept
 
-import kept  # noqa: E402
-import tool_mount  # noqa: E402
-
-FROM, TO = tool_mount.PROVEN    # degrees before locked: between these it has to change, as it is read. Further out the heads may not be in their seats yet, further in a locked ring may read as open
+FROM, TO = tomllib.loads((Path(__file__).resolve().parents[1] / "arm" / "buses.toml").read_text(encoding="utf-8"))["present"]["shuts"]    # degrees before locked: between these it has to change, as it is read. Further out the heads may not be in their seats yet, further in a locked ring may read as open
 MOVED = 0.5                     # degrees from its own first readings: one that slips by half a millimetre moves by more, and mostly stays between the two above
 FIRST = 10
 SAID = "I have set the lock switch"             # what a person then tells the arm, as the page's button has it

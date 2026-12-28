@@ -1,6 +1,7 @@
 """The arm over HTTP, for a person's program or an agent that helps a person: see how it stands, set it up, switch it on, turn one joint slowly, have it take a tool and put it back, lead it out of a holder, stop it.
 
 Run:  python Software/serve.py [--open] [--port 8765]        with the simulated arm. --open: and the page in the browser. Ctrl+C ends it
+      python Software/serve.py --arm [--port 8765]           with the real one, on the arm's computer. How a person gets there: README.md, beside this file
 
 A person finds a page there (page.html), drawn by picture.py. A program or an agent finds everything else: the guide (guide.md), the index of all paths, and the schema, made from the tables that
 by_hand.py runs on. A GET changes nothing. A POST does one thing or refuses it with the reason. Nothing that is sent is dropped without a word.
@@ -23,8 +24,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
-import by_hand
-from steps import Stuck
+if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+    os.environ.setdefault("MUJOCO_GL", "egl")                   # the arm's pictures without a screen: MuJoCo reads this as it is loaded
+
+import by_hand  # noqa: E402
+from steps import Stuck  # noqa: E402
 
 GUIDE, PAGE = Path(__file__).with_name("guide.md"), Path(__file__).with_name("page.html")
 PORT, HERE = 8765, "127.0.0.1"
@@ -369,18 +373,46 @@ def simulated(port, pause=0.0005, paced=False):
     return server
 
 
+def real(port, wires, kept, pause=0.001, clock=time.monotonic):
+    """The server with a real control board at the other end of two wires: wires.py. kept = the folder in which this computer remembers what it has read of the arm.
+    Its bench is the one for a print: no program drives the gripper's motor yet."""
+    from link import Link
+    from lock_switch import LockSwitch
+    from tool_change import PRINTING
+    leader, watch = wires
+    link = Link(leader.send, watch.send)
+    kept.mkdir(parents=True, exist_ok=True)
+    link.switch = LockSwitch(kept / "lock-switch.json")
+
+    def turn():
+        link.heard(leader.heard())
+        link.heard_watch(watch.heard())
+        link.leader.wire, link.watch.wire = leader.trouble, watch.trouble
+        link.tick(clock())
+    return Server(link, turn, False, port, pause, tools=PRINTING)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ask = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ask.add_argument("--port", type=int, default=PORT)
     ask.add_argument("--open", action="store_true", help="opens the page in the browser")
+    ask.add_argument("--arm", action="store_true", help="the real arm, and not the simulated one")
     how = ask.parse_args()
     address = f"http://{HERE}:{how.port}"
     try:
-        server = simulated(how.port, paced=True)
+        if how.arm:
+            from wires import to_the_board
+            try:
+                wires = to_the_board(baud=by_hand.planner.TEXT["link"]["baud"])
+            except OSError as why:
+                raise SystemExit(f"{why}: leave out --arm") from None
+            server = real(how.port, wires, Path.home() / ".local" / "state" / "openmecharm")
+        else:
+            server = simulated(how.port, paced=True)
     except OSError:
         raise SystemExit(f"Another program answers at {address} already, perhaps this one, started before. End it there with Ctrl+C, or choose another place: --port {how.port + 1}") from None
-    print(f"The simulated arm is at {address}  (Ctrl+C ends it)", flush=True)
+    print(f"The {'real' if how.arm else 'simulated'} arm is at {address}  (Ctrl+C ends it)", flush=True)
     if how.open:
         threading.Timer(1.0, webbrowser.open, [address]).start()
     try:

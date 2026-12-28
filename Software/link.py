@@ -152,6 +152,7 @@ class _End:
         self.link, self._send, self._in = link, send, bytearray()
         self.report, self.heard_at, self.answer, self._asking, self._said = None, None, None, None, -1.0
         self.sent, self._next, self._moved = 0, None, 0.0
+        self.wire = ""                              # what is wrong with the wire itself, in words, where that is known (wires.py)
         self._number = random.randrange(2**32)      # of the last question. A board does what has another number than its last one: counted from its reports, which come late, two
         #                                             questions close together would have the same, and the second, a stop perhaps, would not be done
 
@@ -359,9 +360,9 @@ class Link:
     def why(self):
         """Why the arm stopped, or does not go on, in words. "" when all is well."""
         if self.gone:
-            return "the control board does not answer any more"
-        if self.watch and self.watch.report is not None and self.now - self.watch.heard_at > GONE:
-            return "the watch does not answer any more"
+            return self.leader.wire or "the control board does not answer any more"
+        if self.watch and (self.watch.report is None and self.watch.wire or self.watch.report is not None and self.now - self.watch.heard_at > GONE):
+            return self.watch.wire or "the watch does not answer any more"
         if self.sides != "apart":
             return self.text["sides"][self.sides]
         own = self._words("why", self.says["why"][self.report["why"]], self.report["joint"], self.report["detail"]) if self.report else ""

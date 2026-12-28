@@ -60,8 +60,9 @@ HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm ove
 
 
 def _lock():
-    """What CAD/tool_mount.py works out of the ring's switch and seats. That takes it seconds and every process asks, so it is kept until one of the files it comes from changes."""
-    file, mark = REPO / "out" / "software" / "lock-sums.json", hashlib.md5(b"".join((REPO / "CAD" / name).read_bytes() for name in ("dims.py", "ring.py", "tool_mount.py"))).hexdigest()
+    """What CAD/tool_mount.py works out of the ring's switch and seats. That takes it seconds and every process asks, so it is kept until one of the files it comes from changes, or the two angles
+    that they read in arm/buses.toml."""
+    file, mark = REPO / "out" / "software" / "lock-sums.json", hashlib.md5(b"".join((REPO / "CAD" / name).read_bytes() for name in ("dims.py", "ring.py", "tool_mount.py")) + repr(tool_mount.PROVEN).encode()).hexdigest()
     was = kept.read(file, {})
     if was.get("of") != mark:
         was = {"of": mark, "tells": tool_mount.switch_tells(), "climbs": tool_mount.climbs()}

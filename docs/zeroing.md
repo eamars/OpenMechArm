@@ -14,7 +14,7 @@ For whoever sets the arm up or has to find a joint's zero again. The first half 
 - **Never switch the arm on with a pin in.** It cannot feel the pin.
 - **Never press "It is in: this is zero" unless the pin is in, all the way.** The arm cannot feel the pin. Without it the joint takes a wrong zero and keeps it. The page asks back only when the new zero would lie more than 2° from the last one.
 
-**Words used here:** *left, right, front* are the arm's own, as if one sat on it and looked forward. The *grip* is the handle on a cable that has to be held in its middle position for the arm to have power; let go or squeezed hard, it cuts it. *Reset* is the lamp button on the power box that gives the arm its power again. *The page* is the arm's own web page, opened on a laptop or tablet. *The travel* of a joint is all it may turn, from one limit to the other.
+**Words used here:** *left, right, front* are the arm's own, as if one sat on it and looked forward. The *grip* is the handle on a cable that has to be held in its middle position for the arm to have power; let go or squeezed hard, it cuts it. *Reset* is the lamp button on the power box that gives the arm its power again. *The page* is the arm's own web page, opened on a laptop ([how](../Software/README.md)). *The travel* of a joint is all it may turn, from one limit to the other.
 
 As a film: `out/film/the-arms-zeros.mp4`, 109 seconds: all six pins on the finished arm, a power cut, and a joint in doubt. [`film/`](../film/README.md) says how it is made.
 
