@@ -10,6 +10,10 @@ docs/accuracy.md. The holes list themselves: size, depth and what lies in what a
 the words no longer agree: a place that is gone, one hole more or fewer, or another number of faces that no word names.
 What it cannot tell is whether a tolerance is missing. So a second reader goes over each sheet, and CAD/drawings.toml notes which version they read (`read`): the sheet
 says so only as long as nothing on it has changed since. Where only words changed after the reader's yes, the master coordinator may accept it (`accepted`), and the sheet says that instead.
+Nor does it see a condition that is added to a note in docs/mechanics.md: of such a note it looks up the figures that a sheet asks, and nothing else.
+
+The same sheet gives the same picture each time, to the byte. But the pictures in docs/drawings are kept in 96 colours, and one changed letter shifts that choice of colours:
+then greys all over the sheet differ by up to 9 of 255, and no line has moved. So two versions are held against each other in full colour, both drawn anew, and not by these files.
 """
 
 from __future__ import annotations
