@@ -614,7 +614,7 @@ def draw_view(s, view, spec, groups):
         way = np.array([other.away @ view.x, other.away @ view.y])
         if abs(np.linalg.norm(way) - 1) < .01 and other.spec.get("arrow", view.first) and "only" not in spec:
             c, half = (view.low + view.high) / 2, (view.high - view.low) / 2
-            tip = to(c - way * (np.abs(way) @ half)) - np.array([way[0], -way[1]]) * other.spec.get("stand", 3.0)
+            tip = to(c - way * (np.abs(way) @ half)) - np.array([way[0], -way[1]]) * other.spec.get("stand", 3.0) + np.array([way[1], way[0]]) * other.spec.get("aside", 0.0)
             tail = tip - np.array([way[0], -way[1]]) * 8
             s.line(tip, tail, wide=.7), s.arrow(tip, tail, long=3.6)
             side = np.array([-way[1], -way[0]])
@@ -847,7 +847,7 @@ def notes(pages, part, views, groups):
             *([f"The holes' places count from {' and '.join(sorted(zeros)) if len(zeros) == 1 else 'the cross in their view'}, to the right and up as their view shows it."] if groups else []),
             "A hole's depths count from its own mouth; every other depth in words from the face nearest the eye in that view.",
             *(["In a closed hole the thread is full as deep as it says; below that the core may stay plain."] if closed else []),
-            *(f"{d['letter']}: {d['is']}." for d in job.get("datum", []) if "is" in d),
+            *([" ".join(f"{d['letter']}: {d['is']}." for d in job["datum"] if "is" in d)] if any("is" in d for d in job.get("datum", [])) else []),
             *(["Rows with one frame are one pattern: the value holds between all their places" + (", and from the pattern as a whole to the letter." if any("is" in d for d in job.get("datum", [])) else ".")] if any("ties" in g["rule"] for g in groups) else []),
             *(n.format(ball=job.get("_ball", "")) for n in job.get("notes", [])),
             job.get("edges", "Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand."),

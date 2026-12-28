@@ -37,7 +37,7 @@
   ],
   "number": "MET-FOREARM-END-WALL",
   "cut": "25 mm plate, 6061-T651",
-  "of": "8dbb55dafbe0"
+  "of": "0ce9ca2e1f37"
  },
  "holder-foot": {
   "name": "holder foot",
@@ -78,6 +78,17 @@
   "number": "MET-PROBE-FOOT",
   "cut": "20 mm plate, 6061-T651",
   "of": "5404fc242252"
+ },
+ "shoulder-bracket": {
+  "name": "shoulder bracket",
+  "file": "shoulder-bracket",
+  "pictures": [
+   "shoulder-bracket.png",
+   "shoulder-bracket-2.png"
+  ],
+  "number": "MET-SHOULDER-BRACKET",
+  "cut": "block 127 x 126 x 85, 6061-T651",
+  "of": "dce713ae32df"
  },
  "switch-bridge": {
   "name": "switch bridge",
