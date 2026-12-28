@@ -16,10 +16,11 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="holder-plate.pdf"><img src="holder-plate.png" alt="Tool holder, plate" width="300"></a> | [Tool holder, plate](holder-plate.pdf)<br>MET-HOLDER-PLATE | 30 mm plate, 6061-T651 | 28 December 2026 |
 | <a href="holder-foot.pdf"><img src="holder-foot.png" alt="Tool holder, foot" width="300"></a> | [Tool holder, foot](holder-foot.pdf)<br>MET-HOLDER-FOOT | 12 mm plate, 6061-T651 | 28 December 2026 |
 | <a href="lock-ring.pdf"><img src="lock-ring.png" alt="Lock ring" width="300"></a> | [Lock ring](lock-ring.pdf)<br>MET-LOCK-RING | thicker stock of 42CrMo4 +QT, both faces ground to 3 mm | 28 December 2026 |
+| <a href="tool-flange.pdf"><img src="tool-flange.png" alt="Tool flange" width="300"></a> | [Tool flange](tool-flange.pdf)<br>MET-TOOL-FLANGE | 20 mm plate, 6061-T651 | not yet |
 | <a href="switch-bridge.pdf"><img src="switch-bridge.png" alt="Switch bridge" width="300"></a> | [Switch bridge](switch-bridge.pdf)<br>MET-SWITCH-BRIDGE | 1.5 mm sheet, 6061-T6 | 28 December 2026 |
 | <a href="tool-plate.pdf"><img src="tool-plate.png" alt="Tool plate" width="300"></a> | [Tool plate](tool-plate.pdf)<br>MET-TOOL-PLATE | 8 mm plate, 6061-T651 | not yet |
 | <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | not yet |
 
 ## Without a drawing so far
 
-Forearm, upper arm, wrist bracket 1, wrist bracket 2, tool flange, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
+Forearm, upper arm, wrist bracket 1, wrist bracket 2, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.

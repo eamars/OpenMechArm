@@ -359,3 +359,50 @@ frame = [{ on = "S", tip = [-37.5, 7.0], at = [298, 96], cells = ["flat", "0.03"
 table = [{ at = [11, 180], wide = 195, views = ["F", "B"] }, { at = [11, 160], wide = 195, views = ["U"], sheet = 2 }]
 whole = { view = "B", at = [320, 200], scale = 0.55, sheet = 2 }
 notes_at = { at = [222, 176], wide = 184 }
+
+[tool-flange]
+name = "tool flange"
+sheets = 2
+bores = 10.9
+cut_from = "20 mm plate, 6061-T651"
+from = "20 mm plate, milled on both faces"
+notes = ["The rim is only 5.6 thick: while the back is cut it is held lightly, and X is measured flat with the part out of the jaws. The middle is found again from the bore Ø11, the angle from one of the holes E.",
+         "The posts stand round the threads D and lie in the same Ø0.1. They are square at the foot, R0.1 at most: a spring stands there.",
+         "The hub Ø53 is cut last of all, with the finished lock ring at hand. A ring that turns stiffly is not touched, the hub gives way.",
+         "In the floor of the wires' slot two bevels are made by hand, 1 mm where it opens into the middle and 0.5 mm round the hole B it runs over. All its edges are broken by hand: the wires lie on them.",
+         "No burr where a hole comes out on X.", "Angles count from the right, against the clock."]
+view = [{ key = "F", title = "The front, where a tool comes on", look = "-x", up = "+z", middle = 11.0, at = [160, 100], scale = 1.6, title_at = [160, 14] },
+        { key = "B", title = "The back, which sits on J6", look = "+x", up = "+z", middle = 11.0, at = [100, 90], scale = 1.6, sheet = 2, title_at = [100, 12] }]
+cut = [{ key = "S", view = "F", angle = 87.0, at = [308, 50], scale = 1.6, sheet = 2, title_at = [308, 22] },
+       { key = "T", view = "F", angle = 122.5, ends = [-51.0, 47.0], at = [308, 132], scale = 1.6, sheet = 2, title_at = [308, 112] }]
+hole = [{ d = 3.4, wide = 6.5, ties = 2, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 3.4, says = "Ø3.4 through, the eighth of them, its head in an open pocket 6.5 wide, 8 deep from the front", ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 2.5, deep = 10.4, ties = 2, frame = ["place", "Ø0.1", "A"], ask = "Ø0.1", row = "The tool mount's places", also = "in the posts" }, { d = 10.5, ask = "Ø0.1", row = "The tool mount's places", also = "a shoulder screw's head passes here" },
+        { d = 2.5, deep = 5.6 }, { d = 2.5, deep = 8.0, tell_from = true }, { d = 2.5, tell_from = true }]
+spot = [{ view = "F", d = 9.0, hollow = false, says = "rest for a lever of the ring, R{r}; R and place ±0.15", ask = "±0.15", row = "The lock ring on its hub, and what sets its switch" }]
+size = [{ on = "S", along = "deep", of = [0.0, 3.5], at = -39.4, off = -12, ask = "±0.05", row = "The tool mount's heights" },
+        { on = "T", along = "deep", of = [0.0, 5.6], at = -47.9, off = -9, ask = "±0.05", row = "The tool mount's heights" },
+        { on = "S", along = "deep", of = [0.0, 14.0], at = 41.0, off = 9 },
+        { on = "T", along = "deep", of = [0.0, 11.0], at = 3.0, off = 0, free = true },
+        { on = "S", along = "x", of = [-16.5, 16.5], at = 0.0, off = 7, text = "Ø{}", free = true },
+        { on = "S", along = "x", of = [-5.5, 5.5], at = 14.0, off = -8, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
+        { on = "S", along = "x", of = [-26.5, 26.5], at = 14.0, off = -17, text = "Ø{}", ask = "+0 / -0.05", row = "The lock ring on its hub, and what sets its switch", smooth = true },
+        { on = "T", along = "deep", of = [5.6, 10.4], at = 34.0, off = 9, ask = "±0.05", row = "The tool mount's heights" }]
+word = [{ on = "F", tip = [-28.99, -28.99], at = [84, 158], text = "Ø{d}", of = { rounds = 82.0 } },
+        { on = "F", tip = [39.0, 26.2], at = [248, 52], text = "3 rests, out to Ø{d},\nrun in with R{r1}", of = { rounds = [94.0, 8.0] } },
+        { on = "F", tip = [17.89, 35.11], at = [248, 26], text = "3 pockets for rollers at {angles}:\n{wide} {ask} wide, {deep} deep, from {off1} to\n{off} off the middle, corners R{r}", of = { walls = [39.4, 26.6], wide = 15.9, floors = 3.5, rounds = 3.0 }, ask = "±0.05", row = "The tool mount's heights" },
+        { on = "F", tip = [-4.95, 28.07], at = [80, 24], text = "Bay for the switch, at {angles}: {wide} {ask} wide,\n{deep} deep, out to {off}, corners R{r}", of = { walls = 28.5, wide = 14.2, floors = 10.8, rounds = 4.0, at = [[0.42, 26.98], [-9.62, 25.21]] }, ask = "+0.05/0", row = "Tool flange, the bay of the lock's switch" },
+        { on = "F", tip = [-15.6, 25.7], at = [66, 38], text = "Slot for the zero pin, through:\n{ask} wide, 5 long,\npointing at A, ends about\n{places}", of = { rounds = 4.0, wide = 4.0, at = [[-16.96, 24.14], [-17.54, 24.95]] }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
+        { on = "F", tip = [-46.5, 13.0], at = [66, 64], text = "At F: {wide} wide, out to {off},\ncorners R{r}", of = { wide = 22.0, walls = [48.0, 11.0], rounds = 6.0, at = [[-44.88, 8.66], [-39.14, 23.6]] } },
+        { on = "F", tip = [-23.0, -6.5], at = [66, 128], text = "At G 2 pockets {wide} wide,\n{deep} deep, open to Ø33", of = { wide = 9.0, floors = 6.0 } },
+        { on = "F", tip = [8.8, -17.0], at = [248, 132], text = "At H {wide} wide, {deep} deep, open to Ø33", of = { wide = 10.0, floors = 4.0 } },
+        { on = "F", tip = [-30.0, 14.19], at = [66, 78], text = "Slot for the camera's\nwires, {wide} wide, {deep} deep,\nits middle through A", of = { wide = 5.0, floors = 3.2, cones = 35.0 } },
+        { on = "F", tip = [13.65, 18.8], at = [248, 72], text = "Shelf for the switch's bridge,\n{deep} deep, {off} to {off1}\noff the middle, corners R{r}", of = { walls = [16.71, 20.95, 16.28, 22.78], rounds = 6.4, floors = [4.8, 8.0] } },
+        { on = "T", tip = [6.0, 11.5], at = [336, 166], text = "{cone_deep} × 45°", of = { cones = 13.0, floors = 11.0 } },
+        { on = "B", tip = [-3.8, 36.37], at = [40, 24], text = "{n} posts Ø{d},\nround the threads D", of = { rounds = 6.0, at = [[-5.03, 33.63], [-28.68, -18.27], [30.56, -14.9]] } }]
+datum = [{ on = "F", tip = [0.0, -5.5], way = "up", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
+         { on = "S", tip = [-12.0, 14.0], way = "down", letter = "X", is = "the seat on J6" }]
+frame = [{ on = "S", tip = [-22.0, 14.0], at = [236, 88], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+         { on = "S", tip = [30.0, 0.0], at = [346, 32], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+table = [{ at = [11, 187], wide = 195 }]
+whole = { view = "F", at = [104, 222], scale = 1.0, sheet = 2 }
+notes_at = { at = [222, 184], wide = 184 }

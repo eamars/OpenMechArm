@@ -349,7 +349,7 @@ def measured(part, view, spec):
     out, one = Words(), lambda k: spec[k] if isinstance(spec[k], list) else [spec[k]]
     if "rounds" in spec:
         for i, d in enumerate(one("rounds")):
-            got = view.take(f"Ø{d}", lambda f: f["kind"] == "round" and is_(2 * f["r"], d) and ("at" not in spec or np.linalg.norm(f["at"] - spec["at"]) < .02))
+            got = view.take(f"Ø{d}", lambda f: f["kind"] == "round" and is_(2 * f["r"], d) and ("at" not in spec or min(np.linalg.norm(f["at"] - p) for p in np.reshape(spec["at"], (-1, 2))) < .02))
             out |= {f"d{i or ''}": number(2 * got[0]["r"]), f"r{i or ''}": number(got[0]["r"]), f"n{i or ''}": len({tuple(f["at"].round(2)) for f in got}), f"x{i or ''}": number(got[0]["at"][0]), f"y{i or ''}": number(got[0]["at"][1]),
                     f"places{i or ''}": " and ".join(sorted({f"{number(f['at'][0])} | {number(f['at'][1])}" for f in got}))}
     if "floors" in spec:
@@ -359,7 +359,8 @@ def measured(part, view, spec):
     if "walls" in spec:
         for i, d in enumerate(one("walls")):
             got = view.take(f"a wall {d} off the middle", lambda f: f["kind"] == "wall" and is_(abs(f["c"]), d))
-            out |= {f"off{i or ''}": number(abs(got[0]["c"])), f"walls{i or ''}": len(got)}
+            to = sorted({round(math.degrees(math.atan2(*(f["c"] * f["n"])[::-1])) % 360, 1) % 360 for f in got})             # where they stand, seen from the zero: from the right, against the clock
+            out |= {f"off{i or ''}": number(abs(got[0]["c"])), f"walls{i or ''}": len(got), f"angles{i or ''}": ", ".join(f"{number(a, 1)}°" for a in to)}
     if "wide" in spec:
         walls = [(i, f) for i, f in enumerate(view.faces) if f["kind"] == "wall"]
         for i, d in enumerate(one("wide")):
