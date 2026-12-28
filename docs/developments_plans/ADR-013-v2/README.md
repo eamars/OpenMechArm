@@ -104,7 +104,7 @@ Set by the master coordinator, by what is needed first and what wastes the least
 | 4 | Tool paths, making pages and shop drawings for the changed metal, once; then one reading by the drawings' reader | making | after 2 | `CAD/drawing.py current` and `CAD/sheet.py current` name nothing |
 | 5 | The hot tool for both printheads, and the gripper with its own converter | mechanical, electronics | after 2 | the tool change's check passes with each |
 | 6 | The programs that follow: a joint proves its zero by its own data, the marks' sweep, the first fetch, the probe's fine zero, the watch's two outputs, the tool's power at the mount, new programs from the page | software | now in the simulator; on v2's boards after 3 | software's checks pass on the simulated v2 boards |
-| 7 | The wire list and the cables, laid once | electronics | after 2 and 3 | the cables' check passes |
+| 7 | The wire list and the cables, laid once; then the power box as v2 needs it: its circuit, parts list and terminals, and the stop tried on it | electronics, software for the stop | after 2 and 3 | the cables' check passes, and `sim/stop.py` on the new box |
 | 8 | The skin: one fan, wider openings, the pins' holes, room for plugs and hairpins, one light board a side | mechanical | after 2, 3 and 7 | its checks pass, and the heat is reckoned on it |
 | 9 | The cameras, placed anew for the views the films showed to be bad; the mast's place | mechanical, electronics | after 8 | each job's film shows what it should from each camera |
 | 10 | The order of assembly, the manual with ends made at the arm, the parts list, the pages, the model in Fusion | making, all | after 7 to 9 | `python behind.py` names nothing |
