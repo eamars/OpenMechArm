@@ -921,7 +921,7 @@ tools = ["BLD-CRIMP-GH", "BLD-CRIMP-POWER", "BLD-IRON", "BLD-SOLDER", "BLD-SHRIN
 [[step]]
 do = "The forearm board over all of it. Its four standoffs into the bar, thread glue on their studs; the board onto them with four M3 x 10, each standoff held with the 5.5 mm spanner meanwhile, so that it does not turn in the bar. Before the board goes on, the wrist camera's plug is tied to the upper standoff at J4's end with one cable tie. All other wires stay out of the way of the four standoffs and come round the board's edges from behind"
 uses = { "BRD-TIE" = 1 }
-adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, pins", "forearm board, pins above J4's plugs", "forearm board, pins below J4's plugs", "forearm board, room for its plugs, bottom, 48 V", "forearm board, room for its plugs, bottom, thin", "forearm board, room for its plugs, bottom, thin, upwards", "forearm board, room for its plugs, left, 48 V", "forearm board, room for its plugs, left, thin, upwards", "forearm board, room for its plugs, top, 48 V"]
+adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, pins", "forearm board, pins above J4's plugs", "forearm board, pins below J4's plugs", "forearm board, room for its plugs, left, 48 V"]
 way = { "forearm board, standoff*" = [0, -40, 0], "forearm board*" = [0, -60, 0] }
 aside = ["wires, 48 V to J5, from its lugs", "wires, elbow joint to forearm board", "wires, tap to J4", "wires, forearm board to J4 and through it"]
 see = [0.3, -1, 0.45]
