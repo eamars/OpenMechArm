@@ -15,6 +15,7 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="base-top.pdf"><img src="base-top.png" alt="Base top" width="300"></a> | [Base top](base-top.pdf)<br>MET-BASE-TOP | 15 mm plate, 6061-T651 | not yet |
 | <a href="shoulder-bracket.pdf"><img src="shoulder-bracket.png" alt="Shoulder bracket" width="300"></a> | [Shoulder bracket](shoulder-bracket.pdf)<br>MET-SHOULDER-BRACKET | block 127 x 126 x 85, 6061-T651 | not yet |
 | <a href="camera-yoke.pdf"><img src="camera-yoke.png" alt="Camera yoke" width="300"></a> | [Camera yoke](camera-yoke.pdf)<br>MET-CAMERA-YOKE | 16 mm plate, 6061-T651 | 28 December 2026 |
+| <a href="wrist-bracket-1.pdf"><img src="wrist-bracket-1.png" alt="Wrist bracket 1" width="300"></a> | [Wrist bracket 1](wrist-bracket-1.pdf)<br>MET-WRIST-BRACKET-1 | block 108 x 100 x 81, 6061-T651 | not yet |
 | <a href="holder-plate.pdf"><img src="holder-plate.png" alt="Tool holder, plate" width="300"></a> | [Tool holder, plate](holder-plate.pdf)<br>MET-HOLDER-PLATE | 30 mm plate, 6061-T651 | 28 December 2026 |
 | <a href="holder-foot.pdf"><img src="holder-foot.png" alt="Tool holder, foot" width="300"></a> | [Tool holder, foot](holder-foot.pdf)<br>MET-HOLDER-FOOT | 12 mm plate, 6061-T651 | 28 December 2026 |
 | <a href="lock-ring.pdf"><img src="lock-ring.png" alt="Lock ring" width="300"></a> | [Lock ring](lock-ring.pdf)<br>MET-LOCK-RING | thicker stock of 42CrMo4 +QT, both faces ground to 3 mm | 28 December 2026 |
@@ -25,4 +26,4 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 ## Without a drawing so far
 
-Wrist bracket 1, wrist bracket 2, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
+Wrist bracket 2, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.

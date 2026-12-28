@@ -155,10 +155,9 @@ class View:
         return [self.faces[i] for i in got]
 
     def at_line(self, axis, v):
-        """What stands at this place along x or y: a wall across it, a round that reaches just so far, or a leaning wall that begins there."""
+        """What stands at this place along x or y: a wall across it, or a round that reaches just so far."""
         return lambda f: f["kind"] == "wall" and abs(f["n"][axis]) > .999 and is_(f["c"] * np.sign(f["n"][axis]), v) or \
-            f["kind"] == "round" and (is_(f["at"][axis] + f["r"], v) or is_(f["at"][axis] - f["r"], v)) or \
-            f["kind"] == "wall" and .001 < abs(f["n"][axis]) <= .999 and (is_(f["box"][0][axis], v) or is_(f["box"][1][axis], v))
+            f["kind"] == "round" and (is_(f["at"][axis] + f["r"], v) or is_(f["at"][axis] - f["r"], v))
 
     def lines(self, shape=None, eye=None, right=None):
         """What one sees: the lines without the hidden ones, as points in the picture's own x and y."""
@@ -387,6 +386,8 @@ def measured(part, view, spec):
         if k in spec:
             for v in one(k):
                 view.take(f"{k} {v}", view.at_line(axis, v))
+        if "lean_" + k in spec:                         # where a leaning wall begins or ends. Only by this key: a size that ends there by chance does not name it
+            view.take(f"a leaning wall from {k} {spec['lean_' + k]}", lambda f: f["kind"] == "wall" and .001 < abs(f["n"][axis]) < .999 and any(is_(b[axis], spec["lean_" + k]) for b in f["box"]))
     if "bevel" in spec:                                 # a corner taken off, seen from its side: as wide one way as the other
         got = view.take(f"a bevel of {spec['bevel']} × 45°", lambda f: f["kind"] == "wall" and abs(abs(f["n"][0]) - abs(f["n"][1])) < 1e-3 and all(is_(q, spec["bevel"]) for q in f["box"][1] - f["box"][0]))
         out |= dict(bevel=number((got[0]["box"][1] - got[0]["box"][0])[0]))

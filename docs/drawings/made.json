@@ -142,5 +142,16 @@
   "number": "MET-UPPER-ARM",
   "cut": "block 410 x 102 x 45, 6061-T651",
   "of": "fab0399a3696"
+ },
+ "wrist-bracket-1": {
+  "name": "wrist bracket 1",
+  "file": "wrist-bracket-1",
+  "pictures": [
+   "wrist-bracket-1.png",
+   "wrist-bracket-1-2.png"
+  ],
+  "number": "MET-WRIST-BRACKET-1",
+  "cut": "block 108 x 100 x 81, 6061-T651",
+  "of": "c208a82d8133"
  }
 }

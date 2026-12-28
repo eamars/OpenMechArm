@@ -533,7 +533,7 @@ size = [{ on = "I", along = "x", of = [-37.5, 37.5], at = -64.0, off = -15 },
         { on = "S", along = "x", of = [-64.0, -57.0], at = 0.0, off = 6 },
         { on = "S", along = "x", of = [-64.0, -52.0], at = 0.0, off = 13 },
         { on = "S", along = "deep", of = [2.5, 72.5], at = -64.0, off = -9, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true }]
-word = [{ on = "I", tip = [21.21, 21.21], at = [128, 30], text = "R{r} about A, from it straight\nlines to the edges, which begin\n44 below A", of = { rounds = 60.0, walls = 30.0, y = -44.0 } },
+word = [{ on = "I", tip = [21.21, 21.21], at = [128, 30], text = "R{r} about A, from it straight\nlines to the edges, which begin\n44 below A", of = { rounds = 60.0, walls = 30.0, lean_y = -44.0 } },
         { on = "I", tip = [26.65, 4.32], at = [128, 52], text = "Bevel {cone_deep} × {slope}°\nalong this edge", of = { cones = [60.0, 26.0], slopes = 45.0 } },
         { on = "U", tip = [26.52, 26.52], at = [312, 30], text = "R{r} outside, Ø{d1} right\nthrough, both about Y", of = { rounds = [75.0, 52.0, 70.0] } },
         { on = "U", tip = [3.0, -48.5], at = [306, 118], text = "For the wires, right through:\n{wide} wide, ends about\n{places},\nits mouth bevelled {cone_deep} × {slope}°", of = { rounds = 10.0, wide = 10.0, cones = 12.0, slopes = 45.0 } },
