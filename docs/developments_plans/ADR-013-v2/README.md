@@ -1,6 +1,6 @@
 # ADR-013: what v2 is
 
-**Status:** open. v1 was cut at commit bae1334 on 2026-12-28. On 2026-12-29 the owner said what goes into v2. This page holds their words, what follows from them, the order of work and what closes it. Nothing of v2 is drawn before its first piece, the wiring, is agreed.
+**Status:** open. v1 was cut at commit bae1334 on 2026-12-28. On 2026-12-29 the owner said what goes into v2. This page holds their words, what follows from them, the order of work and what closes it. Its first piece, the wiring, was agreed by the owner on 2026-12-29 as [`wiring.md`](wiring.md) recommends; the build goes by "The plan for the rest" below.
 
 **What closes it:** the film the owner asked for, in which the arm as v2 draws it takes its first zero and fetches the touch probe the new way; on that commit `python behind.py` names nothing and the whole check passes. That commit is v2's cut.
 
@@ -35,6 +35,8 @@
 17. **Soldering at the arm:** "I'm ok with soldering iron if you leave enough room for me to solder the connector. Alternatively if the screw terminal is acceptable then screw terminal can be used." So the 48 V end either in an XT30 soldered on, with room and spare wire to solder it clear of the arm, or in a terminal; electronics shows both and says which fits.
 
 **On 16, looked up on 2026-12-29, from dealers' pages and one manual of the maker, not from its datasheet:** Amass sells the XT30 for boards upright (XT30UPB) and lying (XT30PW), each as plug and socket. Dealers give 15 A for good, 30 A for a moment and 1,000 matings; the maker's manual for the cable kind gives 20 A with 16 AWG. It cannot be put in the wrong way round. There is a kind with two small pins beside the two large ones, XT30(2+2), which carries a CAN pair with the power in one plug. Against it: its cable side is soldered, so an end made again on the arm needs an iron; and no page found says that it latches. Electronics weighs it against a spring clamp.
+
+18. **The wiring, agreed:** "I agree, let's start with the recommended design. Yes we always have the backup plan to fallback to the pin solution anyway." That is: magnet marks at J1, J2 and J3, with the pins as the way back; wires that end on both sides of J1 to J3, the wrist whole; the 48 V on one wire a pole, ending in an XT30 soldered on, and the thin wires with their contacts from the bench.
 
 **On 13.** The probe already sits on a foot of its own, on four M3 in a tool plate that is the same for every tool, and its holder grips that plate, not the probe (`docs/mechanics.md`). But the foot is drawn from three figures for one kind only, a round shank pressed by two screws from the side. In v2 the foot becomes a family drawn from each probe's own figures: a clamp for a round shank, or a bore with the probe's own nuts for a threaded neck, the cable out at the side or back through the tool plate's bore, and the holder's post as high as the probe is long. The probes looked at stand in one table with their figures, the one from Taobao beside the one drawn. Printed while a probe is tried, as the hot end's adapters are; milled to the same outline for the one that stays, as plastic gives under a nut with the months. Which probe it is stays open.
 
@@ -76,6 +78,28 @@
 1. **The wiring, as a proposal with its options and criteria, before anything is drawn.** Electronics leads; mechanical gives the bores, the room and the heat; making and assembly gives reach and repair; software gives the stop and what the programs take over. The criteria: a repair without opening a link; modules that come off; every plug and terminal reached with fingers or a named tool, with the covers named that have to come off; what is lost when one part fails; heat. The owner reads it before step 2.
 2. **The plan for the rest, from the wiring:** the metal (v1's open finds and what the wiring asks), the boards, the tools (the gripper's own converter; the hot tool for both printheads with its tube and wires), the skin, then the cameras, the programs, the zeros' check and the probe's fetch, and once at the end the pages, the manual, the making pages, the shop drawings and the model in Fusion.
 3. **The film.**
+
+## The plan for the rest (2026-12-29)
+
+Set by the master coordinator, by what is needed first and what wastes the least work. Each piece is finished and checked in its own area before the next area builds on it.
+
+| # | Piece | Area | Starts when | Done when |
+|---|---|---|---|---|
+| 1 | The boards' outlines, holes and plug edges, fixed before their copper: T board, forearm board, clamp, control board | electronics | now | mechanical has them, and the wiring page's last corrections are in |
+| 2 | The metal's one pass: v1's open finds, the tool plate's four threads, the marks' holes, the three moved holds, the clamp's resistor; the probe's feet | mechanical | now, with 1 | its own checks pass on the new STEP files |
+| 3 | The circuits' values in simulation, then the layouts: forearm board, T board, clamp, control board, pad board, the tools' boards | electronics | after 1 | each board's own checks pass, and its STEP file takes its room's place |
+| 4 | Tool paths, making pages and shop drawings for the changed metal, once; then one reading by the drawings' reader | making | after 2 | `CAD/drawing.py current` and `CAD/sheet.py current` name nothing |
+| 5 | The hot tool for both printheads, and the gripper with its own converter | mechanical, electronics | after 2 | the tool change's check passes with each |
+| 6 | The programs that follow: a joint proves its zero by its own data, the marks' sweep, the first fetch, the probe's fine zero, the watch's two outputs, the tool's power at the mount, new programs from the page | software | now in the simulator; on v2's boards after 3 | software's checks pass on the simulated v2 boards |
+| 7 | The wire list and the cables, laid once | electronics | after 2 and 3 | the cables' check passes |
+| 8 | The skin: one fan, wider openings, the pins' holes, room for plugs and hairpins, one light board a side | mechanical | after 2, 3 and 7 | its checks pass, and the heat is reckoned on it |
+| 9 | The cameras, placed anew for the views the films showed to be bad; the mast's place | mechanical, electronics | after 8 | each job's film shows what it should from each camera |
+| 10 | The order of assembly, the manual with ends made at the arm, the parts list, the pages, the model in Fusion | making, all | after 7 to 9 | `python behind.py` names nothing |
+| 11 | The film: the first zero, and the probe fetched and used the new way | software | after 10 | it is made on the commit that passes the whole check: v2's cut |
+
+- **While v2 is built, main may fail checks that hold two areas against each other.** Each area keeps its own checks passing, and writes into `docs/todo.md` which check it turns red and which piece turns it green again.
+- **A printed carrier bridges a board whose layout asks for another outline than piece 1 fixed;** the metal's spare threads are there for that, so the metal does not wait for the copper.
+- **What a bench has to show** stays in [`wiring.md`](wiring.md), part 8; nothing here waits for it.
 
 ## The cameras' reference
 
