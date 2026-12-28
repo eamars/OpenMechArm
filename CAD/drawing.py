@@ -223,14 +223,14 @@ def listed(part, views):
             continue
         fits = []
         for v in views:
-            if not v.spec.get("holes", True) or abs(axis @ v.away) < .999:
-                continue
+            if not v.spec.get("holes", True) or abs(axis @ v.away) < .999 or np.linalg.norm(v.flat(one[0]["at"])[:2]) > v.spec.get("near", 1e4):
+                continue                            # `near`: the view lists only the holes so far round its own middle, and those before any other view
             pieces = sorted((v.flat(h["at"])[2] - h["height"] / 2, v.flat(h["at"])[2] + h["height"] / 2, h["d"]) for h in one)
             p = one[0]["at"] + axis * ((v.flat(one[0]["at"])[2] * -(axis @ v.away)) + (axis @ v.away) * (pieces[0][0] - .1))
-            fits.append((not probe.free(p, -v.away), pieces[0][2] < pieces[-1][2], v, pieces))
+            fits.append((not probe.free(p, -v.away), "near" not in v.spec, pieces[0][2] < pieces[-1][2], v, pieces))
         if not fits:
             part.stop(f"no view looks into the hole Ø{one[0]['d']} at {one[0]['at'].round(1)}")
-        hidden, _, v, pieces = min(fits, key=lambda q: q[:2])
+        v, pieces = min(fits, key=lambda q: q[:3])[3:]
         end = one[0]["at"] + axis * ((axis @ v.away) * (pieces[-1][1] + .1 - v.flat(one[0]["at"])[2]))
         inside = probe.metal(end) or probe.metal(end + .3 * pieces[-1][2] * np.cross(axis, np.roll(axis, 1)))
         groups.setdefault((v.key, tuple((round(a, 2), round(b, 2), d) for a, b, d in pieces), bool(inside)), []).append((v, v.flat(one[0]["at"])[:2]))
@@ -605,7 +605,8 @@ def draw_view(s, view, spec, groups):
             if thread and min(p_[0] for p_ in g["pieces"] if p_[2] == 2 * r) == g["pieces"][0][0]:             # three quarters of a circle, as wide as the thread
                 s.line(*[to(p + out_at(t, int(thread[1]) / 2)) for t in np.linspace(-80, 170, 60)])
     if "middle" in view.spec and spec.get("cross", True):
-        for a, b in [((view.low[0] - 3 / k, 0), (view.high[0] + 3 / k, 0)), ((0, view.low[1] - 3 / k), (0, view.high[1] + 3 / k))]:
+        (l0, l1), (h0, h1) = (spec["only"][:2], spec["only"][2:]) if "only" in spec else (view.low, view.high)
+        for a, b in [((max(l0, view.low[0]) - 3 / k, 0), (min(h0, view.high[0]) + 3 / k, 0)), ((0, max(l1, view.low[1]) - 3 / k), (0, min(h1, view.high[1]) + 3 / k))]:
             s.line(to(a), to(b), colour=GREY, dash=(5, .8, .8, .8))
     elif "middle" not in view.spec and own:                             # the corner that places count from
         s.line(to(view.low - [4 / k, 0]), to(view.low + [4 / k, 0]), wide=.35), s.line(to(view.low - [0, 4 / k]), to(view.low + [0, 4 / k]), wide=.35)
@@ -755,7 +756,11 @@ def draw(name):
         else:
             v, axis = by[z["on"]], "xy".index(z["along"])
             for q in (a, b):
-                v.take(f"{z['along']} {q}", v.at_line(axis, q)) if abs(q) > HIT or not z.get("from_zero") else None
+                if z.get("middles"):                    # between two middles: nothing is named by that, but something has to stand there
+                    if not any(f["kind"] == "round" and is_(f["at"][axis], q) for f in v.faces):
+                        part.stop(f"no round has its middle at {z['along']} {q}")
+                elif abs(q) > HIT or not z.get("from_zero"):
+                    v.take(f"{z['along']} {q}", v.at_line(axis, q))
             ends = [(a, z["at"]), (b, z["at"])] if axis == 0 else [(z["at"], a), (z["at"], b)]
         text = z.get("text", "({})" if z.get("supplied") else "{}").format(number(abs(b - a))) + ask         # in brackets: the plate's own, no size to cut
         s.size(to(ends[0]), to(ends[1]), z["off"], text, colour, shift=z.get("shift", 0.0))

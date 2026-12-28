@@ -120,5 +120,16 @@
   "number": "MET-TOOL-PLATE",
   "cut": "8 mm plate, 6061-T651",
   "of": "5a17635196a7"
+ },
+ "upper-arm": {
+  "name": "upper arm",
+  "file": "upper-arm",
+  "pictures": [
+   "upper-arm.png",
+   "upper-arm-2.png"
+  ],
+  "number": "MET-UPPER-ARM",
+  "cut": "block 410 x 102 x 45, 6061-T651",
+  "of": "fab0399a3696"
  }
 }

@@ -406,3 +406,53 @@ frame = [{ on = "S", tip = [-22.0, 14.0], at = [236, 88], cells = ["flat", "0.03
 table = [{ at = [11, 187], wide = 195 }]
 whole = { view = "F", at = [104, 222], scale = 1.0, sheet = 2 }
 notes_at = { at = [222, 184], wide = 184 }
+
+[upper-arm]
+name = "upper arm"
+sheets = 2
+bores = 13.0
+cut_from = "block 410 x 102 x 45, 6061-T651"
+from = "Block 410 x 102 x 45, milled all over"
+notes = ["The outer face and the pocket Ø80 come first, in one clamping, with the outline and all holes. Then the part lies on that face, wiped clean, and Z is cut: that keeps Z parallel to X.",
+         "The keys' faces and the zero pin's slot are measured from A. The hole is bored in the first clamping, so it is found again after turning over.",
+         "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø80 a lead-in of 0.3; in the corner at X R0.3 at most.",
+         "Angles count from the right, against the clock."]
+whole = { view = "Q", at = [44, 258], scale = 0.36, sheet = 2 }
+view = [{ key = "O", title = "The outer face", look = "-y", up = "+z", middle = 62.0, at = [62, 66], scale = 0.8, title_at = [220, 14] },
+        { key = "Q", title = "The inner face at the shoulder's end, the pad and the two keys", look = "+y", up = "+z", middle = 13.5, near = 45.0, only = [-60.0, -50.0, 66.0, 50.0], at = [98, 92], scale = 1.3, sheet = 2, title_at = [110, 14] }]
+cut = [{ key = "S", view = "O", angle = 90.0, at = [62, 136], scale = 0.8, title_at = [220, 126] },
+       { key = "T", view = "Q", angle = 90.0, only = [-58.0, 58.0], at = [322, 54], scale = 1.1, sheet = 2, title = "The pad and the keys, cut along the arm", title_at = [322, 16], line = false },
+       { key = "U", view = "O", angle = 90.0, only = [-50.0, 60.0], at = [318, 160], scale = 1.1, sheet = 2, title = "The pocket for the elbow joint, cut along the arm", title_at = [318, 142], line = false }]
+hole = [{ view = "O", d = 3.4, ties = 2, frame = ["place", "Ø0.2", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 2.5, deep = 8.0 }, { d = 2.5, deep = 10.5 }, { d = 6.8, also = "a drill's point is allowed in the Ø9" },
+        { d = 6.5, says = "Ø6.5, 25 deep; in its floor the slot for the zero pin" },
+        { view = "Q", d = 3.4, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
+size = [{ on = "O", along = "x", of = [0.0, 300.0], at = -48.0, off = -8, middles = true },
+        { on = "O", along = "x", of = [-48.0, 355.5], at = -48.0, off = -16 },
+        { on = "O", along = "y", of = [-26.0, 26.0], at = 200.0, off = 0 },
+        { on = "S", along = "deep", of = [0.0, 30.0], at = -48.0, off = -8 },
+        { on = "S", along = "deep", of = [0.0, 38.0], at = 355.5, off = 9 },
+        { on = "T", along = "deep", of = [0.0, 4.0], at = -55.5, off = -7 },
+        { on = "T", along = "deep", of = [0.0, 8.0], at = -55.5, off = -14 },
+        { on = "T", along = "x", of = [-6.75, 6.75], at = 38.0, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
+        { on = "U", along = "x", of = [-40.5, 40.5], at = 0.0, off = 9, text = "Ø{}" },
+        { on = "U", along = "x", of = [-40.0, 40.0], at = 30.0, off = -17, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint" },
+        { on = "U", along = "x", of = [-31.0, 31.0], at = 30.0, off = -9, text = "Ø{}" },
+        { on = "U", along = "deep", of = [0.0, 19.0], at = -48.0, off = -7 },
+        { on = "U", along = "deep", of = [0.0, 24.0], at = -48.0, off = -15 }]
+word = [{ on = "O", tip = [-33.94, 33.94], at = [22, 26], text = "2 × R{r}", of = { rounds = 96.0 } },
+        { on = "O", tip = [44.81, 29.62], at = [116, 26], text = "4 × R{r}", of = { rounds = 120.0 } },
+        { on = "Q", tip = [24.75, 24.75], at = [160, 26], text = "Pad Ø{d}, {deep} below\nthe keys' faces", of = { rounds = 70.0, floors = [4.0, 8.0] } },
+        { on = "Q", tip = [43.24, 5.28], at = [190, 82], text = "2 keys, {wide} wide, out to R{r}.\nInside R{r1} they are level with\nthe pad. Their four side faces lie\n{off} {ask} from A, seen at\n{angles}", of = { walls = 12.0, wide = 24.0, rounds = [111.0, 80.0] }, ask = "±0.05", row = "The shoulder's pair of stops" },
+        { on = "Q", tip = [34.26, 8.6], at = [190, 68], text = "4 × R{r}", of = { rounds = 12.0 } },
+        { on = "Q", tip = [42.3, 26.75], at = [190, 40], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n5 deep into the arm's face,\npointing at A. Ends about\n{places}", of = { rounds = 4.0, at = [[42.87, 24.75], [43.73, 25.25]], wide = 4.0, floors = 13.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
+        { on = "T", tip = [7.25, 37.5], at = [346, 116], text = "{cone_deep} × 45°", of = { cones = 15.5 } }]
+datum = [{ on = "T", tip = [6.75, 24.0], way = "left", letter = "A", is = "the middle of the hole Ø13.5, where the centring plug sits" },
+         { on = "U", tip = [-36.0, 24.0], way = "up", letter = "X", is = "the floor of the pocket Ø80, where the elbow joint sits" },
+         { on = "U", tip = [40.0, 21.5], way = "left", letter = "Y", is = "the middle of that pocket" },
+         { on = "T", tip = [20.0, 4.0], way = "up", letter = "Z", is = "the pad, which sits on the shoulder joint" }]
+frame = [{ on = "U", tip = [33.5, 24.0], at = [306, 172], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+         { on = "T", tip = [30.0, 4.0], at = [350, 38], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+         { on = "T", at = [350, 32.4], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+table = [{ at = [11, 186], wide = 195, views = ["O"] }, { at = [11, 180], wide = 195, views = ["Q"], sheet = 2 }]
+notes_at = { at = [222, 184], wide = 184 }
