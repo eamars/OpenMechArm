@@ -35,10 +35,10 @@ The T board sends its reading with each sync. The leader allows one slow, weak s
 
 ## 4. By sum, the wrist camera could give the rough zero by itself
 
-With four dots the looks need no remembered picture any more. The whole sum on random cases, 150 for each size of error, with half a pixel of noise and the bracket off by up to 2 degrees and 2 mm:
+With four dots the looks need no remembered picture any more. The whole sum ([`camera_zero.py`](camera_zero.py)) on random cases, 150 for each size of error, with half a pixel of noise and the bracket off by up to 2 degrees and 2 mm:
 
-- **Zeros wrong by up to 10 to 12 degrees at all six joints:** 6 of 150 see too few dots and stop. The others land within 0.6 mm, 95 % within 0.4 mm; the holder forgives 1 mm.
-- **J1 to J5 come out to 0.06 to 0.26 degrees (95 %).** J6 only to 1.5 degrees, where a lever end meets a stud from about 2.
+- **Zeros wrong by up to 10 to 12 degrees at all six joints:** 7 of 150 see too few dots and stop. The others land within 0.7 mm, 95 % within 0.45 mm; the holder forgives 1 mm. Of 450 more with other errors and other chance the worst was 0.84.
+- **J1 to J5 come out to 0.07 to 0.25 degrees (95 %).** J6 only to 1.8 degrees, where a lever end meets a stud from about 2.
 
 **Not in the sum:** the lens's own errors, which have to be measured once; sharpness that near; finding dots in a real picture. The hall marks do not hang on any of that.
 
