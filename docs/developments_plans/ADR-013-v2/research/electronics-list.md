@@ -15,17 +15,24 @@ Written 2026-12-28 by the electronics session, brought back 2026-12-29 as resear
 
 **For the day the boards and cables are drawn,** found with the wiring page and too small for it:
 
-- **CAN A ends at J3's T board,** no longer in J3's free socket: 120 Ω in the housing of the loom through J3, on the two pins that line leaves empty there. So a joint that is unplugged does not take the line's end with it.
+- **CAN A ends at J3's T board,** no longer in J3's free socket: 120 Ω in the housing of the CAN plug towards J3's bore, on the two pins that line leaves empty there. So a joint that is unplugged does not take the line's end with it.
 - **The six CAN reference wires,** if the meter asks for them, go through each joint's short cable to its board. No earth lug then has more than one wire crimped in it.
 - **In and on changed over at a T board** harm nothing. At J1 the clamp's trial then fails, so that message names this cause.
-- **Pins that must stay apart:** the tool's plug on the forearm board from the live ones of J4, J5 and J6; the hot tool's 24 V, at the mast too, from the trunk's.
-- **The 3.0 mm plugs** (cameras, behind J6, hot tool) need a release tool of their own; the one on the parts list is for 4.2 mm.
+- **Plugs, by kind and pins, for the whole arm.** GH 2 trigger, 3 one CAN line, 5 the tool's signals, 6 CAN in and on, 10 sensors with the mark and the resistor that tells the place, 11 a shell's lights and fan, 12 the watch's two outputs and the clamp's trial. 10, 11 and 12 are on no board today. The control board's triggers have 6 as well: changed over, no line answers and nothing breaks. Micro-Fit 6 is the plug behind J6. The joints' free 4-pin sockets keep their empty plugs.
+- **XT30, the parts:** XT30APW-M on the board and XT30UW-F on the wire for all that is live; XT30PW-F on the board and XT30U-M on the wire for the tool's pair, which does not snap and gets a tie. Amass's sheets: [the lying one with a window](https://www.china-amass.net/uploads/XT30APW-M-SPEC.pdf), 20 A at 85 K, 100 matings, 120 °C; [its upright sister](https://atta.szlcsc.com/upload/public/pdf/source/20230412/7B5DFEF57C9EA5273853390C734B3AC5.pdf), 15 A at under 60 K, 1.2 to 3.5 kg to pull it off. That the nub snaps is read from the first one's drawing and the picture in EYOU's user manual, PDF page 41, not from a word of the maker.
+- **XT30 with a CAN pair (2+2):** not taken. It saves no plug at J1 and J2, where three CAN lines pass, has pins only on the board side, and is the gripper motor's own.
+- **Soldering an XT30:** a spare half plugged in keeps its pins straight, the sleeves wait 25 mm back, the board lies under a cloth, power off. One end of each section is soldered at the bench, the other behind the bore.
+- **J6's plug** reaches 60 mm at most past its last tie, as v1 has it; its spare lies before that tie. The remake is done at the bench with the wrist.
+- **The other plugs looked at:** WAGO picoMAX 5.0 ([sheet](https://static.rapidonline.com/pdf/57-0916_v1.pdf)): 16 A, latches, "mismating protection: no", 35.4 mm long; how thick a wire's skin may be is not said. Phoenix MSTB with flange ([sheet](https://mouser.com/datasheet/2/324/4/1777989-1443156.pdf)): 12 A, 25 matings, 20 mm wide.
+- **How a loose CAN plug is found [sum, to be tried]:** alone on its line the control board repeats its message without end, so a meter for direct volts reads some tenths of a volt between the line's two pads up to the loose plug, and next to nothing behind it. The control board needs a command that calls on one line.
+- **The 3.0 mm plugs** (cameras, behind J6) need a release tool of their own; the one on the parts list is for 4.2 mm.
 - **The forearm board on 74 x 94 mm** is possible by area: its parts take about 36 of today's 105 cm², and some 57 are left with the notch. Small parts then go on both sides. A layout has to bear it out.
-- **The hot tool's cable** is about 80 g/m with the motor's four wires, by mechanical's estimate. The tube was moved in simulation with 66 only.
+- **The hot tool's cable:** two of 18 AWG and the motor's four, about 66 g/m. Mechanical has run 66 and 80 in simulation, with 1.30 m of tube. Its 24 V plug is Amass's MR30, three pins, 15 A.
+- **The feed for the safety sockets, if it is ever needed:** one small board a joint, XT30 in, GH 4 out, about 24 V from 48. What EYOU's input draws is in none of its papers.
 - **The new skin,** from the wiring: the base's shell ends about 5 mm lower or leaves the shoulder's lower plugs free; flat faces of 150 x 15 mm on upper arm and forearm and 80 x 15 on shoulder and base for the light boards; the loom through J3 opens five pieces with 16 screws today, so holds and plugs belong under the same shell.
 - **The touch probe's contact gets too little today.** The wire "tool present" is fed with 3.3 V over 9.4 kΩ: the contact sees 1.7 V open and carries 0.22 mA shut, and with the pad board's 47 kΩ below 2.75 V and 0.27 mA. A probe rated for 5 to 24 V and 20 mA at most wants more. As the forearm board is laid out anew, that wire is fed with 12 V: 10 V open and 1 mA shut [sum]. The window and the measuring input then read it through a divider.
 - **The joint's encoders** sit at the drive's end, behind the brake, magnetic or inductive: EYOU's user manual, figure 2-1, PDF page 34.
-- **The mark's sensor:** TI DRV5055A3, 15 mV/mT at 3.3 V by TI's note, to be read in its datasheet. The sum took a magnet of 1.35 T, 3 and 5 mm of gap, 45 and 55 mm from the axis, and 0 to 2 mT of the motor's own field, which is assumed. At 5 mm and 2 mT it fails: 0.24°. So the gap is 3 mm.
+- **The mark's sensor:** TI DRV5055A3, 15 mV/mT at 3.3 V by TI's note, to be read in its datasheet. Its output is full at some 100 mT, so the top of the pass is flat at J1 and J2; only the edges count, taken at 30 mT, 3.9 to 4.1° from the middle. The sum: a magnet of 1.2 T, the sensing spot 0.6 mm deeper in the part, 2 mT of the motor's own field that differs between the two sweeps (assumed) and 0.05 mm of creep (assumed); 0.1 mm of creep would be 0.11 to 0.12° alone. Gaps of 1, 1.5 and 3 mm. A bigger magnet is the other way if J3 cannot have 3.
 
 **Taken as given,** the form the owner confirmed:
 
@@ -61,10 +68,10 @@ Six things the studies did not say, or that I had said wrongly.
 | Control | two outputs more | new | below |
 | Clamp | new | new | below |
 | Pad | four values | as it is | below |
-| Hotend's | as it is | as it is | its plug takes the cable from the tube; it loses one guard, below |
+| Hotend's | as it is | a new plug | its 24 V come from the tube by a plug of their own; it loses one guard, below |
 | Gripper's | as it is | as it is | its own supply takes 48 V already, its parts are for 100 V |
 | T | as it is | as it is | the base's loses one sensor; a second lug under two screws |
-| Contact block | as it is | as it is | its power pins carry 48 V; they still part without power |
+| Contact block | as it is | as it is | its power pins carry 48 V; they still part without power. Its wires, soldered at the bench, end in one plug behind J6 |
 | Light piece | as it is | as it is | [open] |
 
 ### Forearm board
@@ -79,7 +86,7 @@ Six things the studies did not say, or that I had said wrongly.
 | Current it holds | 5 mΩ: 9.6 to 12.4 A | 12 mΩ: 4.0 to 5.2 A [tried]. A tool takes 2.5 A at 120 W |
 | Limit in watts, timer | 39 kΩ, 330 nF | 75 kΩ, 150 nF [tried] |
 | Most a tool may have across its supply | 1000 µF | 100 µF. 220 did not surely start [tried] |
-| Tool's fuse | 10 A | 7.5 A, as the wrist's, so one kind on this board |
+| Tool's fuse | 10 A | 5 A, as J5's and J6's, each with a pair of its own, so one kind on this board |
 | Emptying the tool | two of 100 Ω, a resettable fuse for 60 V | the same two; a fuse for more volts |
 | Measured volts, two dividers | 13 to 1, full at 43 V | 25 to 1, as the 48 V here and on the T boards |
 
@@ -103,7 +110,8 @@ Six things the studies did not say, or that I had said wrongly.
 
 - **What:** a comparator, a 100 V transistor, a 6.8 Ω resistor in a metal case on the base plate, a slow fuse; on at 56.5 V, above the box's module at 54.
 - **It holds without the converter's capacitors too.** The hard stops were run again with 220 µF less on the line: the clamp alone keeps it at 56.5 V from the set limits and 56.6 V from the joints' rated speed, as before [tried].
-- **Stuck on, it draws 7 A and turns 339 W into heat until its fuse opens** [sum]. The main fuse of 10 A does not see that. So fuse and resistor are chosen against each other: the fuse has to pass a stop's 43 J and open before the resistor or the base plate gets too hot. Not reckoned yet.
+- **Stuck on, it draws 7 A and turns 339 W into heat until its fuse opens** [sum]. The main fuse of 10 A does not see that. Its own: 2 A, slow, 5 x 20 mm ([Littelfuse 215](https://www.farnell.com/datasheets/170229.pdf), melting at 14.8 A²s). A stop of 43 J on this clamp alone is 6.4 A²s, 43 % of that; 1.6 A would stand at 78 %. At 7 A it opens within some 13 s, read between two points of its sheet. That is 4.3 kJ: 1.7 K for the base plate's 2.8 kg. The resistor's case has to stand it, and the fuse be good for 60 V direct: both to be read when they are chosen.
+- **What sees it meanwhile:** J1's T board, 7 A with the arm at rest. Without that board the clamp cannot be tried, so the arm starts only by hand, weak. Software's to take up.
 - **A blown fuse shows at the next trial,** before each start. The module in the box is tried once only, on the bench.
 - **The rule in `docs/safety.md` stays true:** above 55 V in a stop, the box's module does not work. The clamp begins above that, so it does not hide a dead module.
 - **Room:** mechanical's word, for a small board and for the resistor on metal.
@@ -118,12 +126,13 @@ Six things the studies did not say, or that I had said wrongly.
 | Fuse behind "+.2A" | 0.2 A for 48 V | the same amps for 100 V, if one fits the pads |
 
 - **47 kΩ reads 2.69 to 2.86 V with all parts at their worst.** The window ends at 2.62 V at most, and "ring not shut" begins at 2.99. So it is told from both [sum].
-- **The hot tool's pad board stays without a bridge:** known, no power through the mount. Its 0 Ω part comes off, the CAN line's zero goes to "Z", and "+", "-" and "+.2A" stay empty.
+- **The hot tool's pad board stays without a bridge:** known, no power through the mount. "+", "-" and "+.2A" stay empty.
+- **The part between the CAN line's zero and "-" becomes 1 kΩ, with 10 nF across it, on every tool,** in place of 0 Ω that had to come off for a tool with its own supply. So nothing has to be remembered. If the hot tool's own return breaks, 24 mA seek that way, 0.6 W: its size is chosen for that.
 - **The touch probe** reads 2.2 kΩ at rest as today, and 47 while it touches. Its table of an ageing contact is made anew.
 
 ### Hotend's board
 
-- **Its plug takes both cables as it is:** plus and one zero pin from the tube, the other zero pin for the wire from "Z", two for CAN. Then one pin each way carries the tool's whole 3.8 A at 90 W, where two share it today [sum]. `arm/wiring.toml` allows this kind of plug 2 A, judged for the cameras' thin wires; the maker's figure for 20 AWG decides.
+- **Two plugs in place of one:** the tube's 24 V by the MR30, CAN and its zero from the mount by a GH of 3. Both zeros meet on this board.
 - **Lost: "the forearm board can take the 24 V away",** one of its three guards against a heater that stays on. In its place comes the contact in the box. `heater.py` and the page's list say so.
 - **Gained:** in its holder its fan runs on. The rule that it comes off only under 50 °C can go. Software's.
 
@@ -140,11 +149,12 @@ Names as in `arm/cables.toml`.
 | Cable | v2 |
 |---|---|
 | "48 V, to the converter" and "24 V, from the converter" | go: 2 cables, 7 wires |
-| "24 V, to the tool" | stays as it lies, 18 AWG, and carries 48 V; gets a new name |
+| "24 V, to the tool" | cut anew, 20 AWG behind 5 A, and carries 48 V; gets a new name; ends in the plug behind J6 |
 | "sensors, base" | two of its four wires go, those of the sensor in the air |
-| "trunk, to J1" and "trunk, J1 to J2" | as they are. The clamp's lugs go under the second one's screws at the T board, as the forearm board has two lugs under one screw at the wrist |
-| New: clamp's 48 V | T board at J1 to the clamp, 2 wires with lugs |
-| New: clamp's resistor | clamp to the resistor, 2 wires |
+| the trunk (4) | as they lie, 16 AWG, with an XT30 at each end in place of lugs |
+| "48 V, J5 to J6" | goes; J6 gets a pair of its own from the forearm board, 20 AWG, as J5 |
+| New: clamp's 48 V | J1's second power socket to the clamp, 2 wires, an XT30 at the joint |
+| Clamp's resistor | wired fast to the clamp's board, no plug |
 | New: clamp's trial | control board to the clamp, 2 thin wires, on the base plate |
 | New: hot tool's contact | control board to the power box, 2 thin wires, in the woven sleeve |
 | New: hot tool's 24 V, to the mast | power box to a plug at the mast, 2 wires |
@@ -160,8 +170,8 @@ Names as in `arm/cables.toml`.
 **In `arm/wiring.toml`:**
 
 - **Go:** the line "converter's feed", the fuse "converter".
-- **New values:** the line "24 V tool", by 2.5 A steady and 2.8 at most in place of 6.7 and 8.3; the fuse "tool", 7.5 A at 48 V, its switch at 4.6; the trunk's amps, as the tool may take 120 W and no longer 200.
-- **Come:** lines for the clamp and for the hot tool; a fuse for each; a figure for the hotend's plug at 20 AWG.
+- **New values:** the line "24 V tool", by 2.5 A steady and 2.8 at most in place of 6.7 and 8.3; the fuse "tool", 5 A at 48 V, its switch at 4.6; the trunk's amps, as the tool may take 120 W and no longer 200.
+- **Come:** lines for the clamp and for the hot tool; a fuse for each; a figure for the MR30.
 - **Where returns meet:** at the forearm board the tool's return is the 48 V return now, no longer a second one joined to it. In the power box the hot tool's return joins the others, and nowhere on the arm.
 
 ## Checks and simulations that change with it
@@ -205,7 +215,7 @@ What the bench decides stands in ADR-011: the six CAN reference wires, the plug 
 
 ## The order it can go in
 
-1. **From the others first:** the height under the forearm board, the room for the clamp and its resistor, the gripper converter's place (mechanical); which processor holds the two outputs (master coordinator, software); the motor's capacitors (its maker, or a meter).
+1. **From the others first:** the height under the forearm board, the reach to J1's second socket and the gripper converter's place (mechanical); the motor's capacitors (its maker, or a meter).
 2. **Values before copper:** `tool.py`, the clamp's simulation, `zeros.py`, `sim/supply.py`.
 3. **Circuits and layouts:** clamp, forearm, control. The pad board's four parts.
 4. **Wires and cables:** `arm/wiring.toml`, `arm/cables.toml`, then laid anew.
@@ -214,6 +224,4 @@ What the bench decides stands in ADR-011: the six CAN reference wires, the plug 
 ## Not checked
 
 - Whether a small resettable fuse of 0.2 A for 100 V exists for the pad board's place.
-- What the hotend's plug may carry on one pin.
-- How long the hot tool's cable is, and what it pulls on the tool.
 - The count of 318 wires takes two wires for every new pair. It moves if the clamp's resistor sits on the clamp's own board.

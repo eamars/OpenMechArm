@@ -1,140 +1,179 @@
 # The wiring of v2
 
-**A proposal; nothing is drawn.** All figures are sums on v1's metal, none is measured. "v1" is the arm as cut.
+**A proposal, second version; nothing is drawn.** Figures are sums on v1's metal, the arm as cut; none is measured.
 
 ## In short
 
-- **Every wire through J1, J2 or J3 ends on both sides of that joint,** at a plug, the earth at a lug. In v1 a broken wire of CAN B in J2 takes the arm off at the shoulder, 45 screws; in v2 one loom is drawn out.
-- **The wrist is one module:** plugs at the forearm board, one earth lug, two ties, six screws.
-- **The 48 V go by latching plugs, not ring lugs,** and nothing is soldered on the arm.
-- **The safety line is out,** and the bores get emptier.
-- **J1, J2 and J3 get a magnet mark each,** so the arm finds its first zero without a person.
-- **Yours to decide:** the marks (part 6), where the wires end and how the 48 V end (part 7). The page describes what I recommend.
+- **Every wire through J1, J2 or J3 ends on both sides of that joint,** so one section is replaced, not a whole line. In v1 CAN B runs whole through all three.
+- **No plug goes through a bore.** The 48 V go through bare, the thin wires with their contacts on. The ends are finished at the arm, with spare wire for two more times.
+- **One 48 V wire a pole,** ending in an XT30 that snaps, soldered on. It is the plug the joints have already.
+- **The wrist is one module:** plugs at the forearm board, an earth lug, two ties, six screws and its shells.
+- **The safety line is out.**
+- **J1, J2 and J3 get a magnet mark each** for the first zero. The wrist keeps its pins.
+- **Yours to decide:** the marks (part 6), where the wires end, and how (part 7). The page describes what I recommend.
 
-![Where the looms begin and end](looms.svg)
+![Where the wires begin and end](looms.svg)
 
 ## 1. Through the joints
 
-| Bore | v1: wires, full | v2: wires, full | In v2 |
-|---|---|---|---|
-| J1 | 25, 32 % | 23, 30 % | 48 V 4, CAN 6, three cameras 12, earth 1 |
-| J2 | 17, 24 % | 15, 21 % | 48 V 4, CAN 6, wrist camera 4, earth 1 |
-| J3 | 15, 33 % | 13, 30 % | 48 V 4, CAN 4, wrist camera 4, earth 1 |
-| J4 | 21, 38 % | 19, 31 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 |
-| J5 | 21, 38 % | 17, 25 % | the same without J5's pair |
-| J6 | 13, 22 % | 13, 18 % | tool 2 and its signals 4, camera 6, earth 1 |
+| Bore | v1: wires, full | v2: wires, full | In v2 | Its 48 V wire lasts, full swings |
+|---|---|---|---|---|
+| J1 | 25, 32 % | 21, 28 % | 48 V 2, CAN 6, three cameras 12, earth 1 | 7,900 |
+| J2 | 17, 24 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 32,900 |
+| J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 10,300 |
+| J4 | 21, 38 % | 19, 31 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 | 14,100 |
+| J5 | 21, 38 % | 17, 25 % | the same without J5's pair | 10,100 |
+| J6 | 13, 22 % | 13, 18 % | tool 2 and its signals 4, camera 6, earth 1 | 8,600 |
 
-- **The limit is 45 %.** Should a bench ask for screened camera cables, J1 comes to 35 and J3 to 32.
-- **The trunk is four wires of 18 AWG in place of two of 16.** A wire or contact that fails leaves its twin, which stands the main fuse's limit alone: 114 °C, 180 allowed.
-- **J5, J6 and the tool each get a pair of 20 AWG behind a fuse of 5 A.** The power wires at J6, the first to wear, then last 8,600 full swings instead of 7,100.
+- **The limits:** 45 % full, 5,000 swings. Screened camera cables would bring J1 to 33 % and J3 to 29. First to wear is the camera's trigger wire at J6, 5,300 swings, as in v1.
+- **No bore forces two wires a pole.** The trunk's 16 AWG is 3 mm thick and bends there to 12.5 to 14 mm, four times its thickness; under three the check fails. J5, J6 and the tool have 20 AWG behind 5 A.
+
+**How a wire ends, and is made again:**
+
+| Wire | Through the bore | Its end | Made again at the arm |
+|---|---|---|---|
+| 48 V | bare | XT30 soldered on | iron |
+| CAN, cameras, tool's signals | contacts crimped on at the bench | housing clicked on behind the bore | a new pair from the bench; the old one draws it in |
+| Earth | one lug on | the other lug crimped on | lug pliers |
+
+- **Room for the iron:** 100 mm of 48 V wire from the last tie to the plug. The end comes out clear of the arm, and two remakes of 15 mm still leave enough. With the shell off, hand and iron have room at every board ([making's note](research/ends-made-on-the-arm.md)).
+- **The spare lies as a hairpin,** flat on the link beside the board, 45 x 30 mm, with its own tie. v1 had no room for 30 mm at eleven cables, so this place is kept first [not laid].
+- **A meter before the first plugging:** an XT30 cannot go in the wrong way round, but can be soldered so.
 
 ## 2. Boards and modules
 
-On every board, what comes from the base arrives at the edge towards the base, and what goes on leaves opposite. In brackets: a plug's pins. On one board no two plugs have the same number, unless they carry the same.
+In brackets: the pins of a GH plug, the small kind v1 uses.
 
 | Module | Its plugs | Reached | Comes out by | Lost when it fails |
 |---|---|---|---|---|
-| **T boards,** three alike: branch 48 V and CAN; warmth, lights, a camera's trigger, the mark | 48 V in and on (4), the joint's (2). CAN in and on (6), the joint's (3). Sensors (5), mark (4), shell (7), trigger (2) | fingers, one shell off | shoulder 5 screws, elbow 6, shell included; v1 11 and 12. Base 2 and its cover's; v1 16 | that link's lights, warmth, trigger, mark. Joints go on: 48 V and CAN pass as bare copper |
-| **Clamp,** new, beside the base's T board: burns what a hard stop sends back | 48 V, its trial | fingers, the same cover off | 2 screws, its resistor 2 more | the next start is refused |
-| **Control board,** on the base plate | power box and CAN A, B, C move to the free side edge; in v1 they face the base joint | nothing off, the arm as it stands: three by fingers, CAN C by a flat hand | 4 screws and its plugs | the arm stops |
-| **Forearm board:** feeds the wrist, switches the tool | 48 V in (4), J4, J5, J6 (2 each), tool (6). CAN in (6), wrist's CAN (3), tool's signals (4) | fingers, shell off | 8 screws, shell included; v1 14 | the arm stops |
-| **Contact block,** in the flange | made on the bench with its wires; one plug (6) behind J6 | fingers, one shell off, J5 turned 60° | its screws, that plug, the lock switch on its bridge, an earth lug, a tie | the tool |
-| **Tool:** its boards and its own supply | in the tool | on the bench | with the tool | that tool |
+| **T boards,** three alike: branch 48 V and CAN; warmth, lights, trigger, the mark | XT30: in, on, the joint's; all live, changed over they harm nothing. CAN in and on (6), the joint's (3); sensors and mark (10); shell (11); trigger (2) | fingers, one shell off | shoulder 5 screws, elbow 6; v1 11 and 12. Base 2 and its cover's; v1 16 | 48 V and CAN go on as bare copper, but a board silent for 0.3 s brings the arm to a stand. Then it starts only by hand, weak. v1 spares the base's; here the clamp's trial needs it |
+| **Clamp,** new, base: burns what a hard stop sends back | XT30 into J1's second 48 V socket, its trial (12); resistor fixed to it | the same cover off | 2 screws, resistor 2 more | the next start is refused |
+| **Control board** | power box and CAN A, B, C on its free side edge | nothing off: three by fingers, CAN C by a flat hand | 4 screws | the arm stops |
+| **Forearm board:** feeds the wrist, switches the tool | XT30: in, J4, J5, J6; the tool's with the socket on the board, so it fits no live one. CAN in (6), wrist's CAN (3), tool's signals (5); sensors (10), shell (11), trigger (2) | fingers, shell off | 8 screws; v1 14 | the arm stops |
+| **Contact block** | made at the bench with its wires; one plug behind J6 (3.0 mm kind, 6) | one shell off, J5 turned 60° | its screws, plug, switch, earth lug, a tie | the tool |
 
-**Where they sit,** tried on the drawn arm ([mechanical's measures](research/mechanical-room-and-heat.md)):
+**Where they sit** ([mechanical's measures](research/mechanical-room-and-heat.md)):
 
-- **T board:** 50 x 50 mm in place of 50 x 34, as its 48 V plugs lie 22 mm deep. Shoulder: beside the joint, the shell 6 mm wider there. Elbow: outside on the bar, clear of everything.
-- **At the base it leaves its place under J1.** With the clamp it goes beside the posts, on the control board's plug side, under a flat cover that comes off as one piece.
-- **Forearm board:** 74 x 94 mm in place of 131 x 80, low over the bar. J3's 16 screws and J4's plugs stay free.
+- **T board, 50 x 50 mm [by area, no layout].** Shoulder: beside the joint, the shell 6 mm wider. Elbow: outside on the bar. Fingers reach all three XT30 at both [tried on the drawn arm].
+- **At the base** it leaves its place under J1 and goes beside the posts, with the clamp, under one flat cover [reach and the arm's own way past it not tried].
+- **Forearm board, 74 x 94 mm in place of 131 x 80 [by area].** Its XT30 sit at the upper and lower edge, where an iron gets to the wires.
+- **Plug behind J6:** the shell grows by up to 9 mm. Fingers reach it with 15 mm of wire at each end; 30 were not tried.
 
-**What makes them modules:**
-
-- **A joint keeps its short cable** and is unplugged at the board. An unplugged joint no longer cuts the CAN line behind it.
-- **The resistor that tells the place moves into the sensors' plug,** which stays on the link. Any spare board then knows where it sits.
-- **A shell comes off with one latching plug** for its lights and fan.
-- **The contact block gets one plug behind J6** in place of nine joints of solder. The shell there grows by up to 9 mm.
+**CAN A, B and C share one plug at each T board.** A short or a bad contact still takes only one line, as [ADR-011](../ADR-011-fewer_wires/README.md) wants. A whole plug off takes all three, and each joint brakes by itself after 0.05 s. A plug for each line would mean twelve more, alike enough to be mixed up.
 
 **Making's nine rules** ([in full](research/reach-and-repair.md)):
 
 | Rule | v2 |
 |---|---|
-| 1. Nothing soldered on the arm | met |
-| 2. A joint comes out without unpinning others' wires | J1 to J3 met; J4 to J6 on the bench, by releasing contacts |
-| 3. 30 mm to spare at every end | met but for J6's 48 V plug, see 4 |
-| 4. Plugs that fit each other carry the same voltage | J6's fits the gripper motor's socket, and is tied too short to reach it. Else met |
-| 5. No board over another module's screws, plugs, ties | met |
-| 6. Every hold cut and tied again in place | three move: in the shoulder bracket, below J1, and behind J4, onto the wrist's end wall |
-| 7. One lug a screw | two at most, side by side: each loom brings its own earth lug |
-| 8. Measuring without unplugging | met: two marked pads for the meter on each board |
-| 9. 25 mm for fingers | met at all T boards; elsewhere as the table says |
+| 1. Nothing soldered on the arm | given up for the 48 V, by your word |
+| 2. A joint comes out without unpinning others' wires | J1 to J3 met; J4 to J6 on the bench |
+| 3. 30 mm to spare at every end | 40 for the 48 V; behind J6 not tried |
+| 4. Plugs that fit each other carry the same voltage | gone through by kind and pins for the whole arm, the check by program comes with the cables. One pair is left: J6's plug fits the gripper motor's two sockets, and 48 V kill that motor. **Both get closed for good:** its own cable is fixed in one, an empty plug in the other |
+| 5 and 7. No board over others' screws; one lug a screw | met; two lugs at most, side by side |
+| 6. Every hold cut and tied again in place | three move: in the shoulder bracket, below J1, behind J4 |
+| 8. Measuring without unplugging | met: marked pads on each board for the 48 V and for each CAN line |
+| 9. 25 mm for fingers | met at shoulder and elbow; the base's not tried |
 
 ## 3. Power and heat
 
-- **Trunk:** power box, three T boards, forearm board. At most 0.25 V are lost each way.
-- **Clamp:** on J1's branch, behind the T board's current sensor. It is tried before each start. With the trunk unplugged it still holds 57 V when the joints stop from their rated speed.
-- **At the mount: 48 V, up to 120 W,** off until the ring is shut and the tool has said which it is. Two transistors in a row, each tried alone.
-- **Gripper:** its own converter to 24 V, 25 x 25 x 10 mm, beside its motor.
-- **Hot tool, one for both printheads: 24 V along its tube,** 2.8 m from the power box over the mast. The Rapido takes 143 W, 6 A, for about a minute. Four wires of 20 AWG lose 0.7 V. In its holder the tool has no power.
-- **The tool's board changes for it.** Its supply gets a plug of its own (8), which fits nothing else; the CAN pair and its zero come from the mount by a second one. The motor's plug takes the Orbiter's motor, or four wires along the tube from the Rapido's extruder on the mast.
-- **Heat:** with the converter gone the forearm's fan goes. The shoulder's stays: 86 °C on its board without it, and 70 stop the arm. If the new shells let in more air, the upper arm's goes too, and no board passes 66 while the arm holds 2 kg for good. Else it stays.
+- **Trunk:** at most 0.35 V lost each way, plugs included. The plugs warm by 11 K, and by 49 at the 13.5 A the main fuse may let through for half an hour.
+- **Clamp:** behind the base's T board, whose sensor sees it. With the power box unplugged it holds 57 V when the joints stop from rated speed. Where the trunk opens further on, the joints beyond let go by themselves at 60 V.
+- **Stuck on, the clamp** draws 7 A and 340 W, which the main fuse does not see. The T board sees the 7 A, so the arm comes to a stand and says why; its own slow fuse of 2 A opens within some 13 s. The base plate warms by 2 K, in normal work not at all.
+- **At the mount: 48 V, up to 120 W,** off until the ring is shut and the tool has said which it is. The gripper makes its own 24 V.
+- **Hot tool, one for both printheads: 24 V along its tube,** two wires of 18 AWG, 2.8 m, 0.9 V lost. The Rapido takes 143 W, 6 A, for about a minute. Its plug is an MR30, which fits nothing else. In its holder the tool has no power.
+- **The hot tool's way back:** its return joins the others in the power box and nowhere else. The tool's CAN zero meets the mount's minus through one part. In v1 it has 0 Ω and must come off for such a tool; forgotten, it lets the heater's current back through the arm, and nothing notices. In v2 it has 1 kΩ on every tool and stays on: enough for the CAN, 24 mA at worst for the heater.
+- **Heat:** the converter goes, and the forearm's fan with it; the lights there reach 67 to 69 °C in place of 60. The shoulder's fan stays: 86 °C without it, and 70 stop the arm. The upper arm's goes if the new shell lets in more air.
 
-**The power box, as advice for your build:** a second stop contactor; a 24 V supply of about 200 W with its fuse, its return joined to the others in the box; a contact in that 24 V which opens with the stop, or when the control board lets go; four terminals; an M20 gland. The safety line's terminals, diodes and fuses go, and the bench lead's four.
+**The power box, as advice for your build:** a second stop contactor; a 24 V supply of about 200 W with its fuse; a contact in that 24 V, which the control board's watch permits and the stop opens; four terminals; an M20 gland. The safety line's parts go.
 
 ## 4. The safety line is out
 
 - **Each joint:** its safe-stop setting (0x253B) goes from 3 to 0, read back at every start.
 - **The box:** two stop contactors in a row, each on its own contact of the safety relay. The reset works only if both have let go.
-- **The stop, tried by software with every part broken in turn:** 0.67 s from button to no drive; 0.7 allowed, 0.57 in v1. One contactor stuck shut refuses the next start. Both stuck: 0.78 s, as the supply itself is switched off.
-- **EYOU's manuals forbid 0 in operation.** If a joint will not run so, the line still does not come back: each board beside a joint makes 24 V for that joint's sockets. T boards and forearm board change, bores and looms do not.
+- **The stop, tried by software with every part broken in turn:** 0.67 s from button to no drive; 0.7 allowed, 0.57 in v1. Both contactors stuck: 0.78 s. Not caught: one stuck shut whose telltale is stuck as well, two faults in one part.
+- **EYOU's manuals forbid 0 in operation.** If a joint will not run so, there are two ways back, and the choice is yours:
+
+| | A small feed at each joint | The line itself |
+|---|---|---|
+| What | 24 V made from the joint's own 48 V, on its free second socket (J1's on the clamp) | as in v1, from the power box |
+| Bores | no wire | 4 wires more in J1 to J5: 30, 21, 29, 33, 27 % |
+| Parts | six small boards, 24 crimps | 11 plugs, 44 crimps |
+| When it fails | that joint lets go, unbraked, until its brake bites | every joint behind the break does |
+| Not known | what the input draws; room at J5 and J6 | nothing |
+
+I would take the first. Our boards cannot feed them all: J5 and J6 have none.
 
 ## 5. Lights and cameras
 
-- **Lights, decided:** one stiff board a side, eight boards and eight cables in place of sixteen each, with holes for wires kept beside the sockets.
-- **Cameras** come after the skin. Kept for them: three lines through J1, one on to J6, a trigger on each T board and the forearm board. The two plugs more in the wrist camera's line leave 200 mV of 250; 150 are asked. A wrist camera that does not turn with J6 would take six of thirteen wires out of the bore that wears first.
+- **Lights, decided:** one stiff board a side, eight in place of sixteen.
+- **Cameras** come after the skin; their lines and triggers are kept. The two plug pairs more in the wrist camera's line leave 200 mV of 250; 150 are asked.
 
 ## 6. The marks for the first zero
 
-A magnet of 5 x 3 mm sits in the link beyond the joint, a sensor for magnetism (TI DRV5055) 3 mm from it on the near side. The joint sweeps past from both sides; the middle counts, so the sensor's threshold and the delay drop out.
+A magnet of 5 x 3 mm sits in the link beyond the joint, a magnetic sensor (TI DRV5055) on the near side. The joint sweeps past from both sides, and the middle counts.
 
 | | |
 |---|---|
-| Price | three magnets, three sensors, three cables of three wires, one spare input on each T board. No wire through a joint |
-| How exact | 0.03°, or 0.12° if the motor's own field reaches 2 mT there; 0.15° are asked. Both parts sit on metal: 0.1 mm of creep is 0.13° |
+| Price | three magnets, three sensors on the sensors' plugs, two holes a joint. No wire through a joint, no new clamping |
+| How exact, 0.15° asked | J1 0.09°, J2 0.10°, J3 0.14°: 2 mT of the motor's own field and 0.05 mm of creep added up. **J3 needs its magnet 1.5 mm nearer than it is placed now;** as placed it is 0.29° and fails |
+| Sweep | 6° to each side. J2 and J3 have their marks in the rest pose; J1 turns from 40° to 16° and back, its mark lies at 22° |
 | Sensor dead, wire off | it rests at half its supply, so 0 or 3.3 V tells |
-| Magnet lost | no peak in the whole sweep: the arm says "mark not found" and asks for the pin. It never guesses |
-| The joint's own sensors | By EYOU's exploded view they sit at the drive's end, 40 mm or more from the magnet; its field is under 0.2 mT there. What disturbs them no paper says |
-| Places | J1 and J2: magnet in the stop dog, sensor in the metal it passes. J3: magnet in the forearm's inner face, sensor in the upper arm's. One hole each, no new clamping |
+| Magnet lost | no peak: the arm says "mark not found" and asks for the pin |
+| The joints' own sensors | 42 mm or more from any magnet; under 0.2 mT. What disturbs them no paper says |
 
-**At the wrist** marks would cost four wires more through J4 and J5, and no board is near; its pins stay. Without the marks, their plug stays on the T boards as a spare input.
+**They serve** when a joint has lost its count; one only turned without power needs no mark. At the wrist they would cost four wires more through J4 and J5.
 
 ## 7. The choices
 
 Recommended in bold.
 
-| Where the wires end | v1: lines whole over several joints | **A loom for each of J1 to J3, the wrist whole** | A loom for every joint |
+| Where the wires end | v1: whole over several joints | **On both sides of J1 to J3, the wrist whole** | On both sides of every joint |
 |---|---|---|---|
-| CAN B breaks in J2 | arm off at the shoulder | one loom, 10 screws of skin | one loom |
-| A wire breaks in J5 | wrist to the bench, solder | wrist to the bench, no solder | one loom |
-| Room | as drawn | larger T boards | none for plugs at J5 |
+| CAN B breaks in J2 | a new wire through J1, J2 and J3 | one pair through J2, 10 screws of skin | the same |
+| A wire breaks in J5 | wrist to the bench | wrist to the bench | one wire |
+| Room | as drawn | larger T boards | none at J5 |
 | Plugs in CAN B before J4 | one | nine | nine, more behind |
 
-| How the 48 V end | v1: ring lugs | **4.2 mm latching plug** | a 20 A plug |
+| How the 48 V end | v1: ring lugs | **XT30, soldered** | Spring clamp that unplugs (WAGO picoMAX) |
 |---|---|---|---|
-| Plus and minus changed over | at any repair | only when the plug is made | only when the plug is made |
-| Needs | key, thread glue, meter | fingers | fingers |
-| Is it on the parts list | yes | yes, with its tools | no |
-| On the board | six screws | 11 mm wide | 17 mm: three do not fit |
+| Made again with | lug pliers, key, thread glue | iron | cutter and stripper |
+| Plus and minus changed over | at any repair | only when soldered | when wired, or put on other pins: nothing keys it |
+| When shaken | thread glue | snaps | latches |
+| Carries | 15 A, judged | 15 A | 16 A |
+| On the board | six screws | 10 mm wide, stands 8 mm out | 10 mm wide, plug 35 mm long |
+| At the joints | XT30 | the same plug | XT30 all the same |
 
-**The price of my recommendation:** nine plugs in CAN B where v1 has one, and one CAN plug that comes loose silences all joints beyond it. The arm then stops, and the first silent joint tells where. The 48 V plugs are made for 30 matings.
+- **A screw block that unplugs** would do for 12 A, but three do not fit beside the CAN plugs, and soft strands settle under a screw.
+- **The XT30's price:** its pins are on the board. Pulled with the power on, they stay live in an open shroud, as on the joints today.
+
+| How the thin wires end | **Contacts from the bench** | Small spring terminals |
+|---|---|---|
+| At the arm | click the housing on; a new end needs the crimper | cutter and stripper |
+| Wire | 28 AWG | 24 AWG: J1 35 % full, J4 37 % |
+| Six wires on the board | 12 mm | 17 mm |
+| At the joints' own sockets | the same contacts | contacts all the same |
+
+**What it comes to,** from power box to tool mount, without lights, fans and sensors:
+
+| | v1 | v2 |
+|---|---|---|
+| Plugs | 51 | 57 |
+| Crimps by hand | 184 | 169 |
+| Soldered joints | 44 | 61; for the 48 V six at the arm, the rest at the bench |
+| Screws that carry 48 V | 24 | none |
+| Screws to a T board: base, shoulder, elbow | 16, 11, 12 | 2 and a cover, 5, 6 |
+| Screws to the forearm board | 14 | 8 |
+
+**The price of my recommendation:** the number of contacts does not fall, only the work to reach and replace one. And CAN B has nine plugs in a row before J4: a loose one silences J4, J5 and J6 together. **It is found with a meter:** the control board keeps calling, and the CAN B pads show that up to the loose plug, and next to nothing behind it. At most four boards, then two plugs to look at.
 
 ## 8. What a bench has to show
 
 | Question | Meanwhile |
 |---|---|
-| Does a joint run at 0 with empty safety sockets? | the design goes on without the line; the boards keep room for the 24 V |
-| Does a bench-made loom go through its bore, and hold a pull? | drawn so; J3 is tried first |
-| Do the 48 V plugs stay cool at 10 A, and shut when shaken? | two contacts a pole |
-| Does the camera lose pictures over an hour of turning, with the two plugs more? | the same wires can be laid whole |
+| Does a joint run at 0 with empty safety sockets? | the design goes on without the line; each joint's second socket stays free |
+| Does a new wire follow the old one through a bore, and hold a pull? | J3 is tried first |
+| Do the XT30 stay cool at 10 A, and shut when shaken? | a tie within 30 mm of each |
+| Does the camera lose pictures over an hour of turning? | its wires can be laid whole, but are then no sections |
 | Does a mark come back to 0.15°, and leave the joint's own sensors alone? | the pins stay |
 
-[Board by board and cable by cable](research/electronics-list.md), as listed before this page.
+[Board by board and cable by cable](research/electronics-list.md): what is too small for this page.
