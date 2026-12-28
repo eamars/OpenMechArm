@@ -227,7 +227,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [lock-ring]
 name = "lock ring"
-accepted = { on = 2026-12-28, of = "f9c99e1dbab4", after = "86e814adcedd" }
+accepted = { on = 2026-12-29, of = "c94b4466a9ec", after = "86e814adcedd" }
 metal = "42CrMo4 +QT"
 cut_from = "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm"
 from = "Bought quenched and tempered, about 30 HRC"
@@ -264,7 +264,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [holder-plate]
 name = "holder plate"
-read = { on = 2026-12-28, of = "589cd31a1139" }
+accepted = { on = 2026-12-29, of = "9f70ac48037b", after = "589cd31a1139" }
 cut_from = "30 mm plate, 6061-T651"
 from = "30 mm plate, milled on both faces"
 notes = ["Recess, studs, holes and outline come from one clamping. The underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
@@ -382,7 +382,7 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
-accepted = { on = 2026-12-28, of = "9bdb5f4251d1", after = "8fbf917fcf75" }
+accepted = { on = 2026-12-29, of = "1bc135587076", after = "8fbf917fcf75" }
 sheets = 2
 bores = 10.9
 cut_from = "20 mm plate, 6061-T651"
@@ -580,7 +580,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
-accepted = { on = 2026-12-28, of = "3d9d32429811", after = "39cdadd24ab1" }
+accepted = { on = 2026-12-29, of = "b93d85654c46", after = "39cdadd24ab1" }
 sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
@@ -705,7 +705,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [thick-centring-plug]
 name = "thick centring plug"
-accepted = { on = 2026-12-28, of = "db796ae84b62", after = "772f747fdce9" }
+accepted = { on = 2026-12-29, of = "df50f49e6ee6", after = "772f747fdce9" }
 bores = 3.0
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø16, 6061-T6"
@@ -726,7 +726,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [thin-centring-plug]
 name = "thin centring plug"
-accepted = { on = 2026-12-28, of = "5de301dd1305", after = "1192afd40bf8" }
+accepted = { on = 2026-12-29, of = "bce797cde02c", after = "1192afd40bf8" }
 bores = 3.0
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø16, 6061-T6"

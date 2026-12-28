@@ -6,16 +6,22 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 **No drawing goes to a shop before a second reader has gone over it.** Where only words changed after the reader's yes, the master coordinator may accept it instead. A sheet loses that word by itself when anything on it changes, and is open again.
 
-## Settled: 4
+## Settled: 10
 
 |  | Part | Cut from | Second reader |
 | --- | --- | --- | --- |
 | <a href="camera-yoke.pdf"><img src="camera-yoke.png" alt="Camera yoke" width="300"></a> | [Camera yoke](camera-yoke.pdf)<br>MET-CAMERA-YOKE | 16 mm plate, 6061-T651 | 28 December 2026 |
+| <a href="wrist-bracket-2.pdf"><img src="wrist-bracket-2.png" alt="Wrist bracket 2" width="300"></a> | [Wrist bracket 2](wrist-bracket-2.pdf)<br>MET-WRIST-BRACKET-2 | block 106 x 93 x 81, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
+| <a href="holder-plate.pdf"><img src="holder-plate.png" alt="Tool holder, plate" width="300"></a> | [Tool holder, plate](holder-plate.pdf)<br>MET-HOLDER-PLATE | 30 mm plate, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
 | <a href="holder-foot.pdf"><img src="holder-foot.png" alt="Tool holder, foot" width="300"></a> | [Tool holder, foot](holder-foot.pdf)<br>MET-HOLDER-FOOT | 12 mm plate, 6061-T651 | 28 December 2026 |
+| <a href="lock-ring.pdf"><img src="lock-ring.png" alt="Lock ring" width="300"></a> | [Lock ring](lock-ring.pdf)<br>MET-LOCK-RING | thicker stock of 42CrMo4 +QT, both faces ground to 3 mm | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
+| <a href="tool-flange.pdf"><img src="tool-flange.png" alt="Tool flange" width="300"></a> | [Tool flange](tool-flange.pdf)<br>MET-TOOL-FLANGE | 20 mm plate, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
 | <a href="switch-bridge.pdf"><img src="switch-bridge.png" alt="Switch bridge" width="300"></a> | [Switch bridge](switch-bridge.pdf)<br>MET-SWITCH-BRIDGE | 1.5 mm sheet, 6061-T6 | 28 December 2026 |
+| <a href="thick-centring-plug.pdf"><img src="thick-centring-plug.png" alt="Thick centring plug" width="300"></a> | [Thick centring plug](thick-centring-plug.pdf)<br>MET-PLUG-THICK | round bar Ø16, 6061-T6 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
+| <a href="thin-centring-plug.pdf"><img src="thin-centring-plug.png" alt="Thin centring plug" width="300"></a> | [Thin centring plug](thin-centring-plug.pdf)<br>MET-PLUG-THIN | round bar Ø16, 6061-T6 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
 | <a href="bench-strip.pdf"><img src="bench-strip.png" alt="Bench strip" width="300"></a> | [Bench strip](bench-strip.pdf)<br>MET-BENCH-STRIP | flat steel bar 40 x 10 | accepted by the master coordinator, 28 December 2026: only words changed since the reader's yes |
 
-## Open: 18, not for a shop as they stand
+## Open: 12, not for a shop as they stand
 
 What is open on each stands beside it, with the way out of it. A row is a row of the table on the sheet.
 
@@ -28,14 +34,8 @@ What is open on each stands beside it, with the way out of it. A row is a row of
 | <a href="base-top.pdf"><img src="base-top.png" alt="Base top" width="300"></a> | [Base top](base-top.pdf)<br>MET-BASE-TOP | 15 mm plate, 6061-T651 | no second reader has gone over it as it is now |
 | <a href="shoulder-bracket.pdf"><img src="shoulder-bracket.png" alt="Shoulder bracket" width="300"></a> | [Shoulder bracket](shoulder-bracket.pdf)<br>MET-SHOULDER-BRACKET | block 127 x 126 x 85, 6061-T651 | No second reader has seen this version of the sheet. |
 | <a href="wrist-bracket-1.pdf"><img src="wrist-bracket-1.png" alt="Wrist bracket 1" width="300"></a> | [Wrist bracket 1](wrist-bracket-1.pdf)<br>MET-WRIST-BRACKET-1 | block 108 x 100 x 81, 6061-T651 | No second reader has seen this version of the sheet. |
-| <a href="wrist-bracket-2.pdf"><img src="wrist-bracket-2.png" alt="Wrist bracket 2" width="300"></a> | [Wrist bracket 2](wrist-bracket-2.pdf)<br>MET-WRIST-BRACKET-2 | block 106 x 93 x 81, 6061-T651 | no second reader has gone over it as it is now |
-| <a href="holder-plate.pdf"><img src="holder-plate.png" alt="Tool holder, plate" width="300"></a> | [Tool holder, plate](holder-plate.pdf)<br>MET-HOLDER-PLATE | 30 mm plate, 6061-T651 | no second reader has gone over it as it is now |
-| <a href="lock-ring.pdf"><img src="lock-ring.png" alt="Lock ring" width="300"></a> | [Lock ring](lock-ring.pdf)<br>MET-LOCK-RING | thicker stock of 42CrMo4 +QT, both faces ground to 3 mm | no second reader has gone over it as it is now |
-| <a href="tool-flange.pdf"><img src="tool-flange.png" alt="Tool flange" width="300"></a> | [Tool flange](tool-flange.pdf)<br>MET-TOOL-FLANGE | 20 mm plate, 6061-T651 | no second reader has gone over it as it is now |
 | <a href="tool-plate.pdf"><img src="tool-plate.png" alt="Tool plate" width="300"></a> | [Tool plate](tool-plate.pdf)<br>MET-TOOL-PLATE | 8 mm plate, 6061-T651 | No second reader has seen this version of the sheet. |
 | <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | It is the foot for the probe that is drawn as the example. Which probe is bought is open, and another one takes another foot of the same family. No second reader has seen this sheet. |
 | <a href="base-post-1.pdf"><img src="base-post-1.png" alt="Base post" width="300"></a> | [Base post](base-post-1.pdf)<br>MET-BASE-POST | round bar Ø35, 6061-T6 | No second reader has seen this version of the sheet. |
 | <a href="holder-post.pdf"><img src="holder-post.png" alt="Tool holder, post" width="300"></a> | [Tool holder, post](holder-post.pdf)<br>MET-HOLDER-POST | round bar Ø20, 6061-T6 | No second reader has seen this version of the sheet. |
 | <a href="probe-post.pdf"><img src="probe-post.png" alt="Probe post" width="300"></a> | [Probe post](probe-post.pdf)<br>MET-PROBE-POST | round bar Ø20, 6061-T6 | No second reader has seen this version of the sheet. |
-| <a href="thick-centring-plug.pdf"><img src="thick-centring-plug.png" alt="Thick centring plug" width="300"></a> | [Thick centring plug](thick-centring-plug.pdf)<br>MET-PLUG-THICK | round bar Ø16, 6061-T6 | no second reader has gone over it as it is now |
-| <a href="thin-centring-plug.pdf"><img src="thin-centring-plug.png" alt="Thin centring plug" width="300"></a> | [Thin centring plug](thin-centring-plug.pdf)<br>MET-PLUG-THIN | round bar Ø16, 6061-T6 | no second reader has gone over it as it is now |
