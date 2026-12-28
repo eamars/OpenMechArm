@@ -97,6 +97,8 @@
 "fixed camera*" = "stand-in"        # a box on a plain bar; its foot and its head are drawn, but would stand there alone
 "camera plugs, *" = "stand-in"
 "plug beside the forearm board" = "stand-in"
+"camera's plug, *" = "stand-in"
+"plug behind J6" = "stand-in"
 "Jetson" = "stand-in"
 "Jetson, *" = "stand-in"
 "lock switch*" = "stand-in"
