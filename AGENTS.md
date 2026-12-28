@@ -8,6 +8,7 @@ OpenMechArm: a 6-axis arm with its tools, its boards and its software, all in th
 - **Nothing is final.** Earlier work may be changed where it has to fit.
 - **Hardware first (owner, 2026-12-26).** Motors, metal and boards take long to arrive, so their design is settled before software is polished. Software at this stage drives the simulated arm and gives a simple way to control it. Safety is designed into the hardware; software security and polish wait until the owner takes them up.
 - **Conventional control first (owner, 2026-12-28).** Training on the arm's recordings is three to six months away at the least, and large models will want a dedicated computer beside the arm, not the Jetson. So the arm is first made to work under conventional control. What is recorded for training stays as designed; where large models run is not a question for this stage.
+- **One revision at a time (owner, 2026-12-28).** A decision that changes the architecture is recorded when it is taken and goes into the design after the current iteration, as one change across all areas, so that no design holds parts of two revisions. Until then it is studied, not drawn. What waits for the cut is in `docs/todo.md` and in its ADR.
 - **What the owner rejected or parked stays so:** [`docs/looks.md`](docs/looks.md), and "Parked by the owner" in `docs/todo.md`.
 
 ## Where things go
