@@ -2,7 +2,7 @@
 
 Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../../CAD/forearm/forearm.step)
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/forearm.pdf).
 
 <img src="forearm-part.png" alt="part" width="520">
 

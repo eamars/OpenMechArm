@@ -4,7 +4,7 @@ Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Tool flange, Ø82 x 14: the arm's half of the quick tool mount.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/tool-flange.pdf).
 
 <img src="tool-flange-part.png" alt="part" width="520">
 

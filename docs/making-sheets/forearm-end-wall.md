@@ -2,7 +2,7 @@
 
 Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../../CAD/forearm/forearm-end-wall.step)
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/forearm-end-wall.pdf).
 
 <img src="forearm-end-wall-part.png" alt="part" width="520">
 

@@ -4,7 +4,7 @@ Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Tool plate: every tool's half of the quick tool mount, with ISO 9409-1-50-4-M6 in its front.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/tool-plate.pdf).
 
 <img src="tool-plate-part.png" alt="part" width="520">
 

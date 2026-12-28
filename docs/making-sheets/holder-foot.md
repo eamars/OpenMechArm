@@ -4,7 +4,7 @@ Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Tool holder, foot, 167 x 58 x 12.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/holder-foot.pdf).
 
 <img src="holder-foot-part.png" alt="part" width="520">
 

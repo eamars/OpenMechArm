@@ -4,7 +4,7 @@ Making sheet, turned. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Tool holder, post, Ø20 x 146, M8 in both ends, two flats 17 across.**
 
-A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.
+A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/holder-post.pdf).
 
 | The part | Cut through the middle |
 | --- | --- |

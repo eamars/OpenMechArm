@@ -4,7 +4,7 @@ Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Bridge of the lock ring's switch, 26 x 15 x 1.5.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/switch-bridge.pdf).
 
 <img src="switch-bridge-part.png" alt="part" width="520">
 

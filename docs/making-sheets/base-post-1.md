@@ -4,7 +4,7 @@ Making sheet, turned. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Base post, Ø34 x 101.3, one end flat on two sides, 22 across.**
 
-A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.
+A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/base-post-1.pdf).
 
 | The part | Cut through the middle |
 | --- | --- |

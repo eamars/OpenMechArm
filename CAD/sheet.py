@@ -425,7 +425,7 @@ def milled(name, tall=82.0):
     if name in machining.REASONS:
         rows.append((f"Why {NUMBER[moved - 1]}", sentence(machining.REASONS[name])))
     below = page.pairs(EDGE + 90, y + 1, rows, PAGE[0] - 2 * EDGE - 90, 23)
-    page.said += ["A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.", of_part, facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}"]
+    page.said += [f"A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/{cam.step_file(name).stem}.pdf).", of_part, facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}"]
     page.row = [of_part.replace("520", "140"), f"[{name[0].upper() + name[1:]}]({{slug}}.md)", line["where it goes"], by(block[1] - block[0]), str(moved), f"{result['minutes']:.0f} min"]
     y = max(y + 72, below + 2)
     # the clampings side by side
@@ -740,7 +740,7 @@ def turned(name):
         rows += [("Flats", f"{len(f)}, {a:g} across, {b:g} long, " + ("from one end" if c < .05 else f"beginning {c:g} from one end")) for (a, b, c), f in flats.items()]
     y = page.pairs(EDGE, y, rows, PAGE[0] - 2 * EDGE) + 3
     n, called = len(how["clamping"]), how.get("called", name)
-    page.said += ["A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.", beside(["The part", "Cut through the middle"], shots), facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}",
+    page.said += [f"A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/{cam.step_file(name).stem}.pdf).", beside(["The part", "Cut through the middle"], shots), facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}",
                   beside([f"{k}. {sentence(c['held'])[:-1]}" for k, c in enumerate(how["clamping"], 1)], ["<br>".join(c["steps"]) for c in how["clamping"]]),
                   "## What it has to be true to", sentence(how["last"]), "## What else the shop should know", sentence(how["more"])]
     page.row = [shots[0].replace("280", "140"), f"[{called[0].upper() + called[1:]}]({{slug}}.md)", line["where it goes"], how["stock"], str(n)]

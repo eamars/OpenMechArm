@@ -4,7 +4,7 @@ Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Camera yoke, 16 thick.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/camera-yoke.pdf).
 
 <img src="camera-yoke-part.png" alt="part" width="520">
 

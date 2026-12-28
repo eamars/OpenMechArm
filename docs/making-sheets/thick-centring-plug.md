@@ -4,7 +4,7 @@ Making sheet, turned. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Centring plug, thick, for bores of Ø13.0 then Ø13.5.**
 
-A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.
+A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/thick-centring-plug.pdf).
 
 | The part | Cut through the middle |
 | --- | --- |

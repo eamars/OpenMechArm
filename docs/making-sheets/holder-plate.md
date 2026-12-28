@@ -4,7 +4,7 @@ Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../..
 
 **Tool holder, plate, 155 x 114 x 23.5: a tool waits in its recess, and its four studs hold the lock ring while J6 turns.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/holder-plate.pdf).
 
 <img src="holder-plate-part.png" alt="part" width="520">
 

@@ -4,7 +4,7 @@ Making sheet, sawn. [All sheets](README.md) · [the part as a STEP file](../../C
 
 **Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart.**
 
-A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.
+A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/bench-strip.pdf).
 
 | The part | Cut through the middle |
 | --- | --- |
@@ -27,7 +27,7 @@ A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing
 
 ## What it has to be true to
 
-The distance between the two threads, within 0.3 mm: the holes the screws come through are 9 wide.
+Nothing. The two threads may stand ±0.5 mm off their distance: the holes the screws come through are 9 wide.
 
 ## What else the shop should know
 

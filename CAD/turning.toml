@@ -91,7 +91,7 @@ steps = ["face to length", "centre, drill 2.5 x 10, tap M3, 8 of thread", "break
 name = "bench strip"
 axis = "x"
 stock = "flat steel bar 40 x 10, any common kind, as rolled"
-last = "The distance between the two threads, within 0.3 mm: the holes the screws come through are 9 wide."
+last = "Nothing. The two threads may stand ±0.5 mm off their distance: the holes the screws come through are 9 wide."
 more = "Sides and faces stay as rolled. It lies under a wooden bench top, against the wood."
 [[bench-strip.clamping]]
 held = "in a vice"

@@ -2,7 +2,7 @@
 
 Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../../CAD/shoulder/shoulder-bracket.step)
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.
+A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/shoulder-bracket.pdf).
 
 <img src="shoulder-bracket-part.png" alt="part" width="520">
 
