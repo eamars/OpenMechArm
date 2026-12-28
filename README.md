@@ -73,6 +73,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `film/lock.py`, `film/what_if.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md): each step of a tool change, and each what-if. And two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
+| `CAD/probe/try_probes.py` | each touch probe of [`probes.toml`](CAD/probe/probes.toml) on a foot of the same family: whether the arm fetches it, levels with it and puts it back, and what it reaches on the base plate. `write <its name>` makes its foot's STEP file, with `printed` the one for the printer |
 | `CAD/camera_yoke.py` | how slowly the shoulder's cameras shake on their yoke, and how hard a hand may push at one before it moves |
 | `film/arm_picture.py` | the picture of the arm at the top of this page, from the simulator |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
