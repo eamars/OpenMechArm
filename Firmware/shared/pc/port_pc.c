@@ -5,13 +5,13 @@
 static bool (*sends)(int line, int id, int size, const uint8_t *data);
 static void (*drops)(int line);
 static unsigned (*broke)(int line);
-static void (*does)(int what, int value);
+static int (*does)(int what, int value);
 
-enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS };
+enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS, ON_TRIAL, KEEP, OTHER, TRY };
 
 static int fan, lights;                     // as Python last heard
 
-void pc_board(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), void (*what)(int, int)) {
+void pc_board(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), int (*what)(int, int)) {
     sends = send;
     drops = drop;
     broke = broken;
@@ -33,6 +33,22 @@ uint32_t port_broken(int line) {
 
 void port_restart(void) {
     does(RESTART, 0);
+}
+
+bool port_on_trial(void) {
+    return does(ON_TRIAL, 0);
+}
+
+void port_keep_program(void) {
+    does(KEEP, 0);
+}
+
+uint8_t port_other_program(void) {
+    return (uint8_t) does(OTHER, 0);
+}
+
+void port_try_program(void) {
+    does(TRY, 0);
 }
 
 void port_beat(void) {

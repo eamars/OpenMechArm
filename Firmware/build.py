@@ -29,12 +29,12 @@ PROGRAMS = {        # sources, folders with headers, and the headers that are wr
 }
 
 
-def pc(program="control") -> Path:
-    """The library, built if the sources or the arm have changed since."""
+def pc(program="control", other_text=False) -> Path:
+    """The library, built if the sources or the arm have changed since. other_text: one that says it was made from another arm/buses.toml."""
     patterns, folders, wanted = PROGRAMS[program]
     sources = sorted(file for pattern in patterns for file in HERE.glob(pattern))
     beside = sorted(file for folder in folders for file in (HERE / folder).glob("*.h"))
-    written = {name: text for name, text in describe.headers().items() if name in wanted}
+    written = {name: text.replace("OWN_MARK 0x", "OWN_MARK 1 + 0x") if other_text else text for name, text in describe.headers().items() if name in wanted}
     mark = hashlib.sha256("".join(written.values()).encode() + b"".join(s.read_bytes() for s in [*sources, *beside]) + " ".join(FLAGS).encode()).hexdigest()[:12]
     library, made = OUT / f"{program}-{mark}{ENDING}", OUT / f"{program}-{mark}-{os.getpid()}"
     if not library.exists():

@@ -317,6 +317,13 @@ supply = 3.3
 near = 0.15
 after = 100
 
+[program]                   # a new program for a board goes into the second of its two places, beside the one that runs. The board starts it once, on trial. Whatever starts the board anew before the
+#                             new one is kept brings the old one back, a power cut too: the chip sees to that, and after 16.7 s it does so by itself, whatever the program does.
+#                             So only one that starts, hears, speaks and is made from the leader's own text can stay. A program for another kind of board is never started
+at = 0x2000                 # :1, where the leader writes a board's own number once its program is good: "keep it". One that is kept already takes it as well, and does nothing
+good_after = 10000          # ms a board has to have been there without a break for that, with the arm on its brakes: while the chip writes it down, the board does nothing else for up to 0.4 s
+again = 1000                # ms until it is told again when it has not said yes
+
 [amps]                      # what one of our boards measures of the 48 V: all that flows in by its "in" lug, or by "+ trunk" at the forearm board. It feeds the joints and boards beyond, and itself.
 #                             What one joint takes is the difference between two boards. On a T board whose "in" lug has another wire than the one that brings the 48 V only that wire's current is
 #                             measured, backwards: it falls as the drives go on. At the forearm board no other wire fits "+ trunk", so there it may only be empty, and nothing is measured. The computer

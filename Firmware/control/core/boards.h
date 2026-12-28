@@ -24,7 +24,7 @@ typedef struct {
 extern own_board_t boards[OWN_BOARDS];
 
 void boards_start(void);
-void boards_cycle(unsigned cycle, look_t look);     // every cycle: the numbered sync first, then whatever else there is to say
+void boards_cycle(unsigned cycle, look_t look, bool rests);     // every cycle: the numbered sync first, then whatever else there is to say. rests: the arm is on its brakes
 bool boards_hear(const frame_t *frame);             // false: none of theirs
 void boards_pictures(int every);                    // beats between two, 0 = none
 void boards_power_the_tool(bool on);                // not before the forearm board has been heard: until then it keeps what it has

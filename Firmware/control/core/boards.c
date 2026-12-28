@@ -7,6 +7,7 @@
 #include "lines.h"
 
 #define ASKS_EVERY (100 / PERIOD_MS)        // cycles between two questions who a board is
+#define GOOD (PROGRAM_GOOD_MS / PERIOD_MS)
 #define WHO 0x1018
 enum { KIND = 2, MADE_FROM = 3, NUMBER = 4 };
 
@@ -14,6 +15,8 @@ own_board_t boards[OWN_BOARDS];
 
 static struct {
     unsigned silent[OWN_BOARDS], asks[OWN_BOARDS];      // cycles since it was last heard; until it is asked
+    unsigned good[OWN_BOARDS];                          // cycles it has been there without a break, up to GOOD
+    bool kept[OWN_BOARDS];                              // it has said since then that its program is kept
     int every, next;                                    // beats between pictures, and until the next one
     look_said_t said;
     enum { UNKNOWN, TOOL_OFF_WANTED, TOOL_ON_WANTED } power, power_said;
@@ -48,6 +51,14 @@ static void ask_who(int b, uint8_t what) {
     lines_say(OWN_LINE, 0x600 + BOARD[b].node, 8, data);
 }
 
+static void tell_to_keep(int b) {
+    uint8_t data[8] = {0x23, PROGRAM_AT & 0xFF, PROGRAM_AT >> 8, 1};
+    for (int i = 0; i < 4; i++) {
+        data[4 + i] = (uint8_t) (boards[b].number >> (8 * i));
+    }
+    lines_say(OWN_LINE, 0x600 + BOARD[b].node, 8, data);
+}
+
 static void say_the_look(unsigned cycle, look_t look) {
     look_said_t out = {.look = (uint8_t) look, .every = (uint8_t) now.every, .next = (uint8_t) now.next, .phase = (uint8_t) (cycle * PERIOD_MS / 10 % 200)};
     bool same = out.look == now.said.look && out.every == now.said.every;
@@ -58,7 +69,7 @@ static void say_the_look(unsigned cycle, look_t look) {
     }
 }
 
-void boards_cycle(unsigned cycle, look_t look) {
+void boards_cycle(unsigned cycle, look_t look, bool rests) {
     for (int b = 0; b < OWN_BOARDS; b++) {
         if (now.silent[b] < BOARD_SILENT_MS / PERIOD_MS) {
             now.silent[b]++;
@@ -87,6 +98,15 @@ void boards_cycle(unsigned cycle, look_t look) {
             now.asks[b] = ASKS_EVERY;
             ask_who(b, KIND);
         }
+        if (boards[b].state != BOARD_THERE) {
+            now.good[b] = 0;
+            now.kept[b] = false;
+        } else if (now.good[b] < GOOD) {
+            now.good[b]++;
+        } else if (rests && !now.kept[b]) {
+            now.good[b] -= PROGRAM_AGAIN_MS / PERIOD_MS;
+            tell_to_keep(b);
+        }
     }
 }
 
@@ -108,6 +128,7 @@ static void is_alive(int b, uint8_t how) {
 }
 
 static void says_who(int b, const uint8_t *data) {
+    now.kept[b] = now.kept[b] || (data[0] == 0x60 && get(data + 1, 2) == PROGRAM_AT);
     if (data[0] != 0x43 || get(data + 1, 2) != WHO) {
         return;
     }

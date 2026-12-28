@@ -402,7 +402,7 @@ void control_cycle(void) {
     if (box != BOX_GO && now.state != ASLEEP) {
         stop(WHY_POWER_BOX, NOBODY, 0);
     }
-    boards_cycle(now.cycle, look());
+    boards_cycle(now.cycle, look(), now.state == ASLEEP || now.state == READY || now.state == STOPPED);
     tool_cycle();
     joints_cycle();
     for (int line = 0; line < LINES; line++) {

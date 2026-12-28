@@ -75,11 +75,37 @@ static void order(uint8_t what) {
     }
 }
 
-// CANopen's SDO, the short form. There is nothing to write: a board that was made from the same text has the same numbers
+bool device_try(void) {
+    if (port_on_trial() || now.kind == 0 || port_other_program() != now.kind) {
+        return false;
+    }
+    port_try_program();
+    return true;
+}
+
+// The leader means the board with this number, and no other that says it sits in the same place
+static bool keep(const uint8_t *number) {
+    for (int i = 0; i < 4; i++) {
+        if (number[i] != (uint8_t) (now.number >> (8 * i))) {
+            return false;
+        }
+    }
+    if (port_on_trial()) {
+        port_keep_program();
+    }
+    return !port_on_trial();
+}
+
+// CANopen's SDO, the short form. But for "keep your program" there is nothing to write: a board that was made from the same text has the same numbers
 static void question(const uint8_t *data) {
     uint32_t index = data[1] | (uint32_t) data[2] << 8, key = index << 8 | data[3], value;
     uint8_t answer[8] = {0x43, data[1], data[2], data[3]};
     bool known = true;
+    if (data[0] == 0x23 && key == (PROGRAM_AT << 8 | 1) && keep(data + 4)) {
+        answer[0] = 0x60;
+        say(ANSWER + now.node, answer, sizeof answer);
+        return;
+    }
     switch (key) {
     case 0x100000: value = 0; break;                        // no profile of CiA's
     case 0x100100: value = now.alarm != 0; break;

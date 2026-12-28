@@ -542,7 +542,95 @@ def goes_out():
     say(good and names_only(told, NAMES[1]) and not board.link.look_at, "the 48 V go off: nothing is said any more, as somebody may be putting it right")
 
 
-CHECKS = (amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+# ---- a new program for a board
+def goes_on(arm, board):
+    """Whether all boards are there and the arm works."""
+    return until(arm, lambda: states(board) == ALL_THERE, 1.0) < 1.0 and board.switch_on()
+
+
+def new_program_is_kept():
+    arm, board, _ = ready()
+    b = board.own[NAMES[1]]
+    old = b.program
+    said_yes = b.takes()
+    new = b.trial
+    arm.clock.run(5.0)
+    runs = b.trial is new and states(board) == ALL_THERE
+    arm.clock.run(8.0)
+    kept = b.program is new and b.trial is None
+    again = b.restarts
+    arm.clock.run(10.0)
+    say(said_yes and runs and kept and b.restarts == again and goes_on(arm, board), f"a new program for {b.name}: started on trial, good for {TEXT['program']['good_after'] / 1000:.0f} s, kept, and the arm goes on{why(board)}")
+    arm, board, _ = ready()
+    b = board.own[NAMES[1]]
+    b.takes()
+    new = b.trial
+    until(arm, lambda: b.program is new, 15.0)
+    arm.power(0.0)
+    arm.clock.run(1.0)
+    arm.power(48.0)
+    arm.clock.run(3.0)
+    say(b.program is new and b.trial is None and b.runs and states(board) == ALL_THERE, "the power goes after that: it is still the new one that starts")
+
+
+def bad_programs_go_back():
+    """All four boards get a bad one at the same time, each another kind of bad."""
+    for bad in (({"hangs": 0}, "does not start"), ({"hangs": 3.0}, "hangs after 3 s"), ({"deaf": True}, "hears nothing"), ({"silent": True}, "says nothing")), \
+               (({"restarts": 0.05}, "starts anew before it has said who it is"), ({"restarts": 6.0}, "starts anew after 6 s"), ({"other_text": True}, "was made from another arm/buses.toml"), ({"hangs": 9.9}, "hangs after 9.9 s")):
+        arm, board, _ = ready()
+        before = [b.program for b in board.own.all]
+        tried = [b.takes(**how) for b, (how, _) in zip(board.own.all, bad)]
+        arm.clock.run(12.0)
+        still = [b.trial is not None for b in board.own.all]
+        arm.clock.run(6.0)
+        back = [b.program is was and b.trial is None and b.runs for b, was in zip(board.own.all, before)]
+        works = goes_on(arm, board)
+        for good, b, (_, what) in zip(back, board.own.all, bad):
+            say(all(tried) and good and works, f"{b.name} gets a program that {what}: the old one is back within {own_boards.TRIAL:.0f} s, and the arm goes on{why(board)}")
+
+
+def not_its_own():
+    arm, board, _ = ready()
+    b, forearm = board.own[NAMES[0]], board.own[NAMES[-1]]
+    taken = b.takes("forearm-board"), forearm.takes("t-board"), board.own[NAMES[1]].takes(half=True)
+    arm.clock.run(1.0)
+    say(not any(taken) and not any(x.restarts for x in board.own.all) and goes_on(arm, board), "a forearm board's program for a T board, a T board's for the forearm board, and one that came only half: none is started, and nothing stands still")
+
+
+def trial_is_cut_short():
+    keeps = own_boards.KEEPS
+    for cut, what in ((lambda arm, b: arm.clock.run(5.0), "in the middle of a trial"), (lambda arm, b: (until(arm, lambda: b.keeping, 15.0), arm.clock.run(keeps / 2)), "while the chip writes down that it is kept")):
+        arm, board, _ = ready()
+        b = board.own[NAMES[1]]
+        old = b.program
+        b.takes()
+        cut(arm, b)
+        arm.power(0.0)
+        arm.clock.run(1.0)
+        arm.power(48.0)
+        arm.clock.run(3.0)
+        say(b.program is old and b.trial is None and b.runs and states(board) == ALL_THERE, f"the power goes {what}: the old program is back")
+    arm, board, _ = ready()
+    b = board.own[NAMES[1]]
+    old = b.program
+    b.takes()
+    arm.clock.run(1.0)
+    board.alive = False
+    arm.clock.run(17.0)
+    say(b.program is old and b.trial is None and b.runs, "a good program, and the control board falls silent meanwhile: nobody can say that it is good, and the old one is back")
+    arm, board, _ = ready()
+    b = board.own[NAMES[1]]
+    b.takes()
+    new = b.trial
+    until(arm, lambda: states(board) == ALL_THERE and arm.clock.now > 3.0)
+    on = board.switch_on()
+    board.follow(swing)
+    arm.clock.run(12.0)
+    waits = b.trial is new
+    say(on and waits and board.state == "on", "the arm works while a board is on trial: it is not told to keep its program then, as it would do nothing else for a moment")
+
+
+CHECKS = (new_program_is_kept, bad_programs_go_back, not_its_own, trial_is_cut_short, amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):
