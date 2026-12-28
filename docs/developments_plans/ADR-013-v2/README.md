@@ -69,6 +69,7 @@ A slip ring, a new look, anything for trained models, software polish and securi
 - [`research/probe-fetch.md`](research/probe-fetch.md): software's way to fetch the probe without a crash.
 - [`research/probe-search.md`](research/probe-search.md): a touch probe from Taobao, with the check of its listing.
 - [`research/reach-and-repair.md`](research/reach-and-repair.md): making's nine rules for the wiring.
+- [`research/mechanical-room-and-heat.md`](research/mechanical-room-and-heat.md): mechanical on heat without the converter, room for the boards, the marks' places at J1 to J3, the touch on the probe's holder, and which camera views were bad.
 - [`research/v2-candidates.md`](research/v2-candidates.md): every candidate from the record, with its source, by an independent researcher.
 - [`research/coordinators-inputs.md`](research/coordinators-inputs.md): what software, making and electronics named from their areas.
 - [`research/mechanical-on-tool-power.md`](research/mechanical-on-tool-power.md): mechanical's word on the tool's power, with electronics' corrections.
