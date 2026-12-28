@@ -136,7 +136,7 @@ It has no way to send on any line.
   - One exception: while the gates are tried at the start, for one second, it goes on sending whatever happens. The watch has to see that nothing comes through a shut gate.
   - Why: with a wire on 48 V it is the sending that heats. can2040 repeats a frame for ever. The CAN part would take up to 3.6 W and save itself only by switching off at 170 °C, again and again. With one try a second it takes 0.02 W on top of the 0.3 W that leak through it.
 - **The watch permits the hot tool's 24 V as it opens the gates:** GP6 changes every 0.125 ms by its main loop, never by a timer. It stops it with the gates, whatever shuts them.
-- **A relay that sticks shut shows only at the tool.** So before each start with a hot tool on, the watch holds GP6 still at high, then at low, and the tool has to say each time that its 24 V are gone. If it does not, it is not heated.
+- **A relay that sticks shut shows only at the tool.** So before each start with a hot tool on, the watch holds GP6 still at high, then at low, and each time the tool has to fall silent and then report that it starts anew: its board lives on those 24 V and lasts some 30 to 50 ms without them. If it goes on speaking, the relay is stuck and it is not heated.
 - **Between two trials of the clamp GP7 rests down for 0.3 s.** The base's T board says whether the clamp answered.
 - **When the first processor has no 3.3 V,** the watch reads every signal as "go". The gates are shut then by themselves.
 

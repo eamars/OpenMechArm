@@ -86,7 +86,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 - **The hot tool's way back:** its return joins the others in the power box and nowhere else. The tool's CAN zero meets the mount's minus through one part. In v1 it has 0 Ω and must come off for such a tool; forgotten, it lets the heater's current back through the arm unnoticed. In v2 it has 2 kΩ on every tool and stays: enough for the CAN [judged, not simulated], 12 mA at worst for the heater.
 - **Heat:** the converter goes, and the forearm's fan with it; the lights there reach 67 to 69 °C in place of 60. The shoulder's fan stays: 86 °C without it, and 70 stop the arm. The upper arm's goes if the new shell lets in more air.
 
-**The power box, as advice for your build:** a second stop contactor; a 24 V supply of about 200 W with its fuse; a contact in that 24 V, which the control board's watch permits and the stop opens: a small relay for 10 A, its coil at most 0.05 A at 24 V, with a diode across it; four terminals; an M20 gland. The safety line's parts go.
+**The power box, as advice for your build:** a second stop contactor; a 24 V supply of about 200 W with its fuse; a contact in that 24 V, which the control board's watch permits and the stop opens: a relay for 10 A whose contacts are made for lamps or motors, 80 A or more for a moment, as the hot tool's board takes some 60 to 100 A for 0.1 ms each time it closes. Its coil takes at most 0.05 A at 24 V and has a diode across it; four terminals; an M20 gland. The safety line's parts go.
 
 ## 4. The safety line is out
 

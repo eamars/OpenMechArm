@@ -24951,6 +24951,28 @@
 		(layer "Edge.Cuts")
 		(uuid "aaa39a4e-d7cc-426c-9b91-e787734e0f6a")
 	)
+	(gr_text "+"
+		(at 121.2 91.25 0)
+		(layer "F.SilkS")
+		(uuid "9f8deb1e-6275-5135-b6a7-5fcedec39fad")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
+	(gr_text "-"
+		(at 133.2 91.25 0)
+		(layer "F.SilkS")
+		(uuid "9c596f83-d84e-5c34-ad3f-c061ace6c159")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
 	(gr_text "no USB while"
 		(at 106.2 120.2 0)
 		(layer "F.SilkS")

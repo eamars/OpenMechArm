@@ -52,7 +52,7 @@ Left on, the heater goes far beyond what nozzle and sensor stand, and it has no 
 
 1. **U5, in the plus wire, regulates.** It limits its own current, and switches off when it gets too hot.
 2. **Q1, in the minus wire,** is on only while the firmware gives a beat **and** the sensor reads less than 320 °C. Without a beat it opens within 0.15 s, whether the firmware's pin stays high or low. Both conditions work without the processor.
-3. **The contact in the power box** takes the 24 V away: with every stop, and when the watch on the [control board](../control/README.md) hangs or no longer permits the heater.
+3. **The contact in the power box** takes the 24 V away: with every stop, and when the watch on the [control board](../control/README.md) hangs or no longer permits the heater. This board goes dark with it. So in the trial before a start the proof is that it falls silent and then reports that it starts anew.
 
 - **Each switch can be tried by itself** before every heating, and so can the 320 °C: Q3 lays 47 Ω beside the sensor, which then reads a little too hot.
 - **52 failures were tried in a simulation** ([`heater.py`](heater.py)), each run through the six steps below: every small part round Q1 open or shorted, neighbouring legs bridged, both switches stuck or dead, a heater's wire broken or on zero, the sensor's pin on 5 V. The steps show 48. With the other 4 the heater still goes off when it has to.
@@ -132,7 +132,7 @@ The measuring part, a TLA2528, against 3.3 V:
 | AIN7 | the filament's switch, halved | 1.9 with filament, 0 without or with the plug out |
 | AIN4 | not used, on zero: it lies beside the sensor's, and a bridge of solder there has to read as too hot | 0 |
 
-How warm the board is, the motion sensor beside the heater's switch and the motor's driver say.
+How warm the board is, the motion sensor and the motor's driver say. Neither sits near the heater's switch U5, which protects itself when it gets too warm.
 
 ## Room
 
@@ -140,13 +140,14 @@ How warm the board is, the motion sensor beside the heater's switch and the moto
 - **Two M3 holes near its upper edge, 38 apart,** the motion sensor beside one of them. Two M3 x 20 hold it, through two 4 mm printed spacers, on a post of the head's printed plate, behind the motor's end. What presses on the board there may be 6.8 mm wide at most.
 - **On its back the coil stands out furthest:** 4.2 mm at most, and its solder. The post has a recess for it, so that nothing touches.
 - **Ordered with its holes filled and plated over,** as the maker does from six layers up: many stand in small pads and would drink their solder otherwise.
-- **The 24 V plug in at the upper edge,** towards the tube, and their plug stands 2 mm out over it. **Heater and CAN plug in at one side, motor, fans and sensor at the other.** The USB socket looks away from the nozzle. The first firmware goes in by it on the bench, later ones over CAN. With the arm's 48 V on, only through a USB isolator.
+- **The 24 V plug in at the upper edge,** towards the tube, and their plug stands 2 mm out over it. **Heater and CAN plug in at one side, motor, fans and sensor at the other.** The USB socket looks away from the nozzle. The first firmware goes in by it on the bench, later ones over CAN. While the 24 V or the arm's 48 V are on, only through a USB isolator.
 - Where it goes: [`place.toml`](place.toml).
 
 ## Putting it together
 
 - **First the supply, then the module.** Before the module is soldered on, the board gets 24 V from a bench supply set to 0.1 A, and C8 has to show 5 V. A splash of solder at the supply's small parts could otherwise put 24 V on the module.
 - **Measure J1's cable before it is plugged in,** from the power box to its plug, plus to "+". Then it feeds the board for the first time from a bench supply set to 1 A. With plus and minus changed over a diode takes that current for as long as it lasts; the box's supply gives more than the diode stands for good.
+- **Then once more when its other end sits on the power box's terminals:** the plug still open, the box's 24 V on. The meter's red tip in the hole that meets "+", the black one in the hole that meets "-": 23 to 25 V, and no minus sign. Only then is it plugged in, with the 24 V off. Changed over at the terminals the box would kill that diode within seconds, and then perhaps the heater's switch.
 - **Tie the sensor's two wires to the head's plate,** so that a pull on them cannot draw the sensor out of the heater's block.
 - **Check the heater's two wires against the sensor's and against the block:** no connection.
 - **The cooling fan's two wires must not touch:** Q2 would not stand that. All other shorts on a plug end in a fuse or a switch that protects itself.
