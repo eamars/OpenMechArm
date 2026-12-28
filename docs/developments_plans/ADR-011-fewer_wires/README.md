@@ -123,8 +123,19 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 ## The owner's to choose
 
 1. **The safety line: out of the arm, with a second stop contactor in the power box, if the bench bears it out.** Recommended. The other way is to keep the line whatever the bench says, for four thin wires and their crimps. The power box is the owner's own, so the contactor is theirs to take.
-2. **The lights: four pieces a link as drawn, and one stiff board a side when the skin is next drawn.** Recommended, as electronics proposes: 8 boards and 8 cables then, in place of 16 and 16. The lights are the largest block of boards, cables and plugs on the arm, so this is where the owner's reason weighs most. The other ways are a flexible strip a link, which electronics and mechanical advise against, or fewer lights a link, which gives up marks the cameras are to find. A third way needs no new seats, by mechanical: the four boards of a link soldered into a chain inside their shell, with one plug at its end, which makes 4 plugs of 32. Electronics has to say whether the boards have pads for it, and what soldering by hand costs against plugs.
+2. **The lights: four pieces a link as drawn, and one stiff board a side when the skin is next drawn.** Recommended, as electronics proposes: 8 boards and 8 cables then, in place of 16 and 16. The lights are the largest block of boards, cables and plugs on the arm, so this is where the owner's reason weighs most. The other ways are a flexible strip a link, which electronics and mechanical advise against, or fewer lights a link, which gives up marks the cameras are to find. A third way needs no new seats, by mechanical: the four boards of a link soldered into a chain inside their shell, with one plug at its end. Electronics advises against it; the count is below.
 3. **The tool's power: how much a tool may take, where its 24 V is made, and which part makes it.** One decision, taken when the wider study is in and the uses are clearer. Nothing is recommended yet, and the arm goes on as drawn.
+
+**The lights' ways in numbers,** by electronics' count:
+
+| Way for the lights | Boards | Cables | Plugs | Joints by hand |
+|---|---|---|---|---|
+| As drawn | 16 | 16 | 32, each with a drop of glue | none |
+| A soldered chain in each shell, one plug a link | 16 | 16 | 4 | 112, 28 a link |
+| One stiff board a side, with the next skin | 8 | 8 | 16 | none |
+| A stiff board a side, the two joined by soldered wires | 8 | 8 | 8 | 32, 8 a link |
+
+The chain takes away 28 of the 32 plugs and puts 112 joints made by hand in their place, on a board that has no holes for a wire today. The lights' cables are bought ready-made at both ends, so a plug costs no crimp; what is weak in it is its grip, which the drop of glue answers, and a soldered wire needs the same glue or a tie where the solder ends. So electronics' order is: as drawn now; one stiff board a side with the next skin; the chain only if the glue fails when the first shell is shaken. The light piece's next layout can carry holes for wires beside its sockets, so that choice can wait for the shaking.
 
 **Decided for the owner, for their review:** the CAN lines stay; the T board at the base stays; no hub on the yoke; the panel is a note for the day the T boards are ordered, and the house list is used only where a board is opened anyway; the air sensor at the base goes, with its two wires. Nothing but that sensor changes a wire of the arm, and nothing is changed before the owner has spoken.
 
@@ -138,6 +149,7 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 | How often does the line trip by itself? | the twist test at J1 with a joint on the line, its safe-stop faults counted over 5,000 swings | how much the line costs in false stops |
 | Is pin 3 of a joint's CAN socket its shell and nothing else? | a meter | the six thin reference wires |
 | Do the cameras lose pictures without the plug pairs behind the base? | the hour's test at J1, with them and without | three plug pairs |
+| Do the drops of glue hold the lights' plugs? | the first shell with its four lights, shaken | whether the lights are soldered into a chain after all |
 | Do the joints send their cyclic messages over CAN FD at 5 Mbit/s? | the first joint and a bought adapter | whether part 2 is opened again |
 | How far does the 24 V dip at the tool as the heater switches, and for how long? | the real 1.4 m and the contacts | whether ten low readings in a row, 10 ms, are the right rule for switching the tool off. One reading used to do it and stopped a simulated print; that is mended |
 

@@ -36,3 +36,22 @@ The guess above, a third to a half of the kinds, was far too high: about one in 
 **What it is worth:** little. The fee is asked for each kind on each order, and each board is its own order. Only three of these swaps leave a board with fewer kinds than before: the first two and the 2.2 kΩ. The rest help a drawer of spares, not a bill. Which parts are on the fabricator's basic list, without a fee, was not looked up.
 
 **So the advice changes:** no round of its own. Each swap is made when its board is opened for another reason, and a new board starts from the list.
+
+## The lights soldered in a chain (electronics, later the same day, on mechanical's idea)
+
+Possible, but advised against: it takes away 28 of the 32 plugs and puts 112 joints made by hand in their place. That is more work and not surely fewer failures.
+
+**What the light piece has today.** Two sockets and no holes for wires. A socket's pads are 0.6 x 1.55 mm, 1 mm apart: a steady hand can solder a thin wire there, but nothing holds it but the pad. Its next layout would need four holes at each end and a pair of holes for a tie. There is room for them in the same 57 x 10 mm with some parts moved; the places were looked at, not laid out. Holes and sockets can both be on it, so the choice can wait until the shaking test.
+
+|  | Boards | Cables | Plugs | Joints by hand |
+|---|---|---|---|---|
+| As drawn | 16 | 16 | 32, each with a drop of glue | none |
+| A soldered chain in each shell, one plug a link | 16 | 16 | 4 | 112, 28 a link |
+| One stiff board a side, with the next skin | 8 | 8 | 16 | none |
+| A stiff board a side, the two joined by soldered wires | 8 | 8 | 8 | 32, 8 a link |
+
+- **Against the arm's shaking:** the wires lie in one shell with the boards and are tied into its eyes, so they hardly move against each other. A soldered wire breaks where the solder ends in the strand. So each end needs its tie through the board or a drop of the same elastic glue, as each plug needs today: the glue does not go away.
+- **What a plug costs today:** no crimping. The cables are bought ready-made at both ends. What is weak in them is the grip, and the drop of glue answers that.
+- **A dead board:** today, the shell off, a blade through two drops of glue, two plugs, one screw. In a chain, eight wires unsoldered and eight soldered, on the bench with the shell. Either way a dead piece takes those behind it along.
+
+**Its order:** 1. as drawn now; 2. a stiff board a side with the next skin; 3. the chain only if the drops of glue fail when the first shell is shaken.
