@@ -91,6 +91,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 ## Before it is ordered
 
 - **The two debug pads' places, held against a module in the hand** or against a drawing of the maker's with sizes: 2.54 mm to either side of the module's centre line, 1.28 mm from its edge at the USB end. They are read off the maker's picture. If they are more than 0.35 mm elsewhere, P1 and P2 move; nothing else on the board hangs on them.
+- **Four in one panel, two by two, with a rim:** about 100 x 70 mm and more. By JLCPCB's fee pages, read on 2026-12-28, parts on both sides need its dearer class, and there a single board has to be 70 x 70 mm or larger. This one is 50 x 34. Nothing on the board changes for it.
 
 ## First try, on the bench
 
