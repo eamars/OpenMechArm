@@ -1,6 +1,6 @@
 # ADR-010: what follows from a design, and how it follows by itself
 
-**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built so far: step 1 below.
+**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built so far: steps 1 and 2 below.
 **Closed when** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
 
 **What started it (owner, 2026-12-28):** "when one design is changed, I want agents to be able to track its downstream items, update the artifacts automatically if possible."
@@ -35,27 +35,23 @@ Python tells a program of every file that is opened. So a small program runs the
 
 ## What an agent types, and what it reads back
 
-Before it changes a part, a board or a cable, by the name everybody uses: `python behind.py "wrist bracket 2"`. How it is to read, a sketch with things and commands that exist today:
+Before it changes a part, a board or a cable, by the name everybody uses: `python behind.py "wrist bracket 2"`. It reads back each thing that follows, with the command and the area whose it is, in five groups:
 
-```
-wrist bracket 2, drawn from CAD/dims.py and its script. When it changes, this follows:
+| Group | What stands there for wrist bracket 2 |
+|---|---|
+| By a command | its STEP file; the STEP files of all screws and bought parts; the assembly manual, with the step that fits it and how many pictures show it |
+| In Fusion | its tool paths and then its page for the shop; the file of the arm's model that it stands in |
+| By a person or an agent who looks | the 13 laid cables that lie against it, by name; the three pages that name it |
+| Only named | pictures whose script reads the whole arm. They may not show the part at all |
+| Nobody knows | pictures that no script has noted |
 
-by itself, or with python behind.py make
-  its STEP file                              python CAD/trials/trials.py draw
-  its shape in the simulator                 taken in when the simulator next starts
-  the assembly manual, pages that show it    python CAD/manual.py page
+The first three are what is made from this part. They are kept short and have to be true. The fourth may be long: it costs a minute to make them all again, and one that looks the same stays as it is.
 
-in Fusion, one session at a time
-  its place in the arm's model               python CAD/assembly/write_model.py, then CAD/bought/bought_fusion.py
-  its tool paths, four clampings             python CAD/cam.py plan "wrist bracket 2", CAD/cam_fusion.py, python CAD/cam.py check "wrist bracket 2"
-  then its page for the shop                 python CAD/sheet.py "wrist bracket 2"
+**No area's rules are written down a second time.** `arm/follows.py` changes the part's file in its own memory only, and asks each area's own mark whether it is another one now. What answers yes follows. Three areas have no such mark, and are asked in their own way: the assembly manual which steps place the part and which pictures show it, the laid cables which of them have nothing nearer beside them, and the model which of its files holds it.
 
-wants a look
-  the cables through J5 and J6               python Hardware/cables/lay.py
-  pages to read again                        docs/mechanics.md, docs/skin.md
-```
+**How long it takes:** ten seconds. When the arm's data has changed since it was last asked, all but the manual's line comes after half a minute, and that line after two.
 
-Without a name it says what is behind, as today.
+Without a name `behind.py` says what is behind, as before.
 
 ## What cannot follow by a command, and why
 
@@ -81,13 +77,13 @@ In `arm/notes`, in git, one file for each run, all in one form: what was run, ea
 
 | | How many |
 |---|---|
-| Noted by the script that makes them. The README's picture of the arm had none and got one, `film/arm_picture.py` | 13, with `lock-switch.png` as soon as it is made again |
+| Noted by the script that makes them. The README's picture of the arm, the skin's nine, the tool mount and the tool holder had none and got one | 24 |
 | Drawn in Fusion, names and figures added by `film/lock.py` and `film/what_if.py`: they come with step 4 | 45 |
 | Of a decision: the ADRs' own pictures. They show the arm as it was then, and stay so | 14 |
 | Drawn by hand: the diagrams of the power and of the boards' budgets | 3 |
-| Without a script in the repo: nine of the skin, the tool mount, the tool holder, the touch probe, the gripper | 13 |
+| Without a script in the repo: the touch probe and the gripper | 2 |
 
-The last four kinds stand in `arm/notes/others.toml`, each with its reason. Nobody is told when the parts in the last 13 change, until each has a script. Two of them, the tool mount and the tool holder, are out of date: they show the lock as it was on 25 December.
+The last four kinds stand in `arm/notes/others.toml`, each with its reason. Nobody is told when the parts in the last two change, until each has a script.
 
 ## 1. Where the links come from
 
@@ -127,8 +123,8 @@ With it stays the rule there is: the manual is made again once before a push, no
 
 ## The order of building
 
-1. The program that notes, and the pictures that Python makes. A picture without a note fails the check. **Built**, but for its place in `check.py`: that waits for `lock-switch.png`, which mechanical makes again.
-2. The question forward, for a part, a board or a cable.
+1. The program that notes, and the pictures that Python makes. A picture without a note fails the check. **Built**, but for its place in `check.py`. The check passes.
+2. The question forward, for a part, a board or a cable. **Built.** Still to come: a part is changed for real in a copy, and what is behind then is held against what was foretold.
 3. `make`.
 4. The makers in Fusion, a line each, as each is next used.
 5. "Read again" for the pages.

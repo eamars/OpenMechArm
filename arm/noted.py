@@ -71,6 +71,10 @@ def notes():
     return {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted(NOTES.glob("*.json"))}
 
 
+def others():
+    return tomllib.loads(OTHERS.read_text(encoding="utf-8"))["picture"]
+
+
 def pictures():
     return [f for f in sorted(ours().values()) if f.startswith(PICTURES) and f.endswith(SHOWS) and (REPO / f).is_file()]
 
@@ -171,9 +175,8 @@ def main() -> int:
             made.setdefault(f, []).append(note["run"])
             if mark(f) != was:
                 wrong.append(f"{f} is {'gone' if mark(f) is None else 'not the one that its script made'}: python arm/noted.py {note['run']}")
-    others = tomllib.loads(OTHERS.read_text(encoding="utf-8"))["picture"]
-    listed = {f: o for o in others for f in all_ if any(fnmatch.fnmatch(f, w) for w in o["files"])}
-    wrong += [f"{w}, in arm/notes/others.toml, is no picture" for o in others for w in o["files"] if not any(fnmatch.fnmatch(f, w) for f in all_)]
+    listed = {f: o for o in others() for f in all_ if any(fnmatch.fnmatch(f, w) for w in o["files"])}
+    wrong += [f"{w}, in arm/notes/others.toml, is no picture" for o in others() for w in o["files"] if not any(fnmatch.fnmatch(f, w) for f in all_)]
     wrong += [f"{f} is made by {' and by '.join(runs)}" for f, runs in made.items() if len(runs) > 1]
     wrong += [f"{f} has a script, {made[f][0]}, and stands in arm/notes/others.toml as well" for f in all_ if f in made and f in listed]
     wrong += [f"{f}: nobody knows from what it is made. Run its script by arm/noted.py, or say in arm/notes/others.toml how it was made" for f in all_ if f not in made and f not in listed]

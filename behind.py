@@ -1,6 +1,7 @@
 """Who is behind: does what each area made still belong to the arm as it is drawn now?
 
 Run:  python behind.py
+      python behind.py "wrist bracket 2"        before a part, a board or a cable is changed: all that is made from it, each with its command (arm/follows.py)
 
 One line for each thing that is made from the arm, by area, and under it what has not followed and the command that makes it follow. It checks nothing by itself:
 each answer is that area's own check, asked only whether it is out of date. That something is up to date does not say that it is right: that is check.py's question.
@@ -124,6 +125,9 @@ def say(answers):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:]:
+        import follows
+        return follows.tell(" ".join(sys.argv[1:]))
     print(latest(), flush=True)
     with side_by_side(len(ROWS), max_tasks_per_child=1) as pool:
         answers = {k: pool.submit(asked, k) for k in range(len(ROWS))}
