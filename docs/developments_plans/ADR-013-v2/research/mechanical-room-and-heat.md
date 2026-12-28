@@ -129,7 +129,7 @@ Tried in a copy, not drawn in the arm yet. Three probes are in a table with thei
 
 - **The foot of v1 does not come off again.** Its four screws go in from the tool plate's back, and the pad board is glued over their heads. So the tool plate gets four M3 threads in its front, at ±21.5 and ±11, with 2 of metal round each at least. The foot is screwed on from the front by four M3 x 20, which a key reaches with the probe in place. The plate stays the same for every tool, and its own four M6 threads stay free.
 - **Three ways to hold a probe:** a round shank up to 12, by two M3 x 10 from the side; a threaded neck behind a thicker body, by one nut that the foot's legs keep from turning; a body threaded all along, by two nuts. A nut may be up to 33 over its flats.
-- **The pad board's two wires end beside the foot,** where the probe's cable meets them. With a small plug there, a probe is changed without a soldering iron. Electronics chooses it.
+- **A small plug joins the pad board's two wires to the probe's cable,** so a probe is changed without a soldering iron. It is the two-pin Micro-Fit that v1 has in the fans' wires, 9 x 7 x 30, black in the picture. It lies across the foot at the plate's slot. The probe's cable goes over it under the same cable tie and turns back into it, so a pull at the cable ends at the tie. With it, all three probes pass the holder as before.
 
 | Probe | Foot, high | Stylus | Tip over the bench while it waits | Assumed |
 |---|---|---|---|---|
