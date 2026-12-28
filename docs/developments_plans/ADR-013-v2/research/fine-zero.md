@@ -47,4 +47,4 @@ Later touches are held against the arm's own first ones, made right after the si
 
 - **Taken as v2's second step of the zero.** It brings the arm back to what the pins gave on the day of the first touches; it cannot be finer than the pins, and it does not replace them at first assembly.
 - **The probe's foot keeps the tip on J6's axis.** The idea of holding it 8 to 10 mm beside the axis, so that the probe would feel J6, is dropped on this trial.
-- **A probe that repeats to 0.05 mm is still good enough,** so the cheap probes are, as the owner said.
+- **A probe that repeats to 0.05 mm is still good enough,** so the cheap probes are, as the owner said, if each place is touched three times and the mean counts: otherwise the limit of 0.1 mm would refuse 15 good arms of 100.
