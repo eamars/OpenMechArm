@@ -1,4 +1,14 @@
 {
+ "base-plate": {
+  "name": "base plate",
+  "file": "base-plate",
+  "pictures": [
+   "base-plate.png"
+  ],
+  "number": "MET-BASE-PLATE",
+  "cut": "12 mm plate, 6061-T651",
+  "of": "7f08f0031254"
+ },
  "base-top": {
   "name": "base top",
   "file": "base-top",

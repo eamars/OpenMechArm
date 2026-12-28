@@ -670,12 +670,13 @@ def draw_cut(s, view, spec, places):
 
 def table(s, groups, x, y, wide):
     """The holes: what each kind is, and where each stands."""
-    each, high = 30.0, 3.45
+    far = any(abs(p[1]) >= 100 for g in groups for p in g["spots"])                      # longer numbers, wider columns
+    each, high, first, second = (33.5, 3.45, 17, 29.5) if far else (30.0, 3.45, 16, 27)
     many, tied = int(wide // each), None
     if any("ties" in g["rule"] for g in groups):
         many = int((wide - 6 - 43) // each)         # room for the frame beside them
     for i in range(min(many, max((len(g["spots"]) for g in groups), default=0))):
-        s.words(x + 6 + each * i + 16, y - 2.2, "right", 6, across="right", colour=GREY), s.words(x + 6 + each * i + 27, y - 2.2, "up", 6, across="right", colour=GREY)
+        s.words(x + 6 + each * i + first, y - 2.2, "right", 6, across="right", colour=GREY), s.words(x + 6 + each * i + second, y - 2.2, "up", 6, across="right", colour=GREY)
     for g in groups:
         n, r = len(g["spots"]), g["rule"]
         s.words(x + .5, y + high / 2, g["mark"], 8, weight="bold")
@@ -692,14 +693,14 @@ def table(s, groups, x, y, wide):
         for i, p in enumerate(g["spots"]):
             a, b = x + 6 + each * (i % many), y + high * (i // many)
             s.words(a, b + high / 2, f"{g['mark']}{i + 1}" if n > 1 else g["mark"], 6.8, colour=GREY)
-            s.words(a + 16, b + high / 2, f"{p[0]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
-            s.words(a + 27, b + high / 2, f"{p[1]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
+            s.words(a + first, b + high / 2, f"{p[0]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
+            s.words(a + second, b + high / 2, f"{p[1]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
         y += high * math.ceil(n / many) + .6
         s.line((x, y), (x + wide, y), colour="#b9bfc8")
         if tied and g is tied["last"]:
-            m = (tied["top"] + y) / 2
-            s.line((x + wide - 41, tied["top"] + .8), (x + wide - 42.5, tied["top"] + .8), (x + wide - 42.5, y - .8), (x + wide - 41, y - .8), wide=.35)
-            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7) + 1, m, f"these {tied['many']} as one", 6.5, clear=True)
+            m, blue = (tied["top"] + y) / 2, OPEN if tied["rule"].get("open") else DARK
+            s.line((x + wide - 41, tied["top"] + .8), (x + wide - 42.5, tied["top"] + .8), (x + wide - 42.5, y - .8), (x + wide - 41, y - .8), wide=.35, colour=blue)
+            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7, blue) + 1, m, f"these {tied['many']} as one", 6.5, colour=blue, clear=True)
             tied = None
         y += .5
     return y
@@ -911,7 +912,7 @@ def keep(part, pages):
             s.figure.savefig(shot, format="png", dpi=150)
             plt.close(s.figure)
             shots.append(f"{to.name}{f'-{i + 1}' if i else ''}.png")
-            Image.open(shot).convert("RGB").quantize(32, dither=Image.Dither.NONE).save(DOCS / shots[-1], optimize=True)
+            Image.open(shot).convert("RGB").quantize(96, dither=Image.Dither.NONE).save(DOCS / shots[-1], optimize=True)
     row = dict(name=part.name, file=to.name, pictures=shots, number=sheet.line_of(part.name)["sku"], cut=part.job["cut_from"], of=part.mark)
     MADE.write_text(json.dumps(dict(sorted((made() | {cam.slug(part.name): row}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{part.name}: docs/drawings/{to.name}.pdf. Not answered yet: {', '.join(part.said) or 'nothing'}")

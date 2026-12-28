@@ -277,3 +277,25 @@ datum = [{ on = "B", tip = [-40.8, 3.5], way = "right", letter = "A", is = "the 
 frame = [{ on = "B", tip = [-38.2, 4.0], at = [320, 114], cells = ["flat", "0.1"], beside = "both arms\nas one", ask = "0.1", row = "Tool holder" }]
 whole = { view = "V", at = [376, 112], scale = 0.34 }
 table = [{ at = [11, 190], wide = 200 }]
+
+[base-plate]
+name = "base plate"
+cut_from = "12 mm plate, 6061-T651"
+from = "12 mm plate. Both faces stay as supplied: not milled, not polished"
+notes = ["All holes and the outline come from one side, the underside, in one clamping. It need not be turned over; then the edges of the upper side are broken by hand.",
+         "Threads E are cut from below and are full up to the upper face, where their screws go in: the tap runs right through."]
+datum = [{ on = "V", tip = [0.0, -20.0], way = "up", letter = "A", is = "the middle of the bore Ø40" }]
+view = [{ key = "V", title = "From below", look = "+z", up = "+y", middle = 40.0, at = [115, 118], scale = 0.625 }]
+cut = [{ key = "S", view = "V", through = [0.0, 45.0], angle = 90.0, at = [115, 244], scale = 0.625, title_off = 12 },
+       { key = "T", view = "V", through = [0.0, 0.0], angle = 0.0, ends = [12.0, 38.0], only = [20.5, 31.0], at = [232, 205], scale = 3 }]
+hole = [{ d = 9.0, deep = 12.0, wide = 9.0 }, { d = 9.0, wide = 15.0 }, { d = 4.0, ties = 2, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", open = true },
+        { d = 2.5 }]
+size = [{ on = "V", along = "x", of = [-150.0, 150.0], at = -150.0, off = -10 },
+        { on = "V", along = "y", of = [-150.0, 150.0], at = -150.0, off = 9 },
+        { on = "S", along = "deep", of = [0.0, 12.0], at = 150.0, off = 9, supplied = true }]
+word = [{ on = "V", tip = [145.61, -145.61], at = [206, 228], text = "{n} × R{r}", of = { rounds = 30.0 } },
+        { on = "V", tip = [14.14, 14.14], at = [130, 100], text = "Ø{d}", of = { rounds = 40.0 } },
+        { on = "T", tip = [30.0, 12.0], at = [336, 234], text = "upper face:\nthe screws go in here" },
+        { on = "T", tip = [30.0, 0.0], at = [336, 200], text = "underside:\ndrill and tap come from here" }]
+table = [{ at = [222, 14], wide = 184 }]
+notes_at = { at = [222, 122], wide = 184 }
