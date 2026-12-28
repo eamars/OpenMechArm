@@ -8053,7 +8053,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openmecharm:AMASS_XT30PW-F30"
+		(property "Footprint" "openmecharm:AMASS_XT30UPB30-F"
 			(at 393.7 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -8086,7 +8086,7 @@
 				)
 			)
 		)
-		(property "MPN" "XT30PW-F30.G.Y"
+		(property "MPN" "XT30UPB30-F.G.Y"
 			(at 393.7 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -8097,7 +8097,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C30170176"
+		(property "LCSC" "C108769"
 			(at 393.7 36.83 0)
 			(hide yes)
 			(show_name no)

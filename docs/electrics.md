@@ -256,7 +256,7 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 - **One fan** sits in the skin, at the shoulder: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). Without it the board there would reach 86 °C, and at 70 the arm stands still. It hangs on the plug its T board has for the shell, together with the lights, and is switched there. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
 - **The bought braking module stays,** and with it the rest of the power box.
 
-**The [forearm board](../Hardware/boards/forearm-board/README.md)** is 74 x 94 mm and stands 8 mm off the forearm's bar. It is cut back where J4's plugs come out. The trunk comes in on the elbow's side, the joints' three pairs leave at the upper edge, the tool's wires at the lower. The wires are held on the bar, not on the board.
+**The [forearm board](../Hardware/boards/forearm-board/README.md)** is 74 x 92 mm and stands 8 mm off the forearm's bar. It is cut back where J4's plugs come out. The trunk comes in on the elbow's side. All other plugs stand up, so that no wire leaves the board across the arm and the shell over it stays slim. The wires are held on the bar, not on the board.
 
 **What holds each board, and what could still move a hole in metal.** Inside its outline a board may change until it is ordered. Its holes may not, once the metal is.
 
@@ -267,7 +267,7 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 | T board, elbow | the same | the same | a printed bridge over the wires | upper arm: 4 threads of its rows | no: there are more of them, 19 mm apart |
 | Clamp | 45 x 40 | 2 x Ø3.4, 38 apart | the tray it shares with the T board | see the tray. Its resistor: 4 threads M3 in the base plate | no |
 | Control board | 120 x 75 | 4 x Ø3.4, 112 x 67 | four printed spacers, 10 mm | base plate: 4 threads M3 | no: the base's skin opens there, see below |
-| Forearm board | 74 x 94 | 4 x Ø3.4, 34 x 38 | four printed spacers, 8 mm | forearm: 4 threads M3 | no |
+| Forearm board | 74 x 92 | 4 x Ø3.4, 34 x 38 | four printed spacers, 8 mm | forearm: 4 threads M3 | no |
 | Contact block | 47 x 28 with its ears | 2 x Ø3.2, 39 apart | two M3 x 6, straight onto the flange | tool flange: 2 threads M3, and the two seats | no |
 | Pad board | Ø39.6 | none | glue | tool plate: the recess in its back | no |
 | Gripper's board | 48 x 26 | 2 x Ø3.4, 27 apart | the gripper's printed body | none | |

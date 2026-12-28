@@ -11,16 +11,18 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 | Plug | Kind | Wires |
 |---|---|---|
 | 48 V in | XT30, pins on the board | the trunk, 16 AWG |
-| 48 V to J4, to J5, to J6 | the same | a pair for each joint, 20 AWG |
-| Tool: 48 V | XT30, **socket** on the board, so that it fits no live plug | a pair, 20 AWG |
+| 48 V to J4, to J5, to J6 | the same, upright | a pair for each joint, 20 AWG |
+| Tool: 48 V | XT30, upright, **socket** on the board, so that it fits no live plug | a pair, 20 AWG |
 | CAN in | GH, 6 pins, upright | 3, 4: CAN B, high and low; 5, 6: CAN C, high and low. 1, 2 stay empty: CAN A ends at the elbow |
-| Wrist's CAN | GH, 3 pins | 1, 2: CAN B, high and low; 3: the forearm's metal, should the bench find that the wrist's joints want it |
+| Wrist's CAN | GH, 3 pins, upright | 1, 2: CAN B, high and low; 3: the forearm's metal, should the bench find that the wrist's joints want it |
 | Tool: its line | GH, 5 pins, upright | 1, 2: the tool's CAN, high and low; 3: its own zero; 5: "tool present" |
-| Sensors | GH, 10 pins | 1, 2 and 3, 4: two temperature sensors. 5 to 10 stay empty: the T board has the mark's sensor and its place resistor there |
+| Sensors | GH, 10 pins, upright | 1, 2 and 3, 4: two temperature sensors. 5 to 10 stay empty: the T board has the mark's sensor and its place resistor there |
 | Shell | GH, 11 pins, upright | 1 to 4: lights, 5 V, zero, clock, data; 10, 11: a fan, plus and minus. 5 to 9 stay empty |
-| Camera's trigger | GH, 2 pins | isolated |
+| Camera's trigger | GH, 2 pins, upright | isolated |
 | Debug probe | SH, 3 pins, beside the module | clock, zero, data |
 
+- **No plug looks across the arm,** so that the shell over it stays narrow: the trunk's looks to the elbow, all others stand up, and their wires turn over the board and run along the arm.
+- **An upright XT30 does not snap in.** A cable tie holds it: up through one of the two slots beside it, over the plug between its two wires, and down through the other. To take the plug off, the tie is cut; a new one goes on after.
 - **On an XT30 the plus is the end with square corners.** The plug goes in one way only.
 - **No two GH plugs have the same number of pins.** The four XT30 with 48 V on them do fit each other. The three joints' pairs may be changed over: each still has a fuse of its kind. With the trunk on a joint's plug everything hangs on that one fuse of 5 A, which opens in heavy work; no wire is left without one.
 - **The tool's plug has no 48 V on it** until a tool is locked, and its other half fits none of the four.
@@ -82,7 +84,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 
 ## First try, on the bench
 
-**The module already has its [program](../../../Firmware/README.md#which-program-goes-into-which-module),** put in while it was loose. No computer is needed here. The bench supply goes to "48 V in" by a lead with an XT30. Nothing else is in. The board lies on wood, as its pins' ends are live underneath. The six holes with a ring beside the CAN plug, the two below them and the one at the lower edge are for the meter's tip; their names are printed there.
+**The module already has its [program](../../../Firmware/README.md#which-program-goes-into-which-module),** put in while it was loose. No computer is needed here. The bench supply goes to "48 V in" by a lead with an XT30. Nothing else is in. The board lies on wood, as its pins' ends are live underneath. The six holes with a ring beside the CAN plug, the two below them and the one at the lower edge, beside the tool's plug, are for the meter's tip; their names are printed there.
 
 ![Where the meter goes](first-try.png)
 
@@ -136,20 +138,20 @@ GP11 has no contact here: the module's cable tie passes in its place.
 
 ## Room
 
-- **74 x 94 x 1.6 mm,** cut back to 48 mm between the two ends where J4's plugs come out. Six layers of copper, parts on both sides. It stands 8 mm off the forearm's bar on four M3 screws, 34 x 38 mm apart.
-- **Every plug is at an edge,** and its name is printed beside it:
+- **74 x 92 x 1.6 mm,** cut back to 48 mm between the two ends where J4's plugs come out. Six layers of copper, parts on both sides. It stands 8 mm off the forearm's bar on four M3 screws, 34 x 38 mm apart.
+- **The plugs stand along three edges,** each with its name printed beside it. The four big fuses stand in a row at the upper edge, each with the name of what it feeds: the tool, J5, J4, J6.
 
   | Edge | From one end to the other |
   |---|---|
   | towards the elbow, from above | CAN in; 48 V in; shell |
-  | upper, from the elbow's end | 48 V to J4, to J5, to J6 |
+  | upper, from the elbow's end | 48 V to J5, below the fuses; to J6; to J4, at the corner |
   | lower, from the elbow's end | sensors; the tool's 48 V; the tool's line; the wrist's CAN; the camera's trigger |
 
-- **Above the board** the highest is the supply of the tool's side, 12.5 mm; the module has 9.2, the fuse holders 7.4 and their fuses more. **Below it** nothing comes out further than 2.2 mm.
+- **Above the board** the highest is the supply of the tool's side, 12.5 mm; the module has 9.2, the fuse holders 7.4 and their fuses more. With its plug in, an XT30 to a joint stands 24 mm high and the tool's 16; their wires turn above that. **Below it** nothing comes out further than 2.2 mm.
 - **The lower screw on the wrist's side joins pin 3 of the wrist's CAN to the forearm's metal,** by a bare ring under its head. No other copper is near a screw, and the board's zero touches the metal nowhere.
 - **A splash of solder must not switch the tool on:** the 3.3 V parts' tracks keep 0.25 mm from every bare pad at the tool's 48 V, and the wire that switches it on 0.3 mm. No track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
 - **The tool's isolated side keeps 0.4 mm from the board's own** on every layer. Only "tool present" crosses it. The camera's two wires keep 2 mm from everything else, as on the T board.
-- **The large currents,** reckoned through the copper as drawn: 5 A in each branch and 10 A in the trunk heat no way with more than 0.14 W, and all of them together with 1 W.
+- **The large currents,** reckoned through the copper as drawn: 5 A in each branch and 10 A in the trunk heat no way with more than 0.17 W, and all of them together with 1 W.
 
 ## Done when
 

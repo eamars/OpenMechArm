@@ -59,18 +59,18 @@ body = [51.0, 30.0, 17.0]
 with_its_tags = 72.5                         # along the 51; the two wires are soldered on there
 holes_apart = [39.7, 21.4]                   # M3
 
-["forearm board"]
-size = [74.0, 94.0]
-cut = [48.0, 30.0, 74.0, 78.0]               # from this corner to that one there is no board: J4's plugs
-holes = [[10.0, 27.0], [44.0, 27.0], [10.0, 65.0], [44.0, 65.0]]
-high = 22.0
+["forearm board"]                            # turned: no plug looks across the arm any more
+size = [74.0, 92.0]
+cut = [48.0, 29.0, 74.0, 77.0]               # from this corner to that one there is no board: J4's plugs
+holes = [[10.0, 26.0], [44.0, 26.0], [10.0, 64.0], [44.0, 64.0]]
+high = 24.0
 under = 8.0
-left = [["shell", "GH up", 11, 15.0], ["48 V in", "XT30", 2, 74.5], ["CAN in", "GH up", 6, 86.6]]
-bottom = [["sensors", "GH", 10, 10.0], ["the tool's 48 V", "XT30", 2, 25.5], ["the tool's signals", "GH up", 5, 41.0], ["the wrist's CAN", "GH", 3, 55.5], ["trigger", "GH", 2, 69.0]]
-top = [["48 V to J4", "XT30", 2, 24.0], ["48 V to J5", "XT30", 2, 42.0], ["48 V to J6", "XT30", 2, 60.0]]
+left = [["shell", "GH up", 11, 16.1], ["48 V in", "XT30", 2, 73.5], ["CAN in", "GH up", 6, 85.4]]
+bottom = [["sensors", "GH up", 10, 9.0], ["the tool's 48 V", "XT30 up", 2, 25.5], ["the tool's signals", "GH up", 5, 41.0], ["the wrist's CAN", "GH up", 3, 55.5], ["trigger", "GH up", 2, 69.0]]
+top = [["48 V to J5", "XT30 up", 2, 32.2], ["48 V to J6", "XT30 up", 2, 54.5], ["48 V to J4", "XT30 up", 2, 67.0]]
 [["forearm board".place]]
 where = "forearm"
-corner = [332.0, 12.9, 144.0]
+corner = [332.0, 12.9, 145.0]
 x = [1.0, 0.0, 0.0]
 y = [0.0, 0.0, 1.0]
 

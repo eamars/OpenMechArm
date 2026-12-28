@@ -58,7 +58,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 
 - **T board, 52 x 50 mm, one kind with room for the fourth XT30.** Four of its thin plugs open upwards, so fingers come from above, over the plugs beside them. They stand no higher than the processor's module. Shoulder: beside the joint, the shell 6 mm wider. Elbow: outside on the bar. It stands in nothing at any of its three places [tried on the drawn arm, all plugs in].
 - **At the base** it leaves its place under J1 and goes beside the posts, on the side of the control board's plugs, with the clamp, under one flat cover [the arm's own way past it not tried].
-- **Forearm board, 74 x 94 mm in place of 131 x 80.** The 48 V come in on the elbow's side; those to J4, J5 and J6 leave at the upper edge, the tool's at the lower [tried on the drawn arm; no layout yet, as for all four].
+- **Forearm board, 74 x 92 mm in place of 131 x 80.** The 48 V come in on the elbow's side. All other plugs stand up, those to J4, J5 and J6 above the notch, the tool's below it, and their wires run along the arm, so that the shell over it stays slim.
 - **Plug behind J6:** the shell grows by up to 9 mm. Fingers reach it with 15 mm of wire at each end; 30 were not tried.
 
 **CAN A, B and C share one plug at each T board.** A short or a bad contact still takes only one line, as [ADR-011](../ADR-011-fewer_wires/README.md) wants. A whole plug off takes all three, and each joint brakes by itself after 0.05 s. A plug for each line would mean twelve more, alike enough to be mixed up.

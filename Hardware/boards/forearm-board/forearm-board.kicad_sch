@@ -12916,7 +12916,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_GH_BM10B-GHS-TBT_1x10-1MP_P1.25mm_Vertical"
 			(at 27.94 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -12949,7 +12949,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM10B-GHS-TB"
+		(property "MPN" "BM10B-GHS-TBT(LF)(SN)"
 			(at 27.94 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -12960,7 +12960,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2683602"
+		(property "LCSC" "C495732"
 			(at 27.94 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -15603,7 +15603,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
 			(at 347.98 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -15636,7 +15636,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C189893"
+		(property "LCSC" "C161690"
 			(at 347.98 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -15647,7 +15647,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM02B-GHS-TB(LF)(SN)"
+		(property "MPN" "BM02B-GHS-TBT(LF)(SN)"
 			(at 347.98 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -17288,7 +17288,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical"
 			(at 271.78 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -17321,7 +17321,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C514175"
+		(property "LCSC" "C161691"
 			(at 271.78 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -17332,7 +17332,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM03B-GHS-TB(LF)(SN)"
+		(property "MPN" "BM03B-GHS-TBT(LF)(SN)"
 			(at 271.78 101.6 0)
 			(hide yes)
 			(show_name no)
