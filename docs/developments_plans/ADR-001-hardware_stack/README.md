@@ -86,7 +86,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 ### When a board's program is dead
 
-The owner, 2026-12-28: "Do we have enough height? If so, you can use socket to install the RP2350. Alternatively, please consider building the RP2350 and auxiliary circuits on each board as the backup plan." **Open:** the master coordinator takes one of the three below for the owner. Nothing is laid out yet.
+The owner, 2026-12-28: "Do we have enough height? If so, you can use socket to install the RP2350. Alternatively, please consider building the RP2350 and auxiliary circuits on each board as the backup plan." **Decided** (master coordinator for the owner, 2026-12-28): the module goes into a low socket on the T board and the forearm board, 1 below; 2 is the backup plan. **Closed** when both boards are laid out so and have passed their checks and a second reading. Whether the sockets hold in the shaking arm is tried on the first boards. If they do not, the same pins are soldered straight into the same holes, without a new board.
 
 **Yes, there is enough height, with low sockets.** All from the drawn arm in its zero pose:
 
@@ -116,7 +116,7 @@ The low socket is a strip of round contacts, such as Samtec SL with the pin stri
 - **USB with the module in its low socket** stays shut on the T board: the capacitor beside it is 7.7 mm high. That does not matter, as the module comes out.
 - **Most dead programs mend themselves.** A new one goes into a second place in the memory, and the old one comes back if it does not answer ([ADR-002](../ADR-002-software_stack/README.md)); not built yet. The above is for when neither runs.
 
-**Recommended: 1 with the low socket, on the T board and on the forearm board.** That is the four boards that are buried in the arm. **It changes two boards that are finished and checked:** each gets a new layout round the module, all its checks and a second reading again; the drawn arm changes only by the module's height, and the T board's stays inside the 10 mm kept above it. The other three stay soldered: on the control board both modules are reached from behind, by USB and by a debug plug each; the gripper's board comes off with two screws and one plug once the tool is off, and then its USB is free; the hotend's sits beside the heater, and comes off the arm with its tool.
+**Why 1, and why on the T board and the forearm board:** those are the four boards that are buried in the arm. **It changes two boards that are finished and checked:** each gets a new layout round the module, all its checks and a second reading again; the drawn arm changes only by the module's height, and the T board's stays inside the 10 mm kept above it. The other three stay soldered: on the control board both modules are reached from behind, by USB and by a debug plug each; the gripper's board comes off with two screws and one plug once the tool is off, and then its USB is free; the hotend's sits beside the heater, and comes off the arm with its tool.
 
 **2 is the backup plan,** as the owner says, and is taken up if the sockets fail when the first boards are shaken, or if the module is no longer sold. Until then nothing is drawn for it. It would take the RP2354A, the same chip with its memory inside, or the RP2350A with a memory beside it.
 
