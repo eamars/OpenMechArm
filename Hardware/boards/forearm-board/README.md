@@ -70,7 +70,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 
 - **22 pins, not 23:** strips of 9, 9, 2 and 2, broken off alike from the socket strip and from the pin strip. The middle one at the end, GP11 (B3 on the board), is left out, and the tie passes there. A module with all 23 pins does not go in, and one of the T boards' lacks two that are needed here.
 - **Both strips of two are filed at both ends** until they stand free: on one side is a strip of nine, on the other the tie.
-- **The probe's plug stands beside the module,** by the board's inner corner, and "probe" is printed beside it. Only through a USB isolator while the 48 V are on, as on the T board.
+- **The probe's plug stands beside the module,** by the board's inner corner, and "debug" is printed beside it. Only through a USB isolator while the 48 V are on, as on the T board.
 - **A program goes into the module outside its sockets,** as on the T board.
 - **No program may talk on GP14:** a serial output rests high, and that means "on" for the tool here. The debug plug can carry the firmware's text.
 - **A breakpoint stops this board's program,** and with it the messages to the tool; the tool's own board then switches its heater off. The tool's and the wrist's 48 V stay as they are.

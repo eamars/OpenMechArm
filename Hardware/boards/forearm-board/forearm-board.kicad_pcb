@@ -41873,7 +41873,7 @@
 			)
 		)
 	)
-	(gr_text "probe"
+	(gr_text "debug"
 		(at 144.6 133 0)
 		(layer "F.SilkS")
 		(uuid "eb2ac2a2-a443-4844-aab4-7f78c15b6550")
@@ -42027,7 +42027,7 @@
 			)
 		)
 	)
-	(gr_text "probe only through an isolator"
+	(gr_text "debug only through an isolator"
 		(at 160.5 168.2 0)
 		(layer "B.SilkS")
 		(uuid "c51a2e21-11ae-4bf5-a346-ea245c8b3f31")

@@ -38120,7 +38120,7 @@
 			)
 		)
 	)
-	(gr_text "debug: probe"
+	(gr_text "debug plug:"
 		(at 177.8 82.4 0)
 		(layer "F.SilkS")
 		(uuid "dbbd53b1-2965-4e71-a00b-401e18030fa5")
