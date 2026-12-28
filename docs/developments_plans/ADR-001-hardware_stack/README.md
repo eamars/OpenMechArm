@@ -75,7 +75,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 | Block | Choice | Why |
 |---|---|---|
-| Processor | Waveshare RP2350-Zero: on the T boards in low sockets, on the control board on pin strips, on the others soldered on by its edge. The forearm board gets the sockets too, not laid out yet | 20 usable pins at the edge. Its chip sits **underneath**, so a board it is soldered to has a window there. The control board has room above it: on pins, a USB plug clears the board |
+| Processor | Waveshare RP2350-Zero: on the T boards and the forearm board in low sockets, on the control board on pin strips, on the others soldered on by its edge | 20 usable pins at the edge. Its chip sits **underneath**, so a board it is soldered to has a window there. The control board has room above it: on pins, a USB plug clears the board |
 | Staying open to an ESP32 | The ESP32-S3-Zero and ESP32-C6-Zero have the same size, and the supply on the same three pads | Only on the T boards, with no pin to spare. The forearm board needs about 20 pins and the control board three CAN lines: both stay an RP2350 |
 | Supply on the arm | 48 to 5 V, 1 A, a part for 100 V | a T board needs about 0.6 A with its lights and a fan |
 | CAN | a part for ±70 V, and a gate on its transmit wire that is shut until the firmware opens it | the RP2350's CAN never leaves a line by itself. A restart shuts the gate |
@@ -86,7 +86,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 ### When a board's program is dead
 
-The owner, 2026-12-28: "Do we have enough height? If so, you can use socket to install the RP2350. Alternatively, please consider building the RP2350 and auxiliary circuits on each board as the backup plan." **Decided** (master coordinator for the owner, 2026-12-28): the module goes into a low socket on the T board and the forearm board, 1 below; 2 is the backup plan. **Closed** when both boards are laid out so and have passed their checks and a second reading. Whether the sockets hold in the shaking arm is tried on the first boards. If they do not, the same pins are soldered straight into the same holes, without a new board.
+The owner, 2026-12-28: "Do we have enough height? If so, you can use socket to install the RP2350. Alternatively, please consider building the RP2350 and auxiliary circuits on each board as the backup plan." **Decided** (master coordinator for the owner, 2026-12-28): the module goes into a low socket on the T board and the forearm board, 1 below; 2 is the backup plan. **Closed, 2026-12-28:** both boards are laid out so, have passed their checks and were read by somebody who did not draw them. The T board has 20 of the 23 contacts, the forearm board 22: the tie needs the place of the middle one at the end, so its signal went to the pin that was kept for the firmware's text. Whether the sockets hold in the shaking arm is tried on the first boards. If they do not, the same pins are soldered straight into the same holes, without a new board.
 
 **Yes, there is enough height, with low sockets.** All from the drawn arm in its zero pose:
 

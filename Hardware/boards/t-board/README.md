@@ -122,7 +122,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | GP8 | trigger |
 | GP26, GP27, GP28, GP29 | motion sensor (SPI1): clock, data out, data in, select |
 | GP15, GP9 | motion sensor: the beat it samples on; "a sample is ready" |
-| GP14 | a test pad: text from the firmware (UART0, the pin's function 11) |
+| GP14 | a test pad, left alone. The firmware's text goes out by the debug plug: with this module in the forearm board's sockets by mistake, a pin that rests high here would ask for the tool's 24 V |
 
 GP10 to GP13 are free. Each part has the pins that face it.
 

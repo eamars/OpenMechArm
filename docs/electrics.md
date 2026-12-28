@@ -240,7 +240,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 Each board is a KiCad project in its own folder under `Hardware/boards/`, designed here and ordered assembled. `python Hardware/boards/check.py` checks circuit and copper, and that the board stays inside the room the arm keeps for it.
 Which boards there are, what each does and in which order they come: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2.
 
-- **Every board that does something has a processor,** a small module soldered onto a base board that carries the CAN part, the supply and the plugs. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
+- **Every board that does something has a processor,** a small module on a base board that carries the CAN part, the supply and the plugs: in low sockets on the T boards and the forearm board, on pins on the control board, soldered on flat on the tools' boards. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
 - **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light pieces](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin, four each on base, shoulder, upper arm and forearm.
 - **Lights** sit in the skin and are wired to the board in that part of the arm.
 - **Three fans** sit in the skin, at the shoulder, the upper arm and the forearm: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). Each hangs on the 6-pin plug of its section's board, with the two temperature sensors, and is switched there. A small plug in its wires lets the shell come off with the fan, while the sensors stay glued to the metal. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
@@ -292,6 +292,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | | USB | cannot be used | |
 | Forearm board | both 24 V plugs, CAN, tool's line, sensors and fan, lights, camera's trigger | the deep shell of the forearm's skin, 4 screws; the fan's and the lights' plugs | fingers |
 | | 48 V lugs, two M4 and four M3 | the same | long hex keys, 3 and 2.5 mm |
+| | debug | the same | fingers |
 | | USB | cannot be used | |
 | Control board | supply, Jetson's serial line, lights, triggers | nothing, from behind | fingers |
 | | power box, CAN A, CAN B, CAN C | nothing, if the base joint stands at 90°; turned there before the power goes off, as its brake holds it after. Else the base's skin, 8 screws | slim long pliers. **Tight:** free from 2 of 79 directions |
@@ -302,7 +303,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | Gripper's board | its one plug | nothing | fingers |
 | | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
 
-- **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it goes onto the board, and later ones come over CAN. On the T boards the module comes out of its [sockets](../Hardware/boards/t-board/README.md#the-module-in-its-sockets), and its USB socket is free in the hand: only the skin over the board comes off for it.
+- **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it goes onto the board, and later ones come over CAN. On the T boards and the forearm board the module comes out of its [sockets](../Hardware/boards/t-board/README.md#the-module-in-its-sockets), and its USB socket is free in the hand: only the skin over the board comes off for it.
 - **The hotend's board** is not in the table: its tool is not drawn yet.
 
 **And the plugs that sit in no board.** The joints' own are reached once the skin over that joint is off:

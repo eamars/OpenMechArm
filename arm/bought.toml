@@ -1208,6 +1208,12 @@ box = [[346.0, -7.5, 170.0], [382.0, -5.3, 179.0]]
 board = "forearm-board"
 mass = 0.0
 [[shape]]
+name = "forearm board, legs under the module"      # the ends of its sockets, soldered, and the cable tie that holds it
+on = "J3"
+box = [[310.5, -7.5, 187.5], [333.5, -5.3, 205.5]]
+board = "forearm-board"
+mass = 0.0
+[[shape]]
 name = "forearm board, ear 1"
 on = "J3"
 box = [[385.0, -11.5, 151.0], [400.0, -7.5, 162.0]]

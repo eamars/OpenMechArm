@@ -264,6 +264,7 @@ def things():
         seen.add(s["name"])
         if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block", "converter-board"):
             if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "contact block", "converter board"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
+            elif ", legs " in s["name"]: out.append((s["name"], solids.block(s["at"], s["axes"], np.array(s["size"])), link(s["on"])))        # soldered ends behind a board, with room for the solder
             continue
         if "printed" not in s and s["name"].startswith("wire ") and "board" not in s: continue      # a hold that is only a block so far: its channel is not drawn
         if "printed" in s:              # as drawn, with the channels its wires lie in: solids.bought() fills round holes
@@ -800,6 +801,21 @@ def missed(s, y):
     return out
 
 
+def unordered(rows):
+    """The holds into whose groove these wires cannot be laid one after the other, by the rule of the assembly manual (CAD/harness.py, in_order): [(in words, the ropes that it names, where)]."""
+    bad, was, now = [], H.laid, {}
+    for r in rows: now.setdefault(r["s"]["cable"], []).append((r["s"]["d"], [(None, r["y"][::2])]))
+    H.laid = lambda: now
+    try:
+        for step in H.order.steps():
+            for where, (hold, open_) in step.get("groove", {}).items():
+                its = step["holds"][where] if isinstance(step["holds"], dict) else step["holds"]; H.groove.cache_clear()
+                try: H.in_order([tuple(e) if isinstance(e, list) else (e,) for e in its], hold, open_)
+                except SystemExit as why: bad.append((str(why), tuple(r["s"]["i"] for r in rows if r["s"]["cable"] in str(why)), H._middle(hold).tolist()))
+    finally: H.laid = was; H.groove.cache_clear()
+    return bad
+
+
 def wrong(lines, rows=None, cross=None):
     """What is not right with the wires that lie so, [(in words, the ropes that it is about, where)]; and what turning() says."""
     from scipy.spatial import cKDTree
@@ -825,6 +841,7 @@ def wrong(lines, rows=None, cross=None):
         for joint, _, a, b in turned(y):
             d = other.query(y[a + int(2 * ENDS):b - int(2 * ENDS)])[0] - (R[i]["d"] + R[j]["d"]) / 2; k = int(d.argmax())
             if d[k] > APART: bad.append((f"{R[i]['cable']} and {R[j]['cable']}: {d[k]:.1f} mm apart in {joint}, where one sleeve holds both", (i, j), y[a + int(2 * ENDS) + k].round().tolist()))
+    bad += unordered(rows)
     lasts = turning(rows); return bad + [(f"{n}: lasts about {k:,.0f} full swings of {j}, by its bend at {at}; {wiring.WANTED:,} are wanted", (i,), at) for k, j, n, at, i in lasts if k < wiring.WANTED], lasts
 
 

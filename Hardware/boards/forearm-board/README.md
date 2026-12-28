@@ -18,12 +18,13 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | SH plug, 4 pins, smaller | lights, as on the T board |
 | GH plug, 6 pins | two temperature sensors and a fan, as on the T board. The sensors sit on the forearm: the first at its elbow end, the second at J4's |
 | GH plug, 2 pins | the wrist camera's trigger, isolated |
+| SH plug, 3 pins, beside the module | the debug probe: clock, zero, data |
 
 - **The wrist's two screws hold two lugs each,** back to back: one towards J4 for its plug, one towards the elbow for the pair that runs whole through J4 to J5. An M3 x 6 still fills the terminal's thread.
 - **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
 - **The trunk's two are M4, the other four M3,** so that no other wire fits on them: see "The 48 V on a wrong lug". All screws are 6 long, never longer: their ends stand 0.7 mm out behind the board, live. The nuts hang on their solder: 0.45 N·m on M3, 0.7 on M4, where the maker allows 0.49 and 0.78. Behind "+ trunk" stands one of the converter's capacitors, whose can counts as bare metal: 2.6 mm from the end of an M4 x 6, 0.8 from that of an M4 x 8, 0.1 from that of an M4 x 10.
 - **A lug that turns with its screw does no harm:** its plastic sleeve meets its neighbour's after 20 to 30°, and the bare metal of plus and minus is still 1.9 mm apart then at the trunk, 3.5 at the converter's and the wrist's. With both lugs askew the same way as far as they go, 0.5 to 0.7 mm are left at the trunk and more than 1 at the others, if the sleeve begins 6 to 6.5 mm from the hole's middle; 0.2 mm at the trunk if it begins at 8. This is reckoned, for lugs of the usual shape: the maker's drawing was not to be had. So only lugs with a sleeve, never bare ones.
-- **No two plugs have the same number of pins,** and a joint's safety plug, 4 pins with 24 V, does not fit the lights' socket.
+- **No two plugs of one kind have the same number of pins,** and a joint's safety plug, 4 pins with 24 V, does not fit the lights' socket. The probe's plug could go into the lights' wider one, whose 5 V can cost the probe.
 - **The converter has a small board of its own,** soldered onto its nine pins: [`converter-board`](../converter-board/README.md). Its wires are fixed to it and end in two lugs and the 6-pin plug.
 
 ## What it must stand
@@ -69,6 +70,21 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 `python Hardware/boards/forearm-board/tool.py` runs all this through with every part at the bad end of its tolerance.
 
+## The module in its sockets
+
+**As on the [T board](../t-board/README.md#the-module-in-its-sockets):** the same low sockets and round pins, the tie, the tape under the module that lifts it out, the two spring pins and the probe's plug, and the way back, with the pins soldered straight into the holes. To change the module, the deep shell of the forearm's skin comes off, 4 screws, with the fan's and the lights' plugs; then a hand lifts it straight out by its tape. What differs:
+
+- **22 pins, not 23:** strips of 9, 9, 2 and 2, broken off alike from the socket strip and from the pin strip. The middle one at the end, GP11 (B3 on the board), is left out, and the tie passes there. A module with all 23 pins does not go in, and one of the T boards' lacks two that are needed here.
+- **Both strips of two are filed at both ends** until they stand free: on one side is a strip of nine, on the other the tie.
+- **The probe's plug stands above the module,** between the CAN part and the 24 V switch, and "probe" is printed beside it. Only through a USB isolator while the 48 V is on, as on the T board.
+- **The test pad for the firmware's text is gone.** Its pin, GP14, gives the "on" pulse for the tool's 24 V now, so that GP11's contact could make room for the tie. The debug plug can carry that text instead. No program may talk on GP14: a serial output rests high, and that means "on" here.
+- **Behind the board the sockets' legs and the tie stand out,** the legs 0.5 mm and their solder, the tie 1.1. The arm's wires keep off that patch: it has a room of its own in the arm's model, 2.2 mm deep, and `python Hardware/cables/check.py` fails if a wire goes through it.
+- **A breakpoint stops this board's program,** and with it the messages to the tool; the tool's own board then switches its heater off. The tool's 24 V and the wrist's 48 V stay as they are.
+
+## Before it is ordered
+
+- **The two debug pads' places,** as on the [T board](../t-board/README.md#before-it-is-ordered).
+
 ## First try, on the bench, with the converter
 
 **Needs no firmware.** The bench supply goes on by its lead with the two M4 ring lugs: red on "+ trunk", black on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
@@ -77,9 +93,9 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 | | Do | Has to show |
 |---|---|---|
-| 1 | No power, the module not on yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
+| 1 | No power, the module not in yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 to 0.03 A. At 1: 4.7 to 5.2 V. At 2: 4.7 to 5.3 V. "+ wrist" and "+ converter" against "- trunk": 30 V |
-| 3 | Off. The module soldered on, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 | 4 | Off. The converter's two lugs on "+ converter" and "- converter", its 6-pin plug free. 30 V, limit 0.5 A | as in 3 once its capacitors are full. In the free plug, pins 1 and 2 against 4 and 5: no 24 V. It is off by itself |
 | 5 | A wire from "+ trunk" to pin 3 of the free plug, which is "may run" | pins 1 and 2 against 4 and 5: 23.5 to 24.5 V, and about 0.15 A more. The wire away: the 24 V sink. Not for longer than a few minutes, as the converter has no metal under it yet and gets warm |
 | 6 | Off. The 6-pin plug into the board. 30 V again | at 3 and at 4: no 24 V, as nobody has asked for them |
@@ -98,14 +114,16 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 ## What the firmware has to keep
 
-The pins are those of the T board, with these five in place of its one "ready" and four free ones:
+The pins are those of the T board, with these five in place of its "ready", its test pad and three free ones:
 
 | Pin | What |
 |---|---|
 | GP9, GP10 | the tool's CAN, out and in; a resistor to 3.3 V keeps the line quiet until the program runs. On the T board GP9 is the motion sensor's "ready", which this board does without |
-| GP11 | "on": a high pulse of 10 µs or more |
+| GP14 | "on": a high pulse of 10 µs or more |
 | GP12 | "off": the same |
 | GP13 | reads high while the memory says "on". Never drive it |
+
+GP11 has no contact here: the module's cable tie passes in its place.
 
 | Input of the TLA2528 | What | How it reads |
 |---|---|---|
@@ -116,6 +134,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
 | 7 | tool's amps | as the trunk's |
 
 - **Before "on":** the wire has read the same tool for 50 ms.
+- **The tool's 24 V count as gone** after ten readings in a row under 20 V, 10 ms: a heater that switches on makes them dip for a moment. A short is not the program's business, the switch lets go by itself.
 - **After "on":** the tool has its 24 V within 0.6 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
 - **Between "a tool" and "nothing there" the wire has to read "ring not shut"** (3.0 to 3.16 V), as nobody gets a tool off without opening the ring. If it does not, the ring's switch is stuck shut or the wire broke: tell the computer, and no "on" until somebody has looked.
 - **"Off" as soon as input 2 leaves the tool's range,** although the circuit does the same. This is what helps when the circuit's window is broken.
@@ -156,7 +175,7 @@ The amps are measured behind "+ trunk", and behind that the wrist and the conver
   | towards J4 | the wrist's 48 V, minus and plus |
 
 - **Pins poke through only where the gap behind is free:** not over the converter's capacitors and not over the wire clamp. They end 2 mm behind the board.
-- **No track passes between two bare pads at 24 or 48 V** that stand less than 1.4 mm apart, and the wire that switches the tool on keeps 0.3 mm from every one: a splash of solder must not switch the tool on. For the same reason no track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
+- **No track passes between two bare pads at 24 or 48 V** that stand less than 1.4 mm apart, tracks of the 3.3 V parts keep 0.25 mm from every such pad, and the wire that switches the tool on keeps 0.3 mm from every one: a splash of solder must not switch the tool on. For the same reason no track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
 - **The tool's isolated side keeps 0.4 mm from the board's own** on every layer. Only "tool present" crosses it.
 - **Beside each fuse stands its size,** beside each lug its wire.
 - **At the trunk's two terminals bare 48 V end 0.4 mm from the board's upper edge.** So the outline is milled all round, never scored and broken: that stands in the board's line in `BOM.csv`. On the arm only wires pass that edge, each in its insulation. The nearest metal is the can of the capacitor behind "+ trunk", 5.8 mm away.
