@@ -27,7 +27,7 @@
   ],
   "number": "MET-BASE-TOP",
   "cut": "15 mm plate, 6061-T651",
-  "of": "f5b010801607"
+  "of": "d3c7d48aaa87"
  },
  "bench-strip": {
   "name": "bench strip",
@@ -98,7 +98,7 @@
   ],
   "number": "MET-HOLDER-POST",
   "cut": "round bar Ø20, 6061-T6",
-  "of": "dc2ca94c5e7d"
+  "of": "65e25c306a43"
  },
  "lock-ring": {
   "name": "lock ring",
@@ -118,7 +118,7 @@
   ],
   "number": "MET-PROBE-FOOT",
   "cut": "20 mm plate, 6061-T651",
-  "of": "14140882407f"
+  "of": "e5098743525d"
  },
  "probe-post": {
   "name": "probe post",
@@ -190,7 +190,7 @@
   ],
   "number": "MET-TOOL-PLATE",
   "cut": "8 mm plate, 6061-T651",
-  "of": "eb4a6c16c5ae"
+  "of": "ffcca1225a89"
  },
  "upper-arm": {
   "name": "upper arm",

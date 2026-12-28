@@ -304,12 +304,12 @@ def says(g, cones):
     first, last = here["low"] if here else p[0]["top"], there["high"] if there else p[-1]["end"]            # its depths count from the face, not from the foot of a bevel
     small = min(p, key=lambda q: q["d"])
     thread, i = cam.TAP.get(small["d"]), p.index(small)
-    deep = number(small["end"] - first, 1)
+    deep = number(small["end"] - first)
     if "says" in g["rule"]:
         if cones and "{end}" not in g["rule"]["says"]:
             raise SystemExit(f"CAD/drawings.toml: hole {g['mark']} has a bevel at its mouth that its words leave out")
         return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1), last=number(small["end"] - small["top"], 1),
-                                        wide=number(p[0]["d"]), left=f"{g['left']:.1f}", ask=g["rule"].get("ask", ""))
+                                        wide=number(p[0]["d"]), before=number(p[0]["end"] - first), left=f"{g['left']:.1f}", ask=g["rule"].get("ask", ""))
     if thread:
         core = f"core Ø{number(small['d'])}"
         out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN * float(thread[1:]), g['tip']) - first, 1)} deep, {core} {deep} deep"
@@ -317,9 +317,9 @@ def says(g, cones):
         fit = " H7, reamed, Ra 1.6," if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
         out = f"Ø{number(small['d'])}{fit} {g['rule'].get('through', 'through') if not g['closed'] else deep + ' deep'}"
     for q in p[:i]:
-        out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep, flat floor"
+        out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first)} deep, flat floor"
     for q in p[i + 1:]:
-        out += f"; from the other side Ø{number(q['d'])}, {number(last - q['top'], 1)} deep" + (", flat floor" if not thread else "")
+        out += f"; from the other side Ø{number(q['d'])}, {number(last - q['top'])} deep" + (", flat floor" if not thread else "")
     for c, where in ((here, "its mouth"), (there, "on the other side its mouth")):
         out += f"; {where} bevelled {number(c['high'] - c['low'])} × {number(c['half'], 1)}°" if c else ""
     if first > HIT and g["rule"].get("tell_from", False):
@@ -425,6 +425,8 @@ def measured(part, view, spec):
         for i, d in enumerate(one("floors")):
             got = view.take(f"a floor {d} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], d))
             out |= {f"deep{i or ''}": number(got[0]["deep"]), f"floors{i or ''}": len(got)}
+            if "below" in spec:                         # from another face of the same view, as a datum
+                out |= dict(below=number(got[0]["deep"] - view.take(f"a floor {spec['below']} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], spec["below"]))[0]["deep"]))
     if "walls" in spec:
         for i, d in enumerate(one("walls")):
             got = view.take(f"a wall {d} off the middle", lambda f: f["kind"] == "wall" and is_(abs(f["c"]), d))
