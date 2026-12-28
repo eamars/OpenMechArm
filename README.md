@@ -91,6 +91,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, and leave a good arm alone |
 | `sim/limits_check.py` | does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint, its zero or the program that leads the arm |
+| `sim/marks_check.py` | do the base, the shoulder and the elbow find their zeros by their magnet marks when another joint has come into their place: how exactly, from how far off, and what is said when a mark does not serve |
 | `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent; is a board named whose 48 V come in on the wrong lug; and does a board whose new program is bad go back to its old one |
 | `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone |
 | `sim/shapes_check.py` | is what touches in a tool change the drawn metal: holder, tool plate, lock ring and flange against their STEP files |
