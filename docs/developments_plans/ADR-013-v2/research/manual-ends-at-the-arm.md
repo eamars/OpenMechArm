@@ -26,7 +26,7 @@ On an arm that is still being built, begin at point 4.
 
 - **By the housing, never by the wires.** A plug that lies on the board is held over and under, one that stands up by its two long sides. Fingertips get to every plug on the boards but one, with all its neighbours in.
 - **That one is J1's CAN plug at the base:** a camera's post stands before it. The slim long-nose pliers hold it, over and under, no harder than needed.
-- **Of a small plug only about 3 mm stand out of its socket.** So first look which part is the housing and which the socket. It sits with a catch: how that lets go is tried on a spare plug and socket first.
+- **Of a small plug only about 3 mm stand out of its socket.** So first look which part is the housing and which the socket. Its catch is a tongue on one long side, with a ridge across it where the wires go in: on a plug that lies it looks up, on one that stands away from the soldered legs of its socket. Held as above, one finger or jaw is on that ridge. Pressing it should free the plug, which is tried on a spare plug and socket first.
 - **A 48 V plug holds by itself** and wants a firm pull, straight out. It is never pulled or plugged with the power on.
 - Two small plugs may look alike and stand on different edges. Before several come out at once, each gets a flag of cloth tape with its name.
 
@@ -129,7 +129,7 @@ The slim pliers (`BLD-PLIERS`) stay: on v2's boards for J1's CAN plug at the bas
 
 ## Open until the cables are laid
 
-How each plug on the boards is held comes from electronics' search on the drawn arm (`boards.toml`, 45 plugs); nobody has held one.
+How each plug on the boards is held comes from electronics' search on the drawn arm (`boards.toml`, 45 plugs); nobody has held one. Where the small plug's catch sits is from [JST's drawing](https://www.farnell.com/datasheets/5438.pdf); that pressing the ridge frees it is read from its shape, not from a word of theirs.
 
 1. Which side of J1, J2 and J3 gets the plug at the arm, and which the bench. It decides which skin comes off.
 2. Whether one tie can hold both the loop and the plug at each of the four places. The wiring page asks for a tie at the loop and one within 30 mm of the plug.
