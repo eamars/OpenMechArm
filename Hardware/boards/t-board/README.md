@@ -117,7 +117,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 |---|---|
 | GP0, GP1 | the eight inputs (I2C0): data, clock |
 | GP2, GP3, GP4 | CAN C: send, receive, silent (high is silent, and a resistor holds it there) |
-| GP5, GP6 | lights: data, clock. By PIO, as these pins have no SPI that fits |
+| GP5, GP6 | lights: data, clock. The program puts them out itself, as these pins have no SPI that fits |
 | GP7 | fan |
 | GP8 | trigger |
 | GP26, GP27, GP28, GP29 | motion sensor (SPI1): clock, data out, data in, select |

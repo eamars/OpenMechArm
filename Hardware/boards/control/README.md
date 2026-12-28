@@ -32,7 +32,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
 | One touches 24 or 48 V | nothing is broken, but it reads as "go". So the two quick contacts have to say the same: if they differ, it is "stop" |
-| The firmware hangs, or the module restarts | all three transmit gates shut by themselves. The chip's own watchdog runs before a gate is opened, and is fed only while both cores run |
+| The firmware hangs, or the module restarts | all three transmit gates shut by themselves. The chip's own watchdog runs before a gate is opened. Each program's main loop feeds it, and a module that hangs starts anew after 0.1 s |
 | The Jetson is off and this board on, or the other way round | neither feeds the other through a signal pin. The watch starts its USB only once the Jetson's serial line shows that it is on |
 | A common USB cable, with its 5 V | nothing is broken |
 | Its supply plugged in live | nothing is broken |
@@ -50,7 +50,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **Signals:** optocouplers, each behind two resistors of 2.7 kΩ that stand 48 V for good and 60 for a moment. They take 4.3 mA, as the contacts of the safety relay want 4 at least to stay sure (its sheet). **Low at the pin means "go"**: the signal is there. No signal or a broken wire leaves it high, "stop". They are pulled up and not down because an RP2350 holds an input half-way up when only a resistor pulls it down (its published fault E9).
 - **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts, and the three resistors and the test's two of the check below, stand across it. The board's own rules keep the two sides 4.5 mm apart everywhere, which is what the optocouplers' pads leave, and the board says so in print.
 - **5 V needed (sum):** each module 100 mA (assumed), converter 340 (three lines at their most and its own load, 80 % efficient), eight lights 288, the rest 30: 0.86 A. The supply part gives 2 A (AP63205). It stands being plugged in live, and the wrong way round (`python Hardware/boards/control/line.py`).
-- **Serial line to the Jetson:** a TXU0202 lets go of both sides when either is off. The Jetson's line rests high, so high at the watch's GP15 means that the Jetson is on, and only then does the watch start its USB.
+- **Serial line to the Jetson:** a TXU0202 lets go of both sides when either is off. It runs at 3 million baud: a bit takes 333 ns, and the part and its wires delay it by some 20. The Jetson's line rests high, so high at the watch's GP15 means that the Jetson is on, and only then does the watch start its USB. While the Jetson sends, that pin is low for moments, 3 µs at most: only 20 ms without a high mean that it is off.
 
 ## Are the two sides apart?
 
@@ -69,7 +69,7 @@ All 20 at the module's edges are used, so there is none left for a wish. The wat
 
 | Pin | For |
 |---|---|
-| GP0, GP1 | serial to the Jetson (UART0) |
+| GP0, GP1 | serial to the Jetson (UART0), 3 million baud |
 | GP2, GP3, GP4 | CAN A: send, receive, gate |
 | GP5, GP6, GP7 | CAN B: the same |
 | GP8, GP14, GP15 | CAN C: the same |
@@ -89,7 +89,7 @@ Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin 
 | GP4 | its sign of life |
 | GP3 | reads how the gates stand |
 | GP9 to GP12 | the converter's 5 V, and the three signals from the power box: low is "go" |
-| GP15 | the Jetson is on: high |
+| GP15 | the Jetson is on: high, but for moments while it sends |
 | GP13, GP14, GP26 | are the sides apart: swing, the test's relay, read |
 
 It has no way to send on any line.

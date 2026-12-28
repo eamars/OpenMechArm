@@ -5,7 +5,7 @@ One, on the gripper's printed body beside its motor. It says on the tool's CAN l
 ## What it does
 
 - **It says who the tool is.** The [pad board](../pad-board/README.md)'s resistor alone cannot tell a gripper from a pad board with a forgotten bridge.
-- **It measures the gripper's motion** 1000 times a second, on the same beat as the other boards.
+- **It measures the gripper's motion** 500 times a second, on the same beat as the other boards.
 - **The motor's current is limited for the sake of the printed teeth.** They are drawn for 50 N on each jaw, which is 2.5 A in the motor; as delivered it would press with some 280 N. So every command brings 2.5 A as the most, and a register of the motor holds 3.9 A, 78 N, where the teeth are at what they may take (`[gripper_motor]` in [`arm/buses.toml`](../../../arm/buses.toml)). It then takes 2 A from the 24 V at the most.
 - **If that limit is not set,** a blocked jaw breaks teeth, or takes the 24 V from the whole tool: the maker allows the motor 16.5 A, and the forearm board's switch lets go at 9.6 to 12.4 A after 9 to 30 ms. Motor and this board go dead, the springs hold what the gripper has, and the 24 V come back only after the firmware has said "off" and "on" again.
 - **The motor does not run through it.** Motor and board each have a cable of their own from the pad board. The motor's amperes stay out of this board, and with this board dead the motor still has its power and its line.
