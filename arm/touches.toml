@@ -1,0 +1,136 @@
+# Where the touch probe touches the base plate to set the arm's zeros fine, in this order. Written by sim/apps/plate_touches.py; nobody changes it by hand.
+#
+# what     "first": its height tells shoulder, elbow and wrist roughly, so that the next ones land where they should; "fit": the zeros are fitted to it; "watch": kept out of the fit, to bear it out
+# place    on the drawn plate, mm; face = the way it looks there
+# joints   degrees, with the ball a hair off the place
+# beside   mm the ball lands beside its place at most, with zeros as wrong as a first zero may be
+# look     which three the arm touches each time it takes the probe, and in which order, to see whether all is as it was
+
+[[touch]]
+what = "first"
+place = [124.0, 96.0, 12.0]
+face = [0, 0, 1]
+joints = [38.988, -58.861, -141.133, -3.429, 17.704, -138.093]
+beside = 4.4
+
+[[touch]]
+what = "first"
+place = [124.0, 82.0, 12.0]
+face = [0, 0, 1]
+joints = [27.665, -59.305, -143.961, -161.774, -14.938, 9.657]
+beside = 3.4
+look = 1
+
+[[touch]]
+what = "fit"
+place = [56.0, -150.0, 7.0]
+face = [0, -1, 0]
+joints = [-59.846, -56.982, -144.128, -47.796, 11.695, -12.266]
+beside = 1.8
+
+[[touch]]
+what = "fit"
+place = [84.0, 150.0, 7.0]
+face = [0, 1, 0]
+joints = [70.774, -56.782, -141.974, -44.744, 12.835, -64.423]
+beside = 1.2
+
+[[touch]]
+what = "fit"
+place = [150.0, -84.0, 7.0]
+face = [1, 0, 0]
+joints = [-19.226, -56.782, -141.974, -44.744, 12.835, 24.700]
+beside = 0.2
+look = 3
+
+[[touch]]
+what = "fit"
+place = [98.0, -150.0, 7.0]
+face = [0, -1, 0]
+joints = [-49.407, -56.293, -138.550, -28.324, 16.136, -21.600]
+beside = 0.5
+
+[[touch]]
+what = "fit"
+place = [150.0, 70.0, 7.0]
+face = [1, 0, 0]
+joints = [15.046, -56.881, -142.915, 44.222, 12.458, -28.436]
+beside = 0.3
+
+[[touch]]
+what = "watch"
+place = [82.0, 82.0, 12.0]
+face = [0, 0, 1]
+joints = [45.000, -59.711, -150.376, 0.000, 9.335, -135.439]
+beside = 0.1
+
+[[touch]]
+what = "fit"
+place = [150.0, 98.0, 7.0]
+face = [1, 0, 0]
+joints = [23.205, -56.638, -140.816, 44.507, 13.297, 159.610]
+beside = 0.3
+
+[[touch]]
+what = "fit"
+place = [126.0, -150.0, 7.0]
+face = [0, -1, 0]
+joints = [-43.853, -55.412, -134.111, -20.855, 19.751, -23.689]
+beside = 0.1
+look = 2
+
+[[touch]]
+what = "fit"
+place = [150.0, 126.0, 7.0]
+face = [1, 0, 0]
+joints = [30.480, -56.182, -137.914, 42.304, 14.463, -10.683]
+beside = 0.2
+
+[[touch]]
+what = "watch"
+place = [138.0, -142.0, 12.0]
+face = [0, 0, 1]
+joints = [-45.703, -56.602, -131.586, -0.289, 25.015, 135.008]
+beside = 0.1
+
+[[touch]]
+what = "fit"
+place = [126.0, 150.0, 7.0]
+face = [0, 1, 0]
+joints = [43.853, -55.412, -134.111, 20.855, 19.751, -156.311]
+beside = 0.1
+
+[[touch]]
+what = "fit"
+place = [150.0, -126.0, 7.0]
+face = [1, 0, 0]
+joints = [-46.147, -55.412, -134.111, 20.855, 19.751, 113.689]
+beside = 0.1
+
+[[touch]]
+what = "watch"
+place = [138.0, -142.0, 12.0]
+face = [0, 0, 1]
+joints = [-45.510, -41.786, -109.806, -0.371, 61.979, 142.330]
+beside = 0.1
+
+[[touch]]
+what = "fit"
+place = [138.0, 54.0, 12.0]
+face = [0, 0, 1]
+joints = [69.058, -44.261, -149.484, -84.967, 36.102, 166.559]
+beside = 0.1
+
+[[touch]]
+what = "fit"
+place = [54.0, 138.0, 12.0]
+face = [0, 0, 1]
+joints = [20.942, -44.261, -149.484, -95.033, -36.102, -61.466]
+beside = 0.2
+
+[[touch]]
+what = "watch"
+place = [138.0, 138.0, 12.0]
+face = [0, 0, 1]
+joints = [28.141, -43.561, -116.198, -158.499, -55.807, 9.797]
+beside = 0.1

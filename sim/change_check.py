@@ -1,6 +1,6 @@
 """Does the arm change its tools by itself, and what becomes of the tool and the arm when something is not as it should be?
 
-Run:  python sim/change_check.py                    one line for each check; seven to eight minutes
+Run:  python sim/change_check.py                    one line for each check; half an hour, and three quarters with other work beside it
       python sim/change_check.py wrong_tool         only those with this in their name (CHECKS)
 
 The whole chain: the change program (Software/change.py), the wire, the control board's firmware with its watch, the forearm board's, the joints on their lines, and under them

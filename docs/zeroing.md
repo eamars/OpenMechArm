@@ -10,7 +10,7 @@ For whoever sets the arm up or has to find a joint's zero again. The first half 
 - **A steel pin shows that place,** the zero pin, Ø4 x 60 mm. It goes through a hole in the part that holds the joint and a slot in the part that turns, from whichever side there is room, and only fits when the joint stands at 0°.
 - **The zero is set twice:** once for each joint alone while the arm is built, and once for all six on the finished arm.
 - **Switching the power off loses nothing.** Every joint has a sensor on its output that knows the angle again as soon as there is power. No battery is needed, and nothing has to be driven to a stop at the start.
-- **When the arm doubts a joint's zero, it says so and runs no job** until that joint's pin has been in.
+- **When the arm doubts a joint's zero, it says so and runs no job** until that joint's pin has been in and the touch probe has set it fine.
 - **Never switch the arm on with a pin in.** It cannot feel the pin.
 - **Never press "It is in: this is zero" unless the pin is in, all the way.** The arm cannot feel the pin. Without it the joint takes a wrong zero and keeps it. The page asks back only when the new zero would lie more than 2° from the last one.
 
@@ -191,7 +191,7 @@ A joint's sensor sits in the joint, and knows its angle also after it was turned
 | **How often it is written** | up to three times each time the arm is switched on and off again. With 100 stops a day that is 300 a day, 100 bytes each. Chips of this kind stand about 100,000 erasures of each part; 16 records go into a part before it is erased. So one part alone would last 14 years, and the program is to use several in turn. Which chip the module has is not known yet, and the program that writes it on the real board is not written |
 | **When it is thrown away for one joint** | when that joint takes a new zero, or somebody asks for its pin |
 
-**What it does not see:** a link that slipped on its joint, as the sensor inside says the same as before. For J2 and J3 gravity tells that, for the others nothing yet.
+**What it does not see:** a link that slipped on its joint, as the sensor inside says the same as before. For J2 and J3 gravity tells a large one; the rest shows when the arm next [looks at its base plate](#the-touch-probe-sets-the-zeros-fine).
 
 ## The magnet marks
 
@@ -201,7 +201,7 @@ J1, J2 and J3 each get a small magnet in the part that turns and a sensor in the
 |---|---|
 | **Learning them** | once, when all six pins have shown their zeros, never on a zero that came from a mark itself. And again each time the pin of one of the three has shown its zero: a link that was off comes back a little beside its old centre, and its mark with it. Each of the three turns slowly past its mark. Takes some 70 s. The arm's computer keeps the place, how wide the field is, and what the sensor says without a magnet |
 | **When they serve** | for another joint, and for one that has lost its zero: set anew, elsewhere than it stood, or against what gravity says. Not when somebody has said that a joint was off or hit, as a link may have been changed then: that is for the pin |
-| **What it is worth** | a first zero, good enough to fetch the touch probe. The arm switches on and moves with it, but takes no tool and runs no job until the probe has set it fine or the pin has shown it. The arm's computer remembers that with the power off. The first fetch goes down onto the probe slowly, feeling for it: a mark that is a little off ends in a stop |
+| **What it is worth** | a first zero, good enough to fetch the touch probe. The arm switches on and moves with it, but runs no job until the probe has set it fine. The arm's computer remembers that with the power off. The first fetch goes down onto the probe slowly, feeling for it: a mark that is a little off ends in a stop |
 | **How it goes** | weak and at 5° a second the joint turns past the magnet, back and forth. The middle between the two edges of the field is the mark. Then it turns to its true 0, stands on its brake there and takes its zero. Every way is tried in the simulator first |
 | **The shoulder** | cannot go straight to its 0: the folded arm would meet its base. The elbow swings over first, and the base turns to 0 |
 | **From how far off** | 4.5°. Beyond that a person turns the joint nearer with the page's buttons. For J2 and J3 the arm feels by gravity how far it is, to within 8°; for J1 nobody can tell |
@@ -223,17 +223,34 @@ So the pin is no truer than the mark then: each holds the link at one point some
 
 **What the marks do not see:** they were learnt from the zeros that the pins showed. A pin that was not in all the way is wrong in the mark too; more than 1.5° beside the drawing, and the arm does not learn it.
 
+## The touch probe sets the zeros fine
+
+A zero that was newly set, by its pin or by its magnet mark, is a **first zero:** good enough to fetch the touch probe, and no job runs on it. The probe then touches the base plate at 18 places, and from that the arm reckons what is left in its zeros. A zero that a joint has proved by its own data is unchanged and needs nothing. It runs in the simulator, with the drawn plate and the drawn probe (`python sim/fine_check.py`); no real probe has touched a real plate yet.
+
+| | How it works |
+|---|---|
+| **What it is held against** | the arm's own first touches, not the drawing: the plate is loose against the base by more than the zeros are wrong. So a new arm feels the plate once, right after its six pins, and keeps that |
+| **Where it touches** | the plate's top, its front edge and its two sides. Chosen by a sum, for telling the joints apart best, and kept in `arm/touches.toml`; `python behind.py` says when the drawing has left them behind |
+| **How it goes** | the arm fetches the probe slowly, feeling for it, or begins with one that somebody has put on by hand. Each place is found at 10 mm/s and then felt three times at 2 mm/s. Then the probe goes back into its holder, and each newly set joint turns to its true 0 and takes that. About 5 minutes; up to 8 with a probe put on by hand |
+| **What it tells** | J1 to J5 to 0.02°, by the sum. J6 it cannot tell, as the tip stands on its axis: that joint is held against the two ends of the probe's lock ring, to some 0.15° |
+| **When nothing is taken** | a touch that misses by more than 0.1 mm: the plate has moved, or it is another probe. A joint that nobody has set and that stands more than 0.1° beside: its link may have slipped. A new zero more than 1° beside: its pin was not in all the way |
+| **What it needs** | a whole probe. With a broken one an arm with a first zero runs no job |
+
+**On the page:**
+
+- **All six pins were in:** "All six zeros are newly set", and one button, "Feel the base plate". From this the arm knows its plate. It is never learnt while one of the zeros comes from a mark: then the page asks for that joint's pin first.
+- **The plate was off, or there is another probe or stylus:** "The base plate does not fit", and the page asks which it was. "Yes: feel it anew" takes 5 minutes. If a zero was newly set since the plate last fitted, all six pins go in again, as nothing true is left to hold that zero against.
+- **The arm missed the probe:** brakes on, put the probe on by hand and shut its lock ring, as the page's picture shows, switch on, "Set the elbow fine". The arm puts the probe into its holder itself once J1 to J5 are fine, and only there J6 is told.
+
+**The arm looks for itself, each time it takes the probe:** at three of the places, on the plate's top, its front edge and a side, before the probe is used for anything. That takes some 20 seconds. By sum that finds a stylus 0.3 mm longer or knocked aside by as much, a plate that has moved by 0.5 mm, and a link that has slipped by 0.2° on any of J1 to J5; a plate moved by 0.2 mm in nine of ten cases. If something does not fit, the arm touches all 18 places, which tells a slipped link from a moved plate, and no job runs until that is settled. So a change shows at the probe's first use after it, while all zeros are still good, and not only when a joint has been changed as well.
+
 ## Decided, and not built yet
 
-### The touch probe looks at the base plate
+The arm is to look at its plate also at the day's first start and after a knock, and not only when it takes the probe: nothing else sees a link that has slipped by a millimetre, on whichever joint.
 
-At the day's first start and after a knock it touches a few faces of the base plate whose place is known. It is the only way that sees a slip of a millimetre, at all joints together. It is also asked for after a joint's pin has been in, and after anything of the table "When something was off the arm". It costs about two minutes each time: in the simulator the arm takes 25 s to fetch the probe, 13 s for each touch with its way, and 25 s to put it back. It waits for the probe to be chosen.
+## What stays open, and what was not taken
 
-### What stays open even then
-
-A link that slips a little on J1, J4, J5 or J6 is seen by nothing until the probe has looked.
-
-### What was not taken
+A link that slips a little on J1, J4, J5 or J6 is seen by nothing until the arm next takes the probe.
 
 - **A battery or a held-up supply for a count of turns:** there is no count to lose. And 48 V held up behind the emergency stop would drive the arm on after it.
 - **Looking for the stops at every start:** J4 and J6 have none, and the rubber on the others gives by about a degree.
@@ -253,4 +270,4 @@ The tests are in [`todo.md`](todo.md), with the other bench tests.
 
 ## How exact it is
 
-The pin has 0.01 to 0.05 mm of room, in its slot and in the round hole together, and the sum takes 0.03 mm to either side. By that the six zeros together put the tool about 0.26 mm off its place (`python arm/tolerance.py`); what else adds to that, and how the finished arm is measured, is in [`accuracy.md`](accuracy.md). The boards that feel gravity are for gross faults only. The zero itself comes from the pin alone.
+The pin has 0.01 to 0.05 mm of room, in its slot and in the round hole together, and the sum takes 0.03 mm to either side. By that the six zeros together put the tool about 0.26 mm off its place (`python arm/tolerance.py`); what else adds to that, and how the finished arm is measured, is in [`accuracy.md`](accuracy.md). The boards that feel gravity are for gross faults only. The first zero comes from the pin alone, or from its mark; what the touch probe does to it is said [above](#the-touch-probe-sets-the-zeros-fine).

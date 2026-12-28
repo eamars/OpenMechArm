@@ -63,11 +63,12 @@ const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool 
 const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and is its screw tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
 const RING = `<svg viewBox="0 0 90 90" width="90" height="90" font-size="15" font-weight="700" text-anchor="middle"><path d="M13.6 18.6A41 41 0 0 1 76.4 18.6" fill="none" stroke="#2f8f4e" stroke-width="5"/><path d="M79 22.1A41 41 0 1 1 11 22.1" fill="none" stroke="#e09b1a" stroke-width="5" stroke-dasharray="5 5"/><circle cx="45" cy="45" r="15" fill="#4caf6a" stroke="#1d2126" stroke-width="10"/><path d="M45 25.5v9" stroke="#fff" stroke-width="7"/><text x="45" y="20" fill="#2f8f4e">✓</text><text x="45" y="81" fill="#b87a08">✗</text></svg>`;
 const BASE = `<svg viewBox="0 0 150 90" width="150" height="90" font-size="12" font-weight="700"><rect x="4" y="30" width="26" height="30" rx="3" fill="#8a939c"/><rect x="34" y="25" width="44" height="40" rx="4" fill="#fff" stroke="#aab3bc"/><path d="M56 45H146" stroke="#aab3bc" stroke-width="2" stroke-dasharray="5 4"/><path d="M56 45L126 19.5" stroke="#1f5fae" stroke-width="15" stroke-linecap="round"/><path d="M144 45A88 88 0 0 0 138.7 14.9" fill="none" stroke="#1d2126" stroke-width="1.5"/><text x="112" y="41">20°</text></svg>`;
+const HAND = `<svg viewBox="0 0 120 86" width="120" height="86"><path d="M6 78A54 54 0 0 1 114 78" fill="#d9b36b"/><path d="M60 78V21" stroke="#d9b36b" stroke-width="13" stroke-linecap="round" opacity=".45"/><path d="M60 78L89 28" stroke="#d9b36b" stroke-width="13" stroke-linecap="round"/><path d="M8 78A52 52 0 0 1 112 78" fill="#aab3bc"/><path d="M60 78L41 24" stroke="#8a939c" stroke-width="11"/><circle cx="60" cy="78" r="26" fill="#fff"/><g fill="none" stroke="#1d2126" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20L30 23M24 17l7 6-9 4"/><path d="M112 13L99 20M108 23l-10-2 4-9"/></g></svg>`;
 const LOST = {"another joint": "It is not the one whose zero was shown.", "set anew": "Somebody has set its zero anew.", "elsewhere": "It does not stand where it stood when the power went.", "in doubt": "What it says of its angle and what the arm feels of gravity do not agree."};
 const FILES = ["control.uf2", "control-watch.uf2"];
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
-const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zero": "Finding the zero", "learn marks": "Learning the magnet marks", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping"};
-let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, pins = [], byPin = "", later = false, again = "", offered = [1, 5];
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zero": "Finding the zero", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping"};
+let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, pins = [], byPin = "", later = false, other = false, again = "", offered = [1, 5];
 
 // ---- words
 const big = text => text ? text[0].toUpperCase() + text.slice(1) : "";
@@ -143,24 +144,57 @@ function situation() {
   if (off && arm.done && arm.asked_for.what === "take zero") return {title: `The ${partOf(arm.asked_for.joint)} has its zero`, why: "It keeps it with the power off.", note: "Not while the arm is on its brakes.",
     card: `<p><b>Take the zero pin out</b> before the arm is switched on.</p><button class="go" data-do="switch-on">The pin is out: switch on</button>`};
   const first = Object.entries(arm.joints).filter(([, j]) => j.first);
-  if (off && first.length) return {title: first.length === 1 ? `The ${first[0][1].part} has its first zero` : "First zeros only", why: `Good enough to fetch the touch probe. No job runs before the probe has set ${first.length === 1 ? "it" : "them"} fine, or the zero pin has shown ${first.length === 1 ? "it" : "them"}.`, note: "Not while the arm is on its brakes.",
-    card: `<button class="go" data-do="switch-on">Switch on</button><button class="plain less" data-do="ask-for-pin" data-whose="${first[0][0]}">Show ${first.length === 1 ? "it" : `the ${first[0][1].part}’s`} with the zero pin</button>`};
+  if (arm.unfit) return arm.unfit.joint ? slipped(arm.unfit.joint, off) : unfit(first, off);
+  if (first.length) return newly(first, off);
+  other = false;
+  const felt = arm.done && arm.asked_for.what === "set zeros fine";
   const given = off && arm.asked_for.what === "renew boards" && (arm.done || arm.went_wrong), have = boards.filter(([, b]) => b.gets === "has it").length;
   const offer = theirs.length ? `<p class="line">${others}</p><button class="plain" data-do="renew-boards">Give ${them}: ${lasts(theirs.length)}</button>` : "";
   if (given && arm.went_wrong && theirs.length) return {title: "Ready, on its brakes", why: "", note: "Not while the arm is on its brakes.",
     card: `<button class="go" data-do="renew-boards">Send ${theirs.length === 1 ? "it" : "them"} once more</button><p class="line">${theirs.length === 1 ? "It works as before with its old one." : "They work as before with their old ones."}</p><button class="plain" data-do="switch-on">Switch on</button>`};
   const wrong = arm.lock_switch === "out of place", set = arm.done && arm.asked_for.what === "lock switch set";
   if (off) return {well: !wrong && (arm.arm === "ready" || asked), title: arm.arm === "ready" ? "Ready, on its brakes" : "Stopped, on its brakes", note: "Not while the arm is on its brakes.",
-    why: set ? "The lock switch is set. That counts once the arm has taken a tool." : wrong ? `${plain(arm.look_at)}.` : given && have ? `${COUNT[have]} ${have === 1 ? "has its new program" : "have their new programs"}.` : asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.",
+    why: felt ? `${plain(arm.done)}.` : set ? "The lock switch is set. That counts once the arm has taken a tool." : wrong ? `${plain(arm.look_at)}.` : given && have ? `${COUNT[have]} ${have === 1 ? "has its new program" : "have their new programs"}.` : asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.",
     card: asking ? SURE : choosing ? whose() : wrong ? `<div class="two"><button class="go" data-ask="1">I have set the lock switch</button><button class="plain" data-do="switch-on">Switch on</button></div>`
       : set ? `<button class="go" data-do="switch-on">Switch on, to take a tool</button>` : `<button class="go" data-do="switch-on">Switch on</button><div class="two"><button class="plain less" data-ask="1">I have set the lock switch</button><button class="plain less" data-choose="1">A joint was off, or was hit</button></div>${offer}`};
   const blank = Object.values(arm.joints).filter(j => j.mark && !j.mark.learnt), lone = blank.length === 1;
   if (!later && may("learn-marks") && blank.length && !blank.some(j => j.mark.sensor === "broken")) return {well: true, on: true, title: "On", why: `All zeros are known. The arm has to learn the magnet mark${lone ? "" : "s"} of ${listed(blank.map(j => `the ${j.part}`))}.`, note: "Each move is tried first.",
     card: `<p>${lone ? "It turns slowly past its mark, in half a minute." : "Each turns slowly past its mark, in about a minute."} <b>Nobody within 1.2 m.</b></p><button class="go" data-do="learn-marks">Learn ${lone ? "it" : "them"}</button><button class="plain less" data-later="1">Not now</button>`};
-  if (first.length) return {on: true, title: "On", why: `${plain(arm.first_zero)}.`, note: arm.untried ? UNTRIED : "Each move is tried first.", steps: arm.untried ? [1, 5] : [1, 5, 20], card: `<p><b>Nobody within 1.2 m</b> while it moves.</p><button class="plain" data-do="stop">Brakes on</button>`};
-  return {well: !wrong, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: wrong ? `${plain(arm.look_at)}.` : arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.",
+  return {well: !wrong, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: felt ? `${plain(arm.done)}.` : wrong ? `${plain(arm.look_at)}.` : arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.",
     card: wrong && !arm.tool_on ? `<p>The lock switch can be set once the arm is on its brakes.</p><button class="go" data-do="stop">Brakes on</button>` : "<p><b>Nobody within 1.2 m</b> while it moves.</p>" + (may("put-tool-back") ? `<button class="plain" data-do="put-tool-back">Put the tool back</button>`
       : may("take-tool") ? `<div class="two tools">${arm.tools.map(t => `<button class="plain" data-do="take-tool" data-tool="${t}">Take the ${t}</button>`).join("")}</div>${arm.lock_switch === "not read yet" ? "<p>The first tool shows whether the lock switch stands right.</p>" : ""}` : "")};
+}
+// ---- a zero was newly set, and the touch probe has to set it fine
+const BRAKES = `<button class="plain" data-do="stop">Brakes on</button>`, ALONE = "<b>Nobody within 1.2 m.</b>";
+const stepsOf = items => `<ol>${items.map(([t, done], k) => `<li class="${done ? "was" : k === items.findIndex(([, d]) => !d) ? "now" : ""}">${t}</li>`).join("")}</ol>`;
+function newly(first, off) {
+  const all = first.length === 6, lone = first.length === 1, parts = all ? "all six zeros" : listed(first.map(([, j]) => `the ${j.part}`)), has = arm.tool_on && arm.tool.includes("touch probe");
+  const why = `${all ? "All six zeros are" : lone ? `The ${first[0][1].part}’s zero is` : `The zeros of ${parts} are`} newly set. No job runs before ${arm.knows_plate ? `the touch probe has set ${lone ? "it" : "them"} fine` : "the arm has felt its base plate"}.`;
+  const word = arm.knows_plate ? `Set ${all ? "them" : parts} fine` : "Feel the base plate", go = `<button class="go" data-do="set-zeros-fine">${word}</button>`, on = off ? {note: "Not while the arm is on its brakes."} : {on: true, note: arm.untried ? UNTRIED : "Each move is tried first.", steps: arm.untried ? [1, 5] : [1, 5, 20]};
+  const marked = first.filter(([, j]) => j.first === "mark");
+  if (!arm.knows_plate && marked.length) return {...on, title: off ? "On its brakes" : "On", why: `The ${marked[0][1].part}’s zero is from its magnet mark, and the arm has not felt its base plate yet. So nothing can set it fine.`,
+    card: off ? `<button class="go" data-do="ask-for-pin" data-whose="${marked[0][0]}">Show it with the zero pin</button><button class="plain less" data-do="switch-on">Switch on</button>` : `<p>Its zero pin has to show it.</p>${BRAKES}`};
+  if (arm.probe_missed && !(has && !off)) return {...on, title: "The arm missed the touch probe", why: "It came down beside it, touched only its holder, and went back to its rest pose.",
+    card: stepsOf([["Brakes on", off], ["Put the touch probe on by hand, and shut its lock ring", has], [`Switch on, and ${word[0].toLowerCase()}${word.slice(1)}`]])
+      + (off && !has ? `<div class="ring">${HAND}<p>Hold the probe on. With the other hand squeeze one of the ring’s two ends against the rest beside it, <b>firmly</b>, until it goes no further.</p></div>` : "")
+      + (off ? `<button class="${has ? "go" : "plain"}" data-do="switch-on">Switch on</button>` : `<div class="two"><button class="go" data-do="stop">Brakes on</button><button class="plain" data-do="set-zeros-fine">Try once more</button></div>`)};
+  if (off) return {...on, title: lone ? `The ${first[0][1].part} has its first zero` : "First zeros only", why, card: `<button class="go" data-do="switch-on">Switch on</button><button class="plain less" data-do="ask-for-pin" data-whose="${first[0][0]}">Show ${lone ? "it" : `the ${first[0][1].part}’s`} with the zero pin</button>`};
+  return {...on, title: "On", why, card: (arm.knows_plate && !has ? "<p>Another joint never sits quite as the old one did. Should the arm stop over the probe, put the probe on by hand.</p>" : "")
+    + `<p>${has || arm.knows_plate ? "It takes about 5 minutes." : "It takes the touch probe, touches the plate at 18 places and puts the probe back, in about 5 minutes."} ${ALONE}</p><div class="two">${go}${BRAKES}</div>`};
+}
+function slipped(name, off) {
+  const part = partOf(name);
+  return {on: !off, hot: name, title: `The ${part} may have slipped`, why: `It stands ${arm.unfit.why.match(/[\d.]+°/)} beside where it stood when the arm felt its base plate, and nobody has set its zero since. No zero was changed.`, note: off ? "Not while the arm is on its brakes." : "Each move is tried first.", steps: [1, 5, 20],
+    card: stepsOf([["Brakes on", off], [`Look at the screws of the ${part}’s link`], ["Show its zero with the zero pin"]]) + (off ? `<button class="go" data-do="ask-for-pin" data-whose="${name}">The screws are tight: show its zero</button>` : `<button class="go" data-do="stop">Brakes on</button>`)};
+}
+function unfit(first, off) {
+  const pins = first.length === 6 && first.every(([, j]) => j.first === "pin"), free = !first.length || pins, note = off ? "Not while the arm is on its brakes." : "Each move is tried first.";
+  const all = {on: !off, title: "The base plate does not fit", note, steps: [1, 5, 20], why: `${plain(arm.unfit.why).replace(/, -?\d+ mm in front of .*? to its (left|right),/, "").split(/\. (?=The touch probe)/)[0]}.`};
+  if (other && !free) return {...all, why: "Another base plate, probe or stylus, and a zero that is newly set: nothing true is left to hold that zero against.", card: `<p>All six zero pins go in again, one after the other.</p>${off ? `<button class="go" data-do="ask-for-pin" data-whose="all six">Ask for the six pins</button>` : `<button class="go" data-do="stop">Brakes on</button>`}<button class="plain less" data-other="">Back</button>`};
+  const anew = `data-do="set-zeros-fine" data-changed="1"`;
+  if (off) return {...all, card: `<button class="go" data-do="switch-on">Switch on</button>${free ? "" : `<button class="plain less" data-other="1">Another plate, probe or stylus is on</button>`}`};
+  if (pins) return {...all, why: "All six zeros are newly set.", card: `<p>It touches the plate at 18 places, in about 5 minutes. ${ALONE}</p><div class="two"><button class="go" ${anew}>Feel the base plate anew</button>${BRAKES}</div>`};
+  return {...all, card: `<p><b>Was the plate off, or is another probe or stylus on?</b> Either takes about 5 minutes. ${ALONE}</p><button class="go" data-do="set-zeros-fine">No: touch it once more</button><button class="plain less" ${free ? `${anew}>Yes: feel it anew` : `data-other="1">Yes: all six zero pins go in again`}</button>`};
 }
 function whose() {
   const names = Object.entries(arm.joints).map(([name, j]) => `<button class="plain" data-do="ask-for-pin" data-whose="${name}">${big(j.part)}</button>`).join("");
@@ -291,7 +325,7 @@ function made(name) {
   return {line, part, angle, buttons};
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-do],[data-step],[data-ask],[data-choose],[data-again],[data-pins],[data-by-pin],[data-later]");
+  const b = e.target.closest("[data-do],[data-step],[data-ask],[data-choose],[data-again],[data-pins],[data-by-pin],[data-later],[data-other]");
   if (!b) return;
   if (b.dataset.ask !== undefined || b.dataset.gauge) {
     asking = Boolean(b.dataset.ask);
@@ -310,12 +344,16 @@ document.addEventListener("click", e => {
     refused = arm.went_wrong = "";
   }
   later ||= Boolean(b.dataset.later);
+  if (b.dataset.other !== undefined || b.dataset.changed) {
+    other = Boolean(b.dataset.other);                           // another base plate, probe or stylus, and no zero is left to feel it with
+    refused = "";
+  }
   again = b.dataset.again ?? "";
   if (again) refused = "";
   if (b.dataset.step) step = +b.dataset.step;
   if (!b.dataset.do) return show();
   b.disabled = true;
-  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.by && {joint: b.dataset.joint, by: +b.dataset.by}), ...(b.dataset.do === "find-zero" && {joint: b.dataset.joint}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true}), ...(b.dataset.word && {nobody_set_them: true}), ...(b.dataset.stripe && {stripes_are_right: true})}).finally(() => { card = ""; show(); });
+  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.changed && {plate_or_probe_changed: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.by && {joint: b.dataset.joint, by: +b.dataset.by}), ...(b.dataset.do === "find-zero" && {joint: b.dataset.joint}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true}), ...(b.dataset.word && {nobody_set_them: true}), ...(b.dataset.stripe && {stripes_are_right: true})}).finally(() => { card = ""; show(); });
 });
 $("stop").onclick = () => press("stop");
 

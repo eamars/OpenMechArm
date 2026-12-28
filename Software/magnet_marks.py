@@ -4,9 +4,7 @@
     marks.known                     {"J3": {"at": -120.87, "wide": 7.4, "rests": 1702.0}}: the angle at which the joint stands before its magnet, learnt while its zero was known; the degrees between
                                     the two edges of the field; what the sensor says without a magnet, mV
     marks.learns("J3", -120.87, 7.4, 1702.0)
-    marks.first                     ["J3"]: whose zero came from its mark and from nothing better since. That is good enough to fetch the touch probe, which sets it fine, and for no job
-    marks.shows("J3")               its zero is taken from its mark
-    marks.is_fine("J3")             its zero was shown by something better: the mark has to be learnt again from that. A link that was off comes back a little beside its old centre
+    marks.forgets("J3")             its zero was shown by something better: the mark has to be learnt again from that. A link that was off comes back a little beside its old centre
     marks.field("J3", mV)           how many mT it feels, whichever way round the magnet was glued in
     broken(mV)                      whether the sensor says nothing or has a wire off
     middle(samples, wide, off)      of one pass, [(degrees, mT), ...]: the middle between the two edges of the field, the degrees between them, and "" or what was wrong with it. wide = what
@@ -34,20 +32,13 @@ ENDS = MAGNET["dead"], 2 * MAGNET["middle"] - MAGNET["dead"]
 
 class MagnetMarks:
     def __init__(self, file=None):
-        has = {"known": {}, "first": []}
-        self.file, has = file, kept.read(file, has) if file else has
-        self.known, self.first = has["known"], has["first"]
+        self.file, self.known = file, kept.read(file, {}) if file else {}
 
     def _keep(self):
         if self.file:
-            kept.write(self.file, {"known": self.known, "first": self.first})
+            kept.write(self.file, self.known)
 
-    def shows(self, joint):
-        self.first = [name for name in MARKED if name == joint or name in self.first]
-        self._keep()
-
-    def is_fine(self, joint):
-        self.first = [name for name in self.first if name != joint]
+    def forgets(self, joint):
         self.known = {name: its for name, its in self.known.items() if name != joint}
         self._keep()
 

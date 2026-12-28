@@ -1299,7 +1299,7 @@ what = "the mark's place taken from one pass, a third of a degree beside"
 file = "Software/by_hand.py"
 old = "return sum(places) / 2, sum(widths) / 2"
 new = "return min(places) - 0.3, sum(widths) / 2"
-says = "FAIL  another J3"
+says = "FAIL  with its zeros known"
 
 [[mistake]]
 check = "sim/marks_check.py begins_anywhere"
@@ -1320,16 +1320,16 @@ says = "FAIL  in 900 joints"
 [[mistake]]
 check = "sim/marks_check.py first_zero_only"
 what = "a first zero from a mark that the computer forgets with its power"
-file = "Software/magnet_marks.py"
-old = "if name == joint or name in self.first]\n        self._keep()"
-new = "if name == joint or name in self.first]"
+file = "Software/first_zeros.py"
+old = "        if self.file:\n            kept.write(self.file, {\"by\": self.by, \"unfit\": self.unfit})"
+new = "        pass"
 says = "FAIL  after that the arm switches on"
 
 [[mistake]]
 check = "sim/marks_check.py first_zero_only"
 what = "a job that runs on a first zero"
 file = "Software/job.py"
-old = "elif not link.running and link.first_words:"
+old = "elif not link.running and link.no_job:"
 new = "elif False:"
 says = "FAIL  after that the arm switches on"
 
@@ -1337,7 +1337,7 @@ says = "FAIL  after that the arm switches on"
 check = "sim/marks_check.py first_zero_only"
 what = "marks learnt on a first zero"
 file = "Software/by_hand.py"
-old = "return doubt or link.first_words or (\"\" if state == \"on\" else"
+old = "return doubt or link.no_job or (\"\" if state == \"on\" else"
 new = "return doubt or (\"\" if state == \"on\" else"
 says = "FAIL  after that the arm switches on"
 
@@ -1404,3 +1404,91 @@ file = "Firmware/shared/board.c"
 old = "    rest.magnet = now.magnets > 0 ? (int16_t) (now.magnet / now.magnets) : NO_VALUE;"
 new = "    static int16_t held[16];\n    rest.magnet = held[now.ms / 8 % 16];\n    held[now.ms / 8 % 16] = now.magnets > 0 ? (int16_t) (now.magnet / now.magnets) : NO_VALUE;"
 says = "FAIL  with its zeros known"
+
+[[mistake]]
+check = "sim/marks_check.py first_zero_only"
+what = "a pin that opens the jobs"
+file = "Software/by_hand.py"
+old = "            self.link.first_zeros.newly(joint, \"pin\")\n"
+new = ""
+says = "FAIL  after that the arm switches on"
+
+[[mistake]]
+check = "sim/fine_check.py put_on_by_hand"
+what = "the probe put back by zeros that are still wrong"
+file = "Software/by_probe.py"
+old = "        yield from self._put_back(PROBE)\n"
+new = "        true, self.beside = self.beside, np.zeros(6)\n        yield from self._put_back(PROBE)\n        self.beside = true\n"
+says = "FAIL  the probe put on by hand"
+
+[[mistake]]
+check = "sim/fine_check.py put_on_by_hand"
+what = "J6 is not told by the lock ring"
+file = "Software/by_probe.py"
+old = "            self.beside[J6] = self.plate.turned(self.ends)\n"
+new = "            self.beside[J6] = 0.0\n"
+says = "FAIL  the probe put on by hand"
+
+[[mistake]]
+check = "sim/fine_check.py slipped"
+what = "a joint that slipped is not named"
+file = "Software/by_hand.py"
+old = "if name not in first.by and abs(by) > (UNSET if name != \"J6\" else UNSET_J6):"
+new = "if False:"
+says = "FAIL  a shoulder whose link has slipped"
+
+[[mistake]]
+check = "sim/fine_check.py pin_not_in"
+what = "a pin that was not in is taken for another joint"
+file = "Software/by_hand.py"
+old = "if name in first.by and abs(by) > MOST:"
+new = "if False:"
+says = "FAIL  a pin of J4"
+
+[[mistake]]
+check = "sim/fine_check.py plate_moved"
+what = "touches that do not fit are taken all the same"
+file = "Software/plate.py"
+old = "if whole and misses.max() > MISSES:"
+new = "if False:"
+says = "FAIL  the base plate 0.5 mm"
+
+[[mistake]]
+check = "sim/fine_check.py not_yet"
+what = "the plate learnt with a zero from a mark"
+file = "Software/first_zeros.py"
+old = "        if marked:  "
+new = "        if False:  "
+says = "FAIL  the plate is learnt"
+
+[[mistake]]
+check = "sim/fine_check.py not_yet"
+what = "a single new pin counts with another plate"
+file = "Software/first_zeros.py"
+old = "if changed and self.by and len(self.by) < len(NAMES):"
+new = "if False:"
+says = "FAIL  the plate is learnt"
+
+[[mistake]]
+check = "sim/fine_check.py elbow"
+what = "a zero set to the wrong side"
+file = "Software/by_hand.py"
+old = "yield from self._sets(name, -by)"
+new = "yield from self._sets(name, by)"
+says = "FAIL  another elbow"
+
+[[mistake]]
+check = "sim/fine_check.py another_stylus"
+what = "the arm takes the probe and does not look at its plate"
+file = "Software/by_hand.py"
+old = "if tool == PROBE and self.plate.known and self._on() != PROBE:"
+new = "if False:"
+says = "FAIL  the stylus knocked"
+
+[[mistake]]
+check = "sim/fine_check.py slipped"
+what = "a plate that does not fit keeps no job back"
+file = "Software/link.py"
+old = "return self.first_zeros.unfit[\"why\"] if self.first_zeros.unfit else self.first_words"
+new = "return self.first_words"
+says = "FAIL  a shoulder whose link has slipped"

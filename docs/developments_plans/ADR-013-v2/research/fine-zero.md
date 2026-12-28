@@ -1,6 +1,6 @@
 # The probe sets the zeros fine: software's trial
 
-By software, 2026-12-29, for the owner's point 11 in ADR-013: "you should use the probe to perform fine zeroing". By sum, with places free in v1's simulator; not yet run through the firmware. The master coordinator's reading is at the end.
+By software, 2026-12-29, for the owner's point 11 in ADR-013: "you should use the probe to perform fine zeroing". By sum, with places free in v1's simulator; and through the boards' firmware on v2's metal since (`python sim/fine_check.py`; how it is used is in [`zeroing.md`](../../../zeroing.md#the-touch-probe-sets-the-zeros-fine)). The master coordinator's reading is at the end.
 
 **The result:** the probe can set J1 to J5 fine, to 0.02 degrees. J6 it cannot, and a tip beside the axis is a trap.
 

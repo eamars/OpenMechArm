@@ -44,7 +44,7 @@ The arm stands in a tool's holder, and may hang on to a tool by half. Do not mov
 
 `zero` names the joint: it may stand elsewhere than it says, and switching on as usual is refused.
 
-**If `can_now` has `zeros-are-ours`,** joints with `may_be_ours` may need no pin: its schema says what to ask the person. **If it has `find-zero`,** and the joint's `mark` is learnt and seen, that needs none either; read `first_zero` after it.
+**If `can_now` has `zeros-are-ours`,** joints with `may_be_ours` may need no pin: its schema says what to ask the person. **If it has `find-zero`,** and the joint's `mark` is learnt and seen, that needs none either.
 
 Else it is brought to where its zero pin goes in, its real 0. Only the person can see that. For the shoulder, J2, the upper arm is really level there.
 
@@ -56,6 +56,8 @@ Else it is brought to where its zero pin goes in, its real 0. Only the person ca
 6. **Nobody puts a hand to the arm while it is on.** When it looks right, stop: the arm is on its brakes, and the person tries the pin. If it does not slide in, it comes out again. Switch on weak and go on by less.
 7. When the person says that the pin has gone in all the way: `POST /api/v1/arm/take-zero` with `{"joint": "J2", "pin_is_in": true}`. Where the joint stands is its zero from then on: name the right joint.
 8. **The pin has to come out.** Ask, then switch on as usual.
+
+**A new zero, by pin or mark, is a first one:** `first_zero` names it, and no job runs. With the arm on, `POST /api/v1/arm/set-zeros-fine` has the touch probe set it fine, in 5 minutes. If `probe_missed` is true, the person puts the probe on first, with the arm on its brakes. If `unfit` is not null, its why says what to look at.
 
 **When the person says that a joint, a link or a joint's wires were off, or that something hit the arm hard,** the arm may not have noticed: `POST /api/v1/arm/ask-for-pin` with `{"joint": "J4"}` puts its zero in doubt.
 

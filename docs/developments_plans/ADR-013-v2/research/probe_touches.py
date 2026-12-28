@@ -15,13 +15,14 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[4]
 OUT = REPO / "out" / "software" / "fine-zero"
-sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "CAD/probe", "arm")) if p not in sys.path]
 
 import mujoco  # noqa: E402
 
+import probes  # noqa: E402
 import tool_change as t  # noqa: E402
 
-BALL = t.dims.PROBE_STYLUS[2] / 2
+BALL = probes.table()[probes.fitted()]["stylus"][2] / 2
 EVERY, EDGE, DEEP = 14.0, 8.0, 5.0      # mm from place to place, from the plate's edge, and how far under the top its edges are touched
 ROUND = 3.5                             # mm of solid metal round a place: no hole, no screw
 CLEAR = 6.0                             # mm the probe has to come straight back from the face with nothing near

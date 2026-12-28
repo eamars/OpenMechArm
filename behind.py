@@ -96,6 +96,11 @@ def shapes():
     return shapes_check.behind()
 
 
+def touches():
+    import plate_touches
+    return plate_touches.behind()
+
+
 def chips():
     sys.path.insert(0, str(REPO / "Firmware"))
     import build
@@ -112,6 +117,7 @@ ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", draw
         ("making and assembly", "the shop drawings", drawings, ("CAD/drawing.py",)),
         ("electronics", "the cables as they lie", laid, ("Hardware/cables/draw.py",)),
         ("software", "what touches in a tool change, in the simulator", shapes, ("sim/shapes_check.py",)),
+        ("software", "where the touch probe touches the base plate", touches, ("sim/apps/plate_touches.py",)),
         ("software", "the programs for our boards' own chip", chips, ("Firmware/build.py",)),
         ("software", "the pages' pictures that a script draws", partial(pictures, "software"), ("arm/noted.py",)),
         ("software", "the pictures of the tool change, simulated and drawn in Fusion", partial(pictures, "software", True), "some minutes, once before a push")]

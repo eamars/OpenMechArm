@@ -16,6 +16,7 @@ import numpy as np
 
 import limits_check as limits
 import dims
+import first_zeros
 import magnets
 import solids
 import tolerance
@@ -140,11 +141,11 @@ def how_often(known):
 
 
 def first_zero_only(known):
-    """What comes of it: the arm switches on and moves, and no job runs before something better than the mark has shown the zero."""
+    """What comes of it: the arm switches on and moves, and no job runs, also not after the joint's pin: only the touch probe opens the jobs (sim/fine_check.py)."""
     with tempfile.TemporaryDirectory() as folder:
-        file = Path(folder) / "marks.json"
+        file, first_file = Path(folder) / "marks.json", Path(folder) / "first-zeros.json"
         arm, board, hand, asks, its, no = swapped("J3", known, 33.0, 0.0)
-        board.link.marks = by_hand.magnet_marks.MagnetMarks(file)
+        board.link.marks, board.link.first_zeros = by_hand.magnet_marks.MagnetMarks(file), first_zeros.FirstZeros(first_file)
         for name, about in known.items():
             board.link.marks.learns(name, *(about[k] for k in ("at", "wide", "rests")))
         no = no or asks("find zero", joint="J3", tool_is_off=True) or asks("switch on") or asks("move", joint="J3", by=-3.0)
@@ -158,13 +159,13 @@ def first_zero_only(known):
         asks("stop")
         limits.power_goes_and_comes(arm, board)
         again = by_hand.magnet_marks.MagnetMarks(file)                          # the computer has started anew as well
-        board.link.marks = again
-        kept_ = asks("set up") or hand.state()["joints"]["J3"]["first"] and "first zero" in hand.may("take tool")
+        board.link.marks, board.link.first_zeros = again, first_zeros.FirstZeros(first_file)
+        kept_ = asks("set up") or hand.state()["joints"]["J3"]["first"] == "mark" and "first zero" in hand.may("take tool")
         no = no or asks("ask for pin", joint="J3") or asks("switch on weak", tool_is_off=True) or limits.to_the_pin(arm, asks, 2)[1] or asks("stop") or limits.pin_in(asks, "J3") or asks("switch on")
         after = hand.state()
-        no = no or ("the old mark still counts" if "J3" in again.known else hand.may("learn marks"))
-    say(not no and "first zero" in tool and "first zero" in learn and "J3" in first and waits and kept_ is True and not after["first_zero"] and "first zero" not in hand.may("take tool"),
-        f"after that the arm switches on and turns the joint, and takes no tool, runs no job and learns no mark, also after both computers' power was off. Its pin ends that{'; ' + no if no else ''}. It says: {first}")
+        no = no or ("the old mark still counts" if "J3" in again.known else "")
+    say(not no and "first zero" in tool and "first zero" in learn and "J3" in first and waits and kept_ is True and after["joints"]["J3"]["first"] == "pin" and "first zero" in hand.may("take tool"),
+        f"after that the arm switches on and turns the joint, and takes no tool, runs no job and learns no mark, also after both computers' power was off. Its pin makes it a first zero as well{'; ' + no if no else ''}. It says: {first}")
 
 
 def begins_anywhere(known):
@@ -253,10 +254,12 @@ def only_for_another(known):
     asks("ask for pin", joint="J3")
     asked = asks("find zero", joint="J3", tool_is_off=True)
     no = no or limits.pin_in(asks, "J3") if abs(arm.angles()[2]) < 0.1 else no or asks("switch on weak", tool_is_off=True) or limits.to_the_pin(arm, asks, 2)[1] or asks("stop") or limits.pin_in(asks, "J3")
-    forgot, began = [name for name in MARK if name not in board.link.marks.known], arm.clock.now
-    no = no or asks("switch on") or asks("learn marks")
-    say(not no and none and asked and forgot == ["J3"] and set(board.link.marks.known) == set(MARK), "a good elbow needs no mark. One whose pin somebody has asked for gets the pin, as a link may have been changed. "
-        f"Its mark is forgotten with that, and learnt again in {arm.clock.now - began:.0f} s{'; ' + no if no else ''}")
+    forgot, no = [name for name in MARK if name not in board.link.marks.known], no or asks("switch on")
+    early = asks("learn marks")
+    board.link.first_zeros.fine("J3")                           # the touch probe has set it fine since (sim/fine_check.py)
+    began, no = arm.clock.now, no or asks("learn marks")
+    say(not no and none and asked and "first zero" in early and forgot == ["J3"] and set(board.link.marks.known) == set(MARK), "a good elbow needs no mark. One whose pin somebody has asked for gets the pin, as a link may have been changed. "
+        f"Its mark is forgotten with that, and learnt again, once the touch probe has set its zero fine, in {arm.clock.now - began:.0f} s{'; ' + no if no else ''}")
 
 
 def wrong_zero(known):

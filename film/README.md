@@ -75,7 +75,6 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | **Cameras** and their lenses | left out, their heads and posts are there. What they see is drawn all the same | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
 | Gripper's motor, DM-J4310-2EC | real, where the file was fetched | [`DM-J4310-2EC-3D-20261130.stp`](https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d) from its maker's repository, no licence stated. It goes to `out/software/film/makers/motor/`; without it the motor is a stand-in |
 | **Gripper's rails**, MGN9H | drawn from their sheet | the parts list names no maker. The springs and the pinion do not move |
-| **Converter** 48 to 24 V | left out, its board is there | parts libraries have the series; XP Power's own page shows none |
 | Cables | real, those that are laid | `Hardware/cables/` |
 | Joints' plugs, cable ties, lugs, lock switch | left out: the wires end on the joints' own sockets | not needed at this distance |
 | Screws, standoffs, spring stacks | plain, in their real sizes | not needed at this distance |

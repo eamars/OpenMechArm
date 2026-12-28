@@ -42,7 +42,7 @@ WAY = TURN + dims.RING_PAST + 2 * PLAY + 0.45      # degrees the flange turns fr
 CLEAR = 0.5                     # degrees short of its end an open ring may stop: up to 0.6 all three heads are free, and from 1 on it may hold one of them (docs/mechanics.md)
 DROPS = 5.0                     # degrees before the ring is open its ramps end (CAD/dims.py, RING_WAY): from there on a head may be free, and the tool have dropped on that side
 NEXT, LOOK = 15.0, 3.0          # mm over a waiting tool: down to here the arm goes fast, and from here on it feels for the tool; and so far up it looks whether the tool stayed
-FEELS, BESIDE = 8.0, 1.5        # mm/s as it feels for the tool, and how far above and below its place it may be: a holder stands up to 1 mm off
+FEELS, BESIDE = 4.0, 1.5        # mm/s as it feels for the tool, and how far above and below its place it may be: a holder stands up to 1 mm off
 WIRE = 0.9                      # mm before the tool sits, the pin that tells of it touches (Hardware/boards/contact-block)
 PRESS = 0.2                     # mm the flange goes further than that, so that the balls lie in their seats before J6 turns
 CLEARS = 50.0                   # mm/s up from a tool that was let go, until the flange is as high over it as the tool is long: should it hang on after all, it comes off beside its holder
@@ -92,6 +92,7 @@ def every_cycle(motion):
 class Change(Steps):
     def __init__(self, link, wants):
         super().__init__(link)
+        self.ends = {}                                          # where J6 felt the lock ring's two ends last: 1 = open, -1 = shut, the flange's angle
         self.wants, self._rooms, self._at, self._sure = wants, {}, None, True     # _at: the tool at whose holder the arm stands, once it touches there. _sure: that an opened ring is quite open
         self._steps = self._whole()
 
@@ -135,7 +136,14 @@ class Change(Steps):
         to = begins.copy()
         to[J6] = self._began + way * (2 * PLAY + LATE + far)
         yield from self._go(Motion(begins, 0).joints(to, seconds=1.875 * abs(to[J6] - begins[J6]) / MOVE["ring"]), until="ring")
-        return None if self.link.touched is None else way * (self._flange(self.link.touched) - self._began) - far
+        if (its := self._touched()) is None:
+            return None
+        self.ends[way] = self._flange(its)
+        return way * (self.ends[way] - self._began) - far
+
+    def _touched(self):
+        """Where the joints stood when they felt what the last path ended at, or None."""
+        return self.link.touched
 
     def _flange(self, angles):
         """How far the flange was turned as the joints stood like this, counted as J6 counts. The others give under its push: at the touch probe's holder J4 by some degrees."""
@@ -195,7 +203,7 @@ class Change(Steps):
 
     def _reads(self, turned):
         """How many degrees before the ring was locked the switch under it said so, or None when it did not: from how far the flange was turned then to where J6 felt the end."""
-        shut_at, end = self.link.shut_at, self.link.touched
+        shut_at, end = self.link.shut_at, self._touched()
         return None if turned is None or shut_at is None else self._flange(shut_at) - self._flange(end) - dims.RING_PAST - FEELS_END
 
     def _shut(self, tool):
@@ -353,9 +361,9 @@ class Change(Steps):
         """Onto a waiting tool until it is felt, and then so far that it sits. "" or what is wrong."""
         expected = height(self._stands()) - NEXT
         yield from self._go(Motion(self._stands(), 0).line([0, 0, -NEXT - BESIDE], FEELS), until="tool")
-        if self.link.touched is None:
+        if self._touched() is None:
             return f"there is no {self.wants} in its holder: {self.link.tool_words}"
-        self._sits = height(self.link.touched) - WIRE
+        self._sits = height(self._touched()) - WIRE
         high = self._sits - expected
         felt = yield from self._until(lambda: self.state in ("loose", "doubt"), SOON)
         if self.state == "doubt":

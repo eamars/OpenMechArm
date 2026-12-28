@@ -37,7 +37,7 @@ import link as links  # noqa: E402
 import serve  # noqa: E402
 
 ARM = serve.ARM
-MOST = 6000                     # bytes of the guide: whoever reads it pays for each
+MOST = 6300                     # bytes of the guide: whoever reads it pays for each
 said = []
 
 

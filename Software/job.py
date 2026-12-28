@@ -92,8 +92,8 @@ class Runner:
             self.says = f"waits for a person: {link.why or link.state}"
         elif not link.running and link.zero_words:              # every point of a job is in the wrong place then
             self.says = f"waits for a person: {link.zero_words}"
-        elif not link.running and link.first_words:
-            self.says = f"waits for a person: {link.first_words}"
+        elif not link.running and link.no_job:
+            self.says = f"waits for a person: {link.no_job}"
         elif link.refused:
             self.says = f"the board refuses the path: {link.refused}"
         elif not link.running:

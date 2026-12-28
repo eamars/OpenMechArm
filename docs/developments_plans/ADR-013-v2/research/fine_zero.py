@@ -54,12 +54,13 @@ def slopes(joints, ball):
 class Touches:
     """Every way to touch the plate, with what each zero does to it."""
 
-    def __init__(self, beside=0.0, where=None):
+    def __init__(self, beside=0.0, where=None, how=None):
         rows = probe_touches.touches(beside)
         self.ball = (beside, 0.0, BEFORE)
         steps = slopes(rows[:, 9:15], self.ball)
         even = np.array([[1]] * 3 + [[100]] * 3)
         keep = np.array([np.linalg.cond(s * even) < 60 for s in steps]) & (True if where is None else where(rows[:, :3]))
+        keep[keep] = [how(row[3:6], row[9:15]) for row in rows[keep]] if how else True
         rows, self.steps = rows[keep], steps[keep]
         self.place, self.faces, self.how, self.joints = rows[:, :3], rows[:, 3:6], rows[:, 6:9], rows[:, 9:15]
         self.back = np.linalg.inv(self.steps)
@@ -290,11 +291,12 @@ def side():
     table(spots, ("the tip knocked by 0.3 mm", "a chip of 0.5 mm under one touch", "the plate shifted by 0.2 mm"), 100)
 
 
-def order():
-    """After each touch the zeros are fitted as far as they can be told by then, so that the next one lands where it should."""
-    spots = Touches()
+def in_order(spots):
+    """The touches as the arm makes them: two that put it right for the rest, then those to fit and those to watch, mixed. After each one the zeros are fitted as far as they can be told by then, so that the
+    next one lands where it should. Each: which it is, what it is for, and how far beside its place the ball lands at most, mm."""
     pick = spots.to_fit()
-    left, known = pick + spots.to_watch(pick), np.diag((WRONG / math.sqrt(3)) ** 2)
+    watch = spots.to_watch(pick)
+    left, known, out = pick + watch, np.diag((WRONG / math.sqrt(3)) ** 2), []
 
     def lands(k):
         """mm, three spreads: how far beside its place, and how far up or down on an edge of the plate."""
@@ -306,17 +308,24 @@ def order():
         row = spots.zeros[k]
         return known - np.outer(known @ row / (row @ known @ row + 0.03 ** 2), row @ known)
 
-    print("In this order: x, y, z of the place, and how far beside it the ball lands at most, mm")
     strip = [k for k in range(len(spots.place)) if spots.faces[k][2] > 0.5 and 95 <= spots.place[k][0] <= 125 and abs(spots.place[k][1]) <= 100 and spots.how[k][0] <= 10]      # room all round
     for _ in range(2):
         k = min(strip, key=lambda k: np.trace(np.diag(1 / WRONG ** 2) @ learnt(k)))
-        print(f"  first, to put the arm right for the rest: {spots.place[k].round().astype(int).tolist()}, {lands(k)[0]:.1f}")
+        out.append((k, "first", lands(k)[0]))
         known = learnt(k)
     while left:
         k = min(left, key=lambda k: lands(k)[1] if spots.faces[k][2] < 0.5 else lands(k)[0] / 2)
-        print(f"  {spots.place[k].round().astype(int).tolist()}, {'an edge' if spots.faces[k][2] < 0.5 else 'the top'}, {lands(k)[0]:.1f}")
+        out.append((k, "fit" if k in pick else "watch", lands(k)[0]))
         known = learnt(k)
         left.remove(k)
+    return out
+
+
+def order():
+    spots = Touches()
+    print("In this order: x, y, z of the place, and how far beside it the ball lands at most, mm")
+    for k, what, beside in in_order(spots):
+        print(f"  {what}: {spots.place[k].round().astype(int).tolist()}, {'an edge' if spots.faces[k][2] < 0.5 else 'the top'}, {beside:.1f}")
 
 
 PARTS = {"exact": exact, "cheap": cheap, "faults": faults, "beside": beside, "side": side, "order": order}

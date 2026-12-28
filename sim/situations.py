@@ -25,14 +25,28 @@ SHOULDER = 1
 HOLE, SLOT, PIN = 4.006, 4.015, 3.996       # mm, a zero pin and what it goes through, each in the middle of what it may be: H7, 4.00 to 4.03, a needle roller a hair under size (docs/accuracy.md)
 
 
-def bench(**how):
-    """The arm among the holders of its two tools for a print, with both in them (holders.AtHolder), and it has learnt its magnet marks. Its power is off."""
+def bench(probe_on=False, **how):
+    """The arm among the holders of its two tools for a print, with both in them (holders.AtHolder), and it has learnt its magnet marks and its base plate. Its power is off."""
     from holders import AtHolder
-    there = AtHolder("hotend", beside=("touch probe",), **how)
+    there = AtHolder("touch probe", on=True, beside=("hotend",), **how) if probe_on else AtHolder("hotend", beside=("touch probe",), **how)
     for b in there.board.own.all:
         if b.magnet:
             there.board.link.marks.learns(b.magnet.joint, b.magnet.stands, MARKED[b.magnet.joint]["edges"], MAGNET["middle"] + b.magnet.rests)
+    there.plate = as_drawn()
     return there
+
+
+def as_drawn():
+    """What an arm with true zeros has kept of its base plate, by the drawing. The simulated arm feels each place within 0.03 mm of that."""
+    import plate
+    from change import PLAY, TURN
+    from tool_change import Motion, TOOLS, solve, waiting
+    probe, its = TOOLS.index("touch probe"), plate.Plate()
+    stands = np.array([touch["joints"] for touch in plate.TOUCHES])
+    felt = [Motion(q, probe).line(-off * np.array(touch["face"], float), 10.0).rows[-1] for q, touch, off in zip(stands, plate.TOUCHES, plate._over(stands))]
+    open_ = math.degrees(solve(waiting(probe))[5])
+    its.learns(felt, {1: open_ + PLAY, -1: open_ - TURN - PLAY - dims.RING_PAST})
+    return its
 
 
 def heard(there):
@@ -147,6 +161,29 @@ def before_its_marks():
     return there
 
 
+def newly_set(first, plate_off=0.0, probe_on=False, **by):
+    """Zeros that were newly set, each so many degrees beside: newly_set({"J3": "mark"}, J3=0.24). plate_off: mm that the base plate stands further to the front than the arm knows it."""
+    from eyou_joint import PULSES
+    there = bench(probe_on)
+    for name, degrees in by.items():
+        joint = there.arm.joints[int(name[1]) - 1]
+        joint.saved_zero -= round(degrees / 360 * PULSES)
+        joint.zero = joint.saved_zero
+    for name, how in first.items():
+        there.board.link.first_zeros.newly(name, how)
+    for g in range(there.model.ngeom):
+        if there.model.geom(g).name.startswith("base plate"):
+            there.model.geom_pos[g][0] += plate_off / 1000
+    there.arm.power(48.0)
+    return heard(there)
+
+
+def before_its_plate():
+    there = newly_set({f"J{j}": "pin" for j in range(1, 7)})
+    there.plate.forgets()
+    return there
+
+
 def with_newer_programs(**wrong):
     """The computer has a program for each kind of board that is not the one they run. there.programs has them, as Software/by_hand.py takes them."""
     there = at_rest()
@@ -201,6 +238,11 @@ SITUATIONS = {
     "another elbow, further off": Situation(lambda: another_big_joint("J3", 17.0), "there is another joint in its elbow, 17° from its magnet mark"),
     "another base": Situation(lambda: another_big_joint("J1", -14.0), "there is another joint in its base, 14° from its magnet mark"),
     "marks not learnt": Situation(before_its_marks, "it has shown all its zeros and has not learnt its magnet marks yet"),
+    "first zeros": Situation(before_its_plate, "all six zero pins were in, and it has not felt its base plate yet"),
+    "new elbow, zero set": Situation(lambda: newly_set({"J3": "mark"}, J3=0.24), "there is another joint in its elbow, which has its first zero from its magnet mark"),
+    "new elbow, far beside": Situation(lambda: newly_set({"J3": "mark"}, J3=0.42), "the same, and its first zero is so far beside that the arm will miss its touch probe"),
+    "probe put on by hand": Situation(lambda: newly_set({"J3": "mark"}, probe_on=True, J3=0.42), "the same, and somebody has put the touch probe on by hand"),
+    "base plate moved": Situation(lambda: newly_set({}, plate_off=0.5), "its base plate was off and stands 0.5 mm further to the front. It notices when it takes the touch probe"),
     "wrong zero": Situation(with_a_wrong_zero, "its shoulder stands 18° from where it says"),
     "new programs": Situation(with_newer_programs, "the computer has other programs for the boards on the arm than they run"),
     "a new program that is no good": Situation(lambda: with_newer_programs(T_board_at_J2={"hangs": 3.0}), "the computer has other programs for the boards, and the one for the board at the shoulder falls silent there"),

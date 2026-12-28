@@ -17,6 +17,7 @@
     link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
     link.switch                         what is known of the switch under the lock ring, whose word says that a tool is locked: a LockSwitch (lock_switch.py). A program that is to know it after a restart
                                         gives it a file
+    link.first_zeros                    whose zero was newly set, and not set fine by the touch probe since: a FirstZeros (first_zeros.py), with a file for the same reason
     link.marks                          where the big joints stand before their magnets: a MagnetMarks (magnet_marks.py), with a file for the same reason
     link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
@@ -53,6 +54,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim", "F
 import buses  # noqa: E402
 import describe  # noqa: E402
 from known_joints import KnownJoints  # noqa: E402
+from first_zeros import FirstZeros  # noqa: E402
 from magnet_marks import MARKED, MagnetMarks  # noqa: E402
 from lock_switch import LockSwitch  # noqa: E402
 
@@ -287,6 +289,7 @@ class Link:
         self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints, self.zeros = 0.0, describe.mark(), 0, {}, {}
+        self.first_zeros = FirstZeros()                                 # whose zero was newly set, and not set fine since
         self.marks, self.magnets, self._angles = MagnetMarks(), {}, deque(maxlen=4 * MEAN)      # what is known of the magnet marks; what each big joint's sensor last said, mV; the joints' last angles, by cycle
         self.passes = {joint: deque(maxlen=PASSES) for joint in MARKED}                         # degrees and mV, as a joint went past its magnet
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
@@ -383,13 +386,15 @@ class Link:
         return doubts.get(_arm()[0][_gravity()["joint"]]["name"]) or next(iter(doubts.values()), "agrees")
 
     @property
+    def no_job(self):
+        """Why no job runs on an arm whose joints all stand where they say: its base plate does not fit, or some have only their first zero. "" when all is well."""
+        return self.first_zeros.unfit["why"] if self.first_zeros.unfit else self.first_words
+
+    @property
     def first_words(self):
-        """Why no job runs on an arm whose joints all stand where they say: some have only their first zero. "" when all have a fine one."""
-        first = [name for name in self.marks.first if name not in self.doubts]
-        if not first:
-            return ""
-        has, its, it = ("has its", "its magnet mark", "it") if len(first) == 1 else ("have their", "their magnet marks", "them")
-        return f"{listed(first)} {has} first zero only, from {its}: good enough to fetch the touch probe. No job runs before the probe has set {it} fine, or the zero pin has shown {it}"
+        """Which joints have only their first zero, and what that means. "" when none has."""
+        first = [name for name in self.first_zeros.by if name not in self.doubts]
+        return f"{listed(first)} {'has its' if len(first) == 1 else 'have their'} first zero only: good enough to fetch the touch probe, and no job runs before that has set {'it' if len(first) == 1 else 'them'} fine" if first else ""
 
     @property
     def zero_words(self):

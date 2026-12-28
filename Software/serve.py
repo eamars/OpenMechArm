@@ -116,16 +116,16 @@ class Server:
     """turn() lets time go on for the arm and its link, by a few milliseconds each time; run() calls it for ever. pause = s between two. refuses(what, how) = why the world the arm is in
     does not let that happen, or "": a simulated zero pin that does not go in. tools = those on the bench; programs = those for our boards that lie on this computer (new_program.here()). With `situations` the arm is a simulated one that can be put into each of them."""
 
-    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: "", tools=None, programs=None):
+    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: "", tools=None, programs=None, plate=None):
         self.simulated, self.pause = simulated, pause
         self.lock, self.log, self.count, self.ends = threading.RLock(), [], 0, False
         self.situations, self.situation, self._wanted, self._painter = {}, "", None, None
-        self.takes(link, turn, refuses, tools, programs)
+        self.takes(link, turn, refuses, tools, programs, plate)
         self.http = Http((HERE, port), Request)
         self.http.arm, self.port = self, self.http.server_address[1]
 
-    def takes(self, link, turn, refuses=lambda what, how: "", tools=None, programs=None):
-        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link, tools, programs), turn, refuses, None, link.state, ""
+    def takes(self, link, turn, refuses=lambda what, how: "", tools=None, programs=None, plate=None):
+        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link, tools, programs, plate), turn, refuses, None, link.state, ""
 
     def run(self):
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -377,9 +377,9 @@ def simulated(port, pause=0.0005, paced=False):
                 return ""
             rest = to_the_pin(arm, how["joint"])
             return rest and f"the simulated pin does not go in yet: {how['joint']} really has {abs(rest):.{0 if abs(rest) > 5 else 1 if abs(rest) > 0.5 else 2}f}° to go, {server.hand.way(how['joint'], rest)}"
-        return board.link, turn, refuses, there.names, getattr(there, "programs", None)
-    link, turn, refuses, tools, _ = made("at rest")
-    server = Server(link, turn, True, port, pause, refuses, tools)
+        return board.link, turn, refuses, there.names, getattr(there, "programs", None), there.plate
+    link, turn, refuses, tools, _, plate = made("at rest")
+    server = Server(link, turn, True, port, pause, refuses, tools, plate=plate)
     server.situations, server.situation = {name: (its.about, lambda name=name: made(name)) for name, its in SITUATIONS.items()}, "at rest"
     return server
 
@@ -390,19 +390,22 @@ def real(port, wires, kept, pause=0.001, clock=time.monotonic):
     from known_joints import KnownJoints
     from link import Link
     from lock_switch import LockSwitch
+    from first_zeros import FirstZeros
     from magnet_marks import MagnetMarks
+    from plate import Plate
     from tool_change import PRINTING
     leader, watch = wires
     link = Link(leader.send, watch.send)
     kept.mkdir(parents=True, exist_ok=True)
     link.switch, link.known, link.marks = LockSwitch(kept / "lock-switch.json"), KnownJoints(kept / "joints.json"), MagnetMarks(kept / "marks.json")
+    link.first_zeros = FirstZeros(kept / "first-zeros.json")
 
     def turn():
         link.heard(leader.heard())
         link.heard_watch(watch.heard())
         link.leader.wire, link.watch.wire = leader.trouble, watch.trouble
         link.tick(clock())
-    return Server(link, turn, False, port, pause, tools=PRINTING, programs=new_program.here(own_mark()))
+    return Server(link, turn, False, port, pause, tools=PRINTING, programs=new_program.here(own_mark()), plate=Plate(kept / "plate.json"))
 
 
 def main():
