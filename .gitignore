@@ -16,3 +16,4 @@ out/
 fp-info-cache
 *-backups/
 ~*.lck
+MUJOCO_LOG.TXT
