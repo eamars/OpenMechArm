@@ -48,6 +48,7 @@ CHECKS = [
     ("what touches in a tool change is the drawn metal", ["sim/shapes_check.py"]),
     ("the arm changes its tools, also when something is wrong", ["sim/change_check.py"]),
     ("the arm led over HTTP, with nothing but its address", ["sim/serve_check.py"]),
+    ("the page of the real arm, with nothing but two wires to the arm", ["sim/real_check.py"]),
     ("a whole print through planner, computer, control board and joints", ["sim/job_check.py"]),
     ("the emergency stop, each part broken in turn", ["sim/stop.py"]),
     ("the simulator has the arm that is drawn", ["CAD/match.py"]),
