@@ -44,6 +44,7 @@ CHECKS = [
     ("the watch: a wrong leader, broken gates, false alarms", ["sim/watch_check.py"]),
     ("no joint pushes harder than it should where it stands", ["sim/limits_check.py"]),
     ("the big joints find their zeros by their magnet marks", ["sim/marks_check.py"]),
+    ("the touch probe sets new zeros fine, and only then jobs run", ["sim/fine_check.py"]),
     ("our own boards on their line: knocks, silence, pictures in step", ["sim/boards_check.py"]),
     ("tools: known, wrong, loose, broken", ["sim/tool_check.py"]),
     ("what touches in a tool change is the drawn metal", ["sim/shapes_check.py"]),
