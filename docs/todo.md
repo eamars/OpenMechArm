@@ -81,7 +81,7 @@ Design, simulation and verification only: nothing is ordered. Earlier work may b
   - `CAD/skin/try_skin.py`: the skin does not know the new boards and holds yet. Piece 8.
   - `CAD/manual.py ways` and `lines`, `CAD/ways_out.py`: the same skin, lights and plugs, and the laying of the cables, which stops. Pieces 7 and 8, and making's steps.
   - `Hardware/cables/check.py`: the cables go to plugs and boards that are gone. Piece 7. `arm/buses.py` ends without a verdict for the same reason: its last sum, how far a whole turn of J4 or J6 turns the ring on the earth wire behind it, takes the cables as they lie. All before it passes.
-  - `Firmware/pins.py`: the forearm board is v2's and its program still asks for the tool's 24 V and for v1's plugs. Piece 6, with the tool's 48 V at the mount.
+  - `Firmware/pins.py`: the T board and the forearm board are v2's, and their programs still ask for v1's plugs, the forearm board's for the tool's 24 V. Piece 6, with the tool's 48 V at the mount.
   - `Hardware/boards/check.py`: the T board at the elbow and the forearm board meet v1's wires, the forearm board the camera's old plug as well. Piece 7.
   - `arm/wiring.py`: wires that are not laid yet. Piece 7.
   - `arm/order.toml`: no check fails, but eleven steps still tell of v1's converter, its small board and the ring lugs on the forearm board, from the converter's own try on the bench on. v2 has none of them: that board stands on four printed spacers of 8, takes its 48 V on XT30 plugs, and gets its four 5 A fuses by hand. The steps are written anew once the cables are laid. Piece 10.
