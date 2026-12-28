@@ -264,6 +264,10 @@ name = "hotend wedge"
 material = "ABS"
 step = "carriers/hotend-wedge"
 [[tool_part]]
+name = "Orbiter plate"
+material = "ABS"
+step = "carriers/Orbiter-plate"
+[[tool_part]]
 name = "camera post open side"
 material = "ABS"
 step = "carriers/camera-post-open-side"

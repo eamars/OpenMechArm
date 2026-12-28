@@ -50,6 +50,8 @@ ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_FAN = "hotend board holder"
 ON_TOOL_PLATE, WALLS = "hotend wedge", 1.9      # four walls of a print
+ON_WEDGE = "Orbiter plate"
+M3_HEAD, M3_TURN, ORBITER_THREAD = (5.5, 3.0), 0.5, 4.6     # a screw's head, Ø and height; its thread's pitch; how deep the threads in the Orbiter's back are, by its maker's model
 # wire holds: whose threads (None = it lies loose in the metal under a strap), the things of arm/bought.toml that lie on them; the line the wires take through it
 # and their bundle; the ties, each as its middle, the way it goes through its slot, and the way the wires lie
 HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the control board, foot",), [[-145.0, -67.0, 19.6], [-110.0, -67.0, 19.6]], cf.BUNDLE["J1"],
@@ -312,12 +314,44 @@ def on_the_tool_plate(shape):
             wrong.append(f"the nut at {a[0]:.0f}, {a[1]:.0f} ends at {nut:.1f}, its screw at {tip:.1f}, the slope over them at {slope:.1f}")
         holes.append((a + up * cf.WEDGE_FLOOR, up, slope - WALLS * out[0] / out[2] - foot - cf.WEDGE_FLOOR, corner, cf.WEDGE_NUT ** 2 * math.sqrt(3) / 2))
     holes += [(np.array(a), np.array(v), cf.INSERT_DEEP, cf.INSERT, math.pi / 4 * cf.INSERT ** 2) for a, v in cf.wedge_inserts()]
+    return wrong + thin_round(shape, holes)
+
+
+def thin_round(shape, holes):
+    """Where less than four walls are left round a hole: from a point the way in, how deep, how wide, and the hole's own area."""
+    wrong = []
     for a, way, deep, d, gone in holes:
         round_it = d + 2 * WALLS
         missing = (deep - 0.2) * (math.pi / 4 * round_it ** 2 - gone) - solids.common(shape, solids.cylinder(a + way * 0.1, a + way * (deep - 0.1), round_it))
         if missing > 1.0:
             wrong.append(f"round the hole at {a[0]:.0f}, {a[1]:.0f}, {a[2]:.0f} less than {WALLS} mm of plastic is left: {missing:.1f} mm³ are missing")
     return wrong
+
+
+def on_the_wedge(shape):
+    """The Orbiter's plate, all its eight screws M3 x 10: its own four over the wedge's inserts, the head's four sunk so far that the wedge keeps them from turning back, both long enough."""
+    wrong, up, holes = [], np.array([0.0, 0.0, 1.0]), []
+    middle, along, out = (np.array(v) for v in cf.slope())
+    (wide, high), free, area = M3_HEAD, lambda a, b, d: solids.common(shape, solids.cylinder(a, b, d)) < 0.01, math.pi / 4 * cf.CLEAR ** 2
+    own = [np.array([(np.array(a) - middle) @ along, a[1], 0.0]) for a, _ in cf.wedge_inserts()[:4]]
+    head = [np.array([x, y, 0.0]) for x in cf.ORBITER_HOLES[0] for y in cf.ORBITER_HOLES[1]]
+    for what, places, seat, face, thread in (("its own", own, cf.ORBITER_SHELF, 0.0, 4.0), ("the head's", head, cf.ORBITER_HEADS, cf.ORBITER, ORBITER_THREAD)):
+        way = 1 if face else -1                             # the way the screw goes
+        inside = 10.0 - abs(face - seat)
+        if not 1.2 * 3 <= inside <= thread + 0.01:
+            wrong.append(f"{what} screws are {inside:.1f} in a thread {thread:g} deep")
+        for a in places:
+            if not free(a - up, a + up * (cf.ORBITER + 1), 3.2) or not free(a + up * seat, a + up * (seat - way * (cf.ORBITER if way < 0 else seat + 1)), wide):
+                wrong.append(f"no way for {what} screw at {a[0]:.1f}, {a[1]:.1f}")
+            bears = solids.common(shape, solids.cylinder(a + up * (seat + way * 2 * cf.LAYER), a + up * (seat + way * 1.0), wide)) / (1.0 - 2 * cf.LAYER)
+            if bears < 0.98 * (math.pi / 4 * wide ** 2 - area):
+                wrong.append(f"{what} screw at {a[0]:.1f}, {a[1]:.1f} bears on {bears:.1f} mm² only")
+            low = min(seat, face) + (2 * cf.LAYER if way > 0 else cf.BED)           # past the two layers that bridge a seat, or the bevel on the bed
+            holes.append((a + up * low, up, max(seat, face) - low, cf.CLEAR, area))
+    holes += [(a + up * cf.BED, up, cf.ORBITER_HEADS - cf.BED, cf.HEAD, math.pi / 4 * cf.HEAD ** 2) for a in head]
+    if not 0.0 < cf.ORBITER_HEADS - high < M3_TURN:
+        wrong.append(f"the head's screws can turn back by {cf.ORBITER_HEADS - high:.1f} mm before the wedge stops them; one turn is {M3_TURN}")
+    return wrong + thin_round(shape, holes)
 
 
 def main() -> int:
@@ -357,6 +391,8 @@ def main() -> int:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
         elif name == ON_TOOL_PLATE:
             wrong += on_the_tool_plate(shape)
+        elif name == ON_WEDGE:
+            wrong += on_the_wedge(shape)
         elif name in CAMERAS or name in HEADS:
             if name in HEADS:
                 found, all_ = head(name, shape, there)

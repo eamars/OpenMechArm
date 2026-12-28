@@ -13,6 +13,7 @@
 - **The filament's tube is in the simulation** when the next print is rehearsed.
 - **Electrically the Rapido is the ceiling,** 115 W, and the tool's supply and board were sized for it. So no electrical work is expected for either printhead.
 - **The printhead on the tool needs its motor's driver there.** The [hotend's board](../../../Hardware/boards/hotend-board/README.md) has one, for up to 0.69 A, and the Orbiter asks 0.55. The owner names the other way as well: a CAN board for printer toolheads as the shops for Voron parts sell them, from Fly or BIQU. Such a board is on the shelf, cheap, and made to sit on the back of a small motor. Most of them are made to run Klipper, so their firmware is open and can be adapted to our programs: a low risk, and nothing to study beforehand (owner, 2026-12-26). What our board has that such a board has not: the second switch in the heater's wire that opens by itself, and the plug and contacts of our tools.
+- **No filament sensor for now** (2026-12-28): "For the printhead let's keep it simple for now, just like the early 3d printers there is no need for the filament sensor or such. the operator need to ensure the filament is loaded." So no sensor's cable goes to the tool.
 
 What was collected on 2026-12-26 from the makers' pages follows, with the figures of both. Nothing of the hotend tool is bought.
 
@@ -86,15 +87,39 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 #### The wedge as it is drawn
 
-[`hotend-wedge.step`](../../../CAD/carriers/hotend-wedge.step), by [`carriers_fusion.py`](../../../CAD/carriers/carriers_fusion.py): 52 x 50 mm, 7 mm high at one end and 31 at the other, about 30 g. Printed standing on its foot, without support.
+[`hotend-wedge.step`](../../../CAD/carriers/hotend-wedge.step), by [`carriers_fusion.py`](../../../CAD/carriers/carriers_fusion.py): a foot of 52 x 50 mm, 7 mm high at one end and 34 at the other, where it grows out by 7 mm at 45 degrees; about 30 g. Printed standing on its foot, without support.
 
 - **The nuts drop into their pockets from the slope,** and the head's plate then covers them. The wedge is screwed on before the pad board is glued in.
-- **Both patterns for the plates are in it,** so a later head needs only a plate: our own, two in the slope's low end, 38 mm apart, and two in the high end's side; and four at 20 x 20 mm in the slope, for a printhead that comes with a mount of its own.
+- **Both patterns for the plates are in its slope,** so a later head needs only a plate: our own, two at the low end, 38 mm apart, and two at the high end, 45 apart; and four at 20 x 20 mm, for a printhead that comes with a mount of its own.
 - **All four of our own can be reached with the head on.** Held against the maker's model of the Orbiter, a key passes its gearbox by 1.2 mm at one of them and has 2.6 mm or more at the others.
 - **Round each hole at least 1.9 mm of plastic is left,** four full walls.
 - **The nozzle's tip then stands** 77 mm in front of the tool face and 25 beside the flange's axis. The first 11 mm fit through a holder's mouth.
 
-Next: the plate for the Orbiter and the one for the Rapido, the board's place, blower and duct, the tube; then the tool takes the mock-up's place in the simulator.
+#### The Orbiter's plate as it is drawn
+
+[`Orbiter-plate.step`](../../../CAD/carriers/Orbiter-plate.step), by the same script: 59.5 x 53.5 mm, 9.4 mm thick under the head and 6 at the edges, about 16 g. Printed lying on the face that goes on the wedge, without support.
+
+![The printhead on its plate, the plate on the wedge](printhead.png)
+
+- **First the head on the plate, then the plate on the wedge.** The head's four M3 x 10 come from behind and are 4.0 mm in its threads, which are 4.6 deep. The plate's four M3 x 10 go in from the front, with the head on. With the wedge's four that makes twelve screws of one size.
+- **What keeps them tight:** the head's four lie 0.4 mm under the plate's back, and the wedge then stands behind them. That is less than one turn of the thread, so none can work itself out. The plate's four are in sight and are tightened again after the first warm hours.
+- **The head's screws end in the plate.** Between their heads and the wedge is air, and no screw passes from the head to the wedge or on to the metal.
+- **Heat up into the tool plate,** with the head's back 30° warmer than the tool plate. Reckoned twice, by two methods and two readers, with every screw, nut and insert in it:
+
+  | | First sum, W | Second, W |
+  |---|---|---|
+  | through the plastic alone (0.2 W/mK) | 0.41 | 0.42 |
+  | with the twelve steel screws, the four nuts and the four brass inserts | 0.47 | 0.48 |
+  | with the air right beside them as well, still or moving and radiating | 0.56 to 0.73 | 0.53 to 0.75 |
+
+  The limit is 1 W. The metal adds 0.06 of it, as every screw ends in plastic. With plastic that conducts a quarter better the most is 0.86. Not in it: the warm air of the bed and
+  the heater all round the tool, which reaches the tool plate past the mount. The arm's own heat sum (`python sim/heat.py`) has 3 W going up here, for the discarded mock-up; it gets
+  the new tool's figure, that air counted, when the tool takes its place.
+- **The nozzle gives 0.06 mm under a push of 10 N,** cold, and 0.25 warm after weeks, plate and wedge together, held only round their screws. That is half as much again as the rough shapes in the table above gave. The arm itself gives 0.17.
+- **The nozzle's place is measured after every mounting,** with the tool warm. By the drawing its tip stands 77 mm in front of the tool face and 25 beside the flange's axis; no program takes it from there.
+- **Held against the maker's model of the v3.0:** the head's back lies flat on the plate, and the rest of it stays 0.6 mm off or more. The v3.5 is 0.5 mm wider.
+
+Next: the plate for the Rapido, the board's place, blower and duct, the tube; then the tool takes the mock-up's place in the simulator.
 
 ### The filament sensor: it comes in by the plug that is there
 

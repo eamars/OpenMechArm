@@ -64,6 +64,7 @@
 "fan's plug, *" = "stand-in"
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
 "hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
+"Orbiter plate" = "redrawn"         # part of the hotend tool
 "extruder*" = "redrawn"
 "nozzle" = "redrawn"
 "filament path*" = "redrawn"
