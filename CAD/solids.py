@@ -276,11 +276,8 @@ def bought(fitted=()):
     for s in bought_items.shapes(fitted):
         if "printed" in s:              # the drawn part as far as it lies in this box
             _, at, axes = s["board"]
-            around = block(s["at"], s["axes"], np.array(s["size"]) + .002) if s["kind"] == "box" else cylinder(*s["ends"], s["d"])     # a hair more: with a side in the plane of the part's own the common can come out empty
-            limb = BRepAlgoAPI_Common(placed(_printed(s["printed"]), np.column_stack([axes, at])), around).Shape()
-            if volume(limb) < 1.0:
-                raise ValueError(f"arm/bought.toml: nothing of the printed part {s['printed']} lies in the box of {s['name']}")
-            pieces = [limb]
+            box = (*s["at"], *np.ravel(s["axes"]), *s["size"]) if s["kind"] == "box" else (*np.ravel(s["ends"]), s["d"])
+            pieces = [_limb(s["name"], s["printed"], *(tuple(map(float, v)) for v in (np.column_stack([axes, at]).ravel(), box)))]
         elif s["kind"] in ("box", "strip"):
             pieces = [block(s["at"], s["axes"], s["size"])]
         elif s["kind"] == "weight":
@@ -294,6 +291,17 @@ def bought(fitted=()):
                 pieces = [cut(pieces[0], cylinder(a - (b - a), b + (b - a), s["bore"]))]
         out.append((s, pieces))
     return out
+
+
+@lru_cache(maxsize=None)
+def _limb(name, part, pose, box):
+    """What of a printed part lies in this box, or in this cylinder. Kept, as every set of tools asks for it again."""
+    # a hair more: with a side in the plane of the part's own the common can come out empty
+    around = block(box[:3], np.reshape(box[3:12], (3, 3)), np.array(box[12:]) + .002) if len(box) == 15 else cylinder(np.array(box[:3]), np.array(box[3:6]), box[6])
+    limb = BRepAlgoAPI_Common(placed(_printed(part), np.reshape(pose, (3, 4))), around).Shape()
+    if volume(limb) < 1.0:
+        raise ValueError(f"arm/bought.toml: nothing of the printed part {part} lies in the box of {name}")
+    return limb
 
 
 @lru_cache

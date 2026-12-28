@@ -68,14 +68,13 @@ def _starts(name, table):
 def mount_screws():
     """Each screw of mounts.py: (the thing it holds, the part, size, length, head, the point under its head, the way it goes in,
     mm under its head, mm in the metal, whether its length is a first value)."""
-    everything, _ = fit.everything()
-    out = []
+    (everything, _), ours, out = fit.everything(), solids.parts(), []
     for part, things, thread, deep, long, into, places in mounts.MOUNTS:
         if things[0].startswith("spare") or thread.startswith("pin"):
             continue
         into = np.array(into, float)
         probes = [solids.Probe(s) for t in things for s in everything[t]]
-        beside = fit.under_the_head(into, mounts.HEAD[thread]) if things[0] in solids.parts() else np.zeros((1, 3))          # our own metal has its screws' holes, an outline has not
+        beside = fit.under_the_head(into, mounts.HEAD[thread]) if things[0] in ours else np.zeros((1, 3))          # our own metal has its screws' holes, an outline has not
         for at in (np.array(p, float) for p in places):
             there = lambda d: any(p.metal(at - d * into + b) for p in probes for b in beside)
             inside = [d for d in np.arange(.25, 40, .25) if there(d)]
