@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<rect width="1240" height="560" fill="#ffffff"/>
+<rect x="20" y="50" width="190" height="412" rx="10" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="32" y="40" font-size="15" fill="#1f2933" font-weight="600">On the bench</text>
+<rect x="220" y="50" width="170" height="412" rx="10" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="232" y="40" font-size="15" fill="#1f2933" font-weight="600">Base</text>
+<rect x="400" y="50" width="170" height="412" rx="10" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="412" y="40" font-size="15" fill="#1f2933" font-weight="600">Shoulder</text>
+<rect x="580" y="50" width="170" height="412" rx="10" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="592" y="40" font-size="15" fill="#1f2933" font-weight="600">Upper arm</text>
+<rect x="760" y="50" width="200" height="412" rx="10" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="772" y="40" font-size="15" fill="#1f2933" font-weight="600">Forearm</text>
+<rect x="970" y="50" width="130" height="412" rx="10" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="982" y="40" font-size="15" fill="#1f2933" font-weight="600">Wrist</text>
+<rect x="1110" y="50" width="110" height="412" rx="10" fill="#fff8ec" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="1122" y="40" font-size="15" fill="#1f2933" font-weight="600">Tool</text>
+<path d="M190 155 L240 155" fill="none" stroke="#d1343f" stroke-width="6"/>
+<path d="M190 205 L240 205" fill="none" stroke="#2866c4" stroke-width="3.5"/>
+<path d="M370 155 L420 155" fill="none" stroke="#d1343f" stroke-width="6"/>
+<path d="M370 205 L420 205" fill="none" stroke="#2866c4" stroke-width="3.5"/>
+<path d="M550 155 L600 155" fill="none" stroke="#d1343f" stroke-width="6"/>
+<path d="M550 205 L600 205" fill="none" stroke="#2866c4" stroke-width="3.5"/>
+<path d="M730 155 L785 155" fill="none" stroke="#d1343f" stroke-width="6"/>
+<path d="M730 205 L785 205" fill="none" stroke="#2866c4" stroke-width="3.5"/>
+<path d="M190 330 L262 330" fill="none" stroke="#6b7480" stroke-width="3"/>
+<path d="M274 330 L442 330" fill="none" stroke="#6b7480" stroke-width="3"/>
+<path d="M454 330 L622 330" fill="none" stroke="#6b7480" stroke-width="3"/>
+<path d="M634 330 L800 330" fill="none" stroke="#6b7480" stroke-width="3"/>
+<path d="M812 330 L1062 330" fill="none" stroke="#6b7480" stroke-width="3"/>
+<path d="M935 150 L1000 150 L1000 232" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M935 160 L1050 160 L1050 232" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M935 178 L1122 178" fill="none" stroke="#e08a00" stroke-width="4"/>
+<path d="M935 192 L1122 192" fill="none" stroke="#2866c4" stroke-width="2"/>
+<path d="M935 208 L985 208 L985 232" fill="none" stroke="#2866c4" stroke-width="3"/>
+<path d="M1012 250 L1035 250" fill="none" stroke="#2866c4" stroke-width="3"/>
+<path d="M270 215 L270 252" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M292 215 L292 252" fill="none" stroke="#2866c4" stroke-width="3"/>
+<path d="M450 215 L450 252" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M472 215 L472 252" fill="none" stroke="#2866c4" stroke-width="3"/>
+<path d="M630 215 L630 252" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M652 215 L652 252" fill="none" stroke="#2866c4" stroke-width="3"/>
+<path d="M840 215 L840 252" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M862 215 L862 252" fill="none" stroke="#2866c4" stroke-width="3"/>
+<path d="M340 215 L340 252" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M112 420 L1165 420 L1165 300" fill="none" stroke="#e08a00" stroke-width="4" stroke-dasharray="10 6"/>
+<rect x="35" y="108" width="155" height="72" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="112.5" y="133.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Power box</text>
+<text x="112.5" y="149.0" font-size="12" fill="#1f2933" text-anchor="middle">two stop contactors,</text>
+<text x="112.5" y="165.0" font-size="12" fill="#1f2933" text-anchor="middle">the hot tool's supply</text>
+<rect x="35" y="188" width="155" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="112.5" y="211.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Control board</text>
+<rect x="35" y="300" width="155" height="60" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="112.5" y="327.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Computer</text>
+<text x="112.5" y="343.0" font-size="12" fill="#1f2933" text-anchor="middle">cameras' leads</text>
+<rect x="240" y="125" width="130" height="90" rx="6" fill="#eef3fb" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="305.0" y="159.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">T board</text>
+<text x="305.0" y="175.0" font-size="12" fill="#1f2933" text-anchor="middle">lights, fan, sensors,</text>
+<text x="305.0" y="191.0" font-size="12" fill="#1f2933" text-anchor="middle">trigger: own plugs</text>
+<rect x="420" y="125" width="130" height="90" rx="6" fill="#eef3fb" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="485.0" y="159.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">T board</text>
+<text x="485.0" y="175.0" font-size="12" fill="#1f2933" text-anchor="middle">lights, fan, sensors,</text>
+<text x="485.0" y="191.0" font-size="12" fill="#1f2933" text-anchor="middle">trigger: own plugs</text>
+<rect x="600" y="125" width="130" height="90" rx="6" fill="#eef3fb" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="665.0" y="159.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">T board</text>
+<text x="665.0" y="175.0" font-size="12" fill="#1f2933" text-anchor="middle">lights, fan, sensors,</text>
+<text x="665.0" y="191.0" font-size="12" fill="#1f2933" text-anchor="middle">trigger: own plugs</text>
+<rect x="785" y="125" width="150" height="90" rx="6" fill="#eef3fb" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="860.0" y="159.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Forearm board</text>
+<text x="860.0" y="175.0" font-size="12" fill="#1f2933" text-anchor="middle">the tool's switch,</text>
+<text x="860.0" y="191.0" font-size="12" fill="#1f2933" text-anchor="middle">four fuses</text>
+<rect x="245" y="252" width="60" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="275.0" y="275.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">J1</text>
+<rect x="425" y="252" width="60" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="455.0" y="275.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">J2</text>
+<rect x="605" y="252" width="60" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="635.0" y="275.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">J3</text>
+<rect x="815" y="252" width="60" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="845.0" y="275.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">J4</text>
+<rect x="975" y="232" width="37" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="993.5" y="255.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">J5</text>
+<rect x="1035" y="232" width="37" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="1053.5" y="255.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">J6</text>
+<rect x="312" y="252" width="62" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="343.0" y="275.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">clamp</text>
+<rect x="1122" y="160" width="85" height="50" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="1164.5" y="182.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Contact</text>
+<text x="1164.5" y="198.0" font-size="12" fill="#1f2933" text-anchor="middle">block</text>
+<rect x="1122" y="240" width="85" height="60" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="1164.5" y="267.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Hot tool</text>
+<text x="1164.5" y="283.0" font-size="12" fill="#1f2933" text-anchor="middle">or gripper</text>
+<rect x="1022" y="345" width="75" height="40" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="1059.5" y="370.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">Camera</text>
+<path d="M1062 330 L1062 345" fill="none" stroke="#6b7480" stroke-width="3"/>
+<path d="M1165 210 L1165 240" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-dasharray="3 3"/>
+<rect x="185" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="185" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="235" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="235" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="365" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="365" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="415" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="415" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="545" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="545" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="595" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="595" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="725" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="725" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="780" y="147.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="780" y="198.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="258" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="269" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="438" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="449" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="618" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="629" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="796" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="807" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="185" y="323.0" width="10" height="14" rx="2" fill="#1f2933"/>
+<rect x="263" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="285" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="443" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="465" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="623" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="645" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="833" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="855" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="333" y="210" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="930" y="146" width="10" height="8" rx="2" fill="#1f2933"/>
+<rect x="930" y="156" width="10" height="8" rx="2" fill="#1f2933"/>
+<rect x="930" y="174" width="10" height="8" rx="2" fill="#1f2933"/>
+<rect x="930" y="189" width="10" height="8" rx="2" fill="#1f2933"/>
+<rect x="930" y="204" width="10" height="8" rx="2" fill="#1f2933"/>
+<rect x="1081" y="171" width="10" height="28" rx="2" fill="#1f2933"/>
+<rect x="1158" y="296" width="14" height="10" rx="2" fill="#1f2933"/>
+<rect x="35" y="402" width="155" height="36" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="1.5"/>
+<text x="112.5" y="425.0" font-size="13" fill="#1f2933" font-weight="600" text-anchor="middle">from the power box</text>
+<rect x="185" y="412.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<rect x="376" y="108" width="38" height="244" rx="8" fill="none" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="395" y="82" font-size="12" fill="#1f2933" font-weight="600" text-anchor="middle">through J1</text>
+<text x="395" y="99" font-size="12" fill="#1f2933" text-anchor="middle">23 wires, 30 %</text>
+<rect x="556" y="108" width="38" height="244" rx="8" fill="none" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="575" y="82" font-size="12" fill="#1f2933" font-weight="600" text-anchor="middle">through J2</text>
+<text x="575" y="99" font-size="12" fill="#1f2933" text-anchor="middle">15 wires, 21 %</text>
+<rect x="738" y="108" width="38" height="244" rx="8" fill="none" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="757" y="82" font-size="12" fill="#1f2933" font-weight="600" text-anchor="middle">through J3</text>
+<text x="757" y="99" font-size="12" fill="#1f2933" text-anchor="middle">13 wires, 30 %</text>
+<text x="1035" y="82" font-size="12" fill="#1f2933" font-weight="600" text-anchor="middle">through J4, J5, J6</text>
+<text x="1035" y="99" font-size="12" fill="#1f2933" text-anchor="middle">19, 17, 13 wires</text>
+<text x="1035" y="116" font-size="12" fill="#1f2933" text-anchor="middle">31, 25, 18 %</text>
+<path d="M30 498 L70 498" fill="none" stroke="#d1343f" stroke-width="6"/>
+<text x="78" y="503" font-size="13" fill="#1f2933">48 V</text>
+<path d="M121.6 498 L161.6 498" fill="none" stroke="#2866c4" stroke-width="3.5"/>
+<text x="169.6" y="503" font-size="13" fill="#1f2933">CAN</text>
+<path d="M206.8 498 L246.8 498" fill="none" stroke="#e08a00" stroke-width="4"/>
+<text x="254.8" y="503" font-size="13" fill="#1f2933">the tool's 48 V, switched</text>
+<path d="M432.8 498 L472.8 498" fill="none" stroke="#e08a00" stroke-width="4" stroke-dasharray="10 6"/>
+<text x="480.8" y="503" font-size="13" fill="#1f2933">the hot tool's 24 V, along its tube</text>
+<path d="M722.8 498 L762.8 498" fill="none" stroke="#6b7480" stroke-width="3"/>
+<text x="770.8" y="503" font-size="13" fill="#1f2933">cameras: USB and 5 V</text>
+<rect x="921.8" y="490.0" width="10" height="16" rx="2" fill="#1f2933"/>
+<text x="938.8" y="503" font-size="13" fill="#1f2933">plug: comes apart by hand</text>
+<text x="30" y="538" font-size="12" fill="#6b7480">Not drawn: the earth, a lug on every link; the shoulder cameras' two lines, which end at the shoulder; the marks. The control board stands on the base plate.</text>
+</svg>
