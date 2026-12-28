@@ -27,7 +27,7 @@ One a machine, in the tray at the arm's foot, beside the [T board](../t-board/RE
 
 | Part | Value | Why this |
 |---|---|---|
-| Resistor, beside the board on the base plate | 6.8 Ω, 5 %, aluminium case for 50 W | 470 W at 56.5 V; the hardest stop reckoned sends back 409. Two M3 at 1 N·m, dry, straight onto the bare plate: its sheet names no torque and no paste, and what it has to swallow within seconds goes into its own metal |
+| Resistor, beside the board on the base plate | 6.8 Ω, 5 %, aluminium case for 50 W | 470 W at 56.5 V; the hardest stop reckoned sends back 409. Two M3 at 1 N·m with thread glue, as every screw in metal here. No paste or pad under it, straight onto the bare plate: its sheet names no torque and no paste, and what it has to swallow within seconds goes into its own metal |
 | Fuse, first in the plus | MINI blade, 3 A, 58 V (Littelfuse 0997003) | see below; one more of the kind that is in the arm already |
 | Transistor | IPB033N10N5LF, 100 V | as on the forearm board |
 | Diode across resistor and its wires | SS510 | takes what the wires hold when it switches off |
