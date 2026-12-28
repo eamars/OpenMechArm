@@ -24,16 +24,17 @@ Written 2026-12-28 by the electronics session, brought back 2026-12-29 as resear
 - **Soldering an XT30:** a spare half plugged in keeps its pins straight, the sleeves wait 25 mm back, the board lies under a cloth, power off. One end of each section is soldered at the bench, the other behind the bore.
 - **J6's plug** reaches 60 mm at most past its last tie, as v1 has it; its spare lies before that tie. The remake is done at the bench with the wrist.
 - **The other plugs looked at:** WAGO picoMAX 5.0 ([sheet](https://static.rapidonline.com/pdf/57-0916_v1.pdf)): 16 A, latches, "mismating protection: no", 35.4 mm long; how thick a wire's skin may be is not said. Phoenix MSTB with flange ([sheet](https://mouser.com/datasheet/2/324/4/1777989-1443156.pdf)): 12 A, 25 matings, 20 mm wide.
-- **How a loose CAN plug is found [sum, to be tried]:** alone on its line the control board repeats its message without end, so a meter for direct volts reads some tenths of a volt between the line's two pads up to the loose plug, and next to nothing behind it. The control board needs a command that calls on one line.
+- **How a loose CAN plug is found [sum, to be tried]:** alone on its line the control board repeats its message without end, so a meter for direct volts reads some tenths of a volt between the line's two pads up to the loose plug, and next to nothing behind it. The control board needs a command that calls on one line. A contact that opens only at times is not found so.
+- **The T board with four XT30, tried in its three places [tried on the drawn arm]:** on one edge 48 V in, CAN in, sensors, trigger; on the edge across 48 V on, the joint's, CAN on, the clamp's; on a third the shell's and the joint's CAN. With all plugs in, a hand reaches every 48 V plug but the base's "on", for which the joint's comes out first. Slim pliers are needed for CAN in, CAN on, the joint's CAN, sensors and trigger at the shoulder, CAN in and CAN on at the elbow, all three CAN plugs at the base.
 - **The 3.0 mm plugs** (cameras, behind J6) need a release tool of their own; the one on the parts list is for 4.2 mm.
 - **The forearm board on 74 x 94 mm** is possible by area: its parts take about 36 of today's 105 cm², and some 57 are left with the notch. Small parts then go on both sides. A layout has to bear it out.
 - **The hot tool's cable:** two of 18 AWG and the motor's four, about 66 g/m. Mechanical has run 66 and 80 in simulation, with 1.30 m of tube. Its 24 V plug is Amass's MR30, three pins, 15 A.
-- **The feed for the safety sockets, if it is ever needed:** one small board a joint, XT30 in, GH 4 out, about 24 V from 48. What EYOU's input draws is in none of its papers.
+- **The feed for the safety sockets, if it is ever needed:** one small board a joint, XT30 in, GH 4 out, about 24 V from 48. What EYOU's input draws is in none of its papers. Its converter has to stand the 60 V of a hard stop.
 - **The new skin,** from the wiring: the base's shell ends about 5 mm lower or leaves the shoulder's lower plugs free; flat faces of 150 x 15 mm on upper arm and forearm and 80 x 15 on shoulder and base for the light boards; the loom through J3 opens five pieces with 16 screws today, so holds and plugs belong under the same shell.
 - **The touch probe's contact gets too little today.** The wire "tool present" is fed with 3.3 V over 9.4 kΩ: the contact sees 1.7 V open and carries 0.22 mA shut, and with the pad board's 47 kΩ below 2.75 V and 0.27 mA. A probe rated for 5 to 24 V and 20 mA at most wants more. As the forearm board is laid out anew, that wire is fed with 12 V: 10 V open and 1 mA shut [sum]. The window and the measuring input then read it through a divider.
 - **The touch probe's plug:** Molex Micro-Fit 3.0, two pins, wire to wire, latching: 43025-0200 with sockets on the pad board's two wires, which have the 12 V, and the 43020 of two pins without ears on the probe's cable. It is the pair on the parts list for the fans (`PLG-FAN`), which v2 no longer needs there. About 9 x 7 x 30 mm with the first of its wires, as the fan's is drawn. Contacts for 26 to 30 AWG or for 20 to 24, by the probe's wires; each new probe gets its half once, at the bench. The hotend's heater has a two-pin one of another housing, on another tool. It passes the holder on all three feet, tried by mechanical in simulation. The pad board's two wires are cut for the tallest foot, 60 mm from the plate's slot to the plug, so that one tool plate takes any foot; what is over lies beside the foot. The pull is taken by the tie through the pad board's two holes on one side, by a tie at the foot on the other.
 - **The joint's encoders** sit at the drive's end, behind the brake, magnetic or inductive: EYOU's user manual, figure 2-1, PDF page 34.
-- **The mark's sensor:** TI DRV5055A3, 15 mV/mT at 3.3 V by TI's note, to be read in its datasheet. Its output is full at some 100 mT, so the top of the pass is flat at all three; only the edges count, taken at 30 mT, 4.0 to 4.4° from the middle. The sum: a magnet of 1.2 T, the sensing spot 0.6 mm deeper in the part, 2 mT of the motor's own field that differs between the two sweeps (assumed) and 0.05 mm of creep (assumed); 0.1 mm of creep would be 0.11 to 0.12° alone. From face to face 1.5 mm at J1, 2 at J2, 1.5 at J3, as mechanical has them; 3 mm would still pass, with 0.14° at J3.
+- **The mark's sensor:** TI DRV5055A3, 15 mV/mT at 3.3 V by TI's note, to be read in its datasheet. Its output is full at some 100 mT, so the top of the pass is flat at all three; only the edges count, 3.9 to 4.3° from the middle. The sum with all it takes for granted is [`marks.py`](../marks.py): likely figures have the motor's field at one edge only, the worst ones against each other at both. From face to face it is 1.5 mm at J1, 2 at J2, 1.5 at J3, as mechanical has them. The magnet is told from the motor's field from 5.2 to 5.8° off. The sweep that ends by itself, and the page's word that it sees the mark, are software's to build.
 
 **Taken as given,** the form the owner confirmed:
 
@@ -47,7 +48,7 @@ Written 2026-12-28 by the electronics session, brought back 2026-12-29 as resear
 ## In short
 
 - **Three boards are laid out:** the forearm board anew, the control board anew, and a small new one for the clamp. One goes: the converter's. The pad board gets four other parts on the same copper. The T board, the contact block, the gripper's, the hotend's and the light piece keep circuit and copper.
-- **v2 takes parts and heat out of the arm, not wires.** By this list the 121 cables with 316 wires become 127 with 318 [sum]. The new ones lie in the base, at the bench and in the tools, none in a bore. Fewer wires come only with the safety line, which brings 24 of them [open].
+- **v2 takes parts and heat out of the arm, not wires.** The new ones lie in the base, at the bench and in the tools, none in a bore. Fewer wires in the arm come with the safety line, whose 24 go. The cables are counted again when they are written.
 
 ## Found while writing it
 
@@ -56,7 +57,7 @@ Six things the studies did not say, or that I had said wrongly.
 1. **The forearm board needs a new layout, so the "short cable to the converter's plug" falls away.** The second transistor cannot be added without moving copper. Once copper moves, the 48 V go to the tool's switch by copper, and the converter's lugs, plug and fuse go.
 2. **The converter's going takes a protection with it.** The transistor that saves the converter from a trunk with plus and minus changed over (Q1) sits in the converter's minus wire. Without it such a trunk is a short through the tool's diode (D7) and the switch's transistor (Q2). The new circuit needs that protection in front of the switch.
 3. **The control board's first processor has no free pin.** The hot tool's contact and the clamp's trial are two outputs. The watch has seven free pins at its edges. Which processor holds them touches [ADR-003](../../ADR-003-who_controls_what/README.md), so it is the master coordinator's word, with software. I recommend the watch: it moves no joint, and a leader that hangs cannot then keep the heater fed.
-4. **The clamp belongs behind the T board at J1, not before it as I wrote.** The T board measures the amps between its "in" screw and the others. A clamp before "in" would draw its trial current past the sensor. On the screws that lead on, "+ on" and "- on", the trial is seen, and the clamp stays with the arm when the trunk's plug is pulled.
+4. **The clamp belongs behind the T board at J1, not before it as I wrote.** The T board measures the amps between its "in" screw and the others. A clamp before "in" would draw its trial current past the sensor. So it has a socket of its own on the base's board, behind the sensor: the trial is seen, and the clamp stays with the arm when the trunk's plug is pulled. Not J1's second socket: up to 8.3 A would pass through that joint's board, for which EYOU gives no figure.
 5. **That trial is too short for today's program.** It lasts 5 ms, and the T board tells its amps ten times a second. It has to keep the highest reading in between. Software's.
 6. **A forgotten solder bridge must no longer mean "power".** Today a pad board without a bridge reads 10 kΩ, the hotend, and gets the supply. With 48 V there, "as it comes" has to mean "none". 47 kΩ does that by circuit, see the pad board.
 
@@ -71,7 +72,7 @@ Six things the studies did not say, or that I had said wrongly.
 | Pad | four values | as it is | below |
 | Hotend's | as it is | a new plug | its 24 V come from the tube by a plug of their own; it loses one guard, below |
 | Gripper's | as it is | as it is | its own supply takes 48 V already, its parts are for 100 V |
-| T | as it is | as it is | the base's loses one sensor; a second lug under two screws |
+| T | as it is | as it is | the base's loses one sensor and gets a fourth XT30, for the clamp; its place is empty on the other two |
 | Contact block | as it is | as it is | its power pins carry 48 V; they still part without power. Its wires, soldered at the bench, end in one plug behind J6 |
 | Light piece | as it is | as it is | [open] |
 
@@ -115,7 +116,7 @@ Six things the studies did not say, or that I had said wrongly.
 - **What sees it meanwhile:** J1's T board, 7 A with the arm at rest. Without that board the clamp cannot be tried, so the arm starts only by hand, weak. Software's to take up.
 - **A blown fuse shows at the next trial,** before each start. The module in the box is tried once only, on the bench.
 - **The rule in `docs/safety.md` stays true:** above 55 V in a stop, the box's module does not work. The clamp begins above that, so it does not hide a dead module.
-- **Room:** mechanical's word, for a small board and for the resistor on metal.
+- **Room:** the board of 45 x 40 mm beside the T board, the resistor of 50 x 30 x 16 where the T board stood, on metal. Both by mechanical's measure.
 
 ### Pad board
 
@@ -135,7 +136,7 @@ Six things the studies did not say, or that I had said wrongly.
 
 - **Two plugs in place of one:** the tube's 24 V by the MR30, CAN and its zero from the mount by a GH of 3. Both zeros meet on this board.
 - **Lost: "the forearm board can take the 24 V away",** one of its three guards against a heater that stays on. In its place comes the contact in the box. `heater.py` and the page's list say so.
-- **Gained:** in its holder its fan runs on. The rule that it comes off only under 50 °C can go. Software's.
+- **In its holder the tool has no power,** so its fan stands still there. The rule that it comes off only under 50 °C stays.
 
 ### Gripper
 
@@ -154,8 +155,8 @@ Names as in `arm/cables.toml`.
 | "sensors, base" | two of its four wires go, those of the sensor in the air |
 | the trunk (4) | as they lie, 16 AWG, with an XT30 at each end in place of lugs |
 | "48 V, J5 to J6" | goes; J6 gets a pair of its own from the forearm board, 20 AWG, as J5 |
-| New: clamp's 48 V | J1's second power socket to the clamp, 2 wires, an XT30 at the joint |
-| Clamp's resistor | wired fast to the clamp's board, no plug |
+| New: clamp's 48 V | the base's T board to the clamp, 2 wires, an XT30 at the T board, soldered at the clamp |
+| Clamp's resistor | stands apart on the base plate, at +x of the posts; 2 wires soldered at both ends, so board and resistor come out together |
 | New: clamp's trial | control board to the clamp, 2 thin wires, on the base plate |
 | New: hot tool's contact | control board to the power box, 2 thin wires, in the woven sleeve |
 | New: hot tool's 24 V, to the mast | power box to a plug at the mast, 2 wires |
@@ -216,7 +217,7 @@ What the bench decides stands in ADR-011: the six CAN reference wires, the plug 
 
 ## The order it can go in
 
-1. **From the others first:** the height under the forearm board, the reach to J1's second socket and the gripper converter's place (mechanical); the motor's capacitors (its maker, or a meter).
+1. **From the others first:** the height under the forearm board, the gripper converter's place (mechanical); the motor's capacitors (its maker, or a meter).
 2. **Values before copper:** `tool.py`, the clamp's simulation, `zeros.py`, `sim/supply.py`.
 3. **Circuits and layouts:** clamp, forearm, control. The pad board's four parts.
 4. **Wires and cables:** `arm/wiring.toml`, `arm/cables.toml`, then laid anew.
@@ -225,4 +226,3 @@ What the bench decides stands in ADR-011: the six CAN reference wires, the plug 
 ## Not checked
 
 - Whether a small resettable fuse of 0.2 A for 100 V exists for the pad board's place.
-- The count of 318 wires takes two wires for every new pair. It moves if the clamp's resistor sits on the clamp's own board.
