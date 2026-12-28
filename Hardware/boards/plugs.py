@@ -1,7 +1,8 @@
-"""Can a hand get to every plug, lug and USB socket of our boards with the arm together and its skin on?
+"""Can a hand get to every plug, lug and USB socket of our boards, and to every plug beside them, with the arm together and its skin on?
 
 Run:  python Hardware/boards/plugs.py                    every one; some minutes
-      python Hardware/boards/plugs.py "T board, base"    only those of one board
+      python Hardware/boards/plugs.py "T board, base"    only those of one board; "J3" those of one joint, "in the wires" the small ones that sit in no board and no joint
+      python Hardware/boards/plugs.py trial              only the two known answers
 
 For each it looks for the way of least trouble:
   plug   it goes straight out of its socket as far as it sits in it, and its wires behind it. Then a hand comes to its back: two fingers, or a pair of long thin pliers, from behind it, from
@@ -9,8 +10,15 @@ For each it looks for the way of least trouble:
   lug    a hex key stands on its screw: a long straight one with its handle, an ordinary one with its long arm in the screw, or with its short arm, the long one
          then turning by a sixth, until it finds its next hold, with a finger at its end
   USB    a common cable's plug, 25 mm long and 6.5 thick, goes in and its cable bends away; or an angled one, that turns away from the board after 14 mm
+  joint  its plugs go straight out as far as CAD/room.py pulls them, and a hand comes from anywhere on that side: to the back of a power plug; the small ones sit flush in the joint, so
+         they are drawn out by their wires, held 12 mm behind the plug. Where a hand is too thick, a flat one reaches in with two fingers. The caps and the empty plugs stay in and are not looked at
+  wires  a plug between two wires, or a camera's: a hand comes to it from any side
 What stands before that comes off first, by CAD/ways_out.py: a shell with all that sits in it, or a part with its own screws. Wires do not count: they are held aside,
 and so are the two temperature sensors that hang free on theirs.
+
+Before it searches, it is tried on two answers that are known; if one is wrong, it does not search:
+  the watch's USB on the control board: a straight plug goes in as the module stands, and 2.54 mm lower the supply's socket refuses it, 13.5 mm in front
+  the outline of every plug, as drawn: its middle in line with its socket, its length along the way out, its height square off the board
 
 The arm stands in its zero pose. Where that does not do, it is tried with one joint turned, and the pose is told. Not counted: a plug's own cable tie; and whether an eye sees the plug.
 """
@@ -24,6 +32,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from OCP.BRep import BRep_Tool
+from OCP.TopAbs import TopAbs_VERTEX
+from OCP.TopExp import TopExp_Explorer
+from OCP.TopoDS import TopoDS
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "CAD"), str(REPO / "arm"), str(REPO / "Hardware" / "cables")]
@@ -35,11 +47,14 @@ import ways_out  # noqa: E402
 from workers import side_by_side  # noqa: E402
 
 BOARDS = ("T board, base", "T board, shoulder", "T board, elbow", "control board", "forearm board")
+JOINTS, WIRES = ("J1", "J2", "J3", "J4", "J5", "J6"), "in the wires"
+LOOSELY = ("fan's plug, ", "camera plugs, ", "plug beside the forearm board")            # and the cameras' own, whose names end so: ", USB plug"
 #        how far it sits in its socket, how far it then stands out, how far its wires go on before they bend; its height; its width beyond the outer pins' middles
 PLUG = {"GH": (4.5, 2.8, 5.0, 4.0, 4.5, 1.25), "SH": (3.5, 2.5, 4.0, 2.7, 3.0, 1.0), "Mini-Fit": (10.0, 12.0, 8.0, 9.4, 5.4, 4.2)}
 USB = (12.4, 6.5, 6.5, 25.0, 12.0, 14.0)            # mm: a plug's width and thickness, how far it goes in, its grip, its cable's bend, and the length of an angled one
 FINGERS = ((22.0, 0.0, 45.0), (75.0, 45.0, 110.0))   # mm: how thick, from and to where behind the plug
-PLIERS = ((4.0, 0.0, 15.0), (9.0, 15.0, 70.0), (18.0, 70.0, 130.0), (75.0, 130.0, 190.0))
+FLAT = ((18.0, 0.0, 70.0), (40.0, 70.0, 150.0))
+PLIERS = ((3.0, 0.0, 15.0), (7.0, 15.0, 60.0), (14.0, 60.0, 130.0), (45.0, 130.0, 190.0))          # slim ones, 200 mm long (assumed)
 LONG_KEY, KEY = ((6.0, 0.0, 100.0), (32.0, 100.0, 180.0)), {"M3": (3.0, 18.0, 56.0), "M4": (3.5, 20.0, 63.0)}         # an ordinary key: how thick, its short arm, its long one (ISO 2936)
 TRIED = [{}] + [{f"J{k}": float(a)} for k, turns in ((1, (90, -90, 135, -135)), (2, (45, 90, -45)), (3, (60, 90, -60, -90)), (4, (90, -90)), (5, (60, -60, 90, -90))) for a in turns]
 LOOSE = ("temperature sensor 1, base", "temperature sensor 1, shoulder")
@@ -49,6 +64,10 @@ unit = lambda v: np.array(v, float) / np.linalg.norm(v)
 @lru_cache
 def sockets(board):
     """[(its number, what it is for, "GH", "SH", "Mini-Fit", "M3", "M4" or "USB", its pins, the middle of its mouth or of its screw, the way out, square off the board)]"""
+    if board in JOINTS:
+        return [(n, "", "joint", 0, s["at"] + s["out"] * s["size"][2] / 2, s["out"], s["axes"][:, 0]) for n, s in harness.outlines().items() if n.startswith(f"{board} plug, ") and not n.endswith(", cap") and ", empty" not in n]
+    if board == WIRES:
+        return [(n, "", "wires", 0, s["at"], s["axes"][:, 2], s["axes"][:, 0]) for n, s in harness.outlines().items() if "at" in s and "size" in s and (n.startswith(LOOSELY) or n.endswith(", USB plug"))]
     name, at, r = harness.outlines()[board]["board"][:3]
     at, r = np.array(at), np.array(r)
     text = (REPO / "Hardware" / "boards" / name / f"{name}.kicad_pcb").read_text(encoding="utf-8")
@@ -77,6 +96,12 @@ def sockets(board):
     return sorted(out, key=lambda s: (s[2] == "USB", int(re.search(r"\d+", s[0])[0])))
 
 
+def cost(names):
+    """As CAD/ways_out.py has it, but a part that holds wires or carries a board stays on rather than the skin."""
+    whole = ways_out.arm()[1]
+    return ways_out.cost(names) + 4 * sum("skin" not in whole.get(n, n) for n in names)
+
+
 def rods(at, way, tool):
     return [solids.cylinder(at + a * way, at + b * way, d) for d, a, b in tool]
 
@@ -92,10 +117,21 @@ def directions(way, up):
     return out
 
 
+def around_it(way, up, far=90):
+    """From behind it on every side, to square beside it; or, up to 180 degrees, from everywhere."""
+    side = np.cross(up, way)
+    return [unit(math.cos(math.radians(t)) * way + math.sin(math.radians(t)) * (math.cos(math.radians(a)) * up + math.sin(math.radians(a)) * side)) for t in range(0, far + 1, 15) for a in (range(0, 360, 30) if t % 180 else (0,))]
+
+
 def ways(socket):
     """What has to be free: [(how it is reached, what has to be free in any case, [one of these too])], the easiest first."""
     ref, _, kind, pins, at, way, up = socket
     side = np.cross(up, way)
+    if kind in ("joint", "wires"):
+        s = harness.outlines()[ref]
+        goes = [solids.block(at + way * (s["pull"] + 5.2) / 2, s["axes"], [*s["size"][:2], s["pull"] + 5.0])] if kind == "joint" else []
+        held = at + way * (0 if not goes else 1.0 if ", power" in ref else 12.0)
+        return [(how, goes, [rods(held, d, tool) for d in around_it(way, up, 90 if goes else 180)]) for how, tool in (("fingers", FINGERS), ("flat hand", FLAT), ("pliers", PLIERS))]
     if kind in ("M3", "M4"):
         d, short, long = KEY[kind]
         flat = lambda turn: math.cos(math.radians(turn)) * side + math.sin(math.radians(turn)) * up
@@ -103,14 +139,14 @@ def ways(socket):
                 ("key's short end", [solids.cylinder(at, at + short * way, d)], [[s for k in range(0, 61, 15) for s in rods(at + short * way, flat(turn + k), ((d, 0.0, long), (16.0, long - 15, long + 70)))] for turn in range(0, 360, 15)])]
     if kind == "USB":
         wide, thick, deep, grip, bend, short = USB
-        straight = solids.block(at + way * (deep + grip + bend + .2) / 2, np.array([side, up, way]), [wide, thick, deep + grip + bend])
-        angled = [solids.block(at + way * (deep + short + .2) / 2, np.array([side, up, way]), [wide, thick, deep + short]), solids.block(at + way * (deep + short / 2) + up * 14, np.array([side, up, way]), [wide, 28.0, short])]
+        straight = solids.block(at + way * (deep + grip + bend + .2) / 2, np.column_stack([side, up, way]), [wide, thick, deep + grip + bend])
+        angled = [solids.block(at + way * (deep + short + .2) / 2, np.column_stack([side, up, way]), [wide, thick, deep + short]), solids.block(at + way * (deep + short / 2) + up * 14, np.column_stack([side, up, way]), [wide, 28.0, short])]
         back = lambda far: [rods(at + way * far, d, FINGERS) for d in directions(way, up)]
         return [("fingers", [straight], back(deep + grip / 2)), ("fingers, an angled plug", angled, [rods(at + way * (deep + short / 2) + up * 14, d, FINGERS) for d in directions(way, up)])]
     deep, stands, on, high, more, pitch = PLUG[kind]
     wide = more + pitch * ((pins // 2 if kind == "Mini-Fit" else pins) - 1)
-    goes = solids.block(at + way * (deep + stands + on + .2) / 2, np.array([side, up, way]), [wide, high, deep + stands + on])
-    return [("fingers", [goes], [rods(at + way * stands, d, FINGERS) for d in directions(way, up)]), ("pliers", [goes], [rods(at + way * stands, d, PLIERS) for d in directions(way, up)])]
+    goes = solids.block(at + way * (deep + stands + on + .2) / 2, np.column_stack([side, up, way]), [wide, high, deep + stands + on])
+    return [(how, [goes], [rods(at + way * stands, d, tool) for d in directions(way, up)]) for how, tool in (("fingers", FINGERS), ("flat hand", FLAT), ("pliers", PLIERS))]
 
 
 @lru_cache(maxsize=4)
@@ -122,20 +158,20 @@ def there(link, pose):
 
 def before(socket, board, pose):
     """{how: what stands before it on the way of least trouble}, each a set of names."""
-    link, out = manual.links().get(board, 0), {}
-    around = there(link, tuple(sorted(pose.items())))
+    link, out = manual.links().get(socket[0] if board in (*JOINTS, WIRES) else board, 0), {}
+    around = [x for x in there(link, tuple(sorted(pose.items()))) if x[0] != socket[0]]
     for how, always, any_of in ways(socket):
-        must = {n for s in always for n in fit.hits(s, around)}
+        must = {n for s in always for n in fit.hits(s, around)} - ({board} if board in JOINTS else set())          # a joint's plugs sit in it, and it is drawn without their sockets
         best = None
         for tool in any_of:
             now = set(must)
             for s in tool:
                 now |= set(fit.hits(s, around))
-                if best is not None and ways_out.cost(now) >= ways_out.cost(best):
+                if best is not None and cost(now) >= cost(best):
                     break
             else:
                 best = now
-            if best is not None and ways_out.cost(best) == ways_out.cost(must):
+            if best is not None and cost(best) == cost(must):
                 break
         out[how] = best
     return out
@@ -143,23 +179,74 @@ def before(socket, board, pose):
 
 def told(job):
     board, socket = job
-    rows, own, link = [], None, manual.links().get(board, 0)
-    for pose in TRIED:
-        if pose and not any(min(link, on) < int(j[1]) <= max(link, on) for j in pose for r in own for on in [manual.links().get(n, 0) for n in r[4]]):
+    rows, own, link = [], None, manual.links().get(socket[0] if board in (*JOINTS, WIRES) else board, 0)
+    bench = board == "control board"            # nothing has to come off there, if the base joint is turned out of the way
+    for pose in TRIED[:5] if bench else TRIED:
+        if pose and not bench and not any(min(link, on) < int(j[1]) <= max(link, on) for j in pose for r in own for on in [manual.links().get(n, 0) for n in r[4]]):
             continue                                # it turns nothing of what is in the way
         for how, names in before(socket, board, pose).items():
-            rows.append((ways_out.cost(names), sum(manual.links().get(n, 0) != link for n in names), len(rows), how, sorted(names), pose))
+            rows.append((cost(names), sum(manual.links().get(n, 0) != link for n in names), len(rows), how, sorted(names), pose))
         if not pose:
             own = list(rows)
-        if min(rows)[0] < 1000 and not min(rows)[1]:
+        if min(rows)[0] == 0 or min(rows)[0] < 1000 and not min(rows)[1] and not bench:
             break
     return board, socket[:4], [r[3:5] for r in own], min(rows)[3:]
 
 
+def corners(shape):
+    out, e = [], TopExp_Explorer(shape, TopAbs_VERTEX)
+    while e.More():
+        q = BRep_Tool.Pnt_s(TopoDS.Vertex(e.Current()))
+        out.append((q.X(), q.Y(), q.Z()))
+        e.Next()
+    return np.array(out)
+
+
+def of_the_board(shapes, board):
+    """How much of the board itself each of these goes through, mm3."""
+    own = [(s, fit._box(s)) for s in manual.solid(board)]
+    return [round(sum(solids.common(q, s) for s, b in own if not b.IsOut(fit._box(q))), 1) for q in shapes]
+
+
+def trial(which):
+    """What is wrong with one of the known answers: a list of sentences."""
+    wrong = []
+    if which == "watch":
+        ref, what, kind, pins, at, way, up = next(s for s in sockets("control board") if s[0] == "USB of U3")
+        lower = (ref, what, kind, pins, at - 2.54 * up, way, up)
+        wrong = [] if not before(next(s for s in sockets("control board") if s[0] == ref), "control board", {})["fingers"] else ["the watch's plug does not go in as its module stands"]
+        if "control board" not in before(lower, "control board", {})["fingers"]:
+            wrong.append("the watch's plug goes in with its module 2.54 mm lower")
+        side, (wide, thick) = np.cross(up, way), USB[:2]
+        first = next((far for far in np.arange(1, 30, .5) if of_the_board([solids.block(at - 2.54 * up + way * (far + .2) / 2, np.column_stack([side, up, way]), [wide, thick, far])], "control board")[0] > .1), None)
+        return wrong + ([] if first and 13 <= first <= 14.5 else [f"lower, it meets the board {first} mm in front, not 13.5"])
+    for board in (*BOARDS, *JOINTS):
+        for s in sockets(board):
+            ref, _, kind, pins, at, way, up = s
+            if kind in ("M3", "M4"):
+                continue
+            side, there_ = np.cross(up, way), corners(ways(s)[0][1][0]) - at
+            wide, high, long = ([(there_ @ d).min(), (there_ @ d).max()] for d in (side, up, way))
+            if kind == "joint":
+                asked = harness.outlines()[ref]
+                asked = [asked["size"][1], asked["size"][0], asked["pull"] + 5.0]
+            elif kind == "USB":
+                asked = [USB[0], USB[1], sum(USB[2:5])]
+            else:
+                asked = [PLUG[kind][4] + PLUG[kind][5] * ((pins // 2 if kind == "Mini-Fit" else pins) - 1), PLUG[kind][3], sum(PLUG[kind][:3])]
+            if max(abs(b - a - n) for (a, b), n in zip((wide, high, long), asked)) > .05 or max(abs(sum(wide)), abs(sum(high))) > .05 or not 0 <= long[0] < .2:
+                wrong.append(f"{board}, {ref}: its outline is not as it was asked")
+    return wrong
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    jobs = [(b, s) for b in (sys.argv[1:] or BOARDS) for s in sockets(b)]
+    jobs = [] if sys.argv[1:] == ["trial"] else [(b, s) for b in (sys.argv[1:] or (*BOARDS, *JOINTS, WIRES)) for s in sockets(b)]
     with side_by_side(9) as pool:
+        wrong = [w for found in pool.map(trial, ("watch", "outlines")) for w in found]
+        print("Known answers: " + ("; ".join(wrong) or "both right"))
+        if wrong or sys.argv[1:] == ["trial"]:
+            return len(wrong) > 0
         last = None
         for board, (ref, what, kind, _), here, (how, names, pose) in pool.map(told, jobs):
             if board != last:

@@ -278,10 +278,10 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | Board | What | Off first | Reached with |
 |---|---|---|---|
 | T board, base | CAN in, CAN on, sensors and fan, camera's trigger | the base's skin: corner, back, front piece, 8 screws; the lights' plug comes along | fingers |
-| | lights | the same | thin pliers |
+| | lights | the same | slim pliers |
 | | the six 48 V lugs, M3 | the same | a 2.5 mm hex key with its **short** end in the screw, from the front: J1 is 23 mm above them. It turns 75 to 90° at a time and needs 60. The temperature sensor that hangs there on its wires is held aside |
 | | USB | cannot be used | |
-| T board, shoulder | CAN in, CAN on, lights, sensors and fan, camera's trigger | the shoulder's shell, 3 screws; the fan's and the lights' plugs | thin pliers |
+| T board, shoulder | CAN in, CAN on, lights, sensors and fan, camera's trigger | the shoulder's shell, 3 screws; the fan's and the lights' plugs | slim pliers |
 | | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
 | | USB | cannot be used | |
 | T board, elbow | CAN in, CAN on, lights, sensors and fan, camera's trigger | the body of the upper arm's skin, 4 screws; the fan's and the lights' plugs | fingers |
@@ -291,18 +291,37 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | | 48 V lugs, two M4 and four M3 | the same | long hex keys, 3 and 2.5 mm |
 | | USB | cannot be used | |
 | Control board | supply, Jetson's serial line, lights, triggers | nothing, from behind | fingers |
-| | power box, CAN B, CAN C | nothing | thin pliers |
-| | CAN A | nothing, but the base joint stands at 90° | thin pliers |
+| | power box, CAN A, CAN B, CAN C | nothing, if the base joint stands at 90°; turned there before the power goes off, as its brake holds it after. Else the base's skin, 8 screws | slim long pliers. **Tight:** free from 2 of 79 directions |
 | | debug, first processor | nothing | fingers |
-| | debug, watch | nothing | thin pliers |
+| | debug, watch | nothing | slim pliers |
 | | USB, first processor | nothing | fingers |
 | | USB, watch | nothing. Its module stands 2.5 mm higher than the other, so that a common plug passes over the supply's socket | fingers |
 | Gripper's board | its one plug | nothing | fingers |
 | | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
 
 - **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it is soldered on, and later ones come over CAN.
-- **What the search takes for a hand:** two fingers 22 mm thick, or pliers with a tip of 4 mm. Wires are held aside. It does not count the ties at the plugs, nor ask whether an eye sees the plug.
-- **Still to be added:** the joints' own plugs, the small plugs in the wires of fans and cameras, and the hotend's board, whose tool is not drawn yet.
+- **The hotend's board** is not in the table: its tool is not drawn yet.
+
+**And the plugs that sit in no board.** The joints' own are reached once the skin over that joint is off:
+
+| Plugs | Off first | Reached with |
+|---|---|---|
+| Base joint (J1), CAN and safety | the base's skin, 8 screws | two fingers of a flat hand, in the 30 mm between joint and base plate |
+| Base joint, 48 V | the same | slim long pliers, from the front. **The tightest of all:** 3 mm at the tip, 7 at 60 mm; thicker ones meet the wire clamp |
+| Shoulder joint (J2), all | the shoulder's shell, 3 screws | fingers |
+| Elbow joint (J3), all | the drum of the upper arm's skin, 4 screws | fingers |
+| J4, all | the deep shell of the forearm's skin, 4 screws | fingers |
+| J5, all | the cap over it, 4 screws | fingers |
+| J6, all | the shell over it, 2 screws | fingers |
+| Fans' small plugs, one each at shoulder, upper arm and forearm | the shell the fan sits in; the plug is parted as the shell comes away | fingers |
+| Wrist camera's plug beside the forearm board | the deep shell of the forearm's skin, 4 screws | slim pliers |
+| Three camera plugs behind the base | nothing | fingers; two of them with a flat hand |
+| All six cameras' own USB plugs | nothing | fingers |
+
+- **The joints' small plugs sit flush with the joint's back,** so nothing stands out to take hold of. They are drawn out by their wires, all of one plug at once, held 12 mm behind it. The caps and the empty plugs stay in.
+- **A tie holds some of these plugs or their wires.** It is cut first, and a new one goes on after.
+
+**How far the search can be trusted.** Before each run it is tried on what is known, and does not start if that comes out wrong. The watch's USB plug has to go in as its module stands, and has to be stopped by the supply's socket with the module 2.5 mm lower, as it once was. And each plug's outline is measured: length, width, height, and in line with its socket. It takes for a hand two fingers 22 mm thick with a hand 75 mm thick behind them, a flat hand of 40 mm with fingers of 18, or slim pliers 200 mm long; all these are assumed. Wires are held aside. It does not count the ties, nor ask whether an eye sees the plug.
 
 **What a circuit must respect**
 
