@@ -145,7 +145,7 @@ So the lever is what a tool may take, not the converter. On the forearm a smalle
 
 **What keeps each way open at no cost:** the forearm's four threads and the fuse's place on its board; a wider gland, two spare terminals and the room in the box; the tool switch's 100 V parts; a way for two wires up the mast and two pads on the hotend's board.
 
-**What the master coordinator checked:** the first record's words in the git history; the bores and the heat of today's wire list by `arm/wiring.py`; the researcher's own runs of the variants for how full J3 gets. Its sum of the volts lost and everything it took from makers' sheets were not run again. Which tools each way suits is in the report, section 4.7.
+**What the master coordinator checked:** the first record's words in the git history; the bores and the heat of today's wire list by `arm/wiring.py`; the researcher's own runs of the variants for how full J3 gets. The rule of 1.4 and the switch's new limits were reckoned again and hold: with 8.2 mΩ the switch holds 5.9 to 7.6 A, below the 8.8 A at which the named supply begins to limit. The volts lost, summed again from the script's own wire figures, come out about 7 % under the report's (1.02 V at 120 W, 1.69 V at 200 W) and give the same verdicts. What it took from makers' sheets was not opened again. Which tools each way suits is in the report, section 4.7.
 
 ## 4. The boards as a set
 
