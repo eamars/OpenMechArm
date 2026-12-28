@@ -73,7 +73,18 @@
 
 - **The clamp gets a socket of its own on the base's T board (2026-12-29).** The proposal's second version plugs it into J1's second 48 V socket, so that up to 8.3 A in a hard stop, and 7 A for some 13 s if it sticks, would pass through J1's own board. v1 sends no power through a big joint's board, as EYOU gives no figure for it and recommends a chain for small modules only (`docs/electrics.md`, "Trunk"). The options: J1's socket, on a figure from EYOU or a bench; or a fourth XT30 on the board, fitted at the base only, so that the three boards stay one kind. Taken: the fourth socket. It waits for nothing, and J1's second socket stays free.
 
-- **The marks stay as they are, though the elbow's can miss after that joint was changed (2026-12-29).** For the same joint that has lost its zero a mark brings it back to 0.03 to 0.08 degrees in software's simulation. For another joint in its place the link comes back up to 0.16 mm beside its old centre, by the turned plug's fit, and the new motor's field differs: then the probe's holder is met within 1 mm in every case at J1, in 999 of 1000 at J2 and in 916 of 1000 at J3; 2.0 mm with everything at its worst (software's sum, `sim/marks_check.py`; nothing measured). The options: keep the marks; a plug at the elbow that centres the link to under 0.1 mm, which is a tolerance on a bore; no mark at J3. Taken: keep them. The first fetch after a mark always goes by the slow feeling way down, so a miss ends in a stop and the pin, which the owner named as the way back; and a changed elbow is a rare repair. The mark is learnt again once that joint's pin, or later the probe's fine zero, has shown its zero.
+- **After a joint was changed, any zero is a first zero, and the probe opens the jobs (2026-12-29).** A link never comes back onto another joint quite where it sat: by the fits, magnet and sensor lie up to 0.13 mm beside their old place at J1, 0.23 at J2 and 0.22 at J3. The zero pins sit as far from their axes as the marks, so the pin's zero turns with the link as the mark's does. Software's sum for a changed joint, 400,000 changes each, nothing measured (`sim/marks_check.py`):
+
+  | Changed joint | Zero from | Probe's holder met within 1 mm | within 1.75 mm, which its mouths catch | all at its worst |
+  |---|---|---|---|---|
+  | J1 | mark | all | all | 1.2 mm |
+  | J1 | pin | all | all | 0.9 mm |
+  | J2 | mark | 96.4 % | all | 2.1 mm |
+  | J2 | pin | 98.5 % | all | 1.5 mm |
+  | J3 | mark | 83.7 % | 99.8 % | 2.7 mm |
+  | J3 | pin | 84.2 % | 99.8 % | 2.4 mm |
+
+  For the same joint that has only lost its zero, a mark brings it back to 0.03 to 0.08 degrees. The options for the changed joint: a plug at the elbow that centres the link to under 0.1 mm, a tolerance on a bore; longer lead-ins at the probe's holder; the pin as a second throw after a miss, which helps as its error is only partly the mark's; or the probe put on by hand. Taken: the marks stay as they are. The first fetch after a newly set zero always goes the slow feeling way down, so a miss ends in a stop, never a knock; then a person puts the probe on by hand, and its touches set the zero fine from wherever the probe was taken. No skin comes off and no metal changes. And one rule in place of cases: a zero that was newly set, by pin or by mark, is a first zero, good to fetch the probe; the probe's fine zero opens the jobs. A zero that a joint proved by its own data is unchanged and needs nothing. In v1 a pin alone opened the jobs, also after a joint was changed, with the tool up to 2.4 mm from its place. Longer lead-ins at the probe's holder are taken only if they cost nothing in its new drawing.
 
 ## The order of work
 
