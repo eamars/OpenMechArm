@@ -14855,7 +14855,7 @@
 			(uuid "11dec04d-0dd4-4e02-b137-f87ea7fd3949")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/3d/RP2350-Zero_on_pins.step"
+		(model "${KIPRJMOD}/../lib/3d/RP2350-Zero_on_two_strips.step"
 			(offset
 				(xyz 0 0 0)
 			)
