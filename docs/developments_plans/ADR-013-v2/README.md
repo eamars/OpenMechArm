@@ -14,6 +14,14 @@
 6. **What v2 is for:** "Yes I'm aware the v2 will not reduce the wire. I intended to add the repairability, and modularity. The T board shall also consider the position of each connector, or screw terminals. Those connectors and terminals shall be designed accessible. Also with the removal of the DCDC, the thermal solution can be reconsidered."
 7. **The safety line, and the order:** "Yes I think we should reduce the overengineered safety lines. Perhaps do the new electrical wiring first before planning the rest of the v2 changes?"
 
+**Later the same day:**
+
+8. **The printheads:** "For the hotend, prioritize on the smart orbiter v3.5 as direct extruder example, and rapido for the bowden setup. And your tool should support both."
+9. **The lights:** "I'm ok with your proposal for the LED." That is one stiff board a side, with the skin that is drawn again.
+10. **An easier zero:** "based on your previous zeroing research, I'd prefer a easier zero process in case the motor moves while powering down. Perhaps IMU based absolute reference to the gravity? Or hall effect sensor or even mechanical switch?"
+
+**On 10, from ADR-012's record:** by EYOU's papers each joint has an absolute sensor on its output and needs no battery, so a link moved while the power is off is known again at the next start, and the arm already notices a joint that woke elsewhere than it stood; a bench has to bear that out. What no sensor in a joint sees is a link that slipped on its screws, up to 0.9°, and a zero taken without its pin. Gravity by the boards' motion sensors is in v2 as a check: about 1° against a remembered reading, at shoulder and elbow only, never at J1; that is too coarse to set a zero, which wants 0.2°. A hall or optical mark at each joint is exact once swept, and across the joint it would see a slipped link too, at the cost of six sensors, an input on each board and four more wires through the wrist. A switch or a stop is good to about 1°. The master coordinator's recommendation, put to the owner: no sensors at the joints; the fixed touch post of ADR-012's scheme C comes into v2, so that the arm finds its own zeros by touch and the pins are for the day after a repair.
+
 ## What follows from them
 
 - **The wiring comes first, and the rest is planned from it.** The wiring says which boards there are and where their plugs sit, and that says what the metal and the skin have to leave room for. It is the owner's earlier rule, wiring before shape. The pass over the metal that v1 left open waits for it, so that each part changes once.
