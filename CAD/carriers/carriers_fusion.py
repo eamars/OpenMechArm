@@ -35,9 +35,9 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   wire clamp bench cables    the same for the thin cables that plug into the control board: they lie side by side over its two screws. The ties go in above the Jetson tray's tongue
   wire clamp base            in the base plate's hole: a trough in which the wires dip and stand up, and a column they are tied to right below the joint's bore, where no hand reaches.
                              So it goes in with the wires tied to it: its tongue reaches out between two posts to its two screws. Loose, it lifts by 12 out of the hole and slides out
-  wire saddle shoulder       in the slot of the shoulder bracket's foot: the wires come up out of the base joint's bore and bend over its nose. It only guides them
+  wire saddle shoulder       in the slot of the shoulder bracket's foot, two screws: the wires come up out of the base joint's bore, bend over its nose and climb on in a slanted groove,
+                             so that they turn by 63 degrees and not 90, which leaves them a rounder bend. It only guides them. Printed standing on the groove's upper end
   wire clamp shoulder        two screws in the rear edge of that foot: a plate in the foot's trough, and on it beside the joint a groove, to which the wires are tied as they turn to the rear. Printed standing on its rear face
-  wire strap shoulder        over that slot, two screws. It keeps the saddle down and does not touch the wires
                              Beside a joint a hold has to grip each wire, as the turning may not run on into a bend: two cable ties, and the wires bare in a round groove
   wire clamp elbow           two screws in the upper arm's outer face: a column behind the elbow's bore, to which the wires are tied before they turn into it
   wire clamp upper arm       two screws in the upper arm, beside the shoulder joint's bore: the wires are tied to it twice where they come out
@@ -75,7 +75,7 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend wedge", "Orbiter plate", "Orbiter duct", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp behind J4", "wire clamp wrist",
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend wedge", "Orbiter plate", "Orbiter duct", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire clamp shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp behind J4", "wire clamp wrist",
          "wire cradle wrist", "wire strap wrist", "mark plug J1", "mark plug J2", "mark plug J3", "board tray base", "board spacer 8", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
@@ -206,11 +206,11 @@ BOARD_TRAY = dict(floors=[((-26.0, -114.0), (62.0, -70.0)), ((56.0, -102.0), (10
                   floor=3.0, top=21.0, screws=[(-21.0, -95.0), (55.0, -95.0), (93.0, -19.0)], under=(9.0, 9.0, 6.0),     # the last head's seat is narrow: the clamp's board begins 3 beside it
                   holes=[(20.0, -72.0), (20.0, -108.0), (75.5, -42.0), (113.5, -42.0)], rests=[(-2.0, -92.0), (42.0, -97.0)],
                   open=[((-34.0, -80.0), (-5.0, -60.0)), ((46.0, -91.0), (68.0, -64.0)), ((46.0, -124.0), (68.0, -102.0))])       # below the T board's 48 V plugs, where a fingertip goes under them
-SADDLE = dict(floor=132.9, groove=136.5, bend=12.6, end=19.2, half=9.7, top=141.5)       # 0.1 higher than the strap leaves it: the strap presses it down. No ties: under the shoulder
-                                            # joint no hand reaches them. The bend is as round as the bore's mouth lets it be (arm/wiring.py), as the wires twist in it
+# the wires' middle: straight up to `corner`, then up by `rise` for each mm out, the corner as round as `bend`. No ties: under the shoulder joint no hand reaches them.
+# The bend begins 8 deep in the joint's bore, so the bundle leans a little to its far side to pass the edge of the mouth (arm/wiring.py). Over it, J2's body leaves 0.9
+SADDLE = dict(corner=135.2, rise=0.5, bend=17.0, floor=132.9, end=19.2, half=9.7, top=141.5, foot=141.3, over=145.3, ears=[(11.0, -14.0), (11.0, 14.0)], first=7.6, out=17.4)
 # the hold is behind the turn that follows, in the trough of the bracket's foot beside the joint's body: from the bracket's side a hand reaches its ties
 HOLD_SHOULDER = dict(x=36.5, half=6.0, y=(-18.8, -9.4), low=141.6, slot=1.8, web=2.2, plate=145.0, way=(28.9, 36.0), rear=-45.0, foot=136.2, ear=(18.4, 33.4), screws=[(22.0, 138.8), (30.0, 138.8)])      # clear of the heads of three of the bracket's screws, which stand 3 over the foot
-STRAP = dict(x=(11.2, 14.4), foot=141.3, over=141.4, arch=143.9, top=146.2, half=5.6, ears=[(11.0, -14.0), (11.0, 14.0)])
 
 # the others are drawn where they stand in the arm's zero pose
 # a mark's sensor: a rod Ø d in the hole of dims.MARK_SENSOR, for a case so long, wide and thick (TO-92, lying flat), which sits `seat` deep in its end; its legs' groove, wide and deep.
@@ -797,29 +797,22 @@ def clamp_base():
     return s
 
 
+def saddle_way(on=5.0):
+    """The middle of the wires over the saddle, from the joint's bore to `on` past its end."""
+    p = SADDLE
+    turn = math.atan2(1.0, p["rise"])
+    low = p["corner"] - p["bend"] * math.tan(turn / 2)
+    end = p["end"] + on
+    return [[0.0, 0.0, low - 2.0], *_arc((p["bend"], low), p["bend"], 180.0, 180.0 - math.degrees(turn)), [end, 0.0, p["corner"] + p["rise"] * end]]
+
+
 def saddle_shoulder():
     p, d = SADDLE, BUNDLE["J1"] + 0.4
-    middle = p["groove"] + d / 2                            # of the wires, on the saddle
     nose = d / 2 + 0.2
-    s = pf.rounded([nose, -p["half"], p["floor"]], [p["end"], p["half"], p["top"]], 2, 1.5)
-    _bed(s, [nose, -p["half"], p["floor"]], [p["end"], p["half"], p["top"]], 2)
-    way = [[0.0, 0.0, p["floor"] - 5]] + _arc((p["bend"], middle - p["bend"]), p["bend"], 180.0, 90.0) + [[p["end"] + 5, 0.0, middle]]
-    s.cut_solid(_way(way, d, p["top"] + 1))
-    s.cut_cone([p["end"] - MOUTH, 0, middle], d, [p["end"] + 0.5, 0, middle], d + 2 * MOUTH + 1)
-    return s
-
-
-def strap_shoulder():
-    p = STRAP
-    (x0, x1), (ex, _) = p["x"], p["ears"][0]
-    out = p["ears"][1][1]
-    s = pf.Solid()                                          # printed lying on the side at x1: nothing hangs, and the layers run along it
-    for _, y in p["ears"]:
-        s.add_solid(pf.rounded([ex - 3.4, y - 3.4, p["foot"]], [x1, y + 3.4, p["foot"] + UNDER_HEAD], 0, 0.8))
-    s.add_solid(pf.rounded([x0, -out, p["foot"]], [x1, out, p["foot"] + UNDER_HEAD], 0, 0.8))
-    s.add_solid(pf.rounded([x0, -out + 4.2, p["foot"]], [x1, out - 4.2, p["top"]], 0, 0.8))
-    s.cut_box([x0 - 1, -SADDLE["half"] - 0.3, p["foot"] - 1], [x1 + 1, SADDLE["half"] + 0.3, p["over"]])
-    s.cut_box([x0 - 1, -p["half"], p["foot"] - 1], [x1 + 1, p["half"], p["arch"]])
+    s = pf.rounded([nose, -p["half"], p["floor"]], [p["end"], p["half"], p["top"]], 0, 1.0)
+    s.add_solid(pf.rounded([p["first"], -p["out"], p["foot"]], [p["end"], p["out"], p["over"]], 0, 0.8))
+    s.cut_solid(_way(saddle_way(), d, p["over"] + 1))
+    s.cut_cone([p["end"] - MOUTH, 0, p["corner"] + p["rise"] * (p["end"] - MOUTH)], d, [p["end"] + 0.5, 0, p["corner"] + p["rise"] * (p["end"] + 0.5)], d + 2 * MOUTH + 1)
     for x, y in p["ears"]:
         _screw_hole(s, [x, y, p["foot"]], [0.0, 0.0, -1.0], 3.0)
     return s
@@ -1047,7 +1040,7 @@ def spacer(high):
 
 
 MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend wedge": wedge, "Orbiter plate": orbiter_plate, "Orbiter duct": orbiter_duct, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
-        "camera bracket": bracket, "camera head": lambda: head("shoulder, open side"), "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp bench trunk": bench_trunk, "wire clamp bench cables": bench_cables, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder, "wire clamp shoulder": hold_shoulder,
+        "camera bracket": bracket, "camera head": lambda: head("shoulder, open side"), "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp bench trunk": bench_trunk, "wire clamp bench cables": bench_cables, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire clamp shoulder": hold_shoulder,
         "wire clamp elbow": clamp_elbow, "wire clamp upper arm": clamp_upper_arm, "wire clamp forearm": clamp_forearm, "wire clamp behind J4": clamp_j4, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, 
         "wire strap wrist": strap_wrist, "mark plug J1": lambda: mark_plug("J1"), "mark plug J2": lambda: mark_plug("J2"), "mark plug J3": lambda: mark_plug("J3"), "board tray base": board_tray, "board spacer 8": lambda: spacer(8.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 8": "forearm board", "board spacer 10": "control board"}         # which board stands on it

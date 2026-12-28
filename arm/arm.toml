@@ -312,10 +312,6 @@ name = "wire saddle shoulder"
 material = "ABS"
 step = "carriers/wire-saddle-shoulder"
 [[tool_part]]
-name = "wire strap shoulder"
-material = "ABS"
-step = "carriers/wire-strap-shoulder"
-[[tool_part]]
 name = "wire clamp shoulder"
 material = "ABS"
 step = "carriers/wire-clamp-shoulder"

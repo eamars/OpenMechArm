@@ -18,10 +18,6 @@ up = "+z"
 
 [wire-saddle-shoulder]
 name = "wire saddle shoulder"
-up = "+z"
-
-[wire-strap-shoulder]
-name = "wire strap shoulder"
 up = "-x"
 
 [wire-clamp-elbow]

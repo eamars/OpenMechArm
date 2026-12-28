@@ -11,7 +11,7 @@ Each shape is a dict:
     "box"        at (its centre), axes (3 x 3, its own x, y, z as columns), size (along them)
     "cylinder"   ends (two points), d, bore (or 0)
     "wire"       points, d;  stretch: which bundle of arm/wiring.toml it is, whose thickness and weight it then has
-    "strip"      a bundle laid flat: points (its two ends), and at, axes, size as a box; turn = radius its wires bend with at its start, out of a mouth = (the joint's bore, the part's hole over it, its bevel)
+    "strip"      a bundle laid flat: points (its two ends), and at, axes, size as a box; turn = radius its wires bend with at its start, out of a mouth = (the joint's bore, how high over it the corner is)
     a box may also have  board = (its folder's name in Hardware/boards, origin, axes): one of our own boards, drawn. The box is the room it stays inside (checked by
                  Hardware/boards/check.py) and what the checks here use; the board itself is what is seen, in the simulator and in Fusion
     "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
@@ -41,7 +41,6 @@ import wiring  # noqa: E402
 
 OPTIONS = ("tool plate", "gripper", "moving fingers", "hotend", "touch probe", "wired camera", "boards")
 AS_DRAWN = ("wired camera", "boards")
-HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
 FITTINGS = ((), ("tool plate", "wired camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "wired camera"),
             ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera"), ("boards", "touch probe", "wired camera"))    # what is ever fitted together
 
@@ -231,7 +230,7 @@ def shapes(fitted=(), folder=HERE):
                 up = r @ np.array(s["up"], float)
                 shape.update(kind="strip", at=(points[0] + points[1]) / 2, axes=_axes(along, up - (up @ along) * along),
                              size=np.array([long, wide, high]), turn=s.get("turn"),
-                             mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
+                             mouth=(joints[s["mouth"]]["spec"]["bore_d"], np.linalg.norm(points[0] - joints[s["mouth"]]["output_face"])) if "mouth" in s else None)
         shape.update({k: s[k] for k in ("seat", "hangs") if k in s})
         if "sensor" in s:
             shape["sensor"] = np.array(s["sensor"], float)

@@ -136,6 +136,7 @@
 "plug plate" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "base camera post, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "wire strap, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
+"wire saddle, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "T board carrier, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "camera yoke" = { nm = 1.2, held = "shoulder bracket", glue = true }        # not the 2 of other M3 in metal: 1 mm of metal stands beside two of the threads
 "camera posts to yoke" = { nm = 12, held = "BLD-ADJUSTABLE", glue = true }
@@ -510,16 +511,15 @@ near = ["J1 plug, power", "T board, base"]
 mind = ["Power plugs", "Temperature sensors"]
 label = { "cable tie, J1's plug" = "the tie that waited here", "temperature sensor 1, base" = "hangs free, glued to nothing" }
 [[step]]
-do = "The printed saddle: first two ties through its slots, still open, one head on each side, where the block is cut wider. Lift the wires, and set it down into the foot's slot beside them. They bend over its nose into its groove, in the order of the list above. Both ties, the pull test. Then the strap over it, two M3 x 10, which only presses the saddle down. The wires go out behind over the foot, where they hang until the joint is in. The shoulder cameras' two fours do not go into it, as it is full: they stay coiled beside the foot, without plugs, and get a tie of their own when the T board's carrier comes. Once the shoulder joint is in, nobody gets to strap or ties"
+do = "The printed saddle: lift the wires, and set it down into the foot's slot beside them. They bend over its nose and climb on in its groove, in the order of the list above. Two M3 x 10 through its ears, without thread glue. It only guides the wires, so no tie and no pull test here: the hold beside the shoulder joint grips them later. The wires go out behind over the foot, where they hang until the joint is in. The shoulder cameras' two fours do not go into it, as it is full: they stay coiled beside the foot, without plugs, and get a tie of their own when the T board's carrier comes. Once the shoulder joint is in, no hand gets to the saddle"
 near = ["shoulder bracket"]
 holds = { "In the saddle's groove" = ["trunk, J1 to J2", "earth, to the shoulder bracket", "safety line, J1 to J2", "CAN A, J1 to J2", "CAN B, to J4", "CAN C, J1 to J2", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]] }
 groove = { "In the saddle's groove" = ["wire saddle, shoulder bracket, tail", [0, 0, 1]] }
-adds = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail", "wires, over the shoulder bracket's saddle", "wires, base joint to shoulder joint", "wire strap, shoulder bracket"]
-way = { "wire saddle, shoulder bracket*" = [0, 0, 40], "wire strap, shoulder bracket" = [0, 0, 40] }
+adds = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail", "wires, over the shoulder bracket's saddle", "wires, base joint to shoulder joint", "wire saddle, shoulder bracket, ears"]
+way = { "wire saddle, shoulder bracket*" = [0, 0, 40] }
 see = [0.6, -1, 0.9]
 links = ["J1"]
-uses = { "BRD-TIE" = 2 }
-mind = ["At its zero", "Before it is hidden"]
+mind = ["Before it is hidden"]
 [[step]]
 do = "The earth lug onto the rear edge of the shoulder bracket's foot. Three wires are crimped together into its sleeve only now: the earth that came through the base joint, the earth that goes on to the upper arm, and the thin one for J2's CAN plug"
 cables = ["earth, to the upper arm", "J2's CAN reference"]
@@ -586,7 +586,7 @@ groove = { "In the hold behind the shoulder joint" = ["wire clamp, shoulder join
 note = "Without our boards the T sits on the carrier, with its tap"
 adds = ["wire clamp, shoulder bracket", "wire clamp, shoulder bracket, ear", "wire clamp, shoulder bracket, slope", "wire clamp, shoulder bracket, tongue", "wires, past below the shoulder's T board", "wires, over into the shoulder joint", "T board carrier, shoulder*", "wire clamp, shoulder joint's back*", "wires, through the shoulder joint"]
 way = { "wire clamp, shoulder bracket*" = [0, -60, 0], "T board carrier, shoulder*" = [0, -60, 0] }
-mind = ["Gripping the wires", "The pull test"]
+mind = ["At its zero", "Gripping the wires", "The pull test"]
 see = [-0.45, -1, 0.45]
 near = ["shoulder bracket", "T board carrier, shoulder*"]
 uses = { "BRD-TIE" = 4 }

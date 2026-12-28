@@ -63,7 +63,7 @@ TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hote
             ("wire clamp, base, cheeks", "cable tie, J1's plug"), ("wire clamp, base, tongue", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
             *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("cable tie, touch probe's cable", "touch probe, wires"), *((f"touch probe, foot, {a}", f"touch probe, {b}") for a in ("base", "core") for b in ("shank", "foot, its two side screws' heads")),
             ("touch probe, body", "touch probe, wires"), ("touch probe, plug", "touch probe, wires"), ("clamp's resistor", "clamp's resistor, tags"),
-            ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), ("wire saddle, shoulder bracket, tail", "wire strap, shoulder bracket"),     # the strap presses on it
+            ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), *((f"wire saddle, shoulder bracket{a}", "wire saddle, shoulder bracket, ears") for a in ("", ", tail")),
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
             ("camera, wired, room for a board behind it", "camera, wired, USB plug, the other way")]          # with that board there is no USB
 

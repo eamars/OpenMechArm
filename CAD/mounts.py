@@ -73,7 +73,7 @@ MOUNTS = [
     ("base top", ["mark's sensor, J1, ear"], "M3", 8.0, 6.0, UP, [(-49.5, -8.1, 110.3)]),
     # the shoulder bracket: the strap lies under the shoulder joint; its holes go right through, as only from below a drill gets past the
     # upright, and the base joint lies behind them. The rest is reached from behind
-    ("shoulder bracket", ["wire strap, shoulder bracket"], "M3", 9.5, 6.0, DOWN, [(11.0, -14.0, 141.3), (11.0, 14.0, 141.3)]),
+    ("shoulder bracket", ["wire saddle, shoulder bracket, ears"], "M3", 9.5, 6.0, DOWN, [(11.0, -14.0, 141.3), (11.0, 14.0, 141.3)]),
     ("shoulder bracket", ["wire clamp, shoulder bracket, ear"], "M3", 8.0, 6.0, IN_Y, [(22.0, -41.0, 138.8), (30.0, -41.0, 138.8)]),
     ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 10.7, 9.2, IN_Y, [(46.5, -41.0, 141.0)]),
     ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),

@@ -891,21 +891,21 @@ wire = [[0.0, 0.0, 47.0], [0.0, 0.0, 132.8]]        # not past its output's face
 name = "wires, out of the base joint"        # up to the saddle, and round its nose
 on = "J1"
 stretch = "J1"
-wire = [[0.0, 0.0, 132.8], [0.0, 0.0, 139.9]]
+wire = [[0.0, 0.0, 132.8], [0.0, 0.0, 135.2]]
 [[shape]]
 name = "wires, over the shoulder bracket's saddle"
 on = "J1"
 stretch = "J1"
-strip = [[0.0, 0.0, 139.9], [17.6, 0.0, 139.9]]
+strip = [[0.0, 0.0, 135.2], [22.0, 0.0, 146.2]]       # climbs by half as much as it goes out: 63 degrees of turn, not 90 (CAD/carriers)
 size = [6.8, 6.4]           # pressed together in the saddle's groove
-up = [0.0, 0.0, 1.0]
-turn = 12.6
+up = [-0.447, 0.0, 0.894]
+turn = 17.0
 mouth = "J1"
 [[shape]]
 name = "wires, base joint to shoulder joint"      # turned to the rear beside the joint's body, and through their hold there
 on = "J1"
 stretch = "J1"
-wire = [[17.6, 0.0, 139.9], [28.5, -1.0, 149.0], [36.5, -7.5, 149.6], [36.5, -21.0, 149.6], [31.0, -43.0, 149.0], [31.0, -60.0, 149.0]]
+wire = [[22.0, 0.0, 146.2], [28.5, -1.0, 148.9], [36.5, -7.5, 149.6], [36.5, -21.0, 149.6], [31.0, -43.0, 149.0], [31.0, -60.0, 149.0]]
 [[shape]]
 name = "wires, past below the shoulder's T board"
 on = "J1"
@@ -1140,10 +1140,10 @@ box = [[-26.0, -52.0, 12.0], [26.0, -40.0, 16.0]]
 printed = "wire clamp base"
 mass = 0.001
 [[shape]]
-name = "wire strap, shoulder bracket"       # printed: keeps the saddle down, and is clear of the wires
+name = "wire saddle, shoulder bracket, ears"        # its two screws go through them
 on = "J1"
-box = [[7.6, -17.4, 141.3], [14.4, 17.4, 146.2]]
-printed = "wire strap shoulder"
+box = [[7.6, -17.4, 141.3], [19.2, 17.4, 145.3]]
+printed = "wire saddle shoulder"
 mass = 0.0005
 [[shape]]
 name = "wire saddle, shoulder bracket"      # printed: the wires bend over its nose

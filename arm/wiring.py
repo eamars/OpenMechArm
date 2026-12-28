@@ -350,12 +350,13 @@ def check(fitted=(), folder=HERE):
         if gap > .5 and (s["stretch"], t["stretch"]) != ("J3", "J4"):       # both end on the forearm board
             say(False, "ways", f"{t['name']} starts {gap:.1f} mm from where {s['name']} ends")
     for n in STRETCHES:
-        big = max(kinds[w["kind"]]["outside"] for w in lines(text, n, fitted))
         for s in ways.get(n, []):
-            if s.get("turn"):       # the thick wires come up the far side of the bore and lie down over the mouth's bevelled edge
-                bore, hole, bevel = s["mouth"]
-                room = hole / 2 + bevel + (bore - big) / 2
-                say(s["turn"] <= room, "ways", f"{s['name']}: turns with {s['turn']:g} mm; its mouth has room for {room:.1f}")
+            if s.get("turn"):       # the bend begins inside the bore: to pass the edge of its mouth the bundle leans to the far side
+                r, (bore, over) = s["turn"], s["mouth"]
+                deep = r * math.tan(next(a for _, a, _, _, at in corners(every) if np.allclose(at, s["points"][0])) / 2) - over
+                half = bundle(n, fitted, folder)[0] / 2
+                leans, room = max(0.0, r - math.sqrt(max(0.0, (r - half) ** 2 - max(deep, 0.0) ** 2)) - bore / 2), bore / 2 - half
+                say(leans <= room, "ways", f"{s['name']}: turns with {r:g} mm; the bundle leans {leans:.1f} to the far side of the bore to pass its mouth, and there is room for {room:.1f}")
 
     if not fitted:
         wrong = beside_a_hold(text, every, {s["name"]: s for s in bought.shapes(("wired camera", "boards"), folder)}, folder)
