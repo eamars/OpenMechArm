@@ -61,7 +61,7 @@ The commercial arms the study read about pass 4 to 6 wires through a joint. They
 - A joint does not run with nothing in its safety sockets. Then options 4 and 5 need 24 V at six joints, and option 1 is cheaper.
 - People are to come nearer than today's rules allow. Then none of these is enough; that takes rated joints.
 
-**Found on the way, and taken whatever is chosen:** one fault in the box was found by nothing. If the two wires that switch the 48 V supply touch, the supply always runs and the next reset passes. The control board already gets a wire that says "48 V is there", which no program reads yet. It is to read that wire before the arm is set up, and when the 48 V is there unasked it does not set the arm up and says why. The reset itself is wired in the power box, and no program can refuse it. That is software's, and on the to-do list.
+**Found on the way, and taken whatever is chosen:** one fault in the box was found by nothing. If the two wires that switch the 48 V supply touch, the supply always runs and the next reset passes. The control board gets a wire that says "48 V is there". Since 2026-12-28 its program reads that wire before the arm is set up, and when the 48 V is there unasked it does not set the arm up and says why (`docs/safety.md`). The reset itself is wired in the power box, and no program can refuse it. That is software's, and on the to-do list.
 
 ## 2. The CAN lines
 
