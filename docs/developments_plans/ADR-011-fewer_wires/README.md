@@ -131,6 +131,14 @@ So the lever is what a tool may take, not the converter. On the forearm a smalle
 
 **The arm's boards stay on 48 V.** A 24 V feed would save about 5 dollars and 79 mm² a board and cut no layer or side, as each T board still branches and measures the 48 V. It would cost joints in a pair that is otherwise unbroken, or two more wires.
 
+**The owner's leaning (2026-12-28, evening), not a choice yet:** "my biggest fear is the repairability, with DCDC on the arm for which adds another risk of failure. The modelling of the cable did prove that if anything went wrong the pair will become the nightmare. SO I'm actually leaning towards letting the toolhead to solve its power supply issue, and the power spike should be resolved by its voltage limiting diode or mov. My intention is to make the part, the wiring modular if possible." By this measure the ranking turns: the study counted grams, watts and joints, not the hours a repair inside the arm takes. A converter under the forearm's skin and a new pair through three bores both lose. What wins is a mount that hands out the arm's own 48 V, switched and fused on the forearm board as today, with each tool making what it needs. The master coordinator's thought on that form, which electronics and mechanical check before it is recommended:
+
+- **The gripper** keeps its 24 V motor behind a small converter of its own, 15 to 40 g and 2 to 4 W lost. A converter made for 48 V lines stands the line's worst case by its own rating, so the motor's 58 V is no longer the limit, and electronics' reason to shut the 48 V tool line does not apply to this form.
+- **The hot tool cannot make its 24 V inside itself:** 9 to 12 W would be lost in a printed tool. For it, solving its own power means two wires along its filament tube from a supply at the bench.
+- **A limiting diode or a varistor alone does not hold the line's worst case.** That is the joints feeding the line for tenths of a second, not a short spike, and a part across the line in a tool would take the whole of it. What holds is a part rated for it, and the forearm board's switch, which opens on overvoltage and stands 100 V. The diode is right behind those, and for the energy the gripper's springs return.
+- **The arm:** nothing is added to a bore, the converter and its board leave the forearm, and the wrist's pair stays as drawn, which passes about 270 W at 48 V for a later tool.
+- **A failed converter comes off with its tool,** and the arm is not opened.
+
 **Recommended by the study, as one decision:**
 
 1. A tool may take 120 W while warming up and 100 W for good from the mount. A stronger heater takes its power along its tube.
