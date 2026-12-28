@@ -55,3 +55,14 @@ Possible, but advised against: it takes away 28 of the 32 plugs and puts 112 joi
 - **A dead board:** today, the shell off, a blade through two drops of glue, two plugs, one screw. In a chain, eight wires unsoldered and eight soldered, on the bench with the shell. Either way a dead piece takes those behind it along.
 
 **Its order:** 1. as drawn now; 2. a stiff board a side with the next skin; 3. the chain only if the drops of glue fail when the first shell is shaken.
+
+## On the study of the tool's power (electronics, 2026-12-28, evening)
+
+- **The rule holds,** and a 7.5 A fuse fits; the board has that kind already. But the sense resistor of 8.2 mΩ alone fails: it lowers the switch's limit in watts too, and with weak parts a tool with 1000 µF never comes on. One more resistor on the forearm board changes with it (39 to 64.9 kΩ); then the board's own simulation passes. The same goes for the next best.
+- **Missed: the second way to cut the tool's 24 V is lost.** Today the switch and the converter each cut it. Without the converter, a switch that fails shut leaves 24 V on open contacts, beside powder. So the base way gets a second transistor on the forearm board. In the base way's favour: if the stop contact in the box sticks, the switch still opens, as its logic dies with the 48 V.
+- **Wrong: the supply set to 25.0 V.** After an overvoltage the switch closes again for sure only below 24.5 V. So the supply stays at 24.0 V, and the Rapido through the mount is not saved that way.
+- **The 48 V tool line: shut that door.** The gripper's 48 V motor stands 58 V, and the line reaches 76 V at worst by electronics' sum.
+- **The study's six finds on the repo:** none is a fault of today. The reason against the base was a wrong sentence and is corrected; the tool's window in volts is a gap that is written with the choice; the gland fits today and any added pair wants an M20; the small pins carry signals and see 24 V only in a fault; 76 V against the converter's 75 V is known and on the forearm board's page.
+- **Kept open already:** the forearm board has the fuse's place, the 100 V parts and the converter's plug, which would take the pair from the box, so the base way needs three values there and the second transistor. The hotend board's plug takes a cable along the tube as it is. Nothing is taken in advance on a board. For the box, as advice to the owner: an M20 gland and two spare terminals from the start.
+
+The board's own simulation with the changed values is `tool.py` in the forearm board's folder; the values were tried, not committed.
