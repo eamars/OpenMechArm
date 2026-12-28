@@ -69,6 +69,11 @@ def sheets():
     return sheet.behind()
 
 
+def drawings():
+    import drawing
+    return drawing.behind()
+
+
 def older_sheets():
     import cam
     import sheet
@@ -76,9 +81,9 @@ def older_sheets():
     return [known[slug] for slug, p in sheet.made().items() if slug in known and p["of"] != sheet.source(known[slug])]
 
 
-def pictures(area):
+def pictures(area, fusion=False):
     import noted
-    return noted.behind(area)
+    return noted.behind(area, fusion)
 
 
 def laid():
@@ -98,9 +103,11 @@ ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", draw
         ("making and assembly", "the tool paths", paths, "only in Fusion"),
         ("making and assembly", "the assembly manual", pages, "python CAD/manual.py page, once before a push"),
         ("making and assembly", "the pages on how each part is made", sheets, ("CAD/sheet.py",)),
+        ("making and assembly", "the shop drawings", drawings, ("CAD/drawing.py",)),
         ("electronics", "the cables as they lie", laid, ("Hardware/cables/draw.py",)),
         ("software", "what touches in a tool change, in the simulator", shapes, ("sim/shapes_check.py",)),
-        ("software", "the pages' pictures that a script draws", partial(pictures, "software"), ("arm/noted.py",))]
+        ("software", "the pages' pictures that a script draws", partial(pictures, "software"), ("arm/noted.py",)),
+        ("software", "the pictures of the tool change, simulated and drawn in Fusion", partial(pictures, "software", True), "some minutes, once before a push")]
 ORDER = drawn, laid, shapes, sheets             # what comes first; pictures last, as they show the rest
 
 SOON = 15.0             # s: what is answered by then is shown at once

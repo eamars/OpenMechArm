@@ -247,7 +247,7 @@ def holder_too_high():
       "A joint falls behind, or the tool's sensor feels a knock.", "Stops there with the tool on. “Lead out” brings it along.", more=("another tool",),
       shows=(("above, wide", [("another tool lies here", "another"), ("the arm brings its own", "flange top", "below")]), ("knock", [("the two meet", "touching")])))
 def holder_full():
-    return hardest(ready(on=True, full=True), False, f"/ {TOOL}", "another tool")
+    return hardest(ready(on=True, full=True), False, "", "another tool")               # whatever of the arm meets it
 
 
 @case(HELP, "The ring jams half way",

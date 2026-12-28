@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from functools import lru_cache
 from pathlib import Path
@@ -39,8 +40,9 @@ sys.path[:0] = [p for p in (str(REPO / "arm"),) if p not in sys.path]
 from workers import starts  # noqa: E402
 
 NOTES, OTHERS, BESIDE = REPO / "arm" / "notes", REPO / "arm" / "notes" / "others.toml", REPO / "out" / "noted"
-SUMS = ("out/noted/", "out/software/lock-sums.json")         # the notes' own files, and sums kept with the mark of the files they were made from, which are heard as well
-STEPS = BESIDE / "steps.json"                                  # {file in out/: [its content's mark, {file of the repo: its mark}]}
+SUMS = ("out/noted/", "out/software/lock-sums.json", "out/software/outline-")        # the notes' own files, and sums that are kept with a mark of what they were made from: those files are heard each time
+FUSION = "film/film_fusion.py, shots"
+STEPS = BESIDE / "steps.json"                                  # {file in out/: [its content's mark, {file of the repo: its mark}, [the steps up to it]]}
 PICTURES = ("docs/pictures/", "docs/developments_plans/")      # the manual and the pages on how each part is made have checks of their own
 SHOWS = (".png", ".jpg", ".svg")
 STARTS = ("arm/start/", "arm/notes/", "arm/noted.py", "arm/workers.py")         # how a script is started changes nothing that it makes
@@ -117,9 +119,14 @@ def content(file):
     return hashlib.sha256(Path(file).read_bytes()).hexdigest()[:16]
 
 
+def joined(of, more):
+    """Adds these files with their marks. In words what cannot be: two steps that have read two different states of one file."""
+    return [f"{f}: has changed between two of the steps. Run them again, one after the other" for f, m in more.items() if of.setdefault(f, m) != m]
+
+
 def before(files):
-    """From what these files in out/ were made: ({file of the repo: its mark then}, what cannot be told, in words)."""
-    steps, of, unsure = json.loads(STEPS.read_text(encoding="utf-8")) if STEPS.is_file() else {}, {}, []
+    """From what these files in out/ were made: ({file of the repo: its mark then}, the steps that made them, what cannot be told, in words)."""
+    steps, of, first, unsure = json.loads(STEPS.read_text(encoding="utf-8")) if STEPS.is_file() else {}, {}, [], []
     drawn = {}
     for f in sorted(files):
         if (at := (REPO / f).parent) not in drawn:             # Fusion's own word on the pictures of one folder
@@ -136,10 +143,20 @@ def before(files):
             if s not in steps or not (REPO / s).is_file() or content(REPO / s) != steps[s][0]:
                 unsure.append(f"{s}: not made by a step that arm/noted.py ran")
             elif was not in (None, steps[s][0]):
-                unsure.append(f"{f}: drawn in Fusion from an older {s}")
+                unsure.append(f"{f}: drawn in Fusion from an older {s}. Take the old drawings away and draw them again ({FUSION})")
             else:
-                of |= steps[s][1]
-    return of, list(dict.fromkeys(unsure))
+                unsure += joined(of, steps[s][1])
+                first += steps[s][2]
+        first += [FUSION] * (drawn[at] is not None)
+    first = list(dict.fromkeys(first))
+    return of, [s for s in first if s != FUSION] + [FUSION] * (FUSION in first), list(dict.fromkeys(unsure))
+
+
+def again(note):
+    """What makes it again, in the order in which it has to run."""
+    first = note.get("first", ())
+    said = ", then ".join(f"python arm/noted.py {s}" for s in (*(s for s in first if s != FUSION), note["run"]))
+    return said + (f", which says whether Fusion has to draw them first ({FUSION})" if FUSION in first else "")
 
 
 def heard(folder):
@@ -153,6 +170,16 @@ def heard(folder):
         if (name := ours().get(here.lower(), here if here.startswith("out/") else "")) and not name.startswith((*STARTS, *SUMS)):
             (read if what == "read" else wrote).add(name)
     return read - wrote, wrote
+
+
+def put(file, data):
+    """Writes a file that was written a moment ago: Windows refuses that for as long as another program looks at it."""
+    for _ in range(50):
+        try:
+            return file.write_bytes(data)
+        except OSError:
+            time.sleep(0.1)
+    return file.write_bytes(data)
 
 
 def run(command):
@@ -169,11 +196,11 @@ def run(command):
     read, wrote, between = read - between, wrote - between, (read & between, {f for f in wrote & between if (REPO / f).is_file()})
     script = Path(command[0]).resolve().relative_to(REPO).as_posix()
     mark.cache_clear()
-    of, unsure = before(between[0])
-    of |= {f: mark(f) for f in read | {script}}
+    of, first, unsure = before(between[0])
+    unsure += joined(of, {f: mark(f) for f in read | {script}})
     if between[1] and not unsure:
         steps = json.loads(STEPS.read_text(encoding="utf-8")) if STEPS.is_file() else {}
-        steps |= {f: [content(REPO / f), of] for f in between[1]}
+        steps |= {f: [content(REPO / f), of, [*first, " ".join([script, *command[1:]])]] for f in between[1]}
         STEPS.parent.mkdir(parents=True, exist_ok=True)
         STEPS.write_text(json.dumps(steps), encoding="utf-8")
     for u in unsure[:4]:
@@ -185,19 +212,20 @@ def run(command):
         file = REPO / name
         if name.endswith(".png"):
             full = file.read_bytes()
-            file.write_bytes(light(full))
-            if name in was and any(looks_as(was[name], new) for new in (full, file.read_bytes())):
-                file.write_bytes(light(was[name]))
+            now = light(full)
+            if name in was and any(looks_as(was[name], new) for new in (full, now)):
+                put(file, light(was[name]))
                 print(f"{name}: looks as before")
                 continue
+            put(file, now)
         same = name in was and was[name].replace(b"\r\n", b"\n") == file.read_bytes().replace(b"\r\n", b"\n")
         print(f"{name}: " + ("as before" if same else f"has changed. Look at the old one beside the new one: {beside(name, was[name], file.read_bytes())}" if name in was and name.endswith(".png")
                              else "has changed" if name in was else "written"))
     if unsure:
-        print("So nothing is noted. Run the steps before this one by arm/noted.py as well")
+        print("So nothing is noted. Every step before this one has to be run by arm/noted.py as well")
         return 1
     mark.cache_clear()
-    note = {"run": " ".join([script, *command[1:]]), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": dict(sorted(of.items()))}
+    note = {"run": " ".join([script, *command[1:]]), **({"first": first} if first else {}), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": dict(sorted(of.items()))}
     (NOTES / f"{re.sub(r'[^A-Za-z0-9]+', '-', note['run'].replace('.py', '')).strip('-')}.json").write_text(json.dumps(note, indent=1) + "\n", encoding="utf-8", newline="\n")
     changed = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames"], cwd=REPO, capture_output=True).stdout.decode("utf-8").split("\0")
     if open_ := sorted({c[3:] for c in changed} & set(note["read"])):
@@ -205,16 +233,17 @@ def run(command):
     return 0
 
 
-def behind(area):
-    """What was made from files that are others by now, in words, for the scripts of one area."""
+def behind(area, fusion=False):
+    """What was made from files that are others by now, in words, for the scripts of one area: the pictures that Fusion draws, or the others."""
     out = []
     for note in notes().values():
         script = note["run"].split()[0]
-        if AREAS.get(script.split("/")[0], "mechanical design") != area:
+        if AREAS.get(script.split("/")[0], "mechanical design") != area or (FUSION in note.get("first", ())) != fusion:
             continue
         changed = [f for f, was in note["read"].items() if mark(f) != was]
         if changed:
-            out.append(f"{', '.join(note['wrote'])}: made before the last change of {', '.join(changed[:3])}{f' and {len(changed) - 3} more' if len(changed) > 3 else ''}: python arm/noted.py {note['run']}")
+            some = lambda names, most: ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+            out.append(f"{some(list(note['wrote']), 6)}: made before the last change of {some(changed, 3)}: {again(note)}")
     return out
 
 

@@ -1,6 +1,6 @@
 # ADR-010: what follows from a design, and how it follows by itself
 
-**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built so far: steps 1 to 3 below.
+**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built: steps 1 to 4 below, and tried on three real changes. Step 5 is left out, for the reason given there.
 **Closed when** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
 
 **What started it (owner, 2026-12-28):** "when one design is changed, I want agents to be able to track its downstream items, update the artifacts automatically if possible."
@@ -39,11 +39,11 @@ Before it changes a part, a board or a cable, by the name everybody uses: `pytho
 
 | Group | What stands there for wrist bracket 2 |
 |---|---|
-| By a command | its STEP file; the STEP files of all screws and bought parts; the assembly manual, with the step that fits it and how many pictures show it |
+| By a command | its STEP file; the STEP files of all screws and bought parts; its shop drawing, once it has one; the assembly manual, with the step that fits it and how many pictures show it |
 | In Fusion | its tool paths and then its page for the shop; the file of the arm's model that it stands in |
 | By a person or an agent who looks | the 13 laid cables that lie against it, by name; the three pages that name it |
 | Pictures that may not show it | those whose script reads the whole arm |
-| Pictures that no script has noted | those drawn in Fusion, until step 4, and two more |
+| Pictures that no script has noted | two, and the diagrams drawn by hand |
 
 The first three are what is made from this part. They are kept short and have to be true. The fourth may be long: it costs a minute to make them all again, and one that looks the same stays as it is.
 
@@ -73,17 +73,17 @@ In `arm/notes`, in git, one file for each run, all in one form: what was run, ea
 
 `python arm/noted.py <script> <its words>` runs a script and notes it. `python arm/noted.py` alone checks that every picture on the pages has its maker, and is the one that was made then.
 
-**The 88 pictures:**
+**The 89 pictures:**
 
 | | How many |
 |---|---|
 | Noted by the script that makes them. The README's picture of the arm, the skin's nine, the tool mount and the tool holder had none and got one | 24 |
-| Drawn in Fusion, names and figures added by `film/lock.py` and `film/what_if.py`: they come with step 4 | 45 |
-| Of a decision: the ADRs' own pictures. They show the arm as it was then, and stay so | 14 |
+| Drawn in Fusion, names and figures added by `film/lock.py` and `film/what_if.py`, noted through all their steps | 45 |
+| Of a decision: the ADRs' own pictures. They show the arm as it was then, and stay so | 15 |
 | Drawn by hand: the diagrams of the power and of the boards' budgets | 3 |
 | Without a script in the repo: the touch probe and the gripper | 2 |
 
-The last four kinds stand in `arm/notes/others.toml`, each with its reason. Nobody is told when the parts in the last two change, until each has a script.
+The last three kinds stand in `arm/notes/others.toml`, each with its reason. Nobody is told when the parts in the last two change, until each has a script.
 
 ## 1. Where the links come from
 
@@ -106,7 +106,7 @@ The last four kinds stand in `arm/notes/others.toml`, each with its reason. Nobo
 
 ## 3. The figures in the pages
 
-A figure in a sentence cannot be made again by a script. But 35 of our 43 pages name scripts to run, and their figures mostly come from those. So when something that script reads has changed, the page is listed under "read again", and not under "behind": it is a hint, and says so. Nothing more is planned; filling figures in by script would make the pages hard to write.
+A figure in a sentence cannot be made again by a script. But 35 of our 43 pages name scripts to run, and their figures mostly come from those. So the question for one part names the pages in which it stands, as "read them again". Nothing more is planned; filling figures in by script would make the pages hard to write.
 
 ## 4. The made pictures in git
 
@@ -128,8 +128,12 @@ With it stays the rule there is: the manual is made again once before a push, no
 1. The program that notes, and the pictures that Python makes. A picture without a note fails the check. **Built.**
 2. The question forward, for a part, a board or a cable. **Built.**
 3. `make`. **Built.**
-4. The makers in Fusion, a line each, as each is next used.
-5. "Read again" for the pages.
+4. The pictures that Fusion draws. **Built.** They come about in three steps with files in `out/` between them: the simulated arm, the scene, and Fusion's own drawing. Each step keeps what it was made from, and the next takes it over.
+   - **Fusion is only needed when something changed that it draws.** A block that is the same as before keeps its file. On the day it was built the T board changed after the drawings: all 45 pictures followed in 13 minutes on a full machine, without Fusion.
+   - **They have a row of their own,** to be settled once before a push, as the manual. The simulated arm reads over 200 files, so nearly every change leaves them behind by name, and hardly one can be seen in them.
+   - **A mark says no more than it can:** steps that have read two different states of one file are not noted, and drawings of an older block are refused.
+   - The model, the tool paths and the prints' verdicts had marks of their own already. Films are not kept in git.
+5. "Read again" for the pages. **Left out.** Nearly every script reads `CAD/dims.py`, so after each change the list would name nearly every page, and nobody would read it. Asked for one part, `behind.py` names the pages in which that part stands: that list is short.
 
 Last, the proof: one part, one board and one cable are changed in a copy, and each kind of made thing says so. **Done:**
 

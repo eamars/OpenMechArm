@@ -128,6 +128,9 @@ def marked(t):
             out.append(Follows("fusion", MAKING, f"the verdict on the print of {name}", 'CAD/cam_fusion.py in Fusion, "print"'))
         out.append(Follows("command" if how == "turning" else "fusion", MAKING, f"{'its' if name == t.name else f'the'} page for the shop, docs/making-sheets/{cam.slug(name)}.md" + ("" if how == "turning" else ", after that"),
                            f'python CAD/sheet.py "{name}"'))
+    import drawing
+    if (slug := cam.slug(t.name)) in drawing.jobs():
+        out.append(Follows("command", MAKING, f"its shop drawing, docs/drawings/{t.file.stem}.pdf. A second reader goes over it anew", f'python CAD/drawing.py "{drawing.jobs()[slug]["name"]}"'))
     return out
 
 
@@ -213,10 +216,10 @@ def seen(t):
         if file in note["read"]:
             whole = not t.file or sum(f in note["read"] for f in parts) > len(parts) / 2
             area = noted.AREAS.get(note["run"].split("/")[0], MECHANICAL)
-            out.append(Follows("all" if whole else "command", area, some([f.removeprefix("docs/pictures/") for f in note["wrote"]], 3), f"python arm/noted.py {note['run']}"))
+            out.append(Follows("all" if whole else "command", area, some([f.removeprefix("docs/pictures/") for f in note["wrote"]], 3), noted.again(note)))
     out.append(Follows("all", SOFTWARE, "every film, in Fusion", "film/README.md"))
     for o in noted.others():
-        if o["how"] in ("drawn in Fusion", "without a script in the repo") or o["how"] == "drawn by hand" and t.kind != "part":
+        if o["how"] == "without a script in the repo" or o["how"] == "drawn by hand" and t.kind != "part":
             out.append(Follows("unknown", "arm/notes/others.toml", f"{', '.join(o['files'])}, {o['how']}", "look at them"))
     words = {t.name} if t.kind != "board" else {*t.stands, *((t.name, t.name.replace("-", " ")) if "-" in t.name else ())}      # "control" alone is a word of many pages
     pages = [f for f in sorted(noted.ours().values()) if f.endswith(".md") and not f.startswith(("docs/manual/", "docs/making-sheets/", "docs/developments_plans/", ".claude/", "docs/todo.md"))

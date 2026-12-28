@@ -12,9 +12,12 @@ One short call at a time, and its result read before the next: what each call di
     held()              where Fusion says that every block stands, against the simulator
     close()             throws the document away
 
+Beside the pictures lies drawn.json: from which scene and which blocks each was drawn, by a mark of these files. arm/noted.py takes it over for the pages' pictures.
+
 One rule, as in CAD/cam_fusion.py: no error leaves run(), as Fusion would undo the whole call; nothing is replaced; close() waits until nothing is being drawn.
 """
 
+import hashlib
 import json
 import time
 import traceback
@@ -46,8 +49,27 @@ def _app():
 
 def _told():
     if "scene" not in _kept:
-        _kept["scene"] = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
+        _kept["mark"], _kept["scene"] = _mark(SCENE / "scene.json"), json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     return _kept["scene"]
+
+
+def _mark(file):
+    """As content() in arm/noted.py."""
+    return hashlib.sha256(file.read_bytes()).hexdigest()[:16]
+
+
+def _drawn(folder, names, placed):
+    """Writes down from what these pictures were drawn: the scene as it was read, and each block as it came in."""
+    from_ = {(SCENE / "scene.json").relative_to(REPO).as_posix(): _kept["mark"]}
+    for name, o in placed.items():
+        a = o.attributes.itemByName(MARK[0], "file")
+        from_[(SCENE / _told()["blocks"][name]).resolve().relative_to(REPO).as_posix()] = a.value if a else "came in before it was marked"
+    file = folder / "drawn.json"
+    told = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"from": [], "pictures": {}}
+    if from_ not in told["from"]:
+        told["from"].append(from_)
+    told["pictures"].update(dict.fromkeys(names, told["from"].index(from_)))
+    file.write_text(json.dumps(told), encoding="utf-8")
 
 
 def _doc():
@@ -116,6 +138,7 @@ def bring(*names):
         if len(fresh) != 1:
             raise RuntimeError(f"{name} came in as {len(fresh)} things")
         fresh[0].attributes.add(*MARK, name)
+        fresh[0].attributes.add(MARK[0], "file", _mark(SCENE / _told()["blocks"][name]))
         out.append(f"{name}: {fresh[0].childOccurrences.count} looks, {sum(o.bRepBodies.count for o in fresh[0].childOccurrences)} bodies, {time.time() - began:.0f} s")
     return "\n".join(out)
 
@@ -221,7 +244,7 @@ def shots(first=0, last=10 ** 6, step=1, views=None):
         file(v, 0).parent.mkdir(parents=True, exist_ok=True)
     frames = {k: told["frames"][k] for k in range(first, min(last, len(told["frames"])), step)}
     left = {k: missing for k, f in frames.items() if (missing := [v for v in asked if v in f["eyes"] and not file(v, k).exists()])}
-    drawn, posed, spent = 0, 0, [0.0, 0.0]
+    drawn, posed, spent, new_ = 0, 0, [0.0, 0.0], {}
     for out in dict.fromkeys(without.values()):
         for k in list(left):
             now = [v for v in left[k] if without[v] == out]
@@ -231,7 +254,7 @@ def shots(first=0, last=10 ** 6, step=1, views=None):
                 break
             a = time.time()
             for name, block in placed.items():
-                on = name not in out and name not in frames[k].get("without", ())
+                on = name in told["blocks"] and name not in out and name not in frames[k].get("without", ())          # a block of another scene in the same document is never seen
                 if lit.get(name) != on:
                     block.isLightBulbOn = lit[name] = on
             pose(design, things, k)
@@ -242,7 +265,10 @@ def shots(first=0, last=10 ** 6, step=1, views=None):
                 if not viewport.saveAsImageFile(str(file(v, k)), *told["views"][v]["size"]):
                     raise RuntimeError(f"picture {k}, {v}, was not written")
                 left[k].remove(v)
+                new_.setdefault(file(v, k).parent, []).append(file(v, k).name)
             drawn, posed, spent = drawn + len(now), posed + 1, [spent[0] + b - a, spent[1] + time.time() - b]
+    for folder, names in new_.items():
+        _drawn(folder, names, {n: o for n, o in placed.items() if n in told["blocks"]})
     return f"{sum(map(len, left.values()))} left; {drawn} pictures of {posed} moments: {spent[0] / max(1, posed):.2f} s to pose, {spent[1] / max(1, drawn):.2f} s to draw each"
 
 

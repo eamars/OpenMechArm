@@ -106,6 +106,7 @@ def leaves(path):
     """Every single shape of a STEP file that has colours: (its name with those it is in, the shape in its place, a function face -> colour)."""
     doc, reader = TDocStd_Document(TCollection_ExtendedString("XmlOcaf")), STEPCAFControl_Reader()
     reader.SetNameMode(True)
+    sys.audit("open", str(path), "r", 0)                 # for arm/noted.py: the library opens it past Python
     if int(reader.ReadFile(str(path))) != 1 or not reader.Transfer(doc):
         raise SystemExit(f"cannot read {path}")
     colours, out = XCAFDoc_DocumentTool.ColorTool_s(doc.Main()), []
@@ -452,7 +453,17 @@ def write(path, name, groups):
     Interface_Static.SetIVal_s("write.surfacecurve.mode", 0)
     writer = STEPCAFControl_Writer()
     writer.Transfer(doc, STEPControl_AsIs)
+    path = Path(path)
+    was = path.read_text(encoding="utf-8") if path.is_file() else ""
     writer.Write(str(path))
+    now = path.read_text(encoding="utf-8")
+    path.write_text(was if _same(was) == _same(now) else now, encoding="utf-8", newline="\n")
+
+
+def _same(step):
+    """What a STEP file says, without the time in its header and the order of its colours: the library writes both anew each time. A block that is the same keeps its file, and what was drawn from it stays good."""
+    shape, first, colours = re.sub(r"FILE_NAME\([^;]*;", "", step, count=1).partition("MECHANICAL_DESIGN_GEOMETRIC")
+    return shape, sorted(re.sub(r"#\d+|[\s=]", "", line) for line in (first + colours).split(";"))
 
 
 def nearly(groups, step=0.06):
