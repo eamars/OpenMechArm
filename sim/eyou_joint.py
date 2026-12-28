@@ -378,7 +378,7 @@ class Joint:
         index, sub = key
         if index == 0x6060 and (value not in (0, 6, 8) or value == 6 and self.state in ("enabled", "quick stop", "fault reaction")):
             raise NotInTheModel(f"operating mode {value}{', switched on' if value == 6 else ''}")
-        if index == 0x253B and value not in (0, 1, 3):
+        if index == 0x253B and value not in (0, 1, 3):              # 2, an alarm only, and 4, a stop with a ramp (U 89): we set neither
             raise NotInTheModel(f"safe stop mode {value}")
         if index == 0x2103 and value not in (0, 3):
             raise NotInTheModel(f"stopping mode {value}")               # U 6.5.5: only these two exist

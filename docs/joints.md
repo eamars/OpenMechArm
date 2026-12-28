@@ -11,7 +11,8 @@ No joint has been on a bench yet: this is what the maker states. What the papers
 |---|---|---|---|
 | Can the position loop close on the output encoder? | Yes. Set 0x221A = 2, save with 0x2130 = 1. As shipped it closes on the motor's | U 92, C 199 | set once in every joint, read back at each start |
 | What does a joint know of its place when its power comes back? | It has two absolute encoders, on the motor and on the output, 19 bits each, and no paper names a battery for a count of turns. 0x221A says which counts: 0, as shipped, takes the output's as the starting place only; 1 does not look at it; 2 has it in the position loop. Each knows its place within one turn. In which range a joint counts when it wakes, -180° to 180° or 0° to 360°, is not said | U 31, 32; C 199 | with 2, as we set it, there is no count that a power cut could lose. No joint of ours travels 360°, so a reading a whole turn off lies outside its travel, and the control board brings it back in. What that means for whoever uses the arm is in [`zeroing.md`](zeroing.md). The bench reads the range |
-| Classic CAN frames at 1 Mbit/s? | Yes. 1 Mbit/s is the default, and EYOU's library opens the bus with classic frames unless told otherwise | U 76, C 230, `eu_canopen.h` line 310 | CAN A and B as planned |
+| Classic CAN frames at 1 Mbit/s? | Yes. 1 Mbit/s is the default, and EYOU's library opens the bus with classic frames unless told otherwise. The user manual calls that speed fixed; by the communication manual 0x26A1 can set it lower, to 500, 250, 125, 100, 50 or 20 kbit/s | U 76, C 230, `eu_canopen.h` line 310 | CAN A and B as planned, at the speed they ship with |
+| Do they speak CAN FD? | On paper yes, and that is nearly all it says. The socket is named "CAN FD (In, Out)". 0x26AD holds a speed, 5 Mbit/s as shipped and 8 at most, and EYOU's library can open the bus so. **Left open:** whether CANopen's cyclic telegrams run over it, what switches a joint to it, and whether both kinds of frame may share a line. The one cyclic telegram named with it, a "CAN FD broadcast" in the MIT mode, is not described | U 19, C 88, 232, `eu_canopen.h` lines 108 to 113 | nothing is built on it. Our boards could not follow: can2040 knows classic frames only |
 | Does it answer CANopen's sync message? | Yes, by the CANopen rule: a PDO's transmission type 1 to 240 means "at every Nth sync" | C 26 to 32, example C 262 | one clock for all angles |
 | Which command period? | EYOU shows 1 ms in the manual and 4 ms in the library's example, and names no shortest one. Three joints with one full frame each way fill about 0.85 ms of a 1 Mbit/s bus, so below 1 ms is out anyway | C 262, `test_csp_mode.cpp` | plan for 2 ms |
 | Does a joint stop by itself when CAN goes silent? | Yes, once it is told to listen: with a time in 0x1016 it raises fault E406 when the controller's heartbeat stays away. The EDS file gives 0, which is off, so do not count on it as shipped | C 34, 35, 139 to 141, the EDS file | the controller sends a heartbeat and sets 0x1016 at each start. No relay for a hung computer in the button's loops, as long as pulling the plug stops every joint (todo, section 4) |
@@ -32,7 +33,7 @@ The controller sets and reads back each of these, so that it does not matter whi
 
 | Setting | User manual | Communication manual | We set |
 |---|---|---|---|
-| Safe stop, 0x253B | ships as 0, off (U 88) | ships as 1, on (C 222) | 3: fault and emergency stop |
+| Safe stop, 0x253B | ships as 0, off (U 88). Knows a mode 4, fault and a stop with a ramp (U 89, 90), though its own table ends at 3. Forbids 0 in normal operation (U 91) | ships as 1, on; 0 to 3 exist (C 222) | 3: fault and emergency stop |
 | What a joint does when it stops, 0x2103 | ships as 3: slow down, then brake; only 0 and 3 exist (U 115) | ships as 0: coast; 0 to 5 exist (C 191) | 3 |
 | What it does on a fault, 0x605E | slows down, then brakes (U 115) | 0 lets the motor turn freely, and no value as shipped is given (C 241); the EDS file says 0 | 1: slow down |
 | What it does when it is switched off, 0x605C, or shut down, 0x605B | - | 0x605C ships as 0: the power is cut at once (C 240). Its own figure 4-2 shows it slowing down (C 48), and the EDS file says 1 for both | 1: slow down |
@@ -50,7 +51,7 @@ The defaults in the EDS file prove nothing here: it says 0 nearly everywhere, al
 - **How that is made sure:** taking a zero begins with a set-up of its own, which writes these settings and reads them back. Nothing else is said to the joint until it has saved (`Firmware/control/core/control.c`; `python sim/limits_check.py`).
 - **It changes nothing for the arm at work:** each set-up writes all of them again.
 
-**The safe stop is not a rated one.** A setting switches it off, no paper gives a safety rating (SIL or PL), and the SGS verification names only EN 60204-1 and EN ISO 12100. So the 48 V is cut besides.
+**The safe stop is not a rated one.** A setting switches it off, though the manual forbids that in normal operation. In mode 4 the joint slows down after the input has opened, which takes current: so there, at least, the joint's program reads the input, and the input does not cut the motor by itself. Whether it does in mode 3 is for the bench. And no paper gives a safety rating (SIL or PL), and the SGS verification names only EN 60204-1 and EN ISO 12100. So the 48 V is cut besides.
 
 ## An arm to compare with: EYOU's EC05
 

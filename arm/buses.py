@@ -17,7 +17,7 @@ import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RATE = 1000                         # bits in a millisecond: 1 Mbit/s, the joints' only speed (user manual, 4.2.2)
+RATE = 1000                         # bits in a millisecond: 1 Mbit/s, as the joints ship, and the most a classic frame may have (docs/joints.md)
 BUSY = .60                          # of a line, at most: room for settings asked for while the arm moves, and for a disturbed frame said again
 
 
