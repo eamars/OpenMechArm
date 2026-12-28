@@ -67,16 +67,16 @@ All three fit between metal and metal, without a new clamping: a hole for the ma
 
 | Joint | Passes at | Magnet | Sensor | Gap as drawn |
 |---|---|---|---|---|
-| J1 | **22°**, 18 before the rest pose's 40 | under the shoulder bracket's stop dog, 52 from the axis | in the base's top plate, 2 below its face | 1 |
-| J2 | **-81.1°**, the rest pose | in the upper arm's stop dog, 50 from the axis | in the shoulder bracket's face, 1.5 below it | 1.5 |
-| J3 | **-120.9°**, the rest pose | in the forearm's inner face, 47 from the axis, 26° below the bar's middle | in the upper arm's face, standing 1.5 proud | 4.5 |
+| J1 | **22°**, 18 before the rest pose's 40 | under the shoulder bracket's stop dog, 52 from the axis | in the base's top plate, 0.5 below its face | 1 |
+| J2 | **-81.1°**, the rest pose | in the upper arm's stop dog, 50 from the axis | in the shoulder bracket's face, 0.5 below it | 1.5 |
+| J3 | **-120.9°**, the rest pose | 1.5 proud of the forearm's inner face, 47 from the axis, 26° below the bar's middle | in the upper arm's face, standing 1.5 proud | 4.5 |
 
 - **At J1 the rest pose's own angle has no place:** a post of the base stands right under it, and the hole has to come from below, as the plate is cut from there only. The zero pin's hole takes the next stretch. 22° is the nearest that is free on the way to J1's zero; 66° is on the other side.
 - **The arm may swing there:** from the rest pose J1 turned from 8 to 48°, with J2 and J3 up to 7° and J5 up to 5° beside their angles, touches nothing in the simulator, with no tool and with each of the three.
 - Each magnet has 1 of metal round it and each sensor 2. The sensors' cables leave backwards through their holes, and nothing stands behind them.
 - 0.15° is 0.13 mm at 50 and 0.12 at 47.
 - Magnet and sensor lie flush or deeper at J1 and J2, so the stop rings pass over them.
-- **From magnet to sensor it is 3 at all three:** at J3 that is the gap of 4.5 less the 1.5 the sensor stands proud. Nothing else is in that gap from 43 to 51 off the axis, on either side, so the magnet can stand 1 proud as well. Then it is 2 there.
+- **From the magnet's face to the sensor's:** 1.5 at J1, 2 at J2, 1.5 at J3, where both stand proud in the gap of 4.5. Nothing else is in that gap from 43 to 51 off the axis, on either side. Electronics asks for 3 at the most.
 - **Steel that turns past the sensor:** the nearest are the link's own screws on the joint, 17 or more from the mark. The screws that hold the joint stand still beside the sensor, 6 away at J1 and J2 and 7 at J3.
 - **The joints' own sensors:** by figure 2-1 of EYOU's user manual both sit at the drive's end, behind the brake. In every pose the magnets stay 42 or more from the last 30 of each housing, their own joint's and the others'. J2's magnet and J5 would come nearer only in poses in which the arm touches itself.
 
@@ -85,7 +85,7 @@ All three fit between metal and metal, without a new clamping: a hole for the ma
 Room measured, shapes only thought through; each needs its drawing.
 
 - **The saddle in the shoulder bracket** can move out along the bracket's foot to x 38..56, beside J2's body. There 25 are free above the foot, and with the shoulder's shell off it is open from outside with J2 in. The wires leave the slot straight on and turn at the hold.
-- **The hold below J1** can move to its -y side, y -66..-30 between two posts, next to the T board's new place. Only the wires to that joint and to the control board pass there today. It is reached from outside with the base's cover off. The +y side is as free, and stays open for the probe. The clamp's resistor goes to the +x side, where the T board stood.
+- **The hold below J1** can move to its -y side, y -66..-30 between two posts, next to the T board's new place. Only the wires to that joint and to the control board pass there today. It is reached from outside with the base's cover off. The +y side is as free, and stays open for the probe. The clamp's resistor goes to the +x side, where the T board stood. **J1's second 48 V socket,** for the clamp, faces down at x 5, y -17: 13 inside the opening between the two posts at -y, which is 56 wide and 35 high, and 47 inside the one at +y. So the box belongs at -y, and the hold keeps to the half of the opening away from that socket. By measure only, no hand has tried it.
 - **The hold behind J4** can sit on the wrist's end wall: a printed arm of about 90 along the corner beside J4's body, at y -48..-36, z 146..160, where v1 has a light and its wires. It leaves with the wrist.
 
 ## The first fetch of the probe
