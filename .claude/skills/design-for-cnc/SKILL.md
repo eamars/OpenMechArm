@@ -101,8 +101,12 @@ For a few pieces the price follows, roughly in this order: clampings, the size o
 long cutters, the number of tools and holes, tight tolerances. Cutting metal away with a big cutter
 takes little time, but the whole block is paid for.
 
-- **Count the clampings.** Every side that a cutter or drill comes from is one, holes included. One is
-  right for a plate or link, two for a bracket. A third is a sign to split the part or change it.
+- **Count the clampings.** Every side that a cutter or drill comes from is one, holes included. A part
+  held in a vice takes two, as what the vice held comes off from the other side. One is enough only
+  for a flat plate as thick as the plate on sale, screwed down through its own holes while its outline
+  is cut. A third needs a written reason, and is a sign to split the part or change it.
+- **Give the block 3 mm or more below the part for the vice.** Cut a seat last, with the part lying on
+  a face milled together with the faces the seat has to be true to.
 - **Inside corners as large as you can.** The shop's smallest radius (about depth/10 + 0.5 mm, table in
   reference.md) is the limit of its longest cutter, not a target. Down to 30 mm deep, aim for a third of the
   depth: R8 or 9 in a 26 mm pocket costs 3 g. Deeper, take the largest cutter the shape has room for
