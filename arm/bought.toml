@@ -184,6 +184,12 @@ mass = 0.0002
 # take. With them fitted, the lever terminals in their clips and the base's wire clamp are not.
 # T board, three alike, drawn (Hardware/boards/t-board): 50 x 34, two M3 holes 38 apart, 10.3 mm from the plugs' edge. The boxes are the rooms it stays in. In front of the
 # plugs 15 mm are free for them and their wires' first bend, and as much behind the other long edge, where the 48 V wires leave in ring lugs.
+# Where a hand has to get in once the skin over it is off. Nothing of the arm may stand there (CAD/room.py). It is no thing: the simulator knows nothing of it
+[[hand]]
+name = "the clamp's fuse"           # pulled upwards: 25 over the board
+on = "bench"
+box = [[72.0, -62.0, 39.6], [117.0, -22.0, 47.6]]
+
 [[shape]]
 name = "T board, base"               # ADR-013's outline and plugs, until the board is drawn
 on = "bench"
@@ -246,12 +252,6 @@ fitted = "boards"
 box = [[72.0, -62.0, 21.0], [117.0, -22.0, 39.6]]
 board = "clamp"
 mass = 0.03
-[[shape]]
-name = "clamp board, room for a hand at its fuse"        # 25 over the board: the fuse is pulled upwards
-on = "bench"
-fitted = "boards"
-box = [[72.0, -62.0, 39.6], [117.0, -22.0, 47.6]]
-mass = 0.0
 [[shape]]
 name = "clamp board, pins"
 on = "bench"

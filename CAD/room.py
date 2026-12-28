@@ -10,6 +10,7 @@ Run:  python CAD/room.py          (well under a minute)
   heat     what gets hot keeps its distance from everything but its own mount
   sight    the wrist camera sees what the tool works on: nothing stands between, and it is well inside the picture
   edges    no wire lies against a sharp edge of the metal
+  hands    nothing of the arm stands where a hand has to get in once the skin is off
 
 Not looked at: whether fingers or a tool reach a plug, and how wires move when the joints turn (arm/wiring.py).
 A plug may stand in its own joint's back, where its socket is.
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import re
 import sys
+import tomllib
 
 import numpy as np
 from OCP.Bnd import Bnd_Box
@@ -247,6 +249,14 @@ def edges(_):
     return wrong, seen
 
 
+def hands():
+    """What stands in the way of a hand (arm/bought.toml, "hand"): how many places were looked at, and the faults. The skin that stays on is its own check's."""
+    around = fixed() + [(s["name"], p, bound(p)) for s, pieces in solids.bought({"boards"}) for p in pieces]
+    places = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["hand"]
+    met = [(h["name"], cuts(solids.block(np.mean(h["box"], axis=0), np.eye(3), np.subtract(h["box"][1], h["box"][0])), around)) for h in places]
+    return len(places), [f"{name}: a hand meets {what}" for name, what in met if what]
+
+
 def _board(name):
     """Whose room it is."""
     return "forearm board" if name.startswith("forearm board") else name.split(ROOM)[0].split(PINS)[0]
@@ -394,11 +404,13 @@ def main() -> int:
         print(f"  {'FAIL' if loose or not far else 'pass'}  {len(far)} plugs without a latch have their wire held within {TIED:.0f} mm" + ("" if loose else f"; the furthest after {max(far.values(), default=0):.0f}"))
         on_edges, wires = sharp.result()
         print(f"  {'FAIL' if on_edges else 'pass'}  no wire lies against a sharp edge")
+        many, shut = hands()
+        print(f"  {'FAIL' if shut else 'pass'}  a hand gets in at {many} place{'s' * (many > 1)}")
         out.at(*(n for n, _ in found))
         along.at(*wires)
         passed_by = [w for one in (placed, out, along, sees) for w in one.missing()]
-        bad += len(faults) + len(on_edges) + len(passed_by) + len(loose) + (not far)
-        for w in loose + on_edges + passed_by:
+        bad += len(faults) + len(on_edges) + len(passed_by) + len(loose) + (not far) + len(shut)
+        for w in loose + on_edges + passed_by + shut:
             print(f"        FAIL  {w}")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0
