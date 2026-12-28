@@ -86,7 +86,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 - **The hot tool's way back:** its return joins the others in the power box and nowhere else. The tool's CAN zero meets the mount's minus through one part. In v1 it has 0 Ω and must come off for such a tool; forgotten, it lets the heater's current back through the arm unnoticed. In v2 it has 2 kΩ on every tool and stays: enough for the CAN [judged, not simulated], 12 mA at worst for the heater.
 - **Heat:** the converter goes, and the forearm's fan with it; the lights there reach 67 to 69 °C in place of 60. The shoulder's fan stays: 86 °C without it, and 70 stop the arm. The upper arm's goes if the new shell lets in more air.
 
-**The power box, as advice for your build:** a second stop contactor; a 24 V supply of about 200 W with its fuse; a contact in that 24 V, which the control board's watch permits and the stop opens; four terminals; an M20 gland. The safety line's parts go.
+**The power box, as advice for your build:** a second stop contactor; a 24 V supply of about 200 W with its fuse; a contact in that 24 V, which the control board's watch permits and the stop opens: a small relay for 10 A, its coil at most 0.05 A at 24 V, with a diode across it; four terminals; an M20 gland. The safety line's parts go.
 
 ## 4. The safety line is out
 
@@ -117,9 +117,10 @@ A magnet of 5 x 3 mm sits in the link beyond the joint, a magnetic sensor (TI DR
 | | |
 |---|---|
 | Price | three magnets, three sensors on the sensors' plugs, two holes a joint. No wire through a joint, no new clamping |
-| How exact, 0.15° asked | likely 0.09 to 0.11°; at worst 0.13 at J1, 0.16 at J2, 0.14 at J3 ([the sum](marks.py)). J2 needs 0.26 to take the probe. **Two figures in it are assumed:** 2 mT of the motor's own field, 0.05 mm of creep. With twice the creep J3 comes to 0.20°, and needs 0.17 |
+| How exact, the same joint, its zero lost | 0.15° asked; likely 0.09 to 0.11°, at worst 0.13 at J1, 0.16 at J2, 0.14 at J3 ([the sum](marks.py)). J2 needs 0.26 to take the probe. **Two figures in it are assumed:** 2 mT of the motor's own field, 0.05 mm of creep. With twice the creep J3 comes to 0.20°, and needs 0.17 |
+| How exact, another joint in its place | the link sits anew, by the fits up to 0.13 mm beside its old place at J1, 0.23 at J2, 0.22 at J3. At the mark that is up to 0.14, 0.26 and 0.27° more. **At J3 the arm may then miss the probe's holder:** in 84 of 100 such changes it comes within 1 mm, in 99.8 within the 1.75 its mouths catch. The zero pin does no better ([the table](README.md), "After a joint was changed"; `python sim/marks_check.py`). So the first fetch feels its way down slowly, a miss ends in a stop, and then a person puts the probe on by hand |
 | Sweep | the joint turns until it has passed both edges, 4° to each side of the mark. J2 and J3 have their marks in the rest pose; J1 turns from 40° to 14° and back, its mark lies at 20° |
-| Further off | a joint sees its magnet from 5° away. Beyond that a person turns it near with the page's buttons, until the page says it sees the mark; the pin is the last way |
+| Further off | a joint sees its magnet from 4.5° away, with every part at its worst. Beyond that a person turns it near with the page's buttons, until the page says it sees the mark; the pin is the last way |
 | Sensor dead, wire off | without a magnet it rests at half its supply, and before one it stays 0.2 V clear of either end. So 0 or 3.3 V tells, at any time |
 | Magnet lost | no peak: the arm says "mark not found" and asks for the pin |
 | The joints' own sensors | 42 mm or more from any magnet; under 0.2 mT. What disturbs them no paper says |
