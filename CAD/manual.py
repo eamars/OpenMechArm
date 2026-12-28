@@ -242,6 +242,7 @@ SPARE = "spare: the pattern", "spare: wire clips and boards"      # which lines 
 APART = 38.0                            # mm between two of them, on every part alike (docs/developments_plans/ADR-008-spare_mounting_points)
 AROUND = 60                             # px round an end that no label covers: one has to see where it is
 ONE = 6.0                               # mm: the two ends of a pair that lie nearer together have one pointer, and so have more than two
+DOT_AIR, DOT_BACK = 16.0, 160           # px: so far from another coloured cable stands the dot of a cable's end, and so far back along its wire it may go for that
 RIM = 30                                # px: a cable that leaves the picture ends so far from its edge
 ALONG = 8                               # what a mm of pointer over a cable costs, against one over anything else
 
@@ -501,6 +502,8 @@ def over(picture, p, cam):
                     tips = [min(tips, key=lambda t: np.linalg.norm(t - np.mean(tips, axis=0)))] if len(tips) > 2 else [np.mean(tips, axis=0)]
                 if tips and not all((t > 0).all() and (t < img.size).all() for t in tips):
                     off.add((x["title"], side))
+                elif len(tips) == 1 and x["laid"] and not x["ends"][side]["state"].startswith("through") and min(*tips[0], *(np.array(img.size) - tips[0])) > 2 * RIM:       # not where it leaves with others: those are named as a bundle
+                    tips = [off_the_others(x, tips[0], p["lines"], px)]
                 if tips:
                     marks.append((x, side, [tuple(np.clip(t, RIM, np.array(img.size) - RIM)) for t in tips]))
     taken = Image.new("1", img.size)                                        # what a pointer keeps clear of
@@ -508,7 +511,6 @@ def over(picture, p, cam):
     disc = lambda to, c, r, **how: to.ellipse(twice(c[0] - r, c[1] - r, c[0] + r, c[1] + r), **how)
     for x, side, tips in marks:
         for t in [] if (x["title"], side) in off else tips:
-            disc(d, t, 6, fill=edge)
             block.ellipse((t[0] - 8, t[1] - 8, t[0] + 8, t[1] + 8), fill=1)
 
     def wrap(t, n):
@@ -537,6 +539,9 @@ def over(picture, p, cam):
         if {x["title"] for x, *_ in group} - named:
             named |= {x["title"] for x, *_ in group}
             groups[key] = group
+    for x, side, tips in (e for group in groups.values() for e in group):   # a dot only where a label points: one without a name looks like the end of whatever crosses it
+        for t in [] if (x["title"], side) in off else tips:
+            disc(d, t, 6, fill=edge)
     for key, group in groups.items():
         rows, through, row = [], str(key[0]).startswith("through"), str(key[0]).startswith(("through", "rim"))
         lie = sorted([(t, x, side) for x, side, tips in group for t in tips], key=lambda e: e[0]) if row else []
@@ -625,6 +630,29 @@ def over(picture, p, cam):
     fine = fine.resize(img.size, Image.LANCZOS)
     img.paste(fine, (0, 0), fine)
     img.save(picture)
+
+
+def off_the_others(x, tip, lines, px):
+    """Where the dot of a cable's end stands: at the end, or, where another coloured cable passes there, so far back along its own wire that it cannot be taken for the other's."""
+    others = [np.array([px(q) for q in w[1]]) for o in lines if o["title"] != x["title"] for w in o["wires"]]
+    if not others or not x["wires"]:
+        return tip
+
+    def air(q):                                                             # px to the nearest of the others
+        out = np.inf
+        for line in others:
+            a, way = line[:-1], np.diff(line, axis=0)
+            s = np.clip(((q - a) * way).sum(1) / np.maximum((way ** 2).sum(1), 1e-9), 0, 1)
+            out = min(out, np.linalg.norm(a + s[:, None] * way - q, axis=1).min())
+        return out
+
+    if air(tip) >= DOT_AIR:
+        return tip
+    own = min((np.array([px(q) for q in w[1]]) for w in x["wires"]), key=lambda line: min(np.linalg.norm(line[0] - tip), np.linalg.norm(line[-1] - tip)))
+    own = own if np.linalg.norm(own[0] - tip) < np.linalg.norm(own[-1] - tip) else own[::-1]
+    gone = np.r_[0, np.linalg.norm(np.diff(own, axis=0), axis=1).cumsum()]
+    steps = [np.array([np.interp(s, gone, own[:, k]) for k in (0, 1)]) for s in np.arange(0, min(DOT_BACK, gone[-1] / 3), 4)]
+    return next((q for q in steps if air(q) >= DOT_AIR), max(steps, key=air))
 
 
 def heading(key):
@@ -1039,7 +1067,7 @@ def draw_pictures():
     import manual_draw
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, off_the_others, clear_place, free_place, labels, heading)).encode()).hexdigest()
     drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, again, camera_of = OUT / "ready.png", [], lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
     known = {t.split()[0]: f.with_suffix("") for f in OUT.glob("*.txt") if (t := f.read_text(encoding="utf-8"))}       # by what it shows: a step more or less changes the numbers in the names only
