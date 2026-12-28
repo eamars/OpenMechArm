@@ -295,7 +295,7 @@ def says(g, cones):
     for q in p[:i]:
         out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep, flat floor"
     for q in p[i + 1:]:
-        out += f"; from the other side Ø{number(q['d'])}, {number(last - q['top'], 1)} deep"
+        out += f"; from the other side Ø{number(q['d'])}, {number(last - q['top'], 1)} deep" + (", flat floor" if not thread else "")
     for c, where in ((here, "its mouth"), (there, "on the other side its mouth")):
         out += f"; {where} bevelled {number(c['high'] - c['low'])} × {number(c['half'], 1)}°" if c else ""
     if first > HIT and g["rule"].get("tell_from", False):
@@ -428,7 +428,7 @@ class Sheet(sheet.Page):
         tip, tail = np.array(tip, float), np.array(tail, float)
         u = (tail - tip) / np.linalg.norm(tail - tip)
         v = np.array([-u[1], u[0]])
-        self.axes.add_patch(plt.Polygon([tip, tip + long * u + .42 * v, tip + long * u - .42 * v], color=colour, lw=0, zorder=4))
+        self.axes.add_patch(plt.Polygon([tip, tip + long * (u + .16 * v), tip + long * (u - .16 * v)], color=colour, lw=0, zorder=4))
 
     def words(self, x, y, text, size=8, across="left", up="center", colour=DARK, turn=0, weight="normal", clear=False):
         self.count(text)
@@ -636,14 +636,19 @@ def draw_view(s, view, spec, groups):
             c, half = (view.low + view.high) / 2, (view.high - view.low) / 2
             tip = to(c - way * (np.abs(way) @ half)) - np.array([way[0], -way[1]]) * other.spec.get("stand", 3.0) + np.array([way[1], way[0]]) * other.spec.get("aside", 0.0)
             tail = tip - np.array([way[0], -way[1]]) * 8
-            s.line(tip, tail, wide=.7), s.arrow(tip, tail, long=3.6)
+            s.line(tip, tail, wide=.35), s.arrow(tip, tail, long=4.5)
             side = np.array([-way[1], -way[0]])
             s.words(*(tail + side * 3.4), other.key, 9, across="center", weight="bold")
     x, y = to(((view.low + view.high) / 2 * [1, 0] + [0, view.high[1]]) if "only" not in spec else ((x0 + x1) / 2, y1))
     title_at = spec.get("title_at", [x, y - spec.get("title_off", 8)])
-    seen = f"{view.key}: " if any(abs(np.hypot(view.away @ o.x, view.away @ o.y) - 1) < .01 and view.spec.get("arrow", o.first) for o in view.others) else ""
+    seen = f"{view.key}: " if lettered(view) else ""
     s.words(*title_at, f"{seen}{spec['title']}, {scale(k)}", 9, across="center", weight="bold")
     return to
+
+
+def lettered(view):
+    """Whether the sheet shows by an arrow with the view's letter from where it is seen."""
+    return any(abs(np.hypot(view.away @ o.x, view.away @ o.y) - 1) < .01 and view.spec.get("arrow", o.first) for o in view.others)
 
 
 def scale(k):
@@ -738,6 +743,9 @@ def draw(name):
     for g in groups:
         if "ask" in g["rule"]:
             tolerance(part, g["rule"])
+    signs = [d["letter"] for d in job.get("datum", [])] + [c["key"] for c in job.get("cut", []) if c.get("line", True)] + [v.key for v in views if lettered(v)]
+    if twice := sorted({q for q in signs if signs.count(q) > 1 or q in [g["mark"] for g in groups]}):
+        part.stop(f"{', '.join(twice)} stands for two things: a row of the table, a face, a cut or a view")
     pages = [Sheet() for _ in range(job.get("sheets", 1))]
     on = lambda spec: pages[spec.get("sheet", 1) - 1]
     places = {}

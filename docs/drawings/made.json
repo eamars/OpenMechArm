@@ -58,7 +58,7 @@
   ],
   "number": "MET-FOREARM",
   "cut": "block 219 x 98 x 35, 6061-T651",
-  "of": "3bf6bfc66419"
+  "of": "bc7dfb02fe55"
  },
  "forearm-end-wall": {
   "name": "forearm end wall",
@@ -139,7 +139,7 @@
   ],
   "number": "MET-SHOULDER-BRACKET",
   "cut": "block 127 x 126 x 85, 6061-T651",
-  "of": "dce713ae32df"
+  "of": "644caba84341"
  },
  "switch-bridge": {
   "name": "switch bridge",
@@ -180,7 +180,7 @@
   ],
   "number": "MET-TOOL-FLANGE",
   "cut": "20 mm plate, 6061-T651",
-  "of": "12cb62290689"
+  "of": "b52f64e27e7b"
  },
  "tool-plate": {
   "name": "tool plate",
@@ -201,7 +201,7 @@
   ],
   "number": "MET-UPPER-ARM",
   "cut": "block 410 x 102 x 45, 6061-T651",
-  "of": "fab0399a3696"
+  "of": "256cb6c1ab74"
  },
  "wrist-bracket-1": {
   "name": "wrist bracket 1",
@@ -212,7 +212,7 @@
   ],
   "number": "MET-WRIST-BRACKET-1",
   "cut": "block 108 x 100 x 81, 6061-T651",
-  "of": "c208a82d8133"
+  "of": "919fe50051d0"
  },
  "wrist-bracket-2": {
   "name": "wrist bracket 2",
@@ -223,6 +223,6 @@
   ],
   "number": "MET-WRIST-BRACKET-2",
   "cut": "block 106 x 93 x 81, 6061-T651",
-  "of": "0b37d337562d"
+  "of": "db8a07330d60"
  }
 }
