@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/skin/upper-arm-cap.step)
 
-The skin is still being worked on: this is the piece as drawn on 28 December 2026, and it may change.
+The skin is still being worked on: this is the piece as drawn on 29 December 2026, and it may change.
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -17,8 +17,8 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Material | ABS, white |
 | Size | 116 x 116 x 42 mm |
 | Height | 42 mm, 210 layers of 0.2 mm |
-| On the bed | 74.8 cm² |
-| Weighs | about 44 g, without support |
+| On the bed | 74.6 cm² |
+| Weighs | about 43 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
@@ -34,6 +34,6 @@ The printer bridges 67 mm² in 15 places, at most 5 mm from side to side.
 Prints. Look at these on purpose:
 
 - Vertical holes outside the hole table: 1 x Ø112. Each must be a fit on purpose (bearing, locator, boss).
-- Bottom outer edge not fully chamfered (2 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
+- Bottom outer edge not fully chamfered (3 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 28 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

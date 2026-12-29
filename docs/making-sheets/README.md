@@ -87,7 +87,7 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 | <img src="skin-upper-arm-body-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: body](skin-upper-arm-body.md) | along the upper arm's outer side, four M3 x 10 into the frame; carries four light pieces | 204 mm | 173 mm² | passes, with notes |
 | <img src="skin-upper-arm-drum-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: drum](skin-upper-arm-drum.md) | over the elbow joint's back, four M3 x 10 into the frame | 60 mm | none | passes, with notes |
 | <img src="skin-upper-arm-frame-shoulder-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, shoulder end](skin-upper-arm-frame-shoulder-end.md) | on the upper arm's rows of threads, three M3 x 10; four more go through it into the band | 22.6 mm | none | passes, with notes |
-| <img src="skin-upper-arm-frame-elbow-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, elbow end](skin-upper-arm-frame-elbow-end.md) | on the upper arm's rows of threads, three M3 x 10; six more go through it into the bands | 22.6 mm | none | passes, with notes |
+| <img src="skin-upper-arm-frame-elbow-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, elbow end](skin-upper-arm-frame-elbow-end.md) | on the upper arm's rows of threads, three M3 x 10; six more go through it into the bands | 22.6 mm | 63 mm² | passes, with notes |
 | <img src="skin-forearm-front-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: front](skin-forearm-front.md) | on the forearm's open side, four M3 x 10 into the frame | 15.2 mm | none | passes, with notes |
 | <img src="skin-forearm-back-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: back](skin-forearm-back.md) | the deep shell over the forearm's board, four M3 x 10; carries two light boards | 73.9 mm | none | passes, with notes |
 | <img src="skin-forearm-rim-upper-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: rim, upper half](skin-forearm-rim-upper.md) | round the elbow, two M3 x 10 into the frame | 38.8 mm | 84 mm² | passes, with notes |
@@ -102,7 +102,4 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 | <img src="skin-base-front-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: front](skin-base-front.md) | on the base plate, four M3 x 10; carries four light pieces | 116.4 mm | none | passes, with notes |
 | <img src="skin-base-back-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: back cover, large piece](skin-base-back.md) | behind the base, two M3 x 10 into the front piece; its lip holds the corner's edge | 74.4 mm | none | passes, with notes |
 | <img src="skin-base-corner-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: back cover, corner](skin-base-corner.md) | behind the base, beside the touch probe's holder, two M3 x 10 into the front piece | 74.4 mm | none | passes, with notes |
-
-## Without a page so far
-
-- **1 pieces of the printed skin:** their pages are still to be made.
+| <img src="skin-base-board-cover-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: cover over the T board and the clamp](skin-base-board-cover.md) | on the base plate, beside the base's front piece, four M3 x 10 | 42 mm | 12 mm² | passes, with notes |

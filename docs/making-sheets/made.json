@@ -151,7 +151,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "b2b5dcc51819faebfe00edaf9eab0aed"
+  "of": "130da9c650c3125bd9bc356fcaed411f"
  },
  "camera-bracket": {
   "name": "camera bracket",
@@ -437,7 +437,19 @@
    "none",
    "passes, with notes"
   ],
-  "of": "0be0acc18f3cd2f8b67c840727e72dc8"
+  "of": "0a04606aa2d3389586560d52c7e73ba1"
+ },
+ "skin-base-board-cover": {
+  "name": "skin, base, board cover",
+  "row": [
+   "<img src=\"skin-base-board-cover-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, base: cover over the T board and the clamp](skin-base-board-cover.md)",
+   "on the base plate, beside the base's front piece, four M3 x 10",
+   "42 mm",
+   "12 mm²",
+   "passes, with notes"
+  ],
+  "of": "50d5e9b569fdc1f288d875959312c889"
  },
  "skin-base-corner": {
   "name": "skin, base, corner",
@@ -449,7 +461,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "9ff6a2284c0aab147d0de65a4842843e"
+  "of": "0c847eb746d4ba948ed517f47a805304"
  },
  "skin-base-front": {
   "name": "skin, base, front",
@@ -557,7 +569,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "93b349d7c7abaee8ff81538c1eeb98f9"
+  "of": "4e0c4ce06939e5dfa91709e5beb7f380"
  },
  "skin-upper-arm-band-shoulder-end": {
   "name": "skin, upper arm, band, shoulder end",
@@ -569,7 +581,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "af95734ccbeb92c3e6986149b9af909c"
+  "of": "ce7557e65b728ac131887ce3787901a5"
  },
  "skin-upper-arm-body": {
   "name": "skin, upper arm, body",
@@ -593,7 +605,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "a1885201b5c58ce1592257876cfb0808"
+  "of": "c133f4fe71988e13c18c2d47dbfa66b1"
  },
  "skin-upper-arm-drum": {
   "name": "skin, upper arm, drum",
@@ -605,7 +617,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "01538d1bbcfe04113e20a5579e9a42b3"
+  "of": "2af01079d959e89c0f4c3a25f2c7d69a"
  },
  "skin-upper-arm-frame-elbow-end": {
   "name": "skin, upper arm, frame, elbow end",
@@ -614,10 +626,10 @@
    "[Skin, upper arm: frame, elbow end](skin-upper-arm-frame-elbow-end.md)",
    "on the upper arm's rows of threads, three M3 x 10; six more go through it into the bands",
    "22.6 mm",
-   "none",
+   "63 mm²",
    "passes, with notes"
   ],
-  "of": "fc2daf4412af7df1b755e385097124e7"
+  "of": "97038143259f3803ffe9c7c7d74e2c91"
  },
  "skin-upper-arm-frame-shoulder-end": {
   "name": "skin, upper arm, frame, shoulder end",
@@ -629,7 +641,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "0530673d645af7fa73ebb45c214c9a5c"
+  "of": "f29c02562b5212c4fea0ba084dbefcf0"
  },
  "skin-wrist-1-body": {
   "name": "skin, wrist 1, body",
@@ -771,7 +783,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "f167a3f636378b2ad90524ac03de6039"
+  "of": "e96a535b01b3d151ecd2890195107444"
  },
  "wire-clamp-bench-cables": {
   "name": "wire clamp bench cables",
