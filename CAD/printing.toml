@@ -233,3 +233,7 @@ up = "-z"
 [skin-base-corner]
 name = "skin, base, corner"
 up = "-z"
+
+[skin-base-board-cover]
+name = "skin, base, board cover"
+up = "-z"
