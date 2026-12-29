@@ -69,18 +69,17 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/apps/plate_touches.py` | chooses the 18 places where the touch probe touches the base plate to set the zeros fine: those that tell the joints apart best and that the arm can search from end to end |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
-| `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's six cameras: [`film/`](film/README.md) says how it goes on |
+| `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's three cameras: [`film/`](film/README.md) says how it goes on |
 | `film/job.py` | the film of the whole reloading job, from the first tool taken to the last one put back, joined from its pieces |
 | `film/lock.py`, `film/what_if.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md): each step of a tool change, and each what-if. And two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/probe/try_probes.py` | each touch probe of [`probes.toml`](CAD/probe/probes.toml) on a foot of the same family: whether the arm fetches it, levels with it and puts it back, and what it reaches on the base plate. `write <its name>` makes its foot's STEP file, with `printed` the one for the printer |
 | `CAD/carriers/try_heads.py` | the hot tool with each of its two printheads, an extruder and hotend in one piece and a hotend fed through a tube: the arm takes it, prints with it and puts it back |
-| `CAD/camera_yoke.py` | how slowly the shoulder's cameras shake on their yoke, and how hard a hand may push at one before it moves |
 | `film/arm_picture.py` | the picture of the arm at the top of this page, from the simulator |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
-| `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the gripper, the hot tool, the round posts, the camera yoke and the lock switch in [`docs/`](docs/), drawn from the parts |
+| `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the gripper, the hot tool, the round posts and the lock switch in [`docs/`](docs/), drawn from the parts |
 | `CAD/skin/pictures.py` | the pictures of [`docs/skin.md`](docs/skin.md): how each section of the skin comes apart, and one shell of it from inside |
 | `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
