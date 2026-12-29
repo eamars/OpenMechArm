@@ -823,9 +823,9 @@ ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, unti
         "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts",
         "Micro-Fit 3.0, wire to wire, 2 pins": "a {half} contact on each wire, then into the half of the small latching 2-pin plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
         "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
-        "XT60": "bare. The larger power plug, XT60, is soldered on inside the box, behind its gland, a shrink sleeve over each of its two joints, its cover over both", "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
+        "XT60": "bare. The larger power plug, XT60, is soldered on inside the box, behind its gland, a shrink sleeve over each of its two joints, its cover over both", "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5", "SH 1.0"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
 LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
-READY = 100, 160, 250                                                                 # mm: PLG-SH-CABLE in BOM.csv
+READY = 150, 200, 300                                                                 # mm: PLG-SH-CABLE in BOM.csv
 SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("Micro-Fit 3.0, wire to wire, 2 pins", 2): "PLG-FAN", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
 
 
@@ -868,7 +868,7 @@ def sleeves():
 def bought(name):
     """Whether a cable comes with the thing it belongs to, or ready-made, with nothing left to do at its ends. A plug between two wires is always put on here."""
     c = harness.harness()[name]
-    return "line" not in c and "AWG" not in c.get("is", "") and "cut to" not in c.get("is", "") and not {e[0] for side in ends()[name] for e in side} & {"crimped", "Micro-Fit 3.0, wire to wire", "Micro-Fit 3.0, wire to wire, 2 pins"}
+    return "line" not in c and "AWG" not in c.get("is", "") and not re.search("cut to|cut off|crimped into", c.get("is", "")) and not {e[0] for side in ends()[name] for e in side} & {"crimped", "Micro-Fit 3.0, wire to wire", "Micro-Fit 3.0, wire to wire, 2 pins"}
 
 
 def passes(name):
@@ -879,7 +879,13 @@ def passes(name):
 
 def ready_made(name):
     """The length of the cable with a small plug at both ends that is bought for this one, mm; None for any other."""
-    return next((mm for mm in READY if mm >= harness.cut(name)), None) if "ready-made, JST SH" in harness.harness()[name].get("is", "") else None
+    said = harness.harness()[name].get("is", "")
+    return next((mm for mm in READY if mm >= harness.cut(name)), None) if "ready-made" in said and "JST SH" in said else None
+
+
+def one_plug(name):
+    """Whether one of that cable's two plugs is cut off, for other contacts."""
+    return ready_made(name) is not None and "cut off" in harness.harness()[name]["is"]
 
 
 def sensor_wires(name):
@@ -898,7 +904,7 @@ def cut_to(name):
     if name.startswith("sensors"):
         return " and ".join(f"{mm} mm" for mm in sensor_wires(name)) + ", their own wires"
     if mm := ready_made(name):
-        return f"ready-made, {mm / 10:g} cm"
+        return f"ready-made, {mm / 10:g} cm" + (f", one plug cut off, {harness.cut(name)} mm left" if one_plug(name) else "")
     if any("Cut " in t for t in order._order()["made"].get(name, [])):
         return "as its entry says"
     if bought(name):
@@ -928,14 +934,12 @@ def recipe(names, number, said, late):
     all_, lines = harness.harness(), {w["name"]: w for w in harness.data("wiring")["line"]}
     c, line = all_[names[0]], lines.get(all_[names[0]].get("line"), {})
     rows = [(all_[n]["colours"][i] or "", a[3], a, b, n) for n in names for i, (a, b) in enumerate(zip(*ends()[n]))]
-    fan = [r for r in rows if r[1] in ("fan", "fan's return") and r[2][0] == "crimped"]       # none is fitted yet
-    rows = [r for r in rows if r not in fan]
     kinds = [{r[2 + side][0] for r in rows} for side in (0, 1)]
     there = lambda n, side: said[side] if all_[n]["ends"][side] == c["ends"][side] else harness.words([n], side)[0]        # two cables may share a plug at one end and part before the other
     at_ = lambda r, side: r[2 + side][2] if there(r[4], side) == said[side] else f"{there(r[4], side)}, {r[2 + side][2]}"
     out = [f"### {harness.title(names)}", "", f"Used in step {number}. " + (f"{line['kind']}, {c['mm']} mm." if c["mm"] else f"{c['is'][0].upper()}{c['is'][1:]}." if "is" in c else ""), ""]
     extra = [q.replace("{mm}", str(harness.cut(names[0]))) for q in order._order()["made"].get(names[0], [])]
-    if mm := ready_made(names[0]):
+    if (mm := ready_made(names[0])) and not one_plug(names[0]):
         return out + [f"1. The one of {mm / 10:g} cm. What is too long is folded in at a tie.", "2. The meter, before it goes in: pin 1 to pin 1, and so on to 4. They are sold crossed over too, and the colours of their wires tell nothing.", ""]
     if bought(names[0]):
         return out + ([*(f"{i}. {t}." for i, t in enumerate(extra, 1)), ""] if extra else ["Nothing to make: it is bought as it is.", ""])
@@ -952,6 +956,8 @@ def recipe(names, number, said, late):
             steps.append(f"Cut {many(colours)} wire, {k['mm']} mm{' each' if len(colours) > 1 else ''}" + (f". {'They are' if len(colours) > 1 else 'It is'} not twisted in with the others" if n != names[0] else "") + (", one of each, though the table has two: each forks into two contacts at one of its ends, as said below" if k.get("forks") and len(k["wires"]) == 2 * len(colours) else ""))
         elif re.search(r"\d (m|mm)\b", k.get("is", "")) or any(t.startswith("Cut ") for t in extra):
             pass
+        elif one_plug(n):
+            steps.append(f"The ready-made one of {ready_made(n) / 10:g} cm, one of its plugs cut off, so that {harness.cut(n)} mm are left. Which wire is on which pin of the plug that stays, the meter says and not the colour: many have black on pin 1, which is 5 V here")
         elif n.startswith("sensors"):
             one, two = sensor_wires(n)
             steps.append(f"The two sensors come with wires of their own, 0.3 m. Cut the first one's two wires to {one} mm and the second's to {two} mm, and mark the first with a strip of tape" + (". The one with 100 mm gets no longer ones: so its plug reaches no other board's socket" if 100 in (one, two) else ""))
@@ -972,13 +978,11 @@ def recipe(names, number, said, late):
                 how = "bare for now. Once the wires are through their last bore, each gets a second leg: 40 mm of the same wire, soldered on 40 mm before its end, under a shrink sleeve. Then a contact on each of the ends, and into the housing"
             elif side in late and kind.startswith("XT30"):
                 how = "not yet its power plug, which does not pass a bore: it is soldered on once the wires are through"
-            steps.append(f"At {there(whose, side)}: {how}".replace("into a 8-", "into an 8-"))
+            steps.append(f"At {there(whose, side)}: {how}".replace("into a 8-", "into an 8-").replace("into a 11-", "into an 11-"))
         shared = sorted({harness.title([m]) for m, (a, b) in ends().items() if m not in names and (m in harness.history()[0] or m.startswith("bench lead")) and m.startswith("bench") == names[0].startswith("bench") for q in (a, b) for e in q
                          if e[0] in LATE and e[4][:2] in {r[2 + side][4][:2] for r in rows}})
         if shared:
             steps.append(f"The housing at {said[side]} also takes {' and '.join(shared)}: make them together")
-    if fan:
-        steps.append("The two pins for a fan stay empty, as none is fitted")
     none, never = harness.spare()
     for n in names:
         if n in none:
@@ -1013,9 +1017,9 @@ def cable_chapter():
     housings, uses = set(), Counter()
     pins = {kind: set() for kind in ("GH 1.25", "Mini-Fit 4.2", "lug in metal")}
     for n in (n for names, *_ in all_made for n in names if not bought(n)):
-        for kind, many, _, what, place in (e for side in ends()[n] for e in side):
+        for kind, many, _, _, place in (e for side in ends()[n] for e in side):
             housings.add((kind, many, *place[:2]))
-            if kind in pins and not what.startswith("fan"):
+            if kind in pins:
                 pins[kind].add(place)
             uses["PLG-LUG-M4"] += kind == "lug M4"
             uses["PLG-LUG-TRUNK"] += kind == "lug M3"                       # two of them may lie under one screw

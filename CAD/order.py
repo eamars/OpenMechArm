@@ -89,19 +89,19 @@ def _names(step, known):
 
 
 def there(known, thing=None, screws=None, before=False):
-    """All that is there when a thing is fitted or a group of screws goes in (before: just before that step): on the arm, or on
+    """All of `known` that is there when a thing is fitted or a group of screws goes in (before: just before that step): on the arm, or on
     the unit still apart from it."""
-    units = {}
+    units, mine = {}, set(known)
     for step in steps():
         unit = units.setdefault(step.get("apart", "arm"), set())
         for t in step.get("takes", []):
             unit |= units.pop(t)
         now = _names(step, known)
         if before and thing in now:
-            return set(unit)
+            return unit & mine
         unit |= set(now)
         if thing in now or screws in step.get("screws", []):
-            return set(unit)
+            return unit & mine
     return None
 
 
@@ -111,7 +111,8 @@ def held_aside(screws):
 
 
 def skin():
-    """The printed skin's pieces: name -> file. What asks whether screws, keys and boards have room does not count them, as they come last."""
+    """The printed skin's pieces: name -> file. What asks whether screws, keys and boards have room does not count them, as they come last; but for the upper
+    arm's band and frame, which leave the T board that follows and its two screws free."""
     here = Path(__file__).resolve().parent
     return {p["name"]: here / f"{p['step']}.step" for p in tomllib.loads((here / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]}
 
