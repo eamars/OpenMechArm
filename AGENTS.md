@@ -4,7 +4,7 @@ OpenMechArm: a 6-axis arm with its tools, its boards and its software, all in th
 
 ## The stage (owner, 2026-12-25)
 
-- **Design, simulation and verification only.** Nothing is ordered, and orders are the owner's.
+- **Design, simulation and verification; the six joints are ordered (owner, 2026-12-30).** Nothing else is ordered, and orders are the owner's. What is ordered stands in `BOM.csv`, in its column `state`. A change that would ask for another joint than those ordered is the owner's to decide.
 - **Nothing is final.** Earlier work may be changed where it has to fit.
 - **Hardware first (owner, 2026-12-26).** Motors, metal and boards take long to arrive, so their design is settled before software is polished. Software at this stage drives the simulated arm and gives a simple way to control it. Safety is designed into the hardware; software security and polish wait until the owner takes them up.
 - **Conventional control first (owner, 2026-12-28).** Training on the arm's recordings is three to six months away at the least, and large models will want a dedicated computer beside the arm, not the Jetson. So the arm is first made to work under conventional control. What is recorded for training stays as designed; where large models run is not a question for this stage.
@@ -48,7 +48,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 
 - **A detail inside your own area:** you.
 - **A change in another area's files, or one that undoes a recorded decision:** the master coordinator while the owner has set one up; otherwise the owner. Say what you need and why; the owning area makes the change.
-- **Architecture:** while the design phase lasts and nothing is bought, the master coordinator decides for the owner (owner, 2026-12-25). The options and the criteria are written down first, in an ADR for a large decision. Each decision taken this way gets a line under "For the owner's review" in `docs/todo.md`; the owner reviews it later and may change it.
+- **Architecture:** while the design phase lasts, the master coordinator decides for the owner (owner, 2026-12-25, given when nothing was bought). Since the joints are ordered, a decision that would leave a bought part unused is the owner's own. The options and the criteria are written down first, in an ADR for a large decision. Each decision taken this way gets a line under "For the owner's review" in `docs/todo.md`; the owner reviews it later and may change it.
 - **Orders, pushing, publishing:** the owner.
 
 ## Several sessions in one folder
