@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/skin/wrist-1-seam.step)
 
-The skin is still being worked on: this is the piece as drawn on 27 December 2026, and it may change.
+The skin is still being worked on: this is the piece as drawn on 29 December 2026, and it may change.
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -33,4 +33,4 @@ Prints. Look at these on purpose:
 
 - Bottom outer edge not fully chamfered (8 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

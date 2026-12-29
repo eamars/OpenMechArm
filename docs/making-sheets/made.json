@@ -468,24 +468,24 @@
   "row": [
    "<img src=\"skin-forearm-back-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: back](skin-forearm-back.md)",
-   "the deep shell over the forearm's board, four M3 x 10 from behind; carries four light pieces",
-   "76.4 mm",
+   "the deep shell over the forearm's board, four M3 x 10; carries two light boards",
+   "73.9 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "67f5f2bc437c734371ec457da0c74796"
+  "of": "274dfe102f20fa6a13bfcf157e7be389"
  },
  "skin-forearm-frame-lower": {
   "name": "skin, forearm, frame, lower",
   "row": [
    "<img src=\"skin-forearm-frame-lower-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: frame, lower half](skin-forearm-frame-lower.md)",
-   "on the forearm, one M3 x 10",
-   "29.2 mm",
-   "1202 mm²",
-   "fails"
+   "round the forearm's lower edge; front, rim and back shell tie it to the upper half",
+   "35 mm",
+   "1024 mm²",
+   "passes, with notes"
   ],
-  "of": "b30b1ab728a93578830b05688d119b46"
+  "of": "8b27c84a15295efc6c2b6b37fda844e2"
  },
  "skin-forearm-frame-upper": {
   "name": "skin, forearm, frame, upper",
@@ -494,10 +494,10 @@
    "[Skin, forearm: frame, upper half](skin-forearm-frame-upper.md)",
    "on the forearm, two M3 x 10",
    "35 mm",
-   "1592 mm²",
-   "fails"
+   "1303 mm²",
+   "passes, with notes"
   ],
-  "of": "f254f3333f7af1f9a4be7bd9e9be9b2d"
+  "of": "dcd97b08255c1c07deae829640625cca"
  },
  "skin-forearm-front": {
   "name": "skin, forearm, front",
@@ -509,7 +509,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "9afb8588706807840daf68e7b0982dc4"
+  "of": "18c3c588884cc8c501709d82b9e95d7f"
  },
  "skin-forearm-rim-lower": {
   "name": "skin, forearm, rim, lower",
@@ -518,10 +518,10 @@
    "[Skin, forearm: rim, lower half](skin-forearm-rim-lower.md)",
    "round the elbow, two M3 x 10 into the frame",
    "38.8 mm",
-   "107 mm²",
+   "84 mm²",
    "passes, with notes"
   ],
-  "of": "cb8517bf284cdc4b570fe664ec10314f"
+  "of": "120421258a208c5e4173aab3952edff3"
  },
  "skin-forearm-rim-upper": {
   "name": "skin, forearm, rim, upper",
@@ -530,10 +530,10 @@
    "[Skin, forearm: rim, upper half](skin-forearm-rim-upper.md)",
    "round the elbow, two M3 x 10 into the frame",
    "38.8 mm",
-   "107 mm²",
+   "84 mm²",
    "passes, with notes"
   ],
-  "of": "24551c67c2dcf1140e4886308b90d073"
+  "of": "454a675cbd8e84aa730a9c9237f674c3"
  },
  "skin-shoulder-body": {
   "name": "skin, shoulder, body",
@@ -641,7 +641,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "a8345eda40c024fd5c6bcb3b84425b18"
+  "of": "f5c9abbb60e0b2af4f2ba4b31b065678"
  },
  "skin-wrist-1-cap": {
   "name": "skin, wrist 1, cap",
@@ -649,11 +649,11 @@
    "<img src=\"skin-wrist-1-cap-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, wrist: cap of the first half](skin-wrist-1-cap.md)",
    "over J5's motor, four M3 x 10 into the body",
-   "16.8 mm",
+   "18.8 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "c795c8f34ee76c45135f2a7579e986d8"
+  "of": "c87524d73a31a09855498bdcf69ac34f"
  },
  "skin-wrist-1-seam": {
   "name": "skin, wrist 1, seam",
@@ -665,7 +665,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "3f9e70bc5b46606dddc98b78b4330538"
+  "of": "4f68b12a92f244fbb2527b1cb0d74785"
  },
  "skin-wrist-2-shell": {
   "name": "skin, wrist 2, shell",
