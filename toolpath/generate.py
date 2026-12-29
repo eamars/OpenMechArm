@@ -661,18 +661,21 @@ class Job:
                            for what in sorted({name(c) for c in self.left_out}) for cuts in [[c for c in self.left_out if name(c) == what]]]}
 
     def save(self, folder):
-        folder = Path(folder)
-        folder.mkdir(parents=True, exist_ok=True)
         path = self.path
-        tip = path.points + self.machine.origin
-        table = np.column_stack([self.t, tip, -self.ups, np.degrees(self.q), path.laid, path.rows[:, 6], path.rows[:, 7], path.layer])
-        kinds = np.array(slicing.KINDS)[path.kind]
-        with open(folder / "path.csv", "w", encoding="utf-8", newline="\n") as f:
-            f.write(",".join(COLUMNS) + "\n")
-            for row, kind in zip(table, kinds):
-                f.write("%.3f,%.3f,%.3f,%.3f,%.5f,%.5f,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.5f,%.3f,%.3f,%d," % tuple(row) + kind + "\n")
-        np.savez_compressed(folder / "path.npz", kind=path.kind, kind_names=np.array(slicing.KINDS), **{c: table[:, i] for i, c in enumerate(COLUMNS[:-1])})
-        (folder / "report.json").write_text(json.dumps({**self.report, "columns": ABOUT, "settings": self.set}, indent=1), encoding="utf-8")
+        write(folder, self.t, path.points + self.machine.origin, -self.ups, self.q, path.laid, path.rows[:, 6], path.rows[:, 7], path.layer, path.kind, self.report, self.set)
+
+
+def write(folder, t, tip, nozzle, q, plastic, width, thickness, layer, kind, report, set_):
+    """A path as every program here takes it: path.csv, path.npz and report.json. One row for each point; q in radians, kind = places in slicing.KINDS."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    table = np.column_stack([t, tip, nozzle, np.degrees(q), plastic, width, thickness, layer])
+    with open(folder / "path.csv", "w", encoding="utf-8", newline="\n") as f:
+        f.write(",".join(COLUMNS) + "\n")
+        for row, name in zip(table, np.array(slicing.KINDS)[kind]):
+            f.write("%.3f,%.3f,%.3f,%.3f,%.5f,%.5f,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.5f,%.3f,%.3f,%d," % tuple(row) + name + "\n")
+    np.savez_compressed(folder / "path.npz", kind=kind, kind_names=np.array(slicing.KINDS), **{c: table[:, i] for i, c in enumerate(COLUMNS[:-1])})
+    (folder / "report.json").write_text(json.dumps({**report, "columns": ABOUT, "settings": set_}, indent=1), encoding="utf-8")
 
 
 def main() -> int:

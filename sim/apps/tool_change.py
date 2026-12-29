@@ -454,17 +454,28 @@ def print_end(which):
     return np.array([d[f"J{i}_deg"][which] for i in range(1, 7)])
 
 
+def drawn_back(q_deg, by):
+    """The way straight back out of the nozzle, `by` mm long: up from a flat layer, away from the end of a pipe that lies level."""
+    return -by * (ARM.fk(np.radians(q_deg)) @ TIP[1])[:3, 2]
+
+
 def to_print(over=60.0):
     """From the rest pose to where the print begins."""
     end = print_end(0)
-    back = Motion(end, 1).line([0, 0, over], MOVE["free"])
+    back = Motion(end, 1).line(drawn_back(end, over), MOVE["free"])
     m = Motion(REST_DEG, 1).joints(back.rows[-1])
     m._add(back.rows[-2::-1], "travel")
     return m
 
 
-def from_print(over=60.0):
-    return Motion(print_end(-1), 1).line([0, 0, over], MOVE["free"]).joints(REST_DEG)
+def from_print(over=60.0, higher=100.0):
+    """And from its end to the rest pose. Where the nozzle ends lying rather than standing, the tool is beside the print, so it goes up as well before it turns away."""
+    end = print_end(-1)
+    back, m = drawn_back(end, over), Motion(end, 1)
+    m.line(back, MOVE["free"])
+    if back[2] < over / 2:
+        m.line([0, 0, higher], MOVE["free"])
+    return m.joints(REST_DEG)
 
 
 def finished_print():

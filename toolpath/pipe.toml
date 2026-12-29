@@ -1,0 +1,7 @@
+# The bent pipe that toolpath/pipe.py prints: upright at its foot, level at its end (docs/developments_plans/ADR-007-hotend_feed). mm.
+# The line, its speeds and how near the tool may come to the print are in settings.toml.
+outside = 40.0
+bend = 45.0             # radius of the pipe's middle line. The layers are thinner inside and thicker outside: less than 40 leaves what the line can be
+foot = 10.0             # upright before the bend begins
+at = [0.0, -70.0]       # the foot's middle, from the plate's middle
+towards = 270.0         # the way it bends, degrees from the arm's x, which points away from the arm. `pipe.py where` finds places
