@@ -1,6 +1,6 @@
 """Every check of the arm, in one command. They run side by side.
 
-Run:  python check.py             about three minutes; the strength simulation runs only if a part changed or the copy is fresh (then about eight)
+Run:  python check.py             the best part of an hour: the tool change alone is tried for half an hour or more (sim/change_check.py). The strength simulation runs only if a part changed or the copy is fresh
       python check.py -v          also shows each check's full output
 
 A check's own program can be run alone; its first lines say what it does.
