@@ -108,7 +108,10 @@ def run(what, *args, **more):
     text = "\n".join(said)
     with open(SCENE / "fusion.txt", "a", encoding="utf-8") as f:
         f.write(text + "\n")
-    print(text)
+    try:
+        print(text)
+    except RecursionError:                  # Fusion's own print can be stuck for a whole session: the text is in the file
+        pass
 
 
 def new():

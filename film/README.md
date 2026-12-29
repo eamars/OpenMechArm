@@ -27,6 +27,15 @@ The reloading job's film has four pieces: the arm takes the gripper, charges a s
 
 The eye outside is the same in all four, turned so that it sees the arm reach up to the hopper and go to the holders.
 
+## A print
+
+The film of the arm's own preparation for a print: base, shoulder and elbow find their zeros by their magnet marks, the touch probe sets them fine on the base plate, the arm takes the hot tool. [`print_job.py`](print_job.py) runs it as one simulation, with the control board's own program and real contact at both holders, and cuts it into pieces that share the same blocks. Three joints are exchanged for it one after the other, as the arm's page takes one joint in doubt at a time. The slow ways are shown faster than they are; the line under each title says how much.
+
+1. `python film/print_job.py run`, some 25 minutes. `try` then draws a sheet of coarse pictures without Fusion.
+2. `python film/print_job.py things`, then `python film/print_job.py scene`.
+3. In Fusion as above, all pieces in one document, beginning with `use("out/software/film/print/1 base")`. Nearly 12,000 pictures take half an hour.
+4. `python film/compose.py check --scene=<the piece's folder>` for each, then `python film/print_job.py film <film.mp4>`. Each view becomes a film of its own beside it.
+
 ## The arm's zeros
 
 A film for [`zeroing.md`](../docs/zeroing.md), 109 seconds: a new control board asks for all six zero pins; the power goes while the arm moves; a joint that wakes elsewhere than it stood is doubted, until its pin has been in. The simulator runs it with the control board's own program and the steps of the arm's page. [`zeroing_film.py`](zeroing_film.py) makes it in twelve pieces, each with its title, without the skin and without the things on the bench. The pin is pink so that it is seen; a real one is bare steel.
@@ -85,10 +94,12 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 
 | Printing, besides the arm | Today | A real model |
 |---|---|---|
-| **Hotend, extruder, fans, duct and frame** | boxes and rods of the pair that was given up ([ADR-007](../docs/developments_plans/ADR-007-hotend_feed/README.md)) | drawn with the new tool. The Orbiter v3.0's model is linked on [its maker's page](https://www.orbiterprojects.com/so3/), CC BY-NC-SA; none of the v3.5 was found. Of the Rapido HF only models by users were found |
+| Hot tool: its plates, wedge and duct ([ADR-007](../docs/developments_plans/ADR-007-hotend_feed/README.md)) | real | `CAD/wrist/`, `CAD/carriers/` |
+| Printhead, Orbiter | real, where the file was fetched; without it the tool is shown without its head. Of the v3.0: none of the v3.5 was found, which is 0.5 mm wider | `SmartOrbiterMockup.zip` from [its maker's repository](https://github.com/LorinczElectronics/Smart-Orbiter-SO3/tree/main/3D%20CAD), whose licence file is CC0; linked on [its page](https://www.orbiterprojects.com/so3/). The STEP file in it goes to `out/software/film/makers/orbiter/` |
+| Hot tool's blower and wires | left out | the blower is a stand-in, the wires are not laid |
 | Hotend's board | real | `Hardware/boards/hotend-board/` |
-| **Hot plate** | a slab, assumed | not chosen |
-| **Filament's tube, spool and its holder** | rods and rings | drawn with the new tool |
+| **Hot plate** | a slab in the size it is laid out with | not chosen |
+| Filament's tube, spool and its holder | left out | their places are not settled |
 | Printed part | grows as lines of plastic in the simulator's film; not yet brought to Fusion | from the sliced path |
 | Touch probe in its holder | its tool plate, its foot and its holder are real; the probe is one of its kind, in the sizes a dealer gives. Its cable is left out | the probe is not chosen, and its cable not laid |
 

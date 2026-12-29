@@ -41,7 +41,7 @@ SIZES = (0.97, 0.98, 0.99, 1.01, 1.02, 1.03)            # and other sizes
 OFF = 1                         # what the best may be off, in pictures and in pixels
 SAME = 0.03                     # two fits that differ by less say the same: a long straight edge may be shifted along itself and still fits
 ON_THE_WAY = 1.0                # degrees that a joint turns in the three pictures before such a moment, and again in the three after it
-MOST = 800                      # pixels that a small picture in the film is wide
+MOST, UPRIGHT = 800, 640        # pixels that a small picture in the film is wide, in a row at the foot and one over the other at the right
 ENOUGH = 100                    # points an outline must have to say anything
 
 
@@ -222,20 +222,28 @@ def films(out):
     return 0
 
 
+def small(many, wide=2560, high=1440, upright=False):
+    """The size of so many small pictures in the large one, and where each begins: in a row at its foot, or with upright one over the other at its right."""
+    gap = 8
+    w = min((UPRIGHT if upright else MOST) * wide // 2560, (wide - gap * (many + 1)) // max(1, many)) // 2 * 2
+    h = w * 800 // 1280 // 2 * 2
+    if upright:
+        return w, h, [(wide - w - gap, (high - many * (h + gap) + gap) // 2 + i * (h + gap)) for i in range(many)]
+    return w, h, [(x, high - h - gap) for x in ([gap, wide - w - gap] if many == 2 else [(wide - many * (w + gap) + gap) // 2 + i * (w + gap) for i in range(many)])]
+
+
 def together(out, title="", note=""):
     """The other views' pictures stand at the bottom of the one from outside, where there is nothing but bench: in a row or, if there are two, in the corners. One alone stands in the corner
-    that its view names."""
+    that its view names. A scene that says so has them one over the other at the right."""
     told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     cameras = [v for v in told["views"] if v != OUTSIDE]
     wide, high, gap = 2560, 1440, 8
-    w = min(MOST, (wide - gap * (len(cameras) + 1)) // max(1, len(cameras)) // 2 * 2)
-    h = w * 800 // 1280 // 2 * 2
-    left, top = [gap, wide - w - gap] if len(cameras) == 2 else [(wide - len(cameras) * (w + gap) + gap) // 2 + i * (w + gap) for i in range(len(cameras))], high - h - gap
+    w, h, places = small(len(cameras), wide, high, told.get("upright", False))
     if len(cameras) == 1 and "corner" in told["views"][cameras[0]]:
-        left = [gap if told["views"][cameras[0]]["corner"] == "left" else wide - w - gap]
+        places = [(gap if told["views"][cameras[0]]["corner"] == "left" else wide - w - gap, places[0][1])]
     names = Image.new("RGBA", (wide, high))
     pen, font = ImageDraw.Draw(names), ImageFont.load_default(size=24)
-    for x, v in zip(left, cameras):
+    for (x, top), v in zip(places, cameras):
         pen.rectangle((x - 2, top - 2, x + w + 1, top + h + 1), outline=(40, 40, 45, 255), width=2)
         box = pen.textbbox((x + 10, top + 6), v, font=font)
         pen.rectangle((x, top, box[2] + 10, box[3] + 7), fill=(40, 40, 45, 215))
@@ -248,7 +256,7 @@ def together(out, title="", note=""):
     names.save(sheet)
     n = len(cameras) + 1
     steps = [f"[0]scale={wide}:{high}:flags=lanczos[m0]"]
-    for i, x in enumerate(left, 1):
+    for i, (x, top) in enumerate(places, 1):
         steps += [f"[{i}]scale={w}:{h}:flags=lanczos[c{i}]", f"[m{i - 1}][c{i}]overlay={x}:{top}[m{i}]"]
     steps.append(f"[m{n - 1}][{n}]overlay=0:0,format=yuv420p[all]")
     encoded(told, [OUTSIDE, *cameras], ["-loop", "1", "-framerate", str(told["fps"]), "-i", str(sheet), "-filter_complex", ";".join(steps), "-map", "[all]"], out)

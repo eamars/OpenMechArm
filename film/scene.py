@@ -80,6 +80,8 @@ ON = ["bench", *(f"J{k}" for k in range(1, 7))]                # what the arm's 
 # a maker's own model, where one was fetched (film/README.md says from where): its file, and its frame in the gripper's. Without the file the stand-in stays
 MAKERS = REPO / "out" / "software" / "film" / "makers"
 MOTOR = MAKERS / "motor" / "DM-J4310-2EC-3D-20261130.stp", np.array([[-1, 0, 0, 0], [0, 0, -1, 0], [0, -1, 0, 53.5]])         # its sockets to the plug, its output to the pinion
+# the printhead, in the nozzle's frame: its four threads on the holes of our plate (CAD/carriers/Orbiter-plate.step). Of the v3.0; the v3.5 is 0.5 mm wider
+HEAD = MAKERS / "orbiter" / "Smart Orbiter Mockup.step", np.array([[-1, 0, 0, 1.4], [0, 1, 0, 14.85], [0, 0, -1, -33.1]])
 VIEW = ((285.0, 95.0, 90.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
 WIDE = (225.0, -12.0, 34.0)       # the same eye with --wide
 # close by the cables, riding with a section: its body, the eye and what it looks at in the frame of the arm's zero pose, and the angle from the picture's top to its bottom
@@ -295,13 +297,22 @@ def laid(blocks, order, skinned):
         inside = {f for f in files if f.startswith(f"{section}-skin")}
         mine = {f for f in files if f == section or f.startswith(f"{section}-more")}
         files -= inside
-        for f in sorted(mine | (inside if on in skinned else set())):
-            for _, wire, faces in leaves(cables.lay.HERE / f"{f}.step"):
-                blocks.add(body, main_colour(faces, None), [wire])
+        plugs = {f.stem for way in ("", "-skin")[:1 + (on in skinned)] for f in cables.lay.HERE.glob(f"{section}{way}-plugs*.step")}
+        for f in sorted(mine | plugs | (inside if on in skinned else set())):
+            for name, wire, faces in leaves(cables.lay.HERE / f"{f}.step"):
+                if not name.startswith(("fixed camera", "front camera")):          # the plugs in the two cameras on the bench, which are left out
+                    blocks.add(body, main_colour(faces, None), [wire])
         files -= mine
     if files:
         raise SystemExit(f"Hardware/cables: {', '.join(sorted(files))}: which section does it belong to?")
-    blocks.told.append(("the cables on the arm that are laid", "real", "Hardware/cables. Those without a drawn way yet are left out"))
+    blocks.told.append(("the cables on the arm that are laid, with their plugs", "real", "Hardware/cables. Those without a drawn way yet are left out"))
+
+
+def plugs_of(blocks, tool, body, there=np.eye(4)):
+    """The plugs on a tool's own wires. there = from where it is on the arm to where it is seen."""
+    file = cables.lay.HERE / "tools" / f"{tool.replace(' ', '-')}-plugs.step"
+    for _, plug, faces in leaves(file) if file.exists() else ():
+        blocks.add(body, main_colour(faces, None), [solids.placed(plug, there[:3])])
 
 
 _boards = {}
@@ -332,7 +343,7 @@ def gripper(blocks):
     drawn = {"body": "gripper-body", "pinion": "gripper-pinion", "jaw": "gripper-jaw"}
     for name, shape in try_gripper.pieces(closed).items():
         base = re.sub(r" [+-]$", "", name)
-        if base in ("board", "pad board"):
+        if base in ("board", "pad board", "supply"):
             continue                                                        # below, as drawn
         moves = base in ("jaw", "carriage", "rubber") or base.startswith("jaw screw")
         body = f"gripper, finger {name[-1]}, itself" if moves else "gripper"
@@ -352,15 +363,37 @@ def gripper(blocks):
             board(blocks, "gripper", s, colour)
         else:
             blocks.add("gripper", colour, pieces)
+    plugs_of(blocks, "gripper", "gripper")
 
 
-def probe(blocks, m, d):
-    """The touch probe, waiting in its holder."""
+def hot_tool(blocks):
+    """As it is drawn, with its maker's printhead where that was fetched. What stands in for its blower, its wires and the filament's tube is left out."""
+    blocks.add("hotend", "metal", [solids.tool_parts()["tool plate"]], "the hot tool's tool plate", True, "CAD/wrist/tool-plate.step")
+    known = {s["name"] for s in bought.shapes(())}
+    for s, pieces in solids.bought({"hotend"}):
+        name = s["name"]
+        if name in known or s["on"] != "J6" or name == "tool plate" or name.startswith("tool plate, lobe") or "board" in s and not s.get("shown") or not blocks.shown(name):
+            continue
+        if "board" in s:
+            board(blocks, "hotend", s, look_of(name))
+        else:
+            blocks.add("hotend", "screws" if "screw" in name else look_of(name), pieces)
+    if HEAD[0].exists():
+        at, turn = bought.all_frames()["nozzle"]
+        place = (np.vstack([np.column_stack([turn, at]), [0, 0, 0, 1]]) @ np.vstack([HEAD[1], [0, 0, 0, 1]]))[:3]
+        for name, piece, faces in leaves(HEAD[0]):
+            if "Filament (1)" not in name:                 # a rod that stands for the filament, right through it
+                blocks.add("hotend", main_colour(faces, (0.3, 0.3, 0.3)), [solids.placed(piece, place)])
+        blocks.told.append(("printhead, Orbiter", "real", f"its maker's {HEAD[0].name}, of the v3.0, fetched to {HEAD[0].parent.relative_to(REPO).as_posix()}"))
+    plugs_of(blocks, "hotend", "hotend")
+
+
+def probe(blocks, body="world", there=np.eye(4)):
+    """The touch probe. there = from where it is on the arm to where it is seen: in its holder, if it stays there."""
     import outside
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere
-    b, home = m.body("touch probe").id, np.eye(4)
+    home = np.eye(4)
     home[:3, 3], home[:3, :3] = bought.all_frames()["tool face"]
-    there = np.vstack([np.column_stack([d.xmat[b].reshape(3, 3), d.xpos[b] * 1000]), [0, 0, 0, 1]])        # for what is drawn where it is on the arm
     face = there @ home                                                                                      # for what is drawn from the tool face on
     if not blocks.shown("touch probe") or not blocks.shown("probe foot"):
         return
@@ -368,15 +401,18 @@ def probe(blocks, m, d):
     itself, (middle, ball) = drawn.probe()
     steel, dark = (0.62, 0.63, 0.66), (0.10, 0.10, 0.11)
     tools = solids.tool_parts()
-    blocks.add("world", "metal", [solids.placed(tools["tool plate"], there[:3])], "the touch probe's tool plate", True, "CAD/wrist/tool-plate.step")
-    blocks.add("world", "metal", [solids.placed(tools["probe foot"], face[:3])], "the touch probe's foot", True, "CAD/probe/probe-foot.step")
-    blocks.add("world", dark, [solids.placed(itself.shape(), face[:3])], "touch probe", False, "CAD/probe/probe_fusion.py, an example of its kind: which product it will be is open")
-    blocks.add("world", steel, [solids.placed(BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), face[:3])])
+    blocks.add(body, "metal", [solids.placed(tools["tool plate"], there[:3])], "the touch probe's tool plate", True, "CAD/wrist/tool-plate.step")
+    blocks.add(body, "metal", [solids.placed(tools["probe foot"], face[:3])], "the touch probe's foot", True, "CAD/probe/probe-foot.step")
+    blocks.add(body, dark, [solids.placed(itself.shape(), face[:3])], "touch probe", False, "CAD/probe/probe_fusion.py, an example of its kind: which product it will be is open")
+    blocks.add(body, steel, [solids.placed(BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), face[:3])])
     heads = [solids.cylinder(a, b, 5.5) for a, b in drawn.heads()]
-    blocks.add("world", "screws", [solids.placed(s, face[:3]) for s in heads])
-    for s, _ in solids.bought({"touch probe"}):
-        if s["name"] == "pad board" and blocks.shown(s["name"]):
-            board(blocks, "world", s, look_of(s["name"]), there)
+    blocks.add(body, "screws", [solids.placed(s, face[:3]) for s in heads])
+    for s, pieces in solids.bought({"touch probe"}):
+        if "shoulder screw" in s["name"]:
+            blocks.add(body, "screws", [solids.placed(p, there[:3]) for p in pieces])
+        elif s["name"] == "pad board" and blocks.shown(s["name"]):
+            board(blocks, body, s, look_of(s["name"]), there)
+    plugs_of(blocks, "touch probe", body, there)
 
 
 def bench(blocks, m, d, machine):
@@ -419,17 +455,23 @@ def bench(blocks, m, d, machine):
     blocks.add("world", "lid", [solids.placed(drawn["lid"], tray)], "ten funnels over it", True, "sim/apps/shell_tray.py, a proposal")
     shells = [solids.placed(drawn["shell"], tray @ np.vstack([np.column_stack([np.eye(3), [a, b, stands]]), [0, 0, 0, 1]])) for a, b in shell_tray.cells()]
     blocks.add("world", "brass", shells, "ten shells", True, "sim/apps/shell_tray.py, from the round's standard sizes")
+    holders(blocks, ("touch probe", "gripper"))
+    b = m.body("touch probe").id
+    probe(blocks, there=np.vstack([np.column_stack([d.xmat[b].reshape(3, 3), d.xpos[b] * 1000]), [0, 0, 0, 1]]))
+
+
+def holders(blocks, tools):
+    """The bench top with these tools' holders."""
     low, high = bought.bench()
     blocks.add("world", (0.74, 0.74, 0.72), [solids.box([*low, -dims.BENCH_TOP], [*high, 0.0])], "bench top", True, "arm/bought.toml, as large as it is laid out; its frame is not chosen")
-    holders = {n: solids.step(REPO / "CAD" / "rack" / f"{n.replace(' ', '-')}.step") for n in ("holder plate", "holder post", "probe post", "holder foot")}
-    for tool in ("touch probe", "gripper"):
+    drawn = {n: solids.step(REPO / "CAD" / "rack" / f"{n.replace(' ', '-')}.step") for n in ("holder plate", "holder post", "probe post", "holder foot")}
+    for tool in tools:
         at = tool_change.holder_at(tool)
         made, posts, top = tool_change.holder_parts(tool)
         for _, part, by in made:
-            blocks.add("world", "metal", [solids.placed(holders[part], (at @ np.vstack([np.column_stack([np.eye(3), by]), [0, 0, 0, 1]]))[:3])])
+            blocks.add("world", "metal", [solids.placed(drawn[part], (at @ np.vstack([np.column_stack([np.eye(3), by]), [0, 0, 0, 1]]))[:3])])
         blocks.add("world", "screws", [solids.placed(solids.cylinder([*p, top], [*p, top + 8.0], 13.0), at[:3]) for p in posts])
     blocks.told.append(("the tools' holders", "real", "CAD/rack; their bench screws as plain heads"))
-    probe(blocks, m, d)
 
 
 COMMON = {"brass": (0.86, 0.66, 0.27), "lid": (0.93, 0.55, 0.13), "metal": METAL, "screws": SCREW}
