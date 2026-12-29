@@ -55,7 +55,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | Run | What it does |
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
-| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the pages on how each part is made, the shop drawings, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not. Some seconds; two to four minutes the first time after a part has changed |
+| `behind.py` | who is behind: whether the STEP files, the tool paths, the pages on how each part is made, the shop drawings, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not. Some seconds; two to four minutes the first time after a part has changed |
 | `behind.py "wrist bracket 2"` | asked before a part, a board or a cable is changed: all that is made from it, each with the command that makes it follow, and whose it is. Ten seconds; two minutes the first time after the arm's data has changed |
 | `behind.py make mechanical` | after a change: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look, and says what is left. Some minutes |
 | `arm/noted.py <script>` | runs a script that draws a page's pictures, and notes in [`arm/notes/`](arm/notes/) which files it read and wrote: that is how `behind.py` knows which pictures follow from which part |
@@ -108,7 +108,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `CAD/drawing.py` | draws the [shop drawings](docs/drawings/README.md) from the STEP files and the words in `CAD/drawings.toml`, and stops where part, words and [tolerances](docs/accuracy.md) do not agree. `CAD/drawing.py current` tells which drawing is older than its part |
 | `CAD/sheet.py` | writes [a page for each made part](docs/making-sheets/README.md) on how it is best made: for a milled one the block, the clampings and the tools, for a printed one how it lies and what needs support. After the check above. `CAD/sheet.py current` names the pages that are older than their part |
 | `CAD/manual.py` | writes the [assembly manual](docs/manual/README.md) from the order of assembly, draws its pictures, and checks that each part gets to its place past what is already there and that every cable is laid and plugged in. `CAD/manual.py current` says whether the manual is still that of the arm as drawn |
-| `CAD/assembly/whole_arm.py` | writes the whole arm with its tools as one STEP file, `out/whole-arm.step`, some 95 MB, to be opened in Fusion or another CAD program: every part under its own name, in groups, so that all skins or all cables are hidden with one click. Needs no Fusion. Two minutes. `without screws cables` leaves out groups |
+| `CAD/assembly/whole_arm.py` | writes the whole arm with its tools as one STEP file, `out/whole-arm.step`, some 95 MB, to be opened in Fusion or another CAD program: every part under its own name, in groups, so that all skins or all cables are hidden with one click. It also holds the metal, the boards and the camera at the wrist against EYOU's own models of the joints. Needs no Fusion. Two minutes. `without screws cables` leaves out groups |
 | `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
@@ -164,10 +164,9 @@ Nothing is entered twice. A joint moved in `arm/arm.toml`, or a size changed in 
 
 1. Change the size in `CAD/dims.py`, or the place in `arm/arm.toml`.
 2. `python CAD/trials/trials.py draw` draws every part into its STEP file. It needs no CAD program.
-3. `python CAD/bought/write_steps.py` does the same for bought things and screws.
-4. `python check.py`.
+3. `python check.py`.
 
-A model of the whole arm in Autodesk Fusion is made from the same STEP files: [`CAD/assembly/assembly_fusion.py`](CAD/assembly/assembly_fusion.py) places EYOU's joints, `python CAD/assembly/write_model.py` writes the metal and the skin in their places, and [`CAD/bought/bought_fusion.py`](CAD/bought/bought_fusion.py) takes in whatever has changed.
+`python CAD/assembly/whole_arm.py` then writes the whole arm from the same files as one STEP file, for a look in any CAD program.
 
 [`AGENTS.md`](AGENTS.md) has the conventions of this repo: where things go, and how several people or agents work in it side by side. [`docs/team.md`](docs/team.md) says how a team of agents is set up for it, a coordinator for each area under a master coordinator. In Claude Code, `/team` starts one.
 
