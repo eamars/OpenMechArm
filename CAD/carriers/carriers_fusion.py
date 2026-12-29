@@ -178,7 +178,7 @@ SHOULDERS, NECK = 23.0, 4.5                 # the plate goes down that far as wi
 WRIST_BACK, WRIST_ROOM = 4.4, 12.0          # the back of the wrist's camera; so much more behind it, over what is on its back, stays free for a board of our own
 STRIP = [(40.5, 11.0), (40.5, -11.0), (78.0, -21.8), (79.3, -15.2), (65.0, 10.0)]           # its foot and the slope down into the plate, in the frame "camera foot"
 STRIP_Z, EAR_SCREWS = (-0.3, 3.7), [(44.0, -7.5), (44.0, 7.5)]
-WIRES_OUT = [[(39.0, -2.6), (50.0, -2.6), (50.0, 0.9), (39.0, 4.0)], [(49.0, -5.0), (57.0, -5.0), (57.0, -1.1), (49.0, 1.2)]]      # in the same frame: a slot between
+WIRES_OUT = [[(39.0, -2.6), (50.0, -2.6), (50.0, 0.9), (39.0, 4.0)], [(49.0, -5.0), (57.0, -5.0), (57.0, 2.4), (49.0, 4.7)]]      # in the same frame: a slot between
 # the two screws, open at the foot's end, and wider where the wires come up. So the bracket comes off with them in place. Its upper side as it is printed leans by 45 degrees
 
 # A camera's head on a post, in a frame of its own: 0 = the middle of the post's top, x the way the camera looks, level, z up. An M8 x 25 through its foot into the post
