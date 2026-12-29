@@ -1,11 +1,6 @@
 """The gripper: two jaws that slide apart on two short rails side by side, driven by a motor through a printed gear between their racks.
 
-Runs inside Fusion (its own Python); draws into a design of its own, "OpenMechArm tool, gripper", not into the arm's assembly.
-
-  build()   draws everything into the active design, in place of what was drawn before
-  joints()  then lets the jaws slide: drag one, and the other and the pinion follow
-
-Without Fusion: python CAD/gripper/try_gripper.py draws the same parts, checks them and writes the STEP files.
+python CAD/gripper/try_gripper.py draws them, checks them and writes the STEP files.
 
 Frame, in mm: the tool face is z = 0 and the jaws reach out along z; they open along y; x points to the wrist camera. The two jaws
 are the same part, one turned by 180 degrees about z. `s` is how far each jaw stands from closed: 0 to 43, so the opening is 0 to 86.
@@ -21,7 +16,6 @@ Bought: motor, two rails with a carriage each, two springs, screws M3 x 6, 10 an
 Why it is like this: "The gripper" in docs/mechanics.md. How it goes together: arm/order.toml.
 """
 
-import importlib
 import math
 import sys
 from pathlib import Path
@@ -30,8 +24,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import dims  # noqa: E402
 import parts_fusion as pf  # noqa: E402
-
-DESIGN = "OpenMechArm tool, gripper"
 
 # ---------------------------------------------------------------- bought things, from their makers' drawings
 TOOL_PLATE = dims.TOOL_PLATE        # the arm's tool plate, whose front the motor stands on
@@ -383,88 +375,3 @@ def screw(at, way, long):
 
 
 PRINTED = {"gripper body": body, "gripper pinion": pinion, "gripper jaw": jaw}
-
-
-# ---------------------------------------------------------------- Fusion
-
-def _placed(s, turned):
-    """Where a jaw goes: s from closed, and the second one turned round."""
-    import adsk.core
-    m = adsk.core.Matrix3D.create()
-    if turned:
-        m.setToRotation(math.pi, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
-    m.translation = adsk.core.Vector3D.create(0, (-s if turned else s) * pf.MM, 0)
-    return m
-
-
-def build(s=21.5):
-    """Draw it all, each jaw `s` from closed, in place of what was drawn before. The jaws slide and turn the pinion with them:
-    drag one. The springs are drawn as long as they are at `s` and stay so."""
-    import adsk.core
-    dsn = pf.own_design(DESIGN)
-    pf.clear(dsn)
-    root = dsn.rootComponent
-    metal, black, turn = pf.looks.METAL, pf.looks.SCREW, math.degrees(s / PITCH_R)
-    screws = lambda places: [(lambda a=a: screw(*a)) for a in places]
-    fixed = [pf.put(root, "gripper body", [body], "White"), pf.put(root, "motor", [lambda: motor(turn), motor_plug], black), pf.put(root, "rails", [rail, lambda: rail(-1)], metal),
-             pf.put(root, "screws", screws(fixed_screws()), black),
-             pf.put(root, "springs", [lambda: spring(s), lambda: turned_round(spring(s))], metal),
-             pf.put(root, "gripper board", [board], "Green"), pf.put(root, "supply board", [supply], "Green")]
-    for occ in fixed:
-        occ.isGroundToParent = True
-    wheel = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-    wheel.component.name = "pinion and its screws"
-    pf.put(wheel.component, "gripper pinion", [lambda: pinion(turn)], "White")
-    pf.put(wheel.component, "pinion screws", screws(pinion_screws(turn)), black)
-    one = root.occurrences.addNewComponent(_placed(s, False))
-    one.component.name = "jaw"
-    for name, make, colour in (("gripper jaw", [jaw], "White"), ("carriage", [carriage], metal), ("rubber", [rubber], "Black"),
-                               ("jaw screws", screws(jaw_screws()), black)):
-        pf.put(one.component, name, make, colour)
-    other = root.occurrences.addExistingComponent(one.component, _placed(s, True))
-    for occ in (wheel, one, other):
-        occ.isGroundToParent = False
-    print("drew", root.allOccurrences.count, "components")
-    return fixed[0], wheel, one, other
-
-
-def turned_round(solid):
-    """The same shape on the other side: turned by 180 degrees about z."""
-    import adsk.core
-    m = adsk.core.Matrix3D.create()
-    m.setToRotation(math.pi, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
-    solid.tm.transform(solid.body, m)
-    return solid
-
-
-def joints(s=21.5):
-    """The jaws' two sliders and the pinion's turning, linked as the gear links them. Run once after build(), with the same `s`."""
-    import adsk.core
-    import adsk.fusion
-    root = pf.own_design(DESIGN).rootComponent
-    at = {o.name: o for o in root.occurrences}
-    fixed, made = at["gripper body:1"], root.asBuiltJoints
-    middle = adsk.fusion.JointGeometry.createByPoint(root.originConstructionPoint)
-    out = []
-    for name in ("jaw:1", "jaw:2"):
-        ask = made.createInput(at[name], fixed, middle)
-        ask.setAsSliderJointMotion(adsk.fusion.JointDirections.YAxisJointDirection)
-        j = made.add(ask)
-        j.name, limits, k = f"{name} slides", j.jointMotion.slideLimits, 1 if name == "jaw:1" else -1
-        ends = sorted((-k * s * pf.MM, k * (STROKE - s) * pf.MM))
-        limits.isMinimumValueEnabled = limits.isMaximumValueEnabled = True
-        limits.minimumValue, limits.maximumValue = ends
-        out.append(j)
-    ask = made.createInput(at["pinion and its screws:1"], fixed, middle)
-    ask.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
-    out.append(made.add(ask))
-    out[-1].name = "pinion turns"
-    kinds, value = adsk.fusion.JointMotionTypes, adsk.core.ValueInput.createByReal
-    way = PITCH_R * math.pi / 2 * pf.MM     # what the racks move in a quarter turn
-    for one, two, first, second, turned in ((out[0], out[1], kinds.SliderJointSlideMotionType, way, True),
-                                            (out[0], out[2], kinds.RevoluteJointRotateMotionType, math.pi / 2, False)):
-        ask = root.motionLinks.createInput(one, two)
-        ask.motionOne, ask.valueOne = kinds.SliderJointSlideMotionType, value(way)
-        ask.motionTwo, ask.valueTwo, ask.isReversed = first, value(second), turned
-        root.motionLinks.add(ask)
-    return out

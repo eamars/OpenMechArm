@@ -1,7 +1,7 @@
 """What every part-drawing script shares: building solids from boxes, cylinders and prisms, and where the joints and their bolt holes are.
 
 The scripts that use it are one per group of parts: CAD/base, shoulder, forearm, wrist, rack, skin, carriers and gripper. CAD/trials/outside.py runs them without Fusion, with solids of
-its own in place of the class Solid here. Inside Fusion it still serves the gripper's design, and phu_patterns() reads a new joint model's bolt holes there.
+its own in place of the class Solid here. Only phu_patterns() still runs inside Fusion: it reads a new joint model's bolt holes.
 """
 
 import importlib
@@ -13,12 +13,9 @@ import adsk.core
 import adsk.fusion
 
 import dims
-import looks_fusion as looks
 import mounts as mounted
-import stamp
 
 importlib.reload(mounted)
-importlib.reload(looks)
 
 REPO = Path(__file__).resolve().parents[1]
 MM = 0.1                    # Fusion's API works in cm
@@ -314,14 +311,6 @@ def joints():
     return {j["name"]: dict(j, spec=catalogue[j["model"]]) for j in arm["joint"]}
 
 
-def own_design(name):
-    """The active design, if it is the one of this name."""
-    app = adsk.core.Application.get()
-    if not app.activeDocument.name.startswith(name):
-        raise RuntimeError(f"the active document is {app.activeDocument.name!r}; make or open {name!r} first")
-    return adsk.fusion.Design.cast(app.activeProduct)
-
-
 def _bodies(occ):
     for b in occ.bRepBodies:
         yield occ, b
@@ -404,27 +393,3 @@ def carry(solid, joint, output_angles, circle, thickness, hole, head_bore, under
         at = around(c, a, circle / 2, angle)
         solid.cut_cyl(add(at, a, -1), add(at, a, thickness + 1), hole)
         solid.cut_cyl(add(at, a, under_head), add(at, a, thickness + 1), head_bore)
-
-
-# ---------------------------------------------------------------- putting parts into the assembly
-
-
-def put(parent, name, make, colour):
-    """A component of these bodies in the component `parent`, for a design of its own (own_design). `make` = the functions that build them."""
-    occ = parent.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-    occ.component.name = name
-    base = occ.component.features.baseFeatures.add()
-    base.startEdit()
-    for m in make:
-        occ.component.bRepBodies.add(m().body, base)
-    base.finishEdit()
-    for b in occ.component.bRepBodies:
-        b.name = name
-        looks.paint(parent.parentDesign, b, colour)
-    return occ
-
-
-def clear(dsn):
-    """Everything out of a design of its own. Deleting the parts one by one would leave their names taken."""
-    dsn.timeline.moveToBeginning()
-    dsn.timeline.deleteAllAfterMarker()
