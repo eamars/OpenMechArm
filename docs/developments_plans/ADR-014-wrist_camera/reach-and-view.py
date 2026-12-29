@@ -106,23 +106,25 @@ BOARD_32 = [((-16, -16, -25.3), (16, 16, -21.3)), ((-13, -13, -21.3), (13, 13, -
 HEAD = [((-6.5, -6.5, -9), (6.5, 6.5, 0)), ((-4.5, -9.5, -9), (4.5, -6.5, -6))]                                        # 9 x 9 and 7 deep, 2 of print round it; its flat cable, 9 wide, folded round once (3 mm of room for that assumed)
 eye, look, old = POSE[:3, 3] + FRONT * POSE[:3, 2], unit(POSE[:3, 2]), (POSE[:3, 0], POSE[:3, 1], POSE[:3, 2])
 CLOSE = np.array([36.9, 47.3, 44.0]), unit([-0.18, -0.73, 0.66])
+AIMED = unit([-0.121, -0.732, 0.671])                                                                                 # the place taken: today's lens place, aimed at the middle of the work (places.md)
+LONG = unit(np.array([0.745, -0.514, -0.425]) - (np.array([0.745, -0.514, -0.425]) @ AIMED) * AIMED)
 EAR = np.array([np.cos(np.radians(69)), np.sin(np.radians(69)), 0])                                                   # the way out along the flange's ear
 FLAT, SUNK = 48 * EAR + [0, 0, 8.7], 60 * EAR                                                                        # lying on the ear; beside its end with the lens level with the tool face
 OUT = np.array([0, 0, 1.0])                                                                                          # both look straight along the tool's axis
 OPTIONS = [("today's", eye, look, old, TODAY), ("32 mm board, today's lens place", eye, look, old, BOARD_32), ("32 mm board, its closest place", np.array([41.7, 43.2, 44.0]), unit([-0.26, -0.70, 0.66]), 150, BOARD_32),
-           ("small head, today's lens place", eye, look, old, HEAD), ("small head, closer in", *CLOSE, 145, HEAD),
+           ("small head, today's lens place", eye, look, old, HEAD), ("small head, today's place, aimed anew", eye, AIMED, (LONG, np.cross(AIMED, LONG), AIMED), HEAD), ("small head, closer in", *CLOSE, 145, HEAD),
            ("small head, lying on the ear", FLAT, OUT, 10, HEAD), ("small head, sunk beside the ear", SUNK, OUT, 0, HEAD)]
-OWN = ((-3.5, -15, -5), (3.5, 15, 18))          # the small head's own board, 30 x 15, standing on the flange's side; 5 for its USB plug's wires (assumed) and 3 for the flat cable's fold
+OWN = ((-3.5, -15, -5), (3.5, 15, 18))          # the small head's own board, 30 x 15, standing beside the flange; 5 for its USB plug's wires (assumed) and 3 for the flat cable's fold
 
 if __name__ == "__main__":
     shapes = {}
     for name, e, l, f, parts in OPTIONS:
         f = f if isinstance(f, tuple) else turned(l, f); p = np.vstack([box(a, b, e, f) for a, b in parts]); shapes[name] = p
         across, high = angles(e, l)
-        print(f"{name:34} reach {np.hypot(*p[:, :2].T).max():4.0f}, lean {lean(p):3.0f}, {min(THERE[t][4].query(p)[0].min() for t in WORK):4.1f} clear of the tools; seen " + ", ".join(f"{t} {seen(t, e):.0%}" for t in WORK)
+        print(f"{name:38} reach {np.hypot(*p[:, :2].T).max():4.0f}, lean {lean(p):3.0f}, {min(THERE[t][4].query(p)[0].min() for t in WORK):4.1f} clear of the tools; seen " + ", ".join(f"{t} {seen(t, e):.0%}" for t in WORK)
               + f"; {across:.0f} x {high:.0f} degrees; to the tips " + ", ".join(f"{np.linalg.norm(WORK[t][0] - e):.0f}" for t in WORK))
-    c, s = np.cos(np.radians(36)), np.sin(np.radians(36)); own = box(*OWN, 52 * np.array([c, s, 0]) + [0, 0, 11], ((c, s, 0), (-s, c, 0), (0, 0, 1)))
-    print(f"{'the small head, its board':34} reach {np.hypot(*own[:, :2].T).max():4.0f}, lean {lean(own):3.0f}, {min(THERE[t][4].query(own)[0].min() for t in WORK):4.1f} clear of the tools")
+    c, s = np.cos(np.radians(85)), np.sin(np.radians(85)); own = box(*OWN, 64 * np.array([c, s, 0]) + [0, 0, 5], ((c, s, 0), (-s, c, 0), (0, 0, 1)))         # clear of the head, of the tools and of what passes in a tool change
+    print(f"{'the small head, its board':38} reach {np.hypot(*own[:, :2].T).max():4.0f}, lean {lean(own):3.0f}, {min(THERE[t][4].query(own)[0].min() for t in WORK):4.1f} clear of the tools")
     for t in WORK: q = THERE[t][5]; q = q[q[:, 2] > 10]; print(f"{t:34} reaches {np.hypot(*q[:, :2].T).max():4.0f}")
 
     print("\n| Place | Front of the lens | Looks along | Its picture's long side along |\n|---|---|---|---|")
@@ -136,7 +138,7 @@ if __name__ == "__main__":
         ring = [(np.radians(3 * k + 1.5), far[a == k].max() if (a == k).any() else 20) for k in range(120)]; return f'<polygon points="{" ".join(f"{130 + f * np.cos(t):.1f},{130 - f * np.sin(t):.1f}" for t, f in ring)}" fill="{colour}" fill-opacity="0.35" stroke="{colour}" stroke-width="0.6"/>'
     ring = lambda r, colour, dash: f'<circle cx="130" cy="130" r="{r}" fill="none" stroke="{colour}" stroke-width="0.6" stroke-dasharray="{dash}"/>'
     word = lambda x, y, text, colour: f'<text x="{x}" y="{y}" font-family="sans-serif" font-size="6.5" fill="{colour}">{text}</text>'
-    reach = {n: np.hypot(*shapes[n][:, :2].T).max() for n in shapes}; a, b = "today's", "small head, closer in"
+    reach = {n: np.hypot(*shapes[n][:, :2].T).max() for n in shapes}; a, b = "today's", "small head, today's place, aimed anew"
     body = [spokes("hotend", "#8a94a6"), spokes("gripper", "#5f7fb8"), outline(shapes[a], "#c0392b", "#e74c3c", 'fill-opacity="0.35"'), outline(shapes[b], "#1e8449", "#27ae60"), outline(own, "#1e8449", "#27ae60"),
             ring(round(reach[a], 1), "#c0392b", "3 2"), ring(round(reach[b], 1), "#1e8449", "3 2"),
             word(6, -6, f"red: today's camera with its bracket, {reach[a]:.0f} mm from the axis", "#c0392b"), word(6, 3, f"green: a small head and its board, {reach[b]:.0f} mm", "#1e8449"), word(6, 244, "blue: the gripper", "#3b5998"), word(6, 253, "grey: the hotend tool", "#5d6778")]

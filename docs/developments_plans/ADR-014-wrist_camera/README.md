@@ -9,8 +9,8 @@
 ## The short answer
 
 - **Take the Voron kind: a lens head of 9 x 9 mm on a flat cable, its board of 30 x 15 mm apart from it.** The same construction is sold on Taobao with a 120° lens, from ¥154.
-- **It stands out 71 mm from the wrist's axis where today's camera stands out 108.** The hotend tool itself reaches 69, so the camera no longer sticks out beside it.
-- **It sees as much of the work as today's camera,** at today's lens place or closer in. Lying flat on the flange it would stand out least, 57 mm, but there the tools themselves hide most of their work.
+- **It stands out 78 mm from the wrist's axis where today's camera stands out 108,** and is in the arm's way [half as often](places.md). The hotend tool itself reaches 69.
+- **It sees as much of the work as today's camera,** from the same lens place, aimed at the middle of the work. Lying flat on the flange it would stand out least, 57 mm, but there the tools themselves hide most of their work.
 - **What it costs: no trigger, and a rolling shutter.** Neither matters for training at the speeds this arm works at (figures below). The bench's two cameras keep both.
 - **No small camera with a trigger was found.** The smallest colour one that exposes the whole picture at once is a board of 32 x 32 mm, and that still stands out 90 mm at its best place.
 
@@ -42,14 +42,15 @@ By the drawn arm: `python docs/developments_plans/ADR-014-wrist_camera/reach-and
 | Today's, with the room kept behind it | 108 mm | 5° | 6 mm |
 | Board of 32 mm, lens where today's is | 98 mm | 7° | 5 mm |
 | Board of 32 mm, its closest place | 90 mm | not at all: it hangs below the nozzle's tip | 6 mm |
-| Small head, lens where today's is | 79 mm | 14° | 8 mm |
-| **Small head, closer in** | **71 mm** | **10°** | **4 mm** |
+| Small head, lens where today's is | 79 mm | 14° | 7 mm |
+| **The same, aimed at the middle of the work: taken** | **78 mm** | **12°** | **7 mm** |
+| Small head, closer in | 71 mm | 10° | 4 mm |
 | Small head, sunk beside the flange's ear | 68 mm | 25° | 4 mm |
 | Small head, lying on the ear | 57 mm | 29° | stands on the ear |
 | For comparison: hotend tool, gripper, touch probe | 69, 63, 32 mm | | |
 
 - **A good part of today's size is not the camera.** Behind it 12 mm are kept free for a network board of our own, the way back should USB fail through the wrist's wires (ADR-001).
-- **The small head's own board fits against the flange's side,** with its plug and the plug's wires: 57 mm from the axis at most, 3 mm clear of all three tools.
+- **The small head's own board stands upright beside the flange: 64 mm out, 85° round, from the tool face's level to 23 mm in front of it.** With its plug and the plug's wires it reaches 69 mm, as far as the hotend tool. It is 8 mm clear of the head, 6 of the tools and 20 of all that passes in the tool changes. At 82 to 90° it still fits; below that it comes too near to the head, and at 36 or 44° the hotend's holder touches it as that tool is taken ([the count](places.md)).
 - **The bracket keeps its two screws on the flange's ear.** As far as electronics sees no metal changes; mechanical has the last word.
 
 ## 2. What it sees
@@ -58,6 +59,7 @@ By the drawn arm: `python docs/developments_plans/ADR-014-wrist_camera/reach-and
 |---|---|---|
 | **A, closer in** | 69 x 46° | 112, 62, 81 mm |
 | **B, today's place** | 95 x 59° | 119, 73, 89 mm |
+| **B aimed at the middle of the work, taken** | 62 x 36° | 119, 73, 89 mm |
 | Sunk beside the ear | 95 x 51° | 150, 102, 115 mm |
 | Lying on the ear | 97 x 58° | 138, 90, 102 mm |
 
@@ -74,9 +76,9 @@ The lens of 120° corner to corner covers about 105 to 113° across on a wide pi
 
 - **Low places see past the tools badly:** from there the gripper's motor and body and the hotend stand before their own tips. All round the flange, no low place shows more than a third of both.
 - **No place found shows the nozzle's very tip:** the heater's silicone sock hides it, today as well. The printed line shows from 5 mm beside the tip on.
-- **The nozzle camera of 80° is too narrow for B** and just about enough for A.
-- **Sharpness:** one focus has to serve from the nozzle to the fingertips. B is as sharp as today's by sum. A is a little softer at both ends, some 3 pixels of a picture 1280 wide (sum for a lens of 2.4 mm and F2.2, assumed), as its nearest and farthest work lie further apart. A model's picture of 640 or less does not show that.
-- **Which focus the 120° fixed lens is set to is not in the listing.** It has to be about 80 mm. If the seller cannot set it, number 2 comes with a lens that turns.
+- **A lens of 80° covers the angle at A and at B aimed anew, but not the distances:** with its focus at 80 mm it is sharp only from 72 to 89 mm (sum). So it stays the one of 120°.
+- **Sharpness:** one focus has to serve from the nozzle, 73 mm away, to the fingertips at 119. Set to 90 mm, both ends are smeared by 2 pixels of a picture 1280 wide; set to 80, the fingertips by 3 (sum for a lens of 2.4 mm and F2.2, assumed). A model's picture of 640 or less shows neither.
+- **Which focus the 120° fixed lens is set to is not in the listing.** It should be 90 mm; 80 still does. If the seller cannot set it, number 2 comes with a lens that turns.
 
 ## 3. The wire through the wrist
 
@@ -104,7 +106,7 @@ The lens of 120° corner to corner covers about 105 to 113° across on a wide pi
 
 ## Recommended
 
-**Number 1 with the 120° fixed lens.** The place is decided after software's scan; by the rough sums here A is the best of these four. The camera is the smallest found, costs about a third of today's, and comes from a shop in China. If its focus cannot be had at 80 mm, number 2 is the same thing with a lens that turns, once it is in stock again.
+**Number 1 with the 120° fixed lens, at today's lens place, aimed at the middle of the work.** The camera is the smallest found, costs about a third of today's, and comes from a shop in China. One is bought and tried first. If its focus cannot be had at 80 to 90 mm, number 2 is the same thing with a lens that turns, once it is in stock again.
 
 **If the owner wants the trigger kept at the wrist,** number 3 is the way: a camera as good as today's for ¥153, 90 to 98 mm from the axis in place of 108.
 
@@ -118,7 +120,7 @@ The lens of 120° corner to corner covers about 105 to 113° across on a wide pi
 
 ## For the scan of places
 
-The places and boxes are those of `reach-and-view.py`, which software's scan reads; the script prints the table of places. All in millimetres.
+Software's scan and its result: [`places.md`](places.md). The places and boxes are those of `reach-and-view.py`, which the scan reads; the script prints the table of places. All in millimetres.
 
 **The packages,** as boxes in the camera's own frame: z = 0 at the lens's front, z the way it looks, x along the picture's long side. A printed holder of 2 mm round a small head is in them, a stalk is not.
 
@@ -134,12 +136,13 @@ The places and boxes are those of `reach-and-view.py`, which software's scan rea
 | Place | Front of the lens | Looks along | Its picture's long side along |
 |---|---|---|---|
 | Today's; B; the board of 32 there | (33.6, 57.4, 39.4) | (-0.157, -0.426, 0.891) | (0.127, -0.904, -0.409) |
+| **B aimed at the middle of the work, small head: taken** | (33.6, 57.4, 39.4) | (-0.121, -0.732, 0.671) | (0.745, -0.514, -0.425) |
 | Board of 32, its closest place | (41.7, 43.2, 44.0) | (-0.261, -0.702, 0.662) | (0.697, -0.612, -0.375) |
 | A, small head, closer in | (36.9, 47.3, 44.0) | (-0.180, -0.730, 0.660) | (0.705, -0.563, -0.431) |
 | Small head, lying on the ear | (17.2, 44.8, 8.7) | (0, 0, 1) | (-0.174, 0.985, 0) |
 | Small head, sunk beside the ear | (21.5, 56.0, 0.0) | (0, 0, 1) | (0, 1, 0) |
 
-- **Before J6, on its housing:** software's scan goes round it by itself, at eight angles and four heights. The housing is bare on the side away from J5, from 19 to 43 mm behind the tool face and 38 mm from the axis. Head and board both have room there. The camera's four wires then end before J6 and no longer twist with it.
+- **Before J6, on its housing,** the scan found no good place. The housing is bare on the side away from J5, from 19 to 43 mm behind the tool face and 38 mm from the axis. Head and board both have room there. The camera's four wires then end before J6 and no longer twist with it.
 - **On the bracket between J4 and J5, or further back: no place given.** J5 bends by up to 107°, and with it the tool leaves the picture, which reaches some 55° to each side.
 - **Lying on the ear,** the head takes the room of the bracket's two screws, so another hold has to be found. Beside the ear nothing is in its way.
 
@@ -152,6 +155,6 @@ The places and boxes are those of `reach-and-view.py`, which software's scan rea
 | **Number 3** | 89 x 73° | 57 to 134 mm | thin wires | not given |
 | **Today's** | 94 x 62° | 60 to 119 mm | thin wires | not known here |
 
-- **Sharp** means here: smeared by no more than 3 pixels of a picture 1280 wide (sum). With the focus set elsewhere the range moves with it.
+- **Sharp** means here: smeared by no more than 3 pixels of a picture 1280 wide (sum). With the focus at 90 mm numbers 1 and 2 are sharp from 65 to 145.
 - **The flat cable is folded once and then left alone.** The 3DO's maker allows one fold of 180° at the same spot. So head and board sit on the same side of J6, whichever it is.
 - **From the heater** A is 47 mm away, B 57, the two low places 68 or more, and J6's housing behind the tool face 84. Nothing that melts may come nearer than 6 mm (`arm/bought.toml`). How warm a camera gets there is not worked out.
