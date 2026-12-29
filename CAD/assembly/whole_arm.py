@@ -39,6 +39,7 @@ from OCP.collections import Sequence_TDF_Label  # noqa: E402
 
 import outside  # noqa: E402  (before the gripper's script, which needs what it puts in Fusion's place)
 import placing  # noqa: E402
+import ready  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
@@ -153,28 +154,26 @@ def tools():
             itself = waits @ solids.bought_items.on_tool_face(tool)
             for n, s in try_gripper.pieces(0.0).items():
                 if n not in ("board", "pad board", "supply"):           # those as drawn, below
-                    look = SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word) and n != "motor plug"), None)
+                    look = SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word)), None)
                     things.append((f"gripper, {n}", [solids.placed(s, itself)], look))
         boards, plugs = [], stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step"
         for s, pieces in solids.bought(("boards", tool)):
             n = s["name"]
-            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or n == "tool plate" or n.startswith(("tool plate, lobe", *BOXES)):
+            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or ready.kept_free(n) or n == "tool plate" or n.startswith(("tool plate, lobe", *BOXES)):
                 continue
             if "board" in s:
                 if s.get("shown"):
                     which, at, axes = s["board"]
                     boards.append((s.get("printed", n), which, there[:3, :3] @ at + there[:3, 3], there[:3, :3] @ axes))
-            elif tool == "hotend" or not n.startswith(tool) or ", wires" in n or n == "touch probe, plug" and not plugs.exists():          # the rest of the probe and the gripper is drawn
+            elif tool == "hotend" or not n.startswith(tool) or ", wires" in n:          # the rest of the probe and the gripper is drawn
                 things.append((n, [solids.placed(p, there) for p in pieces], None))
         out[f"tool, {tool} in its holder"] = things, boards, plugs, there[:3]
     return out
 
 
-def stand_ins(held):
-    """What does not belong on this arm of what its files hold, (file, thing): the box that kept a plug's place, where the cables' files have the plug itself, and what is plugged into a camera on the bench."""
-    files = {f for f in held if re.match(r"cables, .* plugs\b", f)}
-    plugs = {re.sub(r", (sockets|pins)' half$", "", n) for f in files for n in held[f]}
-    return {(f, n) for f, names in held.items() for n in names if (n.startswith(write_steps.BENCH) if f in files else n in plugs)}
+def on_the_bench(held):
+    """What does not belong on this arm of what its files hold, (file, thing): the plugs in the cameras on the bench, which the cables' files have with the others."""
+    return {(f, n) for f, names in held.items() if re.match(r"cables, .* plugs\b", f) for n in names if n.startswith(write_steps.BENCH)}
 
 
 def gather(doc, tool, without=()):
@@ -209,7 +208,7 @@ def gather(doc, tool, without=()):
     looks = {(n, part): look for n, (parts, _) in things.items() for part, _, look in parts if look}
     names = {n: [_name(place) for place, _ in _parts(top)] for n, top in tops.items()}
     off, out = stamp.not_shown(names, ON_THE_ARM)
-    out |= stand_ins(names)
+    out |= on_the_bench(names)
     for n, (_, _, plugs, there) in waiting.items():
         if n in tops and plugs.exists():
             _named(tool.AddComponent(tops[n], _named(_read(doc, tool, plugs), "plugs"), TopLoc_Location(solids.move(there))), "plugs")

@@ -70,7 +70,7 @@ def pieces(s):
     turn = math.degrees(s / g.PITCH_R)
     pad = outside.Solid()
     pad.add_cyl([0, 0, 1.0], [0, 0, 2.0], 39.6)             # as in arm/bought.toml
-    out = {"tool plate": tool_plate(), "pad board": pad.shape(), "motor": g.motor(turn).shape(), "motor plug": g.motor_plug().shape(), "body": g.body().shape(), "pinion": g.pinion(turn).shape(),
+    out = {"tool plate": tool_plate(), "pad board": pad.shape(), "motor": g.motor(turn).shape(), "body": g.body().shape(), "pinion": g.pinion(turn).shape(),
            "rail +": g.rail(1).shape(), "rail -": g.rail(-1).shape(), "board": g.board().shape(), "supply": g.supply().shape()}
     jaw = {"jaw": g.jaw().shape(), "carriage": g.carriage().shape(), "rubber": g.rubber().shape()}
     for i, a in enumerate(g.jaw_screws()):
@@ -84,6 +84,12 @@ def pieces(s):
     for i, a in enumerate(g.pinion_screws(turn)):
         out[f"pinion screw {i}"] = g.screw(*a).shape()
     return out
+
+
+
+def with_the_plugs_place(s):
+    """And the place that is kept for the motor's plug, both halves of it. The plug itself is drawn with the cables (Hardware/cables/ends.py)."""
+    return pieces(s) | {"motor plug": g.motor_plug().shape()}
 
 
 def meant(a, b):
@@ -111,7 +117,7 @@ def boxes(shapes):
 
 
 def overlaps(s):
-    all_, found = pieces(s), []
+    all_, found = with_the_plugs_place(s), []
     around, names = boxes(all_), list(all_)
     for i, a in enumerate(names):
         for b in names[i + 1:]:
@@ -138,7 +144,7 @@ def key_ways():
               ("springs on the posts", f[14:16], on, 0.0), ("spring on a jaw", g.jaw_screws()[4:], on, 0.0), ("board", f[16:18], on + ["board"], 0.0), ("supply", f[18:], on + ["supply"], 0.0)]
     out = []
     for name, screws, there, s in steps:
-        shapes = pieces(s)
+        shapes = with_the_plugs_place(s)
         for at, way, long in screws:
             at = [at[0], at[1] + (s if name == "jaws" else 0.0), at[2]]
             head, tool = outside.Solid(), outside.Solid()

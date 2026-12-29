@@ -200,7 +200,7 @@ def upper_arm():
 
 def forearm():
     out, at = np.array([0, -150, 0]), [wall for wall, _ in skin.fore_lights()]
-    items = made("forearm") + joint("J4") + bought("forearm board", "plug beside")
+    items = made("forearm") + joint("J4") + bought("forearm board")
     items += piece("forearm, back", out) + lights("forearm", out) + piece("forearm, rim, upper", (-110, 0, 0)) + piece("forearm, rim, lower", (-110, 0, 0))
     items += piece("forearm, frame, upper", (0, 0, 80), DARK) + piece("forearm, frame, lower", (0, 0, -80), DARK) + piece("forearm, front", (0, 95, 0))
     for x, z in skin.F_FEET[1]:

@@ -31,7 +31,8 @@ from OCP.collections import Sequence_TDF_Label
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import fasteners  # noqa: E402
-import solids  # noqa: E402
+import solids  # noqa: E402  (first: with it arm/ is found)
+import ready  # noqa: E402
 import stamp  # noqa: E402
 
 # file -> what is fitted. What is there without it goes into one of ALWAYS. The hotend here is only an outline for the simulator
@@ -141,9 +142,14 @@ def all_screws():
         yield f"screws, {g['name']}", [solids.cylinder(a, b, d) for a, b, d in g["rods"]], rides[g["part"]]
 
 
+def _shown(name):
+    """Whether it is written at all: not a place that is only kept free, and not one of the arm's own wires. Those, and the plugs on their ends, are in Hardware/cables."""
+    return not (name.startswith(LAID) or solids.bought_items.is_room(name) or ready.kept_free(name))
+
+
 def files():
     """file -> ([(thing, its solids)], [one of our own boards or printed parts, as write() takes it])."""
-    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought() if not s["name"].startswith(LAID) and not solids.bought_items.is_room(s["name"])]
+    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought() if _shown(s["name"])]
     ours = [s for s, _ in solids.bought() if "board" in s and not s["name"].startswith(BENCH)]          # our own boards that are always on: as drawn, in the file of their link
     known, always, screws = {n for n, _, _ in everything}, [t for t in everything if not t[0].startswith(BENCH)], list(all_screws())
     out = {name: [(n, p) for n, p, on in always if on in ons and n not in {s["name"] for s in ours}] for name, ons in ALWAYS.items()}
@@ -156,12 +162,12 @@ def files():
     out[STAYING] = [t for name in ALWAYS for t in out[name] if t[0].startswith(theirs)]
     out |= {name: [t for t in out[name] if not t[0].startswith(theirs)] for name in ALWAYS}
     for name, ons in ALWAYS.items():            # what sits in the skin, a file for each link
-        those = [(s, p) for s, p in solids.bought({"boards"}) if "seat" in s and not solids.bought_items.is_room(s["name"]) and s["on"] in ons]
+        those = [(s, p) for s, p in solids.bought({"boards"}) if "seat" in s and _shown(s["name"]) and s["on"] in ons]
         if those:
             boards[f"in the skin {name}"] = [(s["name"], *s["board"]) for s, _ in those if "board" in s]
             out[f"in the skin {name}"] = [(s["name"], p) for s, p in those if "board" not in s]
     known |= {s["name"] for s in solids.bought_items.shapes({"boards"}) if "seat" in s}
     for name, fitted in FILES.items():
         boards[name] = [(s.get("printed", s["name"]), *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
-        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and not s["name"].startswith(LAID) and not solids.bought_items.is_room(s["name"]) and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
+        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and _shown(s["name"]) and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     return {name: (shapes, boards.get(name, ())) for name, shapes in out.items()}

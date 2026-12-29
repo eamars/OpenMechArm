@@ -44,9 +44,11 @@ import solids
 from dims import BENCH_TOP, SPRINGS
 from screws import HEAD_HIGH, HOLDERS
 
-sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
+sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools"), str(solids.REPO / "Hardware" / "cables")]
+import ends as wires_ends
 import noted
 import placing
+import ready
 import write_steps
 
 OUT = solids.REPO / "out" / "making" / "manual"
@@ -132,7 +134,7 @@ def gripper():
     foot[:3, 3], foot[:3, :3] = all_frames()["tool face"]
     place = (foot @ on)[:3]
     drawn = {n: solids.pieces(solids.placed(s, place)) for n, s in try_gripper.pieces(0.0).items()}
-    out = {"motor": drawn["motor"], "plug": drawn["motor plug"], "body": drawn["body"], "pinion": drawn["pinion"]}
+    out = {"motor": drawn["motor"], "body": drawn["body"], "pinion": drawn["pinion"]}
     for k in "+-":
         out |= {f"rail {k}": drawn[f"rail {k}"], f"finger {k}": drawn[f"jaw {k}"] + drawn[f"rubber {k}"], f"finger {k}, carriage": drawn[f"carriage {k}"], f"spring {k}": drawn[f"spring {k}"]}
     put = lambda rows: [(place @ [*at, 1.0], place[:, :3] @ np.array(into, float), long) for at, into, long in rows]
@@ -157,6 +159,17 @@ def joint_model(j):
 
 
 @lru_cache
+def plugs():
+    """The places that arm/bought.toml keeps free for a plug: name -> the solids of the plug that sits there, as the cables' files have it, both halves of one between two wires. None where none is drawn.
+    A picture shows the plug; the checks go by the place, which has room for either."""
+    out = {s["name"]: [] for f in (*OTHER, FITTED) for s in solids.bought_items.shapes(f) if ready.kept_free(s["name"]) and not solids.bought_items.is_room(s["name"])}
+    for p in wires_ends.plugs():
+        if (n := re.sub(r", (sockets|pins)' half$", "", p["name"])) in out:
+            out[n].append(wires_ends.solid(p)[0])
+    return out
+
+
+@lru_cache
 def things():
     """All that can be drawn: name -> its solids, or for one of our own boards and printed parts (which, where, how it lies). A printed part that arm/bought.toml knows as
     several boxes has the name of the one that shows it. Rooms that are only kept free are not there."""
@@ -165,7 +178,8 @@ def things():
     for s, pieces in [*(s for tool in OTHER for s in solids.bought(tool)), *solids.bought(FITTED)]:
         if solids.bought_items.is_room(s["name"]) or "board" in s and not s.get("shown"):
             continue
-        out[s["name"]] = tuple(s["board"]) if "board" in s else pieces
+        out[s["name"]] = tuple(s["board"]) if "board" in s else plugs().get(s["name"], pieces)
+    out = {n: s for n, s in out.items() if len(s)}
     out |= {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in screws().items()}
     out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "touch probe, foot, ", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]], "touch probe, foot": [solids.placed(solids.tool_parts()["probe foot"], tool_face())]}
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
@@ -1407,7 +1421,7 @@ def solid(name, at=None):
         from try_skin import seen_from
         to = TopLoc_Location(solids.move(seen_from(at[0], links().get(name, 0), dict(at[1]))))
         return [s.Moved(to) for s in solid(name)]
-    if name in solids.joints() or ", room for" in name:
+    if name in solids.joints() or ", room for" in name or name in plugs():
         return fit.everything()[0][name]
     shape = things().get(name, [])
     return solids.pieces(solids.own_board(dict(board=shape))) if isinstance(shape, tuple) else shape

@@ -3,6 +3,7 @@
 Run:  python arm/ready.py        says what is ready, and fails on a part that the list does not know and on a line that no part has
 
   ready(name) -> (whether, why in a word). A name that is on neither list stops the program.
+  kept_free(name) -> whether it is only a place kept free, for a plug or for what is plugged in: the checks look at it, and nothing shows it.
 """
 
 import sys
@@ -21,6 +22,10 @@ def ready(name):
             if fnmatchcase(name, line):
                 return kind == "ready", why
     raise KeyError(f"arm/ready.toml does not say whether {name!r} is ready to be shown")
+
+
+def kept_free(name):
+    return ready(name)[1] == "room"
 
 
 def names():

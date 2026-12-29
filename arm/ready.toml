@@ -72,9 +72,19 @@
 "light ?, *" = "drawn"             # they sit in the skin
 
 [not_ready]
+# ---- only a place that is kept free, which the checks look at: shown nowhere. What stands there is drawn elsewhere: the plugs on the wires' ends by Hardware/cables/ends.py, each in its socket
+"*room for *" = "room"
+"J? plug*" = "room"
+"camera plugs, *" = "room"
+"camera's plug, *" = "room"
+"plug behind J6" = "room"
+"plug beside the forearm board" = "room"
+"gripper, plug" = "room"
+"touch probe, plug" = "room"
+"* USB plug*" = "room"              # the cameras' own; "the other way": which way that plug opens is not published
+# ---- the rest
 "clamp's resistor*" = "stand-in"
 "mark's sensor, J?" = "stand-in"
-"J? plug*" = "stand-in"             # plain boxes for the plugs in the joints' sockets. The laid cables end in the sockets
 "fan, *" = "stand-in"
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
 "hotend, Rapido, *" = "stand-in"
@@ -88,20 +98,14 @@
 "front camera*" = "stand-in"        # all three cameras are plain boxes. What a camera sees is ready: that needs only its place
 "camera, wired*" = "stand-in"
 "fixed camera*" = "stand-in"        # a box on a plain bar; its foot and its head are drawn, but would stand there alone
-"camera plugs, *" = "stand-in"
-"plug beside the forearm board" = "stand-in"
-"camera's plug, *" = "stand-in"
-"plug behind J6" = "stand-in"
 "Jetson" = "stand-in"
 "Jetson, *" = "stand-in"
 "lock switch*" = "stand-in"
 "earth lug*" = "stand-in"
 "cable tie*" = "stand-in"
 "wire strap, wrist bracket 1, ties" = "stand-in"
-"gripper, plug" = "stand-in"
 "gripper, finger*" = "stand-in"     # the simulator's boxes; the jaws are drawn
 "power box" = "stand-in"
 "emergency stop button*" = "stand-in"
 "hold-to-run button" = "stand-in"
 "controller" = "stand-in"
-"*room for *" = "room"              # kept free for plugs, nothing stands there
