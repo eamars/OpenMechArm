@@ -25,7 +25,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | the arm's are joined in one place, in the power box, the hot tool's with them; the control side's zero is tied to none of them; on each board the 5 V return is tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
 | Zero of the tool's CAN line | meets the mount's return through 2 kΩ, on every tool | should the hot tool lose its own return, 12 mA go this way and not its 6 A |
-| Earth wire | from lug to lug, one on every link, no toothed washers. Each lug takes two wires, one in and one on. The tool flange has none: there the contact block's two ears, each under a screw, do the same | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
+| Earth wire | from lug to lug, no toothed washers. On every link two lugs lie under one screw, one for the wire that comes and one for the wire that goes on, so either is changed without cutting the other. The tool flange has none: there the contact block's two ears, each under a screw, do the same | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
 
 - **180°/s² is a limit set in the controller.** Faster starts cost current: 600°/s² takes 12 A through the base.
 - **In a short the supply does not switch off.** It keeps giving 16.5 to 19.6 A until the fuse blows, a minute and a half at worst. The trunk and the T boards stand that.
