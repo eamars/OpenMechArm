@@ -1,6 +1,6 @@
 """How far a camera at the wrist stands out, and what it sees of the three tools' work: today's, a 32 mm board, and a small head on a flat cable.
 
-Run:  python docs/developments_plans/ADR-014-wrist_camera/reach-and-view.py          one minute; writes reach.svg beside it
+Run:  python docs/developments_plans/ADR-014-wrist_camera/reach-and-view.py          one minute; writes reach.svg beside it and prints the page's table of places
 
 All in the tool face's own frame, mm: z along J6's axis, away from the arm. The arm and its tools are the simulator's, so boxes stand in for some of the parts.
     reach     the farthest point from J6's axis
@@ -79,9 +79,13 @@ def seen(tool, eye):
     return np.mean(out)
 
 
+def side(look):
+    return unit(np.cross(look, [0, 0, 1.0] if abs(look[2]) < 0.999 else [1.0, 0, 0]))
+
+
 def angles(eye, look):
     """The smallest picture, across and up and down, that takes in all the work."""
-    a = unit(np.cross(look, [0, 0, 1.0])); b = np.cross(look, a); v = np.vstack([w - eye for w in WORK.values()]); best = None
+    a = side(look); b = np.cross(look, a); v = np.vstack([w - eye for w in WORK.values()]); best = None
     for t in np.radians(range(0, 180, 5)):
         x, y = np.cos(t) * a + np.sin(t) * b, -np.sin(t) * a + np.cos(t) * b; pair = [2 * np.degrees(np.arctan(np.abs(v @ q / (v @ look)).max())) for q in (x, y)]
         if best is None or pair[1] < best[1]: best = pair
@@ -93,18 +97,22 @@ def lean(p):
 
 
 def turned(look, by):
-    a = unit(np.cross(look, [0, 0, 1.0])); b, t = np.cross(look, a), np.radians(by); return np.cos(t) * a + np.sin(t) * b, -np.sin(t) * a + np.cos(t) * b, look
+    a = side(look); b, t = np.cross(look, a), np.radians(by); return np.cos(t) * a + np.sin(t) * b, -np.sin(t) * a + np.cos(t) * b, look
 
 
 # each camera as boxes: z = 0 at its lens's front, the way it looks; its printed holder with it
 TODAY = [((-19, -19, -39.6), (19, 19, -18)), ((-8.5, -8.5, -18), (8.5, 8.5, 0))]                                   # with the room behind it for a network board
-BOARD_32 = [((-16, -16, -25.3), (16, 16, -21.3)), ((-13, -13, -21.3), (13, 13, -16.6)), ((-16, -16, -16.6), (16, 16, -15)), ((-7, -7, -15), (7, 7, 0))]      # DECXIN 2633V2 without its frame
-HEAD = [((-6.5, -6.5, -9), (6.5, 6.5, 0))]                                                                           # 9 x 9 and 7 deep, 2 of print round it
+BOARD_32 = [((-16, -16, -25.3), (16, 16, -21.3)), ((-13, -13, -21.3), (13, 13, -16.6)), ((-16, -16, -16.6), (16, 16, -15)), ((-7, -7, -15), (7, 7, 0)), ((-6, -16, -31), (6, -10, -25.3))]      # DECXIN 2633V2 without its frame; last, its plug, which stands on the back, and its wires' bend (assumed)
+HEAD = [((-6.5, -6.5, -9), (6.5, 6.5, 0)), ((-4.5, -9.5, -9), (4.5, -6.5, -6))]                                        # 9 x 9 and 7 deep, 2 of print round it; its flat cable, 9 wide, folded round once (3 mm of room for that assumed)
 eye, look, old = POSE[:3, 3] + FRONT * POSE[:3, 2], unit(POSE[:3, 2]), (POSE[:3, 0], POSE[:3, 1], POSE[:3, 2])
 CLOSE = np.array([36.9, 47.3, 44.0]), unit([-0.18, -0.73, 0.66])
-OPTIONS = [("today's", eye, look, old, TODAY), ("32 mm board, today's lens place", eye, look, old, BOARD_32), ("32 mm board, its closest place", np.array([41.7, 43.2, 44.0]), unit([-0.26, -0.70, 0.66]), 60, BOARD_32),
-           ("small head, today's lens place", eye, look, old, HEAD), ("small head, closer in", *CLOSE, 60, HEAD)]
-OWN = ((-3.5, -15, 0), (3.5, 15, 15))           # the small head's own board, 30 x 15, standing on the flange's side, 48 from the axis
+EAR = np.array([np.cos(np.radians(69)), np.sin(np.radians(69)), 0])                                                   # the way out along the flange's ear
+FLAT, SUNK = 48 * EAR + [0, 0, 8.7], 60 * EAR                                                                        # lying on the ear; beside its end with the lens level with the tool face
+OUT = np.array([0, 0, 1.0])                                                                                          # both look straight along the tool's axis
+OPTIONS = [("today's", eye, look, old, TODAY), ("32 mm board, today's lens place", eye, look, old, BOARD_32), ("32 mm board, its closest place", np.array([41.7, 43.2, 44.0]), unit([-0.26, -0.70, 0.66]), 150, BOARD_32),
+           ("small head, today's lens place", eye, look, old, HEAD), ("small head, closer in", *CLOSE, 145, HEAD),
+           ("small head, lying on the ear", FLAT, OUT, 10, HEAD), ("small head, sunk beside the ear", SUNK, OUT, 0, HEAD)]
+OWN = ((-3.5, -15, -5), (3.5, 15, 18))          # the small head's own board, 30 x 15, standing on the flange's side; 5 for its USB plug's wires (assumed) and 3 for the flat cable's fold
 
 if __name__ == "__main__":
     shapes = {}
@@ -113,9 +121,13 @@ if __name__ == "__main__":
         across, high = angles(e, l)
         print(f"{name:34} reach {np.hypot(*p[:, :2].T).max():4.0f}, lean {lean(p):3.0f}, {min(THERE[t][4].query(p)[0].min() for t in WORK):4.1f} clear of the tools; seen " + ", ".join(f"{t} {seen(t, e):.0%}" for t in WORK)
               + f"; {across:.0f} x {high:.0f} degrees; to the tips " + ", ".join(f"{np.linalg.norm(WORK[t][0] - e):.0f}" for t in WORK))
-    c, s = np.cos(np.radians(44)), np.sin(np.radians(44)); own = box(*OWN, 48 * np.array([c, s, 0]) + [0, 0, 11], ((c, s, 0), (-s, c, 0), (0, 0, 1)))
+    c, s = np.cos(np.radians(36)), np.sin(np.radians(36)); own = box(*OWN, 52 * np.array([c, s, 0]) + [0, 0, 11], ((c, s, 0), (-s, c, 0), (0, 0, 1)))
     print(f"{'the small head, its board':34} reach {np.hypot(*own[:, :2].T).max():4.0f}, lean {lean(own):3.0f}, {min(THERE[t][4].query(own)[0].min() for t in WORK):4.1f} clear of the tools")
     for t in WORK: q = THERE[t][5]; q = q[q[:, 2] > 10]; print(f"{t:34} reaches {np.hypot(*q[:, :2].T).max():4.0f}")
+
+    print("\n| Place | Front of the lens | Looks along | Its picture's long side along |\n|---|---|---|---|")
+    at = lambda v, n: "(" + ", ".join(f"{q + 0.0:.{n}f}" for q in v) + ")"
+    for name, e, l, f, _ in OPTIONS: print(f"| {name} | {at(e, 1)} | {at(l, 3)} | {at((f if isinstance(f, tuple) else turned(l, f))[0], 3)} |")
 
     from scipy.spatial import ConvexHull
     def outline(p, colour, fill, more=""): h = p[ConvexHull(p[:, :2]).vertices]; return f'<polygon points="{" ".join(f"{130 + x:.1f},{130 - y:.1f}" for x, y, _ in h)}" fill="{fill}" stroke="{colour}" stroke-width="0.8" {more}/>'

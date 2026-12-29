@@ -2,15 +2,15 @@
 
 **Status:** open. Studied on 2026-12-30 by electronics. Nothing in the design is changed by this page.
 
-**What closes it:** software's scan of the two places below, and then the owner's yes or no. With a yes the camera, its bracket, its wires and the parts list change together, as one piece.
+**What closes it:** software's scan of places, which counts for each what it takes from the arm's free motion and what it sees, and then the owner's yes or no. What the scan is fed with stands at the end of this page. With a yes the camera, its bracket, its wires and the parts list change together, as one piece.
 
-**What started it (owner, 2026-12-30):** "Currently the camera on the toolhead is huge, and I see it potentially getting too closed to other objects during the operation. I don't want that to be knocked down by accident, so I want you to to dispatch a research task to the coordinator to look into a smaller package and not that expensive option. And yes, the viewing angle is matter, and I don't want it to be obstructed by the toolhead too much. One potential area to look into is the toolhead camera from some of the voron printers, combined with small package and high temperature tolerance."
+**What started it (owner, 2026-12-30):** "Currently the camera on the toolhead is huge, and I see it potentially getting too closed to other objects during the operation. I don't want that to be knocked down by accident, so I want you to to dispatch a research task to the coordinator to look into a smaller package and not that expensive option. And yes, the viewing angle is matter, and I don't want it to be obstructed by the toolhead too much. One potential area to look into is the toolhead camera from some of the voron printers, combined with small package and high temperature tolerance." And, the same day: "For camera, the position should also be accounted as the package and position both contributes to the potential obstruction to the arm position and its free space of motion."
 
 ## The short answer
 
 - **Take the Voron kind: a lens head of 9 x 9 mm on a flat cable, its board of 30 x 15 mm apart from it.** The same construction is sold on Taobao with a 120° lens, from ¥154.
 - **It stands out 71 mm from the wrist's axis where today's camera stands out 108.** The hotend tool itself reaches 69, so the camera no longer sticks out beside it.
-- **It sees as much of the work as today's camera,** at today's lens place or closer in.
+- **It sees as much of the work as today's camera,** at today's lens place or closer in. Lying flat on the flange it would stand out least, 57 mm, but there the tools themselves hide most of their work.
 - **What it costs: no trigger, and a rolling shutter.** Neither matters for training at the speeds this arm works at (figures below). The bench's two cameras keep both.
 - **No small camera with a trigger was found.** The smallest colour one that exposes the whole picture at once is a board of 32 x 32 mm, and that still stands out 90 mm at its best place.
 
@@ -22,8 +22,8 @@
 |---|---|---|---|---|---|---|
 | **Today:** [Arducam B0385](../ADR-001-hardware_stack/facts.md#cameras), with a 2.1 mm lens | 38 x 38, its lens 14 across and 17.5 high | at the back | 94° across | OV9782, whole picture at once, 1280 x 800 at 100/s | yes, soldered | [US$60](https://www.arducam.com/100fps-global-shutter-color-usb-camera-board-1mp-ov9782-uvc-webcam-module-with-low-distortion-m12-lens-without-microphones-for-computer-laptop-android-device-and-raspberry-pi-arducam.html) (about ¥430), and the lens |
 | **1. [得虹, IMX258 on a flat cable](https://item.taobao.com/item.htm?id=740665029195)** | head 8.5 x 8.5 and 5 to 6.5 deep; board 30 x 15 with four holes | flat cable of 175 mm to the board, then a small USB plug | 46, 75, 80, 120, 135 or 160°, the 120° also with a fixed focus | IMX258, line by line, up to 3840 wide | none | from ¥154 |
-| **2. [3DO nozzle camera V2.5](https://github.com/3DO-EU/Enclosure-Nozzle-Camera-V2),** the one the Voron world uses | head 9 x 9 and 7 deep, board 30 x 15 (its maker's drawing) | flat cable of 50, 100 or 250 mm | 80° or 120°, both to be had with a lens that turns to focus | IMX258, line by line, 1920 x 1080 at 60/s, 1280 x 720 at 90/s | none | DKK 396 to 476 (about ¥430 to ¥520); [its shop](https://3do.dk/59-dyse-kamera) had none on 2026-12-30 |
-| **3. [DECXIN 2633V2](https://detail.tmall.com/item.htm?id=1065739580644)** | 38 x 38, or 32 x 32 with its frame broken off; 16.6 deep and a plug of 4.7 behind | at the back | 89° across, 73 up and down | SC133HGS, whole picture at once, 1280 x 960 at 120/s | yes, on a plug | from ¥153 |
+| **2. [3DO nozzle camera V2.5](https://github.com/3DO-EU/Enclosure-Nozzle-Camera-V2),** the one the Voron world uses | head 9 x 9 and 7 deep, board 30 x 15 (its maker's drawing, `NC_LED-FPC_PCB_V2.5.step`) | flat cable of 50, 100 or 250 mm | 80° or 120°, to be had with a lens that turns to focus; the nozzle camera's glued lens is fixed at 34.5 mm, too near for us | IMX258, line by line, 1920 x 1080 at 60/s, 1280 x 720 at 90/s | none | DKK 396 to 476 (about ¥430 to ¥520); [its shop](https://3do.dk/59-dyse-kamera) had none on 2026-12-30 |
+| **3. [DECXIN 2633V2](https://detail.tmall.com/item.htm?id=1065739580644)** | 38 x 38, or 32 x 32 with its frame broken off; 16.6 deep and a plug of 4.7 behind | at the back, to the rear | 89° across, 73 up and down | SC133HGS, whole picture at once, 1280 x 960 at 120/s | yes, on a plug | from ¥153 |
 | **4. [Goobuy's OV9782 on flat cables](http://okgoobuy.com/ov9782-split-usb-camera.html)** | small heads, size not given | flat cable | 100° corner to corner | OV9782, whole picture at once | not said | only as a pair of heads on one board, for makers' projects; no price |
 | **5. [Wrist camera sold for hobby arms](https://github.com/INNO-MAKER/U20CAM-1080P-S1)** | 32 x 32 | at the back | 103 to 106° across | line by line, 1920 x 1080 at 30/s | none | the like on Taobao: ¥58 |
 
@@ -44,22 +44,24 @@ By the drawn arm: `python docs/developments_plans/ADR-014-wrist_camera/reach-and
 | Board of 32 mm, its closest place | 90 mm | not at all: it hangs below the nozzle's tip | 6 mm |
 | Small head, lens where today's is | 79 mm | 14° | 8 mm |
 | **Small head, closer in** | **71 mm** | **10°** | **4 mm** |
+| Small head, sunk beside the flange's ear | 68 mm | 25° | 4 mm |
+| Small head, lying on the ear | 57 mm | 29° | stands on the ear |
 | For comparison: hotend tool, gripper, touch probe | 69, 63, 32 mm | | |
 
 - **A good part of today's size is not the camera.** Behind it 12 mm are kept free for a network board of our own, the way back should USB fail through the wrist's wires (ADR-001).
-- **The small head's own board fits against the flange's side,** 54 mm from the axis at most, 4 mm clear of all three tools.
+- **The small head's own board fits against the flange's side,** with its plug and the plug's wires: 57 mm from the axis at most, 3 mm clear of all three tools.
 - **The bracket keeps its two screws on the flange's ear.** As far as electronics sees no metal changes; mechanical has the last word.
 
 ## 2. What it sees
 
-For software's scan, in the tool face's frame (`arm/bought.toml`), millimetres. Give both the lens of 120° corner to corner; on a wide picture that is about 105 to 113° across and 59 to 81° up and down, depending on how the lens draws straight lines.
+| | Must cover | To fingertips, nozzle, probe's ball |
+|---|---|---|
+| **A, closer in** | 69 x 46° | 112, 62, 81 mm |
+| **B, today's place** | 95 x 59° | 119, 73, 89 mm |
+| Sunk beside the ear | 95 x 51° | 150, 102, 115 mm |
+| Lying on the ear | 97 x 58° | 138, 90, 102 mm |
 
-| | Front of the lens | Looks along | Must cover | To fingertips, nozzle, probe's ball |
-|---|---|---|---|---|
-| **A, closer in** | (36.9, 47.3, 44.0) | (-0.18, -0.73, 0.66) | 69 x 46° | 112, 62, 81 mm |
-| **B, today's place** | (33.6, 57.5, 39.4) | (-0.157, -0.426, 0.891) | 95 x 59° | 119, 73, 89 mm |
-
-A is turned about its lens so that its picture's long side covers the 69°.
+The lens of 120° corner to corner covers about 105 to 113° across on a wide picture and 59 to 81° up and down, depending on how the lens draws straight lines.
 
 **How much of a disc of 25 mm round each tip is hidden by no part** (the simulator's boxes, a rough sum):
 
@@ -67,7 +69,10 @@ A is turned about its lens so that its picture's long side covers the 69°.
 |---|---|---|---|
 | Today's, and B | 74 % | 68 % | 90 % |
 | A | 72 % | 70 % | 95 % |
+| Sunk beside the ear | 19 % | 19 % | 56 % |
+| Lying on the ear | 4 % | 15 % | 42 % |
 
+- **Low places see past the tools badly:** from there the gripper's motor and body and the hotend stand before their own tips. All round the flange, no low place shows more than a third of both.
 - **No place found shows the nozzle's very tip:** the heater's silicone sock hides it, today as well. The printed line shows from 5 mm beside the tip on.
 - **The nozzle camera of 80° is too narrow for B** and just about enough for A.
 - **Sharpness:** one focus has to serve from the nozzle to the fingertips. B is as sharp as today's by sum. A is a little softer at both ends, some 3 pixels of a picture 1280 wide (sum for a lens of 2.4 mm and F2.2, assumed), as its nearest and farthest work lie further apart. A model's picture of 640 or less does not show that.
@@ -94,12 +99,12 @@ A is turned about its lens so that its picture's long side covers the 69°.
 
 ## 5. Heat and repair
 
-- **Heat decides nothing here.** The 3DO is rated to 65 °C and its maker ran it for 48 hours at 70. The listing of number 1 gives no figure.
+- **Heat decides nothing here.** The 3DO is rated to 65 °C and its maker ran it for 48 hours at 80. The listing of number 1 gives no figure.
 - **Off with one plug and two screws,** bracket and all, as today. Head and board come off together, so nobody opens the flat cable's connector on the arm.
 
 ## Recommended
 
-**Number 1 with the 120° fixed lens, at place A if software's scan bears it out, otherwise at B.** It is the smallest found, costs about a third of today's, and comes from a shop in China. If its focus cannot be had at 80 mm, number 2 is the same thing with a lens that turns, once it is in stock again.
+**Number 1 with the 120° fixed lens.** The place is decided after software's scan; by the rough sums here A is the best of these four. The camera is the smallest found, costs about a third of today's, and comes from a shop in China. If its focus cannot be had at 80 mm, number 2 is the same thing with a lens that turns, once it is in stock again.
 
 **If the owner wants the trigger kept at the wrist,** number 3 is the way: a camera as good as today's for ¥153, 90 to 98 mm from the axis in place of 108.
 
@@ -110,3 +115,43 @@ A is turned about its lens so that its picture's long side covers the 69°.
 - Number 1: its current, its temperature, its small USB plug's kind, the focus of its fixed lens, how deep the head with that lens is, and what the 120° version costs beyond "from ¥154".
 - How far the time of a picture without a trigger wanders. The first camera shows it, filming one of the arm's lights.
 - Prices are those of 2026-12-30; dollars and kroner are changed into yuan by a rate from memory.
+
+## For the scan of places
+
+The places and boxes are those of `reach-and-view.py`, which software's scan reads; the script prints the table of places. All in millimetres.
+
+**The packages,** as boxes in the camera's own frame: z = 0 at the lens's front, z the way it looks, x along the picture's long side. A printed holder of 2 mm round a small head is in them, a stalk is not.
+
+| Package | Boxes, x by y by z | Held by | Its cable |
+|---|---|---|---|
+| **Small head** (1 and 2) | head ±6.5 by ±6.5 by -9 to 0; the flat cable's fold ±4.5 by -9.5 to -6.5 by -9 to -6 | a printed clip round it: it has no holes | flat, 9 wide, leaves to one side along the back |
+| **The small head's own board,** which goes anywhere the flat cable reaches | 30 x 23 x 7, of it 5 at one long side for the USB plug's wires and 3 at the other for the flat cable's fold | four holes, 26 x 11 apart, 2 wide (number 2's drawing) | four thin wires |
+| **Board of 32** (3) | plug and parts ±16 by ±16 by -25.3 to -21.3; behind the board ±13 by ±13 by -21.3 to -16.6; board ±16 by ±16 by -16.6 to -15; lens ±7 by ±7 by -15 to 0; the plug's wires ±6 by -16 to -10 by -31 to -25.3 | four holes, 28 x 28 apart, 2.2 wide | to the rear |
+| **Today's,** with the room behind it for a network board | board and lens ±19 by ±19 by -39.6 to -18, ±8.5 by ±8.5 by -18 to 0 | four holes, 28 x 28 apart, 2.8 wide | along the board or to the rear, not published |
+
+**The places,** in the tool face's frame (`arm/bought.toml`). They turn with J6.
+
+| Place | Front of the lens | Looks along | Its picture's long side along |
+|---|---|---|---|
+| Today's; B; the board of 32 there | (33.6, 57.4, 39.4) | (-0.157, -0.426, 0.891) | (0.127, -0.904, -0.409) |
+| Board of 32, its closest place | (41.7, 43.2, 44.0) | (-0.261, -0.702, 0.662) | (0.697, -0.612, -0.375) |
+| A, small head, closer in | (36.9, 47.3, 44.0) | (-0.180, -0.730, 0.660) | (0.705, -0.563, -0.431) |
+| Small head, lying on the ear | (17.2, 44.8, 8.7) | (0, 0, 1) | (-0.174, 0.985, 0) |
+| Small head, sunk beside the ear | (21.5, 56.0, 0.0) | (0, 0, 1) | (0, 1, 0) |
+
+- **Before J6, on its housing:** software's scan goes round it by itself, at eight angles and four heights. The housing is bare on the side away from J5, from 19 to 43 mm behind the tool face and 38 mm from the axis. Head and board both have room there. The camera's four wires then end before J6 and no longer twist with it.
+- **On the bracket between J4 and J5, or further back: no place given.** J5 bends by up to 107°, and with it the tool leaves the picture, which reaches some 55° to each side.
+- **Lying on the ear,** the head takes the room of the bracket's two screws, so another hold has to be found. Beside the ear nothing is in its way.
+
+**What limits a place:**
+
+| | Lens, across by up and down | Sharp, with the focus at 80 mm | Cable | Warmth |
+|---|---|---|---|---|
+| **Number 1** | 105 x 59° at the least, with 120° corner to corner | 60 to 120 mm (assumed lens) | 175 mm, so some of it lies folded | not given |
+| **Number 2** | the same | the same; its lens turns | 50, 100 or 250 mm; 50 is enough at A | 65 °C, tried at 80 |
+| **Number 3** | 89 x 73° | 57 to 134 mm | thin wires | not given |
+| **Today's** | 94 x 62° | 60 to 119 mm | thin wires | not known here |
+
+- **Sharp** means here: smeared by no more than 3 pixels of a picture 1280 wide (sum). With the focus set elsewhere the range moves with it.
+- **The flat cable is folded once and then left alone.** The 3DO's maker allows one fold of 180° at the same spot. So head and board sit on the same side of J6, whichever it is.
+- **From the heater** A is 47 mm away, B 57, the two low places 68 or more, and J6's housing behind the tool face 84. Nothing that melts may come nearer than 6 mm (`arm/bought.toml`). How warm a camera gets there is not worked out.
