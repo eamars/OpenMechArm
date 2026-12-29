@@ -6,7 +6,7 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 **No drawing goes to a shop before a second reader has gone over it.** Where only words changed after the reader's yes, the master coordinator may accept it instead. A sheet loses that word by itself when anything on it changes, and is open again.
 
-## Settled: 21
+## Settled: 19
 
 |  | Part | Cut from | Second reader |
 | --- | --- | --- | --- |
@@ -15,8 +15,6 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="forearm-end-wall.pdf"><img src="forearm-end-wall.png" alt="Forearm end wall" width="300"></a> | [Forearm end wall](forearm-end-wall.pdf)<br>MET-FOREARM-END-WALL | 25 mm plate, 6061-T651 | 29 December 2026 |
 | <a href="base-plate.pdf"><img src="base-plate.png" alt="Base plate" width="300"></a> | [Base plate](base-plate.pdf)<br>MET-BASE-PLATE | 12 mm plate, 6061-T651 | 29 December 2026 |
 | <a href="base-top.pdf"><img src="base-top.png" alt="Base top" width="300"></a> | [Base top](base-top.pdf)<br>MET-BASE-TOP | 15 mm plate, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
-| <a href="shoulder-bracket.pdf"><img src="shoulder-bracket.png" alt="Shoulder bracket" width="300"></a> | [Shoulder bracket](shoulder-bracket.pdf)<br>MET-SHOULDER-BRACKET | block 127 x 126 x 85, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
-| <a href="camera-yoke.pdf"><img src="camera-yoke.png" alt="Camera yoke" width="300"></a> | [Camera yoke](camera-yoke.pdf)<br>MET-CAMERA-YOKE | 16 mm plate, 6061-T651 | 28 December 2026 |
 | <a href="wrist-bracket-1.pdf"><img src="wrist-bracket-1.png" alt="Wrist bracket 1" width="300"></a> | [Wrist bracket 1](wrist-bracket-1.pdf)<br>MET-WRIST-BRACKET-1 | block 108 x 100 x 81, 6061-T651 | 29 December 2026 |
 | <a href="wrist-bracket-2.pdf"><img src="wrist-bracket-2.png" alt="Wrist bracket 2" width="300"></a> | [Wrist bracket 2](wrist-bracket-2.pdf)<br>MET-WRIST-BRACKET-2 | block 106 x 93 x 81, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
 | <a href="holder-plate.pdf"><img src="holder-plate.png" alt="Tool holder, plate" width="300"></a> | [Tool holder, plate](holder-plate.pdf)<br>MET-HOLDER-PLATE | 30 mm plate, 6061-T651 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
@@ -32,10 +30,11 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="thin-centring-plug.pdf"><img src="thin-centring-plug.png" alt="Thin centring plug" width="300"></a> | [Thin centring plug](thin-centring-plug.pdf)<br>MET-PLUG-THIN | round bar Ø16, 6061-T6 | accepted by the master coordinator, 29 December 2026: only words changed since the reader's yes |
 | <a href="bench-strip.pdf"><img src="bench-strip.png" alt="Bench strip" width="300"></a> | [Bench strip](bench-strip.pdf)<br>MET-BENCH-STRIP | flat steel bar 40 x 10 | accepted by the master coordinator, 28 December 2026: only words changed since the reader's yes |
 
-## Open: 1, not for a shop as they stand
+## Open: 2, not for a shop as they stand
 
 What is open on each stands beside it, with the way out of it. A row is a row of the table on the sheet.
 
 |  | Part | Cut from | What is open |
 | --- | --- | --- | --- |
+| <a href="shoulder-bracket.pdf"><img src="shoulder-bracket.png" alt="Shoulder bracket" width="300"></a> | [Shoulder bracket](shoulder-bracket.pdf)<br>MET-SHOULDER-BRACKET | block 127 x 126 x 85, 6061-T651 | no second reader has gone over it as it is now |
 | <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | It is the foot for the probe that is drawn as the example. Which probe is bought is open, and another one takes another foot of the same family. A second reader has found its figures right. |

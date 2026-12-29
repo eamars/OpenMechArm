@@ -39,16 +39,6 @@
   "cut": "flat steel bar 40 x 10",
   "of": "664c1e63389b"
  },
- "camera-yoke": {
-  "name": "camera yoke",
-  "file": "camera-yoke",
-  "pictures": [
-   "camera-yoke.png"
-  ],
-  "number": "MET-CAMERA-YOKE",
-  "cut": "16 mm plate, 6061-T651",
-  "of": "adf550bb46f8"
- },
  "forearm": {
   "name": "forearm",
   "file": "forearm",
@@ -139,7 +129,7 @@
   ],
   "number": "MET-SHOULDER-BRACKET",
   "cut": "block 127 x 126 x 85, 6061-T651",
-  "of": "7156a7efd371"
+  "of": "87657882dcc5"
  },
  "switch-bridge": {
   "name": "switch bridge",
