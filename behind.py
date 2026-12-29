@@ -42,11 +42,6 @@ def drawn():
     return together(line.split(" ", 1) for line in stamp.stale())
 
 
-def model():
-    import write_model
-    return together((n, "not in the model yet as it is now") for n in write_model.behind())
-
-
 def paths():
     import tomllib
     import cam
@@ -108,8 +103,7 @@ def chips():
 
 
 # whose, what, the question, and what `make` may run for it, or why it may not
-ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn, ("CAD/trials/trials.py", "CAD/bought/write_steps.py", "CAD/gripper/try_gripper.py")),
-        ("mechanical design", "the arm's model in Fusion", model, "only in Fusion"),
+ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn, ("CAD/trials/trials.py", "CAD/gripper/try_gripper.py")),
         ("mechanical design", "the pages' pictures that a script draws", partial(pictures, "mechanical design"), ("arm/noted.py",)),
         ("making and assembly", "the tool paths", paths, "only in Fusion"),
         ("making and assembly", "the assembly manual", pages, "python CAD/manual.py page, once before a push"),

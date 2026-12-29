@@ -95,8 +95,7 @@ def some(names, most=6):
 def marked(t):
     """What the areas mark by the thing's file: STEP files, pages for the shop, the lock's shapes in the simulator."""
     if not t.file:
-        there = len(list((REPO / "CAD" / "bought").glob("*.step")))      # they share one mark, and it holds the whole file of the ways (CAD/stamp.py)
-        return [Follows("command", MECHANICAL, f"if its drawn way changes: the STEP files of all screws, boards and bought parts, {there} files written together", "python CAD/bought/write_steps.py")]
+        return []
     import cam
     import shapes_check
     import sheet
@@ -114,9 +113,7 @@ def marked(t):
         out.append(Follows("command", ELECTRONICS, f"its STEP file, {file}", f"python Hardware/boards/check.py {t.name} write"))
     else:
         out.append(Follows("command", MECHANICAL, f"its STEP file, {file}", "python CAD/gripper/try_gripper.py write" if "/gripper/" in file else "python CAD/trials/trials.py draw"))
-    if bought := [s for s in steps if s.startswith("bought/")]:
-        out.append(Follows("command", MECHANICAL, f"the STEP files of all screws, boards and bought parts, {len(bought)} files written together", "python CAD/bought/write_steps.py"))
-    out += [Follows("command", MECHANICAL, f"the STEP file CAD/{s}", "python CAD/trials/trials.py draw") for s in steps if not s.startswith("bought/")]
+    out += [Follows("command", MECHANICAL, f"the STEP file CAD/{s}", "python CAD/trials/trials.py draw") for s in steps]
     if shapes:
         out.append(Follows("command", SOFTWARE, "its shape where the simulator changes tools, held against the drawn one", "python sim/shapes_check.py"))
     for name in pages:
@@ -134,19 +131,13 @@ def marked(t):
     return out
 
 
-def model(t):
-    """In which files of the arm's model in Fusion it stands."""
-    import stamp
-    import write_model
-    if t.kind == "cable":
-        import draw
-        there = [f"cables, {n.replace('-', ' ')}" for n, wires in draw.files().items() if t.name in {w[0] for w in wires}]
-    else:
-        there = [f for f, parts in write_model.files().items() if f != write_model.HOLDER and {n for n, *_ in parts} & called(t)]
-        there += [n for n, (f, _) in stamp.in_the_model().items() if not n.startswith("cables") and any(f"'{s}'" in f.read_text(encoding="utf-8", errors="replace") for s in called(t))]
-        there += [write_model.HOLDER] if called(t) - {t.name, *t.stands} else []
-    out = [Follows("command", ELECTRONICS, f"the STEP files of the cables that hold it: {', '.join(there)}", "python Hardware/cables/draw.py")] if there and t.kind == "cable" else []
-    return out + ([Follows("fusion", MECHANICAL, f"the arm's model, its file{'s' * (len(there) > 1)} \"{'", "'.join(there)}\"", "python CAD/assembly/write_model.py, then CAD/bought/bought_fusion.py in Fusion")] if there else [])
+def lies_in(t):
+    """The STEP files that a cable lies in."""
+    if t.kind != "cable":
+        return []
+    import draw
+    there = [n for n, wires in draw.files().items() if t.name in {w[0] for w in wires}]
+    return [Follows("command", ELECTRONICS, f"the STEP files of the cables that hold it: {', '.join(there)}", "python Hardware/cables/draw.py")] if there else []
 
 
 def manual_says():
@@ -231,11 +222,11 @@ def seen(t):
 
 # ---------------------------------------------------------------- the question
 
-ASKED = marked, model, cabled, seen, assembled
+ASKED = marked, lies_in, cabled, seen, assembled
 
 
 def answer(k, t):
-    sys.path[:0] = [str(REPO / p) for p in ("sim", "sim/apps", "Software", "CAD", "CAD/assembly", "CAD/trials", "CAD/bought", "CAD/skin", "arm")] + ([str(REPO / "Hardware" / "cables")] if ASKED[k] in (model, cabled) else [])
+    sys.path[:0] = [str(REPO / p) for p in ("sim", "sim/apps", "Software", "CAD", "CAD/assembly", "CAD/trials", "CAD/bought", "CAD/skin", "arm")] + ([str(REPO / "Hardware" / "cables")] if ASKED[k] in (lies_in, cabled) else [])
     try:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return ASKED[k](t), None
