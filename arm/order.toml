@@ -293,15 +293,12 @@ uses = { "BRD-PINS" = 2, "BRD-FOAM" = 1 }
 quotes = ["Hardware/boards/control/README.md#first-try-on-the-bench"]
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER", "BLD-SUPPLY"]
 [[step]]
-do = "With our own boards, the converter's small board. First its seven wires onto it, their ends below cut to 1 mm: two thick ones with ring lugs, and five that end in the 6-pin plug. Two cable ties through its holes hold them, heads on top. Now the meter, from each hole to its lug or its pin in the 6-pin plug: 1 and 2 are 24 V, the two thick wires in {24 V, 1}; 3 is 'may run', the one thin wire; 4 and 5 are zero, {24 V, 2}; 6 stays empty. By their wires the pins are known again later, when the plug hangs free. Two strips 1.5 mm thick onto the converter's face, clear of its pins and of the wires' end; two pieces of bare circuit board do. Then the board from above onto the nine pins, its cut-out corners over the four screw holes, down onto the strips. It fits one way round only, as one end of the converter has four pins and the other five. The strips keep it off the converter: the ends of the wires and the ties need that room below. About 1.5 mm of each pin comes through. Solder, then draw the strips out sideways: nothing stays under the board. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, as the table below says. The forearm board's module goes in only after the second row, with its pins, its tape and its cable tie as in {step: With our own boards, the three T boards}. Three things differ. Its pins are two pieces of 9 and two of 2, from a strip of their own, and both pieces of 2 are filed. Only one hole stays empty, the middle one at the end, between the two pieces of 2, where the tie passes. And its USB socket points to the two big white plugs. So this module does not go into a T board, and one of theirs lacks two pins that are needed here: mark it. The tie comes after the table's last row. Afterwards the three fuses come out again"
+do = "With our own boards, the forearm board, by itself, as the table below says. It lies on wood, and the [bench supply's lead](cables.md#bench-supplys-lead) brings the volts. Its four fuses, 5 A each, go into their holders by hand first, and nothing else is on it. The module goes in only after the second row, with its pins, its tape and its cable tie as in {step: With our own boards, the three T boards}. Two things differ. Its pins are two pieces of 9 and two of 2, from a strip of their own, and both pieces of 2 are filed. And only one hole stays empty, the middle one at the end, between the two pieces of 2, where the tie passes. So this module does not go into a T board, and one of theirs lacks two pins that are needed here: mark it. The tie comes after the table's last row. Afterwards the four fuses come out again"
 note = "To change this module later, or its program, only the deep shell of the forearm's skin comes off, four screws, with the fan's and the lights' plugs"
 adds = []
-uses = { "BRD-ROUND-PINS" = 1, "BRD-TIE" = 3 }
-quotes = ["Hardware/boards/forearm-board/README.md#first-try-on-the-bench-with-the-converter"]
+uses = { "BRD-ROUND-PINS" = 1, "BRD-TIE" = 1 }
+quotes = ["Hardware/boards/forearm-board/README.md#first-try-on-the-bench"]
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER", "BLD-SUPPLY", "BLD-FILE", "BLD-KNIFE", "BLD-TAPE", "BLD-MARKER"]
-shows = { "converter" = [0, 0, 0], "converter board*" = [0, -95, 0] }
-label = { "converter" = "the converter", "converter board" = "its small board" }
-see = [0.3, -1, 0.45]
 [[step]]
 do = "The base is screwed together upside down, and the top plate helps, though it is not screwed on yet. Lay it on the bench with its four grooves up, one across each corner, and stand a post in each, the flat end down: the groove keeps the post from turning along with its screw. The base plate on top of them, turned over, so that the six holes sunk for screw heads face up and the four round the middle lie over the posts. An M8 x 25 through each of those four. The base plate's front edge, now and later, is the one with the two smooth 4 mm holes beside it"
 note = "Once the plate is on the bench no key gets to these heads"
@@ -393,14 +390,14 @@ near = ["wire clamp, base", "T board, base"]
 uses = { "BRD-TIE" = 2 }
 tools = ["BLD-STRIPPER"]
 mind = ["Gripping the wires", "Sleeves in a bore", "The pull test"]
-holds = { "In the hold below the joint" = ["trunk, J1 to J2", "earth, to the shoulder bracket", "safety line, J1 to J2", "CAN A, J1 to J2", "CAN B, to J4", "CAN C, J1 to J2", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"], ["shoulder camera's USB, open side", "shoulder camera's 5 V, open side"], ["shoulder camera's USB, upper arm's side", "shoulder camera's 5 V, upper arm's side"]] }
+holds = { "In the hold below the joint" = ["trunk, J1 to J2", "earth, to the shoulder bracket", "CAN A, J1 to J2", "CAN B, J1 to J2", "CAN C, J1 to J2", ["wrist camera's USB, to the shoulder", "wrist camera's 5 V, to the shoulder"]] }
 groove = { "In the hold below the joint" = ["wire clamp, base", [0, -1, 0]] }
 label = { "wire clamp, base" = "two ties, round the wires and this column" }
 [[step]]
 do = "The hold behind the base: the trunk, the safety line and the two wires that go on from the earth lug into the groove of their clamp, in the order of the list above. They lie over the earth lug, so pull at the lug once more before. The power box's own earth ends at that lug, just before the clamp: it keeps a small bow there, so that a pull from the bench comes to the clamp first. On top of all the power box's five signal wires, round the same corner; between the posts they turn back, and their plug hangs free until the control board is on. Two ties round all of it, as hard as in the holds beside the joints: each goes down through the slot beside the wires, and a slope below turns its tip out on the control board's side. Pull at the wires from outside, each one by itself, the five thin ones on top too: none may move, as this clamp keeps every pull from the bench away from the arm. Outside the plate's edge all twelve wires then go into one woven sleeve, 1.5 m long, which opens along its side to let them in. Cut it with a hot tip, or its ends come apart. In the clamp the wires stay bare"
 note = "The five signal wires go in now even if our own boards come later, as sleeve and clamp would have to come open again for them. And all this before the control board is on: afterwards its edge stands 2 mm beside the clamp, and a new tie's tip has to be fetched up through that gap with a hook of thin wire"
 cables = ["power box's signals"]
-holds = { "In the clamp behind the base" = ["trunk, to J1", "safety line, to J1", "earth, to the shoulder bracket", "J1's CAN reference"] }
+holds = { "In the clamp behind the base" = ["trunk, to J1", "earth, to the shoulder bracket", "CAN C, to J1", "hot tool's contact", "power box's signals"] }
 groove = { "In the clamp behind the base" = ["wire clamp, trunk past the control board", [0, 0, 1]] }
 adds = ["wires, power box's signals to the control board"]
 see = [-0.2, 0, 1.5]
@@ -511,9 +508,9 @@ near = ["J1 plug, power", "T board, base"]
 mind = ["Power plugs", "Temperature sensors"]
 label = { "cable tie, J1's plug" = "the tie that waited here", "temperature sensor 1, base" = "hangs free, glued to nothing" }
 [[step]]
-do = "The printed saddle: lift the wires, and set it down into the foot's slot beside them. They bend over its nose and climb on in its groove, in the order of the list above. Two M3 x 10 through its ears, without thread glue. It only guides the wires, so no tie and no pull test here: the hold beside the shoulder joint grips them later. The wires go out behind over the foot, where they hang until the joint is in. The shoulder cameras' two fours do not go into it, as it is full: they stay coiled beside the foot, without plugs, and get a tie of their own when the T board's carrier comes. Once the shoulder joint is in, no hand gets to the saddle"
+do = "The printed saddle: lift the wires, and set it down into the foot's slot beside them. They bend over its nose and climb on in its groove, in the order of the list above. Two M3 x 10 through its ears, without thread glue. It only guides the wires, so no tie and no pull test here: the hold beside the shoulder joint grips them later. The wires go out behind over the foot, where they hang until the joint is in. Once the shoulder joint is in, no hand gets to the saddle"
 near = ["shoulder bracket"]
-holds = { "In the saddle's groove" = ["trunk, J1 to J2", "earth, to the shoulder bracket", "safety line, J1 to J2", "CAN A, J1 to J2", "CAN B, to J4", "CAN C, J1 to J2", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]] }
+holds = { "In the saddle's groove" = ["trunk, J1 to J2", "earth, to the shoulder bracket", "CAN A, J1 to J2", "CAN B, J1 to J2", "CAN C, J1 to J2", ["wrist camera's USB, to the shoulder", "wrist camera's 5 V, to the shoulder"]] }
 groove = { "In the saddle's groove" = ["wire saddle, shoulder bracket, tail", [0, 0, 1]] }
 adds = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail", "wires, over the shoulder bracket's saddle", "wires, base joint to shoulder joint", "wire saddle, shoulder bracket, ears"]
 way = { "wire saddle, shoulder bracket*" = [0, 0, 40] }
@@ -578,10 +575,10 @@ way = { "J2 plug*" = [0, -40, 0] }
 see = [-0.45, -1, 0.45]
 mind = ["Measuring a cable", "Sleeves in a bore"]
 [[step]]
-do = "The hold behind the shoulder joint. The wires that came up from the base go over the foot and flat up the joint's back, the trunk's two thick ones side by side and nothing more than 6 mm deep, until they are past the T board's upper edge, about 186 mm above the bench: as a round bundle they do not fit between board and joint. Over them, from behind, the printed carrier with both wire clamps in it, one piece, with a cable tie already in the slot at the left end of its foot, still open: down through the slot and out below it, where nobody gets to once the carrier is on. Three M3 x 10 into the foot's rear edge, without thread glue and gently, as only 1 mm of metal stands beside two of the threads. Its low wall keeps the wires against the joint, and a cable tie through the wall's two slots holds them there. The tie at the foot's end goes up round the shoulder cameras' two fours, which pass there: by hand and only until it holds, as the plastic is thin. Behind it they stay coiled until the cameras are on. The hold at the bore is a round groove, open at the top: the wires are laid into it from above, in the order of the list above, those from J2's second plugs too, round and in with the others, and go through the joint and the arm. Two more ties, through the slots below the groove, close it. The pull test there"
+do = "The hold behind the shoulder joint. The wires that came up from the base go over the foot and flat up the joint's back, the trunk's two thick ones side by side and nothing more than 6 mm deep, until they are past the T board's upper edge, about 186 mm above the bench: as a round bundle they do not fit between board and joint. Over them, from behind, the printed carrier with both wire clamps in it, one piece. Three M3 x 10 into the foot's rear edge, without thread glue and gently, as only 1 mm of metal stands beside two of the threads. Its low wall keeps the wires against the joint, and a cable tie through the wall's two slots holds them there. The hold at the bore is a round groove, open at the top: the wires are laid into it from above, in the order of the list above, those from J2's second plugs too, round and in with the others, and go through the joint and the arm. Two more ties, through the slots below the groove, close it. The pull test there"
 through = "J2"
 strand = { through = "J2", holds = ["wire clamp, shoulder joint's back", "wire clamp, upper arm's shoulder end"], said = ["tied behind the shoulder joint", "tied on the upper arm"] }
-holds = { "In the tie at the left end of the carrier's foot" = [["shoulder camera's USB, open side", "shoulder camera's 5 V, open side"], ["shoulder camera's USB, upper arm's side", "shoulder camera's 5 V, upper arm's side"]], "In the hold behind the shoulder joint" = ["trunk, J2 to J3", "earth, to the upper arm", "safety line, J2 to J3", "CAN A, J2 to J3", "CAN B, to J4", "CAN C, J2 to J3", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]] }
+holds = { "In the hold behind the shoulder joint" = ["trunk, J2 to J3", "earth, to the upper arm", "CAN A, J2 to J3", "CAN B, J2 to J3", "CAN C, J2 to J3", ["wrist camera's USB, shoulder to elbow", "wrist camera's 5 V, shoulder to elbow"]] }
 groove = { "In the hold behind the shoulder joint" = ["wire clamp, shoulder joint's back", [0, 0, 1]] }
 note = "Without our boards the T sits on the carrier, with its tap"
 adds = ["wire clamp, shoulder bracket", "wire clamp, shoulder bracket, ear", "wire clamp, shoulder bracket, slope", "wire clamp, shoulder bracket, tongue", "wires, past below the shoulder's T board", "wires, over into the shoulder joint", "T board carrier, shoulder*", "wire clamp, shoulder joint's back*", "wires, through the shoulder joint"]
@@ -589,7 +586,7 @@ way = { "wire clamp, shoulder bracket*" = [0, -60, 0], "T board carrier, shoulde
 mind = ["At its zero", "Gripping the wires", "The pull test"]
 see = [-0.45, -1, 0.45]
 near = ["shoulder bracket", "T board carrier, shoulder*"]
-uses = { "BRD-TIE" = 4 }
+uses = { "BRD-TIE" = 3 }
 aside = ["wires, base joint to shoulder joint", "wires, on from J2's second plugs", "wires, tap to J2"]
 [[step]]
 do = "The camera yoke. First on the bench its two posts, both alike, each by an M8 x 25 from below, the side of the yoke with the milled pockets; the adjustable spanner on the post's two flats holds it against the torque wrench. Then onto the shoulder bracket, by three M3 from behind, two M3 x 25 into the bracket's rear edge and one M3 x 20 into the ear on its upright. The yoke's three slots are open below, so these screws go in first, each with a wide washer under its head and only four turns deep. The yoke comes from behind, high enough to pass over the T board's carrier, down between bracket and washers onto the three screws, and forward against the bracket, where a hand keeps it while they are tightened: to 1.2 N·m and no more, as beside two of the threads stands only 1 mm of metal. First the two in the rear edge. Before the third, a strip of writing paper is tried between the yoke and the ear: if it goes in, that screw alone cannot close the gap, and kitchen foil is laid in beside it, folded until it fills the gap. Then the third. Later the T board's plugs hide one of them"
@@ -743,7 +740,7 @@ see = [0.4, -1, 0.5]
 uses = { "BRD-TIE" = 4 }
 mind = ["Gripping the wires", "The pull test", "Power plugs"]
 aside = ["wires, J4 to J5, on to its back", "wires, on from J5's second plugs", "wires, power on from J5", "wires, power to J5"]
-holds = { "In the hold behind J5" = ["48 V, J5 to J6", "24 V, to the tool", "CAN B, J5 to J6", "safety line, J5 to J6", "earth, to the wrist bracket 2", "CAN, to the tool", "zero of the tool's CAN", "tool present", ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
+holds = { "In the hold behind J5" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 2", "CAN B, J5 to J6", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
 groove = { "In the hold behind J5" = ["wire clamp, J5's back", [0, 0, 1]] }
 links = ["J4"]
 label = { "cable tie, J5's first plug" = "a tie: the plug's wire and the bundle" }
@@ -779,7 +776,7 @@ way = { "wire strap, wrist bracket 2*" = [0, 50, 0] }
 see = [-0.6, 1, 0.5]
 uses = { "BRD-TIE" = 3 }
 mind = ["Gripping the wires"]
-holds = { "In the cradle's groove" = ["48 V, J5 to J6", "24 V, to the tool", "CAN B, J5 to J6", "safety line, J5 to J6", "earth, to the wrist bracket 2", "earth, to the tool flange", ["CAN, to the tool", "zero of the tool's CAN", "tool present"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger", "J6's CAN reference"] }
+holds = { "In the cradle's groove" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 2", "CAN B, J5 to J6", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
 groove = { "In the cradle's groove" = ["wire cradle, wrist bracket 2", [-1, 0, 0]] }
 [[step]]
 apart = "wrist"
@@ -895,7 +892,7 @@ adds = []
 see = [0.1, -1, 0.25]
 mind = ["Gripping the wires", "The pull test", "At its zero"]
 uses = { "BRD-TIE" = 2 }
-holds = { "In the hold at the elbow's end" = ["trunk, J3 to the forearm", "earth, to the forearm", "safety line, J3 to J4", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"], "CAN C, J3 to the forearm", "CAN B, to J4"] }
+holds = { "In the hold at the elbow's end" = ["trunk, J3 to the forearm", "earth, to the forearm", "CAN B, J3 to the forearm", "CAN C, J3 to the forearm", ["wrist camera's USB, elbow to the forearm", "wrist camera's 5 V, elbow to the forearm"]] }
 groove = { "In the hold at the elbow's end" = ["wire clamp, forearm", [0, -1, 0]] }
 label = { "wire clamp, forearm, foot" = "the hold at the elbow's end" }
 
@@ -905,7 +902,7 @@ adds = ["wires, 48 V to J5, from its lugs", "wires, earth on from the forearm's 
 way = { "wire clamp, J4's back*" = [0, -30, -30] }
 see = [0.1, -1, 0.25]
 mind = ["The ring on the earth wire", "Gripping the wires", "The pull test", "At its zero"]
-holds = { "In the hold at J4's end" = ["48 V, to J5", "24 V, to the tool", "earth, to the wrist bracket 1", "safety line, J4 to J5", ["CAN, to the tool", "zero of the tool's CAN", "tool present"], "CAN B, J4 to J5", ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
+holds = { "In the hold at J4's end" = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 1", "CAN B, J4 to J5", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
 groove = { "In the hold at J4's end" = ["wire clamp, J4's back", [0, 0.7, 0.7]] }
 label = { "wire clamp, J4's back" = "the hold at J4's end" }
 
@@ -958,7 +955,7 @@ page = "The upper arm's wires"
 uses = { "BRD-TIE" = 2, "SEN-NTC" = 2 }
 mind = ["Gripping the wires", "The pull test", "An earth lug", "At its zero", "Temperature sensors"]
 adds = ["wire clamp, upper arm's shoulder end*", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "temperature sensor 1, upper arm", "temperature sensor 2, upper arm"]
-holds = { "In the hold at the shoulder's end" = ["trunk, J2 to J3", "CAN C, J2 to J3", "CAN A, J2 to J3", "safety line, J2 to J3", "earth, to the upper arm", "CAN B, to J4", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]] }
+holds = { "In the hold at the shoulder's end" = ["trunk, J2 to J3", "earth, to the upper arm", "CAN A, J2 to J3", "CAN B, J2 to J3", "CAN C, J2 to J3", ["wrist camera's USB, shoulder to elbow", "wrist camera's 5 V, shoulder to elbow"]] }
 groove = { "In the hold at the shoulder's end" = ["wire clamp, upper arm's shoulder end", [0, 1, 0]] }
 [[step]]
 do = "J3's plugs and its tap. The wires that came along the arm for J3 have had only their contacts until now, as they had to go through the shoulder's bore: here they get their housings, each wire in the pin that its entry on the cables' page gives, then they go in. J3's second power socket gets an empty plug, as its pins are live. Into the free CAN socket goes the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), made like J6's: CAN A ends here. Last one tie round the tap's two wires and the bundle that lies along the arm, where the picture shows it: it keeps the power plug, which has no latch, in its socket"
@@ -978,7 +975,7 @@ see = [0.4, 1, 0.45]
 uses = { "BRD-TIE" = 2 }
 aside = ["wires, shoulder joint to elbow joint", "cable tie, J3's plug", "wires, tap to J3", "wires, on from J3's second plug"]
 mind = ["Gripping the wires", "The pull test", "At its zero"]
-holds = { "In the hold behind the elbow joint" = ["trunk, J3 to the forearm", "CAN C, J3 to the forearm", "safety line, J3 to J4", "earth, to the forearm", "CAN B, to J4", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]] }
+holds = { "In the hold behind the elbow joint" = ["trunk, J3 to the forearm", "earth, to the forearm", "CAN B, J3 to the forearm", "CAN C, J3 to the forearm", ["wrist camera's USB, elbow to the forearm", "wrist camera's 5 V, elbow to the forearm"]] }
 groove = { "In the hold behind the elbow joint" = ["wire clamp, elbow joint's back", [1, 0, 0]] }
 [[step]]
 do = "With our own boards: the printed carrier of the elbow's T board, one piece, like a bridge over the wires on the upper arm: four M3 x 10 into the bar, without thread glue. The board will hide the wires, so before it each is pulled and measured once more. Without our boards the T that parts the trunk sits there instead, on two of the four threads"
