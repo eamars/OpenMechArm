@@ -37,7 +37,7 @@ The quick mount that every tool shares:
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | the arm takes its joints' own limits: its metal at least ×2.9 against yield, its screws and stops ×1.3. A tool's holder on the bench takes the arm's hardest push: metal ×1.8, its posts' screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
-| Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 10 mm of flat layers are down, over the whole plate from 25 mm up |
+| Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 12 mm of flat layers are down, over the whole plate from 25 mm up; a bent pipe up to nozzle level |
 | Structure | a skeleton of milled 6061 aluminium, made for a 3-axis mill, under a printed skin |
 | Power and data | 48 V for the joints, 24 V and 200 W for the tool, CAN at 1 Mbit/s |
 
@@ -68,6 +68,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/apps/shell_tray.py find` | the arm finds the block of ten shells by touch |
 | `sim/apps/plate_touches.py` | chooses the 18 places where the touch probe touches the base plate to set the zeros fine: those that tell the joints apart best and that the arm can search from end to end |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
+| `toolpath/pipe.py` | a printing path for a pipe that bends from upright to level, in layers square to its middle line. `where` finds places for it on the plate |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's three cameras: [`film/`](film/README.md) says how it goes on |
 | `film/job.py` | the film of the whole reloading job, from the first tool taken to the last one put back, joined from its pieces |
@@ -123,7 +124,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`film/`](film/) | films of the simulated jobs, drawn by Fusion |
-| [`toolpath/`](toolpath/) | the slicer for curved layers, with its settings in [`settings.toml`](toolpath/settings.toml) |
+| [`toolpath/`](toolpath/) | the slicer for curved layers and the one for a bent pipe, with their settings in [`settings.toml`](toolpath/settings.toml) and [`pipe.toml`](toolpath/pipe.toml) |
 | [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints, with a second program on it that watches the first; [`t-board/`](Firmware/t-board/) feels, lights and triggers cameras at the three big joints; [`forearm-board/`](Firmware/forearm-board/) does the same and looks after the tool; [`tool/`](Firmware/tool/) is what sits in the tools; [`shared/`](Firmware/shared/) is what all of these have in common. [`build.py`](Firmware/build.py) builds all of them for the PC |
 | [`Software/`](Software/) | what runs on the arm's computer: [`planner.py`](Software/planner.py) makes paths and tries each one against everything it could touch, [`job.py`](Software/job.py) carries a job to its end, [`change.py`](Software/change.py) changes the tool, [`lock_switch.py`](Software/lock_switch.py) knows whether the switch that says it is locked still stands where it was set, [`magnet_marks.py`](Software/magnet_marks.py) finds a big joint's first zero by its magnet, [`by_probe.py`](Software/by_probe.py) sets zeros fine by touching the base plate, [`by_hand.py`](Software/by_hand.py) lets a person set the arm up and turn one joint at a time, [`serve.py`](Software/serve.py) offers the same over HTTP, to programs and AI agents with [a guide](Software/guide.md) and to a person as [a page](Software/page.html), [`link.py`](Software/link.py) speaks to the control board, on the real arm over the two lines of [`wires.py`](Software/wires.py). How the page of the real arm is opened, and what its computer needs: [its own page](Software/README.md) |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
@@ -150,7 +151,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running the arm |
 | [`docs/accuracy.md`](docs/accuracy.md) | tolerances, printing, heat, measuring the arm |
 | [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins |
-| [`docs/toolpath.md`](docs/toolpath.md) | printing in curved layers: how a path is made, what it can and cannot do |
+| [`docs/toolpath.md`](docs/toolpath.md) | printing in curved layers, and a pipe that bends until it lies level: how a path is made, what it can and cannot do |
 | [`docs/looks.md`](docs/looks.md) | the arm's look |
 | [`docs/developments_plans/`](docs/developments_plans/) | the larger decisions, one folder each, with the options that were weighed |
 | [`docs/team.md`](docs/team.md) | how a team of agents works on the arm side by side, and how it is started |
