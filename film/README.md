@@ -2,7 +2,7 @@
 
 A film shows a job as the simulator ran it, drawn by Fusion from the real solids: the milled parts, EYOU's joints, our boards, the powder machine. The simulator says where everything stands, 25 times a second; nothing in between is made up, and nothing is posed by hand.
 
-The same moments are drawn from outside and from each of the arm's three cameras, the one at the wrist, the one on the mast and the one low in front: from where the camera is at that moment, with its angle of view and its 1280 x 800 pixels.
+The same moments are drawn from outside and from each of the arm's three cameras, the one at the wrist, the one on the mast and the one low in front: from where the camera is at that moment, with its own angle of view and its own shape of picture, 1280 x 720 for the wrist's and 1280 x 800 for the two others.
 
 **Only what is ready is shown.** [`arm/ready.toml`](../arm/ready.toml) says what is drawn as it is made, or is its maker's own model; plain boxes that stand in for a bought thing are left out. What becomes ready there is in the next film by itself, the printed skin too. What stands beside the arm for a job is not on that list: the table below says what it is.
 

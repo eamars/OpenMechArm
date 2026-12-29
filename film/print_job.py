@@ -394,8 +394,8 @@ def try_it(only=None):
                 g = renderer.scene.geoms[renderer.scene.ngeom]
                 mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_SPHERE, np.full(3, 0.02), middle / 1000, np.eye(3).ravel(), np.array([.95, .42, .08, 1], np.float32))
                 renderer.scene.ngeom += 1
-    w, h, places = compose.small(len(views) - 1, wide, high, True)
-    big, small = mujoco.Renderer(m, high, wide, max_geom=20000), mujoco.Renderer(m, h, w, max_geom=20000)
+    w, hs, places = compose.small([q["size"] for v, q in views.items() if v != scene.OUTSIDE], wide, high, True)
+    big, small = mujoco.Renderer(m, high, wide, max_geom=20000), {h: mujoco.Renderer(m, h, w, max_geom=20000) for h in set(hs)}
     for y, piece in enumerate(pieces):
         rows, shown = moments(piece)
         for x, k in enumerate(np.linspace(0, len(shown) - 1, 5).astype(int)[[0, 1, 2, 3]] if len(shown) > 4 else shown):
@@ -407,10 +407,10 @@ def try_it(only=None):
             big.update_scene(d, scene.drawn_film.camera(*eye(piece, k / max(1, len(shown) - 1))))
             plastic(big, rows, i)
             whole = Image.fromarray(big.render())
-            for at, view in zip(places, [v for v in views if v != scene.OUTSIDE]):
-                small.update_scene(d, view)
-                plastic(small, rows, i)
-                whole.paste(Image.fromarray(small.render()), at)
+            for at, h, view in zip(places, hs, [v for v in views if v != scene.OUTSIDE]):
+                small[h].update_scene(d, view)
+                plastic(small[h], rows, i)
+                whole.paste(Image.fromarray(small[h].render()), at)
             sheet.paste(whole, (x * wide, y * high))
     sheet = sheet.resize((sheet.width // 2, sheet.height // 2), Image.LANCZOS)
     sheet.save(FILM / "try.png")
