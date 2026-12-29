@@ -72,6 +72,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's three cameras: [`film/`](film/README.md) says how it goes on |
 | `film/job.py` | the film of the whole reloading job, from the first tool taken to the last one put back, joined from its pieces |
+| `film/print_job.py` | the film of the arm getting ready to print: its first zeros, the touch probe's fine zero, the hot tool taken |
 | `film/lock.py`, `film/what_if.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md): each step of a tool change, and each what-if. And two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
