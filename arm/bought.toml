@@ -40,9 +40,9 @@ z = [1.0, 0.0, 0.0]
 [frame.camera]              # beside the tool flange, 70 degrees round from the nozzle. It sees past the hotend's heater to the line just printed, and
                             # between the gripper's fingers; with it on, the nozzle can lean 10 degrees towards it before it meets the plate
 in = "tool face"
-origin = [31.2, 70.0, 19.1]
-x = [0.1135, -0.8390, -0.5322]          # inwards and back to the flange
-z = [0.1017, -0.5230, 0.8462]           # the way it looks: 32 degrees off the tool's axis
+origin = [37.40, 67.66, 18.02]
+x = [0.1265, -0.9036, -0.4092]          # inwards and back to the flange
+z = [-0.1567, -0.4256, 0.8912]          # the way it looks: 27 degrees off the tool's axis. So all it works on lies within 0.8 of the way to its picture's edge: the fingers, what the held cup is poured into, the probe's ball, the nozzle, and the four dots on the probe's holder
 
 [frame."contact block"]     # to its two ears, across from each other
 in = "tool face"
@@ -1906,7 +1906,7 @@ name = "wires, through the bracket's window, to the camera"
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-wire = [[31.8, -17.8, -5.3], [29.2, -14.8, -6.6], [26.6, -12.2, -5.0], [24.0, -12.3, -0.8], [20.5, -19.8, -0.5], [9.0, -21.0, 1.5], [-5.0, -24.0, 2.4]]
+wire = [[27.4, -25.4, -4.1], [24.7, -22.7, -5.7], [22.3, -19.7, -4.5], [20.3, -18.7, -0.1], [16.6, -25.5, 1.5], [9.0, -21.0, 1.5], [-5.0, -24.0, 2.4]]
 thick = 2.1
 per_metre = 8.0
 [[shape]]
@@ -1914,7 +1914,7 @@ name = "wires, to the wrist camera's trigger"      # soldered into the camera's 
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-wire = [[24.0, -12.3, -0.8], [20.5, -20.5, -2.6], [0.0, -30.5, -1.0], [-14.0, -28.0, 1.0], [-20.8, -16.0, 2.0], [-20.8, -3.0, 3.0], [-17.0, 2.6, 3.0], [-15.0, 2.6, 3.4]]
+wire = [[20.3, -18.7, -0.1], [15.9, -27.0, 0.0], [0.0, -30.5, -1.0], [-14.0, -28.0, 1.0], [-20.8, -16.0, 2.0], [-20.8, -3.0, 3.0], [-17.0, 2.6, 3.0], [-15.0, 2.6, 3.4]]
 thick = 1.7
 per_metre = 4.0
 [[shape]]
