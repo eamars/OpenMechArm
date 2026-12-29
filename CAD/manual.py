@@ -60,7 +60,7 @@ STACKED = {"SPR-DISC-12.5": SPRINGS}      # drawn as one piece for each stack
 CLOSE = 2.6                             # a picture is at most so many times as wide as what the step adds ...
 LEAST = 150.0                           # ... but shows this much, mm
 NOT_BY_NAME = {"holder of the touch probe, post": "MET-PROBE-POST", "holder of .*, post": "MET-HOLDER-POST", "holder of .*, plate": "MET-HOLDER-PLATE", "holder of .*, foot": "MET-HOLDER-FOOT",
-               "bench strip": "MET-BENCH-STRIP", "gripper, pinion": "PRT-GRIPPER-PINION", "tool plate": "MET-TOOL-PLATE"}      # drawn here under names BOM.csv does not know
+               "bench strip": "MET-BENCH-STRIP", "touch probe, foot$": "MET-PROBE-FOOT", "gripper, pinion": "PRT-GRIPPER-PINION", "tool plate": "MET-TOOL-PLATE"}      # drawn here under names BOM.csv does not know
 
 
 # ---------------------------------------------------------------- what is there
@@ -182,7 +182,7 @@ def laid_wire(n):
 @lru_cache
 def records():
     """Every step: what is there before it (`old`), what it adds (`new`: name -> how far apart it is drawn), its screws, the cables it lays or plugs in, and its page and section."""
-    known, units, out, section, page_, cabled = tuple(fit.names()), {}, [], None, None, {}
+    known, units, out, section, page_, cabled = (*fit.names(), FOOT), {}, [], None, None, {}
     draw, seen = things(), False
     for number, step in enumerate(order.steps(), 1):
         name = step.get("apart", "arm")
@@ -816,15 +816,17 @@ def plug_picture(to):
 
 
 # what stands at a cable's end: how that end is made. {n}: its pins, {at}: what it sits on
-ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, until each one clicks", "lug M3": "an M3 ring lug on each wire", "lug M4": "an M4 ring lug on each wire, for the larger screws", "XT30": "the power plug, soldered on, a shrink sleeve over each wire's cup",
-        "lug in metal": "bare. It is crimped into {at} together with that lug's other wires", "terminal": "bare. The ferrules come on inside the box, behind its gland", "soldered": "bare, stripped and tinned: it is soldered on there",
+ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, until each one clicks", "XT30": "the power plug, soldered on, a shrink sleeve over each wire's cup", "XT30, sockets on the board": "the other half of the power plug, the one with bare pins, soldered on, a shrink sleeve over each wire's cup. No other place takes this half",
+        "lug in metal": "an M3 ring lug, crimped on, its plastic sleeve over the crimp", "terminal": "bare. The ferrules come on inside the box, behind its gland", "soldered": "bare, stripped and tinned: it is soldered on there",
         "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts",
+        "Micro-Fit 3.0, wire to wire, 6 pins": "a {half} contact on each wire, of the size for {wire}, then into the half of the latching 2 x 3 plug that takes {half} contacts",
         "Micro-Fit 3.0, wire to wire, 2 pins": "a {half} contact on each wire, then into the half of the small latching 2-pin plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
-        "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
+        "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
         "XT60": "bare. The larger power plug, XT60, is soldered on inside the box, behind its gland, a shrink sleeve over each of its two joints, its cover over both", "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5", "SH 1.0"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
-LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
+LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "Micro-Fit 3.0, wire to wire, 6 pins", "ZH 1.5"}            # contacts pass a joint's bore, their housing does not
 READY = 150, 200, 300                                                                 # mm: PLG-SH-CABLE in BOM.csv
-SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("Micro-Fit 3.0, wire to wire, 2 pins", 2): "PLG-FAN", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
+SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("Micro-Fit 3.0, wire to wire, 2 pins", 2): "PLG-FAN", ("ZH 1.5", 4): "PLG-ZH-4", ("Micro-Fit 3.0, wire to wire, 6 pins", 6): "PLG-WRIST",
+        ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F", ("XT30, sockets on the board", 2): "PLG-XT30-M"}
 
 
 @lru_cache
@@ -841,7 +843,7 @@ def ends():
                 place, number, what = cables.pin(there, thing, w[side])
                 _, kind, pins = there[thing][place]
                 plug, at = cables.reads(text, there, thing, w[side])
-                at = {"pin 1": "+", "pin 2": "-"}.get(at, at) if kind.startswith("XT") else at
+                at = ("-" if what == "zero" else "+") if kind.startswith("XT") and at in ("pin 1", "pin 2") else at      # by what the wire carries: which pin is plus differs from plug to plug
                 out[name][side].append((kind, len(pins), at, "CAN reference" if c["signal"] == "CAN reference" else what, (thing, place, number)))
     return out
 
@@ -866,7 +868,7 @@ def sleeves():
 def bought(name):
     """Whether a cable comes with the thing it belongs to, or ready-made, with nothing left to do at its ends. A plug between two wires is always put on here."""
     c = harness.harness()[name]
-    return "line" not in c and "AWG" not in c.get("is", "") and not re.search("cut to|cut off|crimped into", c.get("is", "")) and not {e[0] for side in ends()[name] for e in side} & {"crimped", "Micro-Fit 3.0, wire to wire", "Micro-Fit 3.0, wire to wire, 2 pins"}
+    return "line" not in c and "AWG" not in c.get("is", "") and not re.search("cut to|cut off|crimped into", c.get("is", "")) and not {e[0] for side in ends()[name] for e in side} & {"crimped", "Micro-Fit 3.0, wire to wire", "Micro-Fit 3.0, wire to wire, 2 pins", "Micro-Fit 3.0, wire to wire, 6 pins"}
 
 
 def passes(name):
@@ -878,7 +880,9 @@ def passes(name):
 def ready_made(name):
     """The length of the cable with a small plug at both ends that is bought for this one, mm; None for any other."""
     said = harness.harness()[name].get("is", "")
-    return next((mm for mm in READY if mm >= harness.cut(name)), None) if "ready-made" in said and "JST SH" in said else None
+    if "ready-made" not in said or "JST SH" not in said:
+        return None
+    return READY[-1] if "cut off" in said else next(mm for mm in READY if mm >= harness.cut(name))        # one that loses a plug is cut from the longest, as BOM.csv counts them
 
 
 def one_plug(name):
@@ -922,7 +926,7 @@ def made():
                     on = {0, 1}
                 out.append((x["names"], p["number"], [e["said"] for e in x["ends"]], (on or {1}) if through else set()))
     for n in harness.harness():
-        if n not in laid and (at := next((k for start, k in {"bench lead": 2, "service lead": 3, "bench supply's lead, M3": 5, "bench supply's lead, M4": 7}.items() if n.startswith(start)), 0)):
+        if n not in laid and (at := next((k for start, k in {"bench lead": 2, "service lead": 3, "bench supply's lead": 6}.items() if n.startswith(start)), 0)):
             out.insert(0, ((n,), at, [harness.words([n], side)[0] for side in (0, 1)], set()))
     return out
 
@@ -969,13 +973,13 @@ def recipe(names, number, said, late):
     for side in (0, 1):
         for kind in sorted(kinds[side]):
             whose, first = next((r[4], r[2 + side]) for r in rows if r[2 + side][0] == kind)
-            how = "bare for 10 mm, under its post" if said[side].startswith("bench supply") else ENDS["crimped"] if kind == "soldered" and ("own wires" in all_[whose].get("is", "") or side and "own cable" in all_[whose].get("is", "")) else ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
+            how = "bare for 10 mm, under its post" if said[side] == "the bench supply" else ENDS["crimped"] if kind == "soldered" and ("own wires" in all_[whose].get("is", "") or side and "own cable" in all_[whose].get("is", "")) else ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin", wire="20 AWG" if "20 AWG" in line.get("kind", "") else "thin wire")      # the side that brings the 5 V has the sockets: nothing bare is live
             if side in late and kind in LATE:
                 how = how.replace(", then into", ". Not yet into", 1) + f": that comes once the wires are through {' and '.join(passes(names[0])) if len(passes(names[0])) < 3 else passes(names[0])[0] + ' to ' + passes(names[0])[-1]}" + (f", and its camera stands there, in step {harness.history()[0][names[0]][1][side] + 1}" if kind == "ZH 1.5" and harness.history()[0][names[0]][1][side] else "")
-            if side in late and kind == "Mini-Fit 4.2" and c.get("forks"):
-                how = "bare for now. Once the wires are through their last bore, each gets a second leg: 40 mm of the same wire, soldered on 40 mm before its end, under a shrink sleeve. Then a contact on each of the ends, and into the housing"
-            elif side in late and kind.startswith("XT30"):
-                how = "not yet its power plug, which does not pass a bore: it is soldered on once the wires are through"
+            if side in late and kind.startswith("XT30"):
+                how = "not yet its power plug, which does not pass a bore: it is [soldered on](ends-made-at-the-arm.md#a-48-v-plug-soldered-on) once the wires are through"
+            elif side in late and kind == "lug in metal":
+                how = "bare for now: its M3 ring lug is crimped on once the wire is through"
             steps.append(f"At {there(whose, side)}: {how}".replace("into a 8-", "into an 8-").replace("into a 11-", "into an 11-"))
         shared = sorted({harness.title([m]) for m, (a, b) in ends().items() if m not in names and (m in harness.history()[0] or m.startswith("bench lead")) and m.startswith("bench") == names[0].startswith("bench") for q in (a, b) for e in q
                          if e[0] in LATE and e[4][:2] in {r[2 + side][4][:2] for r in rows}})
@@ -991,11 +995,12 @@ def recipe(names, number, said, late):
         steps.append(f"Mind: {c['forks']}")
     import bom
     import cables
-    sort = cables.sorts(harness.data("cables"), lambda *_: None)["t-board J1"][2]     # the plug with which CAN C comes in says at which joint the board is
+    sort = cables.sorts(harness.data("cables"), lambda *_: None)["t-board J12"][2]     # the sensors' plug says at which joint the board is
     for side, thing in enumerate(c["ends"]):
-        if thing.startswith("T board at ") and any(r[2 + side][4][1] == "J1" for r in rows):
+        if thing.startswith("T board at ") and names[0].startswith("sensor") and any(r[2 + side][4][1] == "J12" for r in rows):
             ohm = dict(re.findall(r"(J\d)=(\d+)", re.sub(r"(\d+) at (J\d)", r"\2=\1", next(r["where it goes"] for r in bom.lines() if r["sku"] == "RES-WHICH"))))[thing[-2:]]
-            free = [k for k, what in enumerate(sort, 1) if what == "which joint"] + [k for k, what in enumerate(sort, 1) if what == "zero"]
+            asks = next(k for k, what in enumerate(sort, 1) if what == "which joint")
+            free = asks, next(k for k, what in enumerate(sort, 1) if k > asks and what == "zero")        # the zeros before it have a sensor's wire each
             steps.append(f"In that housing a resistor of {ohm} kΩ as well, a contact on each leg, between pins {free[0]} and {free[1]}: by it the board knows that it is the one at {thing[-2:]}")
     steps.append(next((t for t in extra if t.startswith("The meter:")), "") or "[Measure it](rules.md#measuring-a-cable), " + ("wire by wire, as the table says, and each wire against its neighbours, which has to stay open" if len(rows) > 1 else "from end to end"))
     steps.append(f"Mark both ends with its name on a small flag of cloth tape: {harness.title(names)}")
@@ -1010,30 +1015,29 @@ def cable_chapter():
            "at a power plug + and - are moulded into it.", "", LONG.replace("lies here", "lies on the drawn arm"), "", "![How the pins of a plug are counted](plug-pins.png)", "",
            "**Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. "
            "The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too. "
-           "The 4.2 mm power plugs count along one row and then along the other: 1 to 3 and 4 to 6 in the one with six pins, 1 and 2 and 3 and 4 in the one with four. Which corner is 1, the board says: plugged on empty, the hole at the small triangle beside the socket.", "",
+           "The latching 2 x 3 plug behind J6 counts like the cameras': 1 to 3 are one row, 4 to 6 the other.", "",
            "**A USB A plug** has its contacts 1 to 4 in a row: the two outer, longer ones are 5 V and zero, the two inner ones data. Which end is 1, the meter says: the plug in a USB charger, the bare wires at the other end kept apart, plus is 1.", ""]
     housings, uses = set(), Counter()
-    pins = {kind: set() for kind in ("GH 1.25", "Mini-Fit 4.2", "lug in metal")}
+    pins = set()
     for n in (n for names, *_ in all_made for n in names if not bought(n)):
         for kind, many, _, _, place in (e for side in ends()[n] for e in side):
             housings.add((kind, many, *place[:2]))
-            if kind in pins:
-                pins[kind].add(place)
-            uses["PLG-LUG-M4"] += kind == "lug M4"
-            uses["PLG-LUG-TRUNK"] += kind == "lug M3"                       # two of them may lie under one screw
+            if kind == "GH 1.25":
+                pins.add(place)
+            uses["PLG-LUG-TRUNK"] += kind == "lug in metal"                 # one on each wire's end: two of them lie under one screw
     uses["PLG-SH-CABLE"] = sum(ready_made(n) is not None for names, *_ in all_made for n in names)
     for kind, many, thing, place in housings:
         if kind == "GH 1.25":
             uses[f"PLG-GH-{many}"] += 1
         elif (kind, many) in SKUS:
             uses[SKUS[kind, many]] += .5 if kind.startswith("Micro") else 1
-    says = sum(thing.startswith("T board at ") and place == "J1" for _, _, thing, place in housings)      # each with a resistor on two contacts
-    uses.update({"PLG-GH-PIN": len(pins["GH 1.25"]) + 2 * says, "RES-WHICH": says, "PLG-POWER-PIN": len(pins["Mini-Fit 4.2"]), "PLG-LUG-TRUNK": len(pins["lug in metal"])})
+    says = sum(thing.startswith("T board at ") and place == "J12" for _, _, thing, place in housings)      # each with a resistor on two contacts
+    uses.update({"PLG-GH-PIN": len(pins) + 2 * says, "RES-WHICH": says})
     worn = [mm for n in (n for names, *_ in all_made for n in names) for _, mm in sleeves().get(n, [])]
     uses["WIR-SLEEVE"] = math.ceil(sum(worn) / 100) / 10
     out += ["## Hardware", "", "The plugs and sleeves of these cables. The empty ones that only cover a socket are on the pages where they go in.", "",
             *table(["Name", "Quantity"], [(list_[k]["what it is"], f"{n:g}" + (f" m, {len(worn)} pieces" if k == "WIR-SLEEVE" else "")) for k, n in sorted(uses.items())])]
-    tools = [t for r in ("Crimping a GH contact", "Twisting a pair", "Power plugs", "An earth lug", "Measuring a cable") for t in all_["rule_tools"].get(r, [])] + ["BLD-CRIMP-POWER", "BLD-CRIMP-SMALL", "BLD-CALLIPER", "BLD-TAPE", "BLD-MARKER"]
+    tools = [t for r in ("Crimping a GH contact", "Twisting a pair", "Power plugs", "An earth lug", "Measuring a cable") for t in all_["rule_tools"].get(r, [])] + ["BLD-CRIMP-SMALL", "BLD-CALLIPER", "BLD-TAPE", "BLD-MARKER"]
     out += ["## Tools", "", *(f"- {list_[k]['what it is']}" for k in dict.fromkeys(tools)), "", rule(["Crimping a GH contact", "Twisting a pair", "Sleeves in a bore", "Measuring a cable"]), ""]
     page_ = None
     for names, number, said, late in all_made:

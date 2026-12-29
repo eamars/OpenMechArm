@@ -144,7 +144,7 @@ def words(names, side):
             return name, f"its socket {marked[there[0]]}"
         return name, ", ".join(dict.fromkeys(f"{goes[p]} on {marked[p]}" if goes.get(p) else marked[p] for p in there))
     if thing.startswith("earth lug, "):
-        return f"the earth lug on the {thing[11:]}", ""
+        return f"the earth lug on {'' if thing[-1].isdigit() else 'the '}{thing[11:]}", ""
     if thing == "joint on the bench lead" and there == ["lug"]:
         return "the lead's ring lug, on the joint's bare metal", ""
     if thing.startswith("plug behind the base, "):
@@ -153,7 +153,14 @@ def words(names, side):
         return "the camera", ""
     if thing.startswith("sensors"):
         return "the two temperature sensors", ""
-    return (thing if "'s " in thing else f"the {thing}"), ""
+    if thing.startswith("a "):
+        return thing, ""
+    what, _, at = thing.partition(", ")
+    if at == "earth lug":
+        return f"the earth lug on the {what}'s plate", ""
+    if re.fullmatch("J[1-6]|base|shoulder|elbow|upper arm|forearm", at):
+        return f"the {what} at {'' if at[0] == 'J' else 'the '}{at}", ""
+    return f"the {thing}", ""
 
 
 def title(names):
