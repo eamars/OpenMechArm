@@ -281,7 +281,7 @@ notes_at = { at = [222, 122], wide = 184 }
 
 [shoulder-bracket]
 name = "shoulder bracket"
-accepted = { on = 2026-12-29, of = "7156a7efd371", after = "1952e8bc22f8" }
+accepted = { on = 2026-12-29, of = "87657882dcc5", after = "1952e8bc22f8" }
 sheets = 2
 cut_from = "block 127 x 126 x 85, 6061-T651"
 from = "Sawn block 127 x 126 x 85, milled all over"
