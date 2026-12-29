@@ -61,7 +61,7 @@ def board(name):
 def _cameras():
     """Where the cameras stand and look, from bought.toml: their printed mounts are drawn from it."""
     text = tomllib.loads((CAD.parent / "arm" / "bought.toml").read_text(encoding="utf-8"))
-    return repr((text["camera"], {n: f for n, f in text["frame"].items() if n in ("camera", "camera foot", "tool face")}))
+    return repr((text["camera"], {n: f for n, f in text["frame"].items() if n in ("camera", "camera foot", "camera plate", "camera stalk", "tool face")}))
 
 
 def _joints():

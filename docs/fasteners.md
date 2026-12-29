@@ -38,7 +38,7 @@ One kind, wide M3. Three lie under the screws that stop the tool mount's lock ri
 Nowhere any more. The cameras' seats had a pin each; now two screws hold a camera, and its place is measured after it is mounted ([`electrics.md`](electrics.md)). The hotend's tip is treated the same way: it touches a ball.
 
 **Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. What
-hangs on the rear edge of the shoulder bracket's foot, a wire clamp and the T board's carrier, passes 1.0 mm over the end of J1's stop screw: its screws sit in the middle of that edge, which is 5 mm high, so it cannot go higher. The new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
+hangs on the rear edge of the shoulder bracket's foot, a wire clamp and the T board's carrier, passes 1.0 mm over the end of J1's stop screw: its screws sit in the middle of that edge, which is 5 mm high, so it cannot go higher. The new skin has to keep clear there too. The wrist camera may point 8° off and still see its work, by the least its lens covers.
 
 ## What it adds up to
 
@@ -69,11 +69,11 @@ New with the camera in front of the arm: four wood screws 5 x 25, as its post st
 
 New with our own boards, the same M3 x 6 again: two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6. The boards' power wires are plugged, not screwed, so no small screw can fall between live terminals.
 
-New with the cameras: M2.5 x 8, four for each of the three, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
+New with the cameras: M2.5 x 8, four for each of the bench's two, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
 have spared the size, but they hold a board loosely, and a camera must not move on its mount.
 
 
-The lock's switch has the arm's only two M2, M2 x 6 (2026-12-26): its own two holes take no other. They hold it to a small milled bridge, in place of glue: a switch that is glued in cannot be set again.
+The lock's switch is held by two M2 x 6 (2026-12-26): its own two holes take no other. The wrist's small camera takes the same screw, as the holes in its board are 2 wide too: four for that board and one that holds its head in its seat. They hold it to a small milled bridge, in place of glue: a switch that is glued in cannot be set again.
 
 New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
 their heads, and only a shoulder sets a head's height closely.

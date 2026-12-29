@@ -52,8 +52,9 @@ OTHERS = [           # screws of neither list: (size, length, how many in each, 
     ("M3", 10, 1, "the touch probe's earth lug onto its tool plate, with two wide washers", ("touch probe, foot, screw 1's head",)),
     ("M3", 10, 2, "the touch probe's shank in its foot", ("touch probe, body",)),
     ("M2", 6, 2, "the lock's switch under its bridge", ("lock switch",)),
-    ("M2.5", 8, 4, "the cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
-     ("camera, wired", "front camera", "fixed camera"))]
+    ("M2", 6, 5, "the wrist camera's board, four, and its head, one, in their printed bracket", ("camera, wired",)),
+    ("M2.5", 8, 4, "the bench's cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
+     ("front camera", "fixed camera"))]
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 

@@ -252,14 +252,13 @@ def cameras(fitted=(), folder=HERE):
     folder = Path(folder)
     arm, catalogue, text = (tomllib.loads((folder / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "joints", "bought"))
     places, lens, out = frames(text, arm, catalogue), text["lens"], []
-    wide, high = lens["pixels"]
     for name, c in text.get("camera", {}).items():
         on_now = _fitted(c, fitted)
         if on_now == []:
             continue
         o, r = places[c["frame"] if "frame" in c else f"camera, {name}"]
         right, look = r[:, 0], r[:, 2]
-        front = c.get("front", lens["front"])
+        front, (wide, high) = c.get("front", lens["front"]), c.get("pixels", lens["pixels"])
         front = front[on_now[0]] if isinstance(front, dict) else front
         out.append(dict(name=name, on=c["on"], at=o + front * look, right=right, up=np.cross(right, look), look=look, pixels=(wide, high),
                         fovy=float(np.degrees(2 * np.arctan(np.tan(np.radians(c.get("hfov", lens["hfov"]) / 2)) * high / wide)))))

@@ -5,7 +5,7 @@ Drawn without Fusion: python CAD/trials/trials.py draw writes the STEP files. py
 wires, screws and skin, and bends them. arm/bought.toml has a plain box for every limb of them, for whatever moves past.
 
 Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's duct in the nozzle's and
-the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands on z = 0.
+the wrist camera's bracket in the frame "camera stalk" (arm/bought.toml). A spacer stands on z = 0.
 
   T board carrier shoulder   on the rear edge of the shoulder bracket's foot, two screws: a flat frame between the joint's back and the pins behind the board, which leans on it
                              behind the bore, on two screws and a rest. Two pads lean on the joint's back. It carries the hold at the joint's bore too. Printed lying on its feet's front, the board's side up, so that its layers run along the legs:
@@ -30,9 +30,9 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   camera post front          on the bench in front of the arm, four wood screws: foot, column, and a plate at its top that looks level at the work. Printed standing, with a brim
   camera plug post           on one thread in the rear edge of the shoulder bracket's foot: the wrist camera's plug is tied to its tongue.
                              Printed lying on its side
-  camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
-                             the plate's lower edge, the picture's height upright: so every wall stands, and the layers run along the bend. The camera's wires come up through
-                             the slot in the foot
+  camera bracket             on the ear of the tool flange, two screws: foot and shelf, a wall on it, and on the wall's top the seat for the camera's head, in
+                             which one M2 x 6 holds it. The camera's own board hangs under the shelf, on the arm's side, and the rest of the head's flat cable lies rolled up between the two.
+                             Printed standing on its long edge beside the first screw: so every wall stands, and the layers run along the bends
   Jetson tray                on the bench behind the base plate, for the arm's computer and the UPS's isolator, so that none of their metal meets the
                              arm's. A floor; low rims round the kit, open where its sockets are; slots for cable ties under the isolator, whatever its size, and under
                              room for a USB hub up to 110 x 45 x 20, which a fourth camera would bring; and a tongue on the base plate, two screws. Printed lying, with support from the bed under the tongue
@@ -63,7 +63,7 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
                              on two rests beside them. Its middle is open. Printed lying, as it stands
   board spacer 8, 10         round, under the forearm board and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
-The board's screws, M3 x 10, cut their own thread into the plastic, and so do a camera's four M2.5 x 8.
+The board's screws, M3 x 10, cut their own thread into the plastic, and so do a bench camera's four M2.5 x 8 and the wrist camera's five M2 x 6.
 
 A camera's seat is the same everywhere: four square bosses under its four inner holes, 5 high, so that nothing on its back is touched. The camera is mounted on
 its head, its USB plug up and away from what carries it: its picture has to be turned by software. What stands out leans on a slope of 45 degrees below it.
@@ -178,11 +178,16 @@ SHOULDERS = 23.0                            # the front post's plate goes down t
 FRONT = dict(foot=(35.0, 22.0), thick=5.0, column=12.0, low=6.0, screws=(28.0, 15.0), corner=5.0, spread=5.0)       # half its foot, half its column; the column ends so far over the camera's middle; the root's bevel
 WOOD_CLEAR = 5.5                            # for a wood screw 5 x 25
 
-WRIST_BACK, WRIST_ROOM = 4.4, 12.0          # the back of the wrist's camera; so much more behind it, over what is on its back, stays free for a board of our own
-STRIP = [(40.5, 11.0), (40.5, -11.0), (78.0, -24.8), (79.5, -15.2), (65.0, 10.0)]           # its foot and the slope down into the plate, in the frame "camera foot"
-STRIP_Z, EAR_SCREWS = (-0.3, 3.7), [(44.0, -7.5), (44.0, 7.5)]
-WIRES_OUT = [[(39.0, -2.6), (50.0, -2.6), (50.0, 0.6), (39.0, 4.65)], [(49.0, -5.0), (57.0, -5.0), (57.0, 2.1), (49.0, 5.05)]]      # in the same frame: a slot between
-# the two screws, open at the foot's end, and wider where the wires come up. So the bracket comes off with them in place. Its upper side as it is printed leans by 45 degrees
+# the wrist's camera, in the frame "camera stalk": x outwards from the wrist, y down in the printer, z the way the tool points
+STALK = dict(bed=6.2, end=-33.2, z=(-0.3, 3.7), wall=(62.5, 67.0), boss=-4.8)       # y of its lowest and highest edge as it is printed; foot and shelf; its wall; how far the bosses for the camera's own board reach down from the shelf
+STALK_FOOT = [(41.9, 2.6), (45.5, 6.2), (75.4, 6.2), (75.4, -16.0), (72.5, -25.0), (63.0, -29.5), (37.6, -18.9)]
+STALK_SLIT = (57.0, 60.0), (-14.6, -4.6)    # x and y of the way for the head's flat cable, down to the board
+STALK_GUSSET = 46.5                         # from here out, beside the first screw's head
+EAR_SCREWS = [(44.0, -7.5), (44.0, 7.5)]    # in the frame "camera foot"
+TAP_M2 = 1.8                                # M2, cut straight into plastic: 4.4 of an M2 x 6 below a board of 1.6
+WRIST_BOARD = [(x, y) for x in (59.0, 70.0) for y in (4.0, -22.0)]         # x and y of the four holes in that board
+SEAT_IN, SEAT_WALL, SEAT_FROM, SEAT_TO = 4.6, 1.9, -7.0, -2.8        # the head's seat, in the camera's frame: half its width, its walls, and z of its floor and of the walls' ends, which stay behind the lens
+SEAT_SCREW = (9.1, 2.6, -4.9)               # an M2 x 6 presses on the head's side: how far out its boss goes, half its width, its z
 
 # The camera's head on the mast, in the frame "camera head, bench mast": 0 = the middle of the profile's top, x the way the camera looks, level, z up. An M8 x 25 through its foot into the profile
 HEAD_X, HEAD_FOOT = (-15.0, 15.0), 8.0      # its foot, as long as the profile is wide; the plastic under the M8's head
@@ -722,25 +727,47 @@ def plug_post():
 
 
 def bracket():
-    camera, foot = _place("camera"), _place("camera foot")
-    away = [q - p for p, q in zip(camera[0], foot[0])]
-    turn = lambda v: [sum(p * q for p, q in zip(v, camera[k])) for k in (1, 2, 3)]
-    foot = (turn(away), *(turn(v) for v in foot[1:]))       # the foot's frame in the camera's
-    own = ([0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0])
-    face = WRIST_BACK - WRIST_ROOM - SEAT_BACK
-    s = pf.prism([_at(foot, [x, y, STRIP_Z[0]]) for x, y in _blunt(STRIP)], foot[3], STRIP_Z[1] - STRIP_Z[0])
-    s.cut_box([-40, -40, face - SEAT_BACK - 40], [60, 40, face - SEAT_BACK])
-    s.cut_box([-40, -40, face], [CAMERA_HOLES - BOSS_IN, 40, 40])
-    s.add_solid(pf.prism([[x, y, face - SEAT_BACK] for x, y in _blunt([[-SEAT, -SEAT], [SEAT, -SEAT], [SEAT, SEAT], [-SEAT, SEAT]])], [0.0, 0.0, 1.0], SEAT_BACK))
-    bosses, holes = _seat(own, WRIST_BACK, face, SEAT)
-    s.add_solid(bosses)
-    s.add_box([CAMERA_HOLES - BOSS_IN, -SEAT, face - 1], [SEAT, SEAT, WRIST_BACK])          # on the foot's side the two bosses are one wall
-    for a, b in holes:
-        s.cut_cyl(a, b, TAP_CAMERA)
-    for outline in WIRES_OUT:
-        s.cut_solid(pf.prism([_at(foot, [x, y, STRIP_Z[0] - 3]) for x, y in outline], foot[3], STRIP_Z[1] - STRIP_Z[0] + 3.5))
+    stalk, s = _place("camera stalk"), pf.Solid()
+    turn = lambda v: [sum(p * q for p, q in zip(v, a)) for a in stalk[1:]]
+    here = lambda name: (lambda f: (turn([p - q for p, q in zip(f[0], stalk[0])]), *(turn(a) for a in f[1:])))(_place(name))
+    (x0, x1), (low, high), bed, end = STALK["wall"], STALK["z"], STALK["bed"], STALK["end"]
+    camera, plate, foot = here("camera"), here("camera plate"), here("camera foot")
+    # foot and shelf, with a bevel along the wall's root, and two gussets on the printer's bed
+    s.add_solid(pf.prism([[x, y, low] for x, y in _blunt(STALK_FOOT, 0.8)], [0.0, 0.0, 1.0], high - low))
+    s.add_solid(pf.prism([[x0 + 0.1, bed, high - 0.1], [x0 + 0.1, bed, high + 2.5], [x0 - 2.5, bed, high - 0.1]], [0.0, -1.0, 0.0], 34.0))
+    for root, tip in ((x0 + 0.1, STALK_GUSSET), (x1 - 0.1, STALK_FOOT[2][0])):
+        s.add_solid(pf.prism([[tip, bed, high - 0.1], [root, bed, high - 0.1], [root, bed, high + abs(root - tip)]], [0.0, -1.0, 0.0], 4.4))
+    (a, b), (y0, y1) = STALK_SLIT
+    s.cut_box([a, y0, low - 1], [b, y1, high + 1])
+    # the plate behind the head: its front meets the wall's at the fold
+    out, up, half = plate[3], plate[1], SEAT_IN + SEAT_WALL
+    corner = math.sqrt(2) * half                                    # the seat stands on its corner
+    fold = (x0 - _at(plate, [0.0, 0.0, SEAT_FROM])[0]) / up[0]
+    top = _at(plate, [fold, 0.0, SEAT_FROM])[2]
+    s.add_solid(pf.prism([_at(plate, [u, v, SEAT_FROM - 4.5]) for u, v in ((fold, corner - fold), (corner - 1.0, 1.0), (corner - 1.0, -1.0), (0.0, -corner), (fold, -corner))], out, 4.5))
+    y = plate[0][1] + corner - fold                                 # there the plate begins
+    s.add_solid(pf.prism([[x0, *p] for p in ((bed, low), (bed, top - (bed - y)), (y, top), (end, top), (end, top - 5.0), (end + 5.0, low))], [1.0, 0.0, 0.0], x1 - x0))
+    a, b, off = _at(plate, [fold + 1.8, 0.0, SEAT_FROM - 4.5]), _at(plate, [corner, 0.0, SEAT_FROM - 2.0]), [-9.0 * v for v in out]         # and the plate towards its upper end
+    b = pf.add(b, [q - p for p, q in zip(a, b)])
+    s.cut_solid(pf.prism([[p[0], 30.0, p[2]] for p in (a, b, pf.add(b, off), pf.add(a, off))], [0.0, -1.0, 0.0], 100.0))
+    # the head's seat: three walls, open where its flat cable leaves. Two of them would begin in the air in the printer: so they start at the plate and gain height at 45 degrees
+    ring = lambda q0, q1, z0, z1: pf.prism([_at(camera, [*p, z0]) for p in ((q0[0], q0[1]), (q1[0], q0[1]), (q1[0], q1[1]), (q0[0], q1[1]))], camera[3], z1 - z0)
+    far, wide, z = SEAT_SCREW
+    seat = ring((-half, -half), (half, half), SEAT_FROM - 2.0, SEAT_TO)
+    seat.add_solid(ring((half - 1.0, -wide), (far, wide), SEAT_FROM, SEAT_TO))
+    for lowest, a, b in ((corner, -3.0, 9.0), ((half - SEAT_IN) / math.sqrt(2), -12.0, -3.0)):
+        seat.cut_solid(pf.prism([_at(plate, [a, *p]) for p in ((lowest, SEAT_FROM), (lowest - 9.0, SEAT_FROM + 9.0), (lowest + 9.0, SEAT_FROM + 9.0), (lowest + 9.0, SEAT_FROM))], up, b - a))
+    seat.cut_solid(ring((-SEAT_IN, -half - 1.0), (SEAT_IN, SEAT_IN), SEAT_FROM, SEAT_TO + 1.0))
+    s.add_solid(seat)
+    s.cut_cyl(_at(camera, [far + 1.0, 0.0, z]), _at(camera, [0.0, 0.0, z]), TAP_M2)
+    # what the camera's own board hangs on, under the shelf
+    b = STALK["boss"]
+    for x, y in WRIST_BOARD:
+        foot_y = (bed, bed) if y > 0 else (y + 2.6, y + 2.7 + low - b)       # the two on the bed go down to it
+        s.add_solid(pf.prism([[x - 2.5, y - 2.4, low + 0.1], [x - 2.5, y - 2.4, b], [x - 2.5, foot_y[0], b], [x - 2.5, foot_y[1], low + 0.1]], [1.0, 0.0, 0.0], 5.0))
+        s.cut_cyl([x, y, b - 1.0], [x, y, b + 5.5], TAP_M2)
     for x, y in EAR_SCREWS:
-        _screw_hole(s, _at(foot, [x, y, STRIP_Z[0]]), [-v for v in foot[3]], 20.0)
+        _screw_hole(s, _at(foot, [x, y, low]), [0.0, 0.0, -1.0], 20.0)
     return s
 
 
