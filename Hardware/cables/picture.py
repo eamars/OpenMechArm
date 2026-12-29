@@ -1,10 +1,10 @@
-"""Pictures of the laid cables in the pale arm, out of their STEP files: picture.py <folder> [name ...]. A bend tighter than its least has a black ring round it."""
+"""Pictures of the laid cables and their plugs in the pale arm, out of their STEP files: picture.py <folder> [name ...]. A bend tighter than its least has a black ring round it."""
 from __future__ import annotations
 import json, sys
 from pathlib import Path
 import numpy as np, vtk
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
-import draw, lay
+import draw, ends, lay
 
 # name: the place it looks at, how many mm it shows from top to bottom, from which side
 VIEWS = {"arm": ((225, 0, 165), 560, (-.35, -1, .5)), "base": ((20, -10, 60), 200, (.6, -1, .9)), "shoulder": ((20, -50, 180), 130, (-.3, -1, .35)), "elbow": ((255, 110, 195), 130, (-.4, 1, .5)),
@@ -33,6 +33,7 @@ def main(folder, only):
         if "screw" not in n: corners, three = lay.mesh(s, .2); ren.AddActor(actor(corners, three, (70, 140, 95) if board else (110, 116, 130) if hold else (190, 194, 200), .22 if board else .5 if hold else .14)) if len(three) else None
     for f, wires in draw.files().items():           # as they lie in the files, in the order they were written
         for solid, (n, *_) in zip(solids.pieces(solids.step(lay.HERE / f"{f}.step")), wires): ren.AddActor(actor(*lay.mesh(solid, .04), lay.H.SHADE[lay.H.harness()[n]["drawn"]]))
+    for plug in (p for name, row in ends.files().items() if not name.startswith("tools/") for p in row): shape, colour, _ = ends.solid(plug); ren.AddActor(actor(*lay.mesh(shape, .04), colour))
     for s in lay.ropes():
         mine = laid[s["cable"]]["wires"][COUNT.setdefault(s["cable"], 0)]; COUNT[s["cable"]] += 1
         y, bend, u = lay.curve(mine["way"]); k = int(np.where((u > 2) & (u < u[-1] - 2), bend, 0).argmax())

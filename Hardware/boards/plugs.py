@@ -26,7 +26,6 @@ The arm stands in its zero pose. Where that does not do, it is tried with one jo
 from __future__ import annotations
 
 import math
-import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -39,6 +38,7 @@ from OCP.TopoDS import TopoDS
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "CAD"), str(REPO / "arm"), str(REPO / "Hardware" / "cables")]
+import ends  # noqa: E402
 import fit  # noqa: E402
 import harness  # noqa: E402
 import manual  # noqa: E402
@@ -70,31 +70,7 @@ def sockets(board):
         return [(n, "", "wires", 0, s["at"], s["axes"][:, 2], s["axes"][:, 0]) for n, s in harness.outlines().items() if "at" in s and "size" in s and (n.startswith(LOOSELY) or n.endswith(", USB plug"))]
     name, at, r = harness.outlines()[board]["board"][:3]
     at, r = np.array(at), np.array(r)
-    text = (REPO / "Hardware" / "boards" / name / f"{name}.kicad_pcb").read_text(encoding="utf-8")
-    zero, up, out = np.array([float(v) for v in re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", text).groups()]), r @ np.array([0, 0, 1.0]), []
-    for full, body in re.findall(r'\n\t\(footprint "([^"]+)"(.*?)\n\t\)', text, re.S):
-        ref, what = (re.search(rf'"{k}" "([^"]*)"', body)[1] for k in ("Reference", "Value"))
-        if not (re.fullmatch(r"J\d+", ref) or "RP2350" in full):
-            continue
-        x, y, *a = [float(v) for v in re.search(r"\n\t\t\(at ([-\d. ]+)\)", body)[1].split()]
-        a = math.radians(a[0] if a else 0.0)
-        there = lambda u, v, h: at + r @ np.array([x - zero[0] + u * math.cos(a) + v * math.sin(a), -(y - zero[1] - u * math.sin(a) + v * math.cos(a)), 1.6 + h])
-        way = unit(there(0, 1, 0) - there(0, 0, 0))
-        edge = [(float(u), float(v)) for k in re.findall(r"\(fp_(?:line|rect|poly)(.*?)\n\t\t\)", body, re.S) if 'Fab"' in k for u, v in re.findall(r"\((?:start|end|xy) ([-\d.]+) ([-\d.]+)\)", k)]
-        pins = len(set(re.findall(r'\(pad "(\d+)"', body)))
-        if "RP2350" in full:
-            out.append((f"USB of {ref}", "its processor", "USB", 0, there(0, -12.8, 7.68 if "on_two_strips" in body else 6.49 if "in_low_socket" in full else 5.14 if "on_pins" in full else 2.6), -way, up))
-        elif "Vertical" in full:
-            out.append((ref, what, "GH", pins, there(0, 0, 4.2), up, way) if "_GH_" in full else (ref, what, "SH", pins, there(0, 0, 4.4), up, way))
-        elif "JST" in full:
-            out.append((ref, what, "GH" if "_GH_" in full else "SH", pins, there(0, max(v for _, v in edge), 2.15 if "_GH_" in full else 1.5), way, up))
-        elif "XT30UPB" in full or "XT30AW" in full:
-            out.append((ref, what, "XT30 pins" if "-F" in full else "XT30", pins, there(0, 0, 9.4 if "-F" in full else 10.7), up, way))
-        elif "XT30" in full:
-            out.append((ref, what, "XT30 pins" if "PW-F" in full else "XT30", pins, there(0, min(v for _, v in edge), 3.55), -way, up))
-        elif "Terminal" in full:
-            out.append((ref, what, full[-2:], 1, there(0, 0, 6.0), up, way))
-    return sorted(out, key=lambda s: (s[2] == "USB", int(re.search(r"\d+", s[0])[0])))
+    return [(ref, what, kind, pins, at + r @ mouth, r @ way, r @ up) for ref, what, kind, pins, mouth, way, up in ends.mouths(name)]
 
 
 def cost(names):

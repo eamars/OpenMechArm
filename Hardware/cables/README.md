@@ -1,14 +1,16 @@
 # The arm's cables, as they lie
 
-Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it; each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
+Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it; each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section. The plugs on the wires' ends lie in files of their own, `<section>-plugs`, at most 13 in each: every plug where its socket is, in its maker's size.
 
 | File | What |
 |---|---|
 | `lay.py` | lays the cables and writes `laid.json`. It begins from what is laid: five to ten minutes. **Do not count on `lay.py anew`,** which lays all from nothing: see below |
 | `laid.json` | each wire's line, and what its cable is to be cut to |
-| `draw.py` | makes the STEP files from `laid.json`, those whose wires have changed, and `open.json` |
+| `ends.py` | the plugs on the wires' ends: each one's kind, size and place, with the plugs and caps that sit in a joint's empty sockets. Run alone, it lists them. Part of `draw.py` and `check.py` |
+| `tools/` | the plugs of the tools, one STEP file for each tool, as a tool is not always on the arm |
+| `draw.py` | makes the STEP files, those whose wires or plugs have changed, and `open.json` |
 | `open.json` | the stretches of wire that something can touch from outside, for the simulator |
-| `files.json` | which wires each STEP file was made of |
+| `files.json` | which wires or plugs each STEP file was made of |
 | `holds.py` | the holds beside the joints' bores: which wires go through which, and each wire's place in those where they lie in a row |
 | `turn.py` | what comes near a wire while a joint turns; part of `check.py` |
 | `spare.toml` | the length to spare that is asked beside a plug, and the one plug that must never get any |
@@ -54,6 +56,14 @@ It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are onl
 
 **No wire runs on the outside of the printed skin.** The check looks at every laid wire that has a printed wall within 15 mm, every 8 mm along it, and asks from how many directions that place can be seen past skin and metal. Up to 40 % passes. Wires that lead to the power box are left out.
 
+## The plugs
+
+**A plug stands by its socket, not by its wires.** So its place is right even where a wire was laid a little beside it. At the upright thin plugs of our boards the wires begin 2 mm beside the plug's middle, by its side.
+
+**One rule is checked:** each plug lies inside the room that is kept for it in `arm/bought.toml`, a joint's in its box, a board's in the board's own room or in one kept for its plugs.
+
+**What is not from a maker's drawing:** how deep the two halves of a pair between wires sit in each other, how deep the camera's plug sits in the camera, and the width of the gripper motor's plug, which is read off the half it goes into.
+
 ## How tightly it may bend
 
 The figures are the radius of the wire's middle line in times its own thickness. They stand in `arm/wiring.toml`, under `bend`.
@@ -74,3 +84,5 @@ The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness
 
 - **Cables without a drawn way:** those of the tools, those round the Jetson, the leads of the two cameras that stand on the bench, and the leads to the bench.
 - **Lugs and crimps are not drawn,** and a twisted pair is one round.
+- **Plugs without their latches, windows and contacts:** a housing is a plain block of its maker's size.
+- **The plugs of the hot tool, and those at the Jetson:** the first has no drawn cables yet, the second's sockets have no known places.

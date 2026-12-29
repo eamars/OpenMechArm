@@ -1,5 +1,5 @@
 """Makes the laid cables solids: a STEP file for each section of the arm, two where it has many wires, in the arm's place at zero, each wire in the colour the manual has for it and with its cable's name. Writes only the
-files whose wires have changed; files.json says which wires each was made of.
+files whose wires have changed; files.json says which wires each was made of. And the plugs on the wires' ends (ends.py) into files of their own, those of the tools into the folder tools.
 """
 from __future__ import annotations
 import hashlib, json, math, re, sys
@@ -85,7 +85,7 @@ def volume(shape):
 
 
 def write(name, solids):
-    """[(name, colour, solid)] as one STEP file."""
+    """[(name, colour, solid, [(a face of it, its own colour)])] as one STEP file; a wire has one colour."""
     from OCP.Interface import Interface_Static
     from OCP.Quantity import Quantity_Color, Quantity_TOC_sRGB
     from OCP.STEPCAFControl import STEPCAFControl_Writer
@@ -96,9 +96,10 @@ def write(name, solids):
     from OCP.XCAFDoc import XCAFDoc_ColorSurf, XCAFDoc_DocumentTool
     doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf"))
     shapes, colours = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()), XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
-    for title, colour, s in solids:
+    for title, colour, s, *faces in solids:
         label = shapes.AddShape(s, False); TDataStd_Name.Set_s(label, TCollection_ExtendedString(title))
         colours.SetColor(label, Quantity_Color(*(c / 255 for c in colour), Quantity_TOC_sRGB), XCAFDoc_ColorSurf)
+        for f, own in faces[0] if faces else (): colours.SetColor(shapes.AddSubShape(label, f), Quantity_Color(*(c / 255 for c in own), Quantity_TOC_sRGB), XCAFDoc_ColorSurf)
     to = lay.HERE / f"{name}.step"; w = STEPCAFControl_Writer(); w.SetColorMode(True); w.SetNameMode(True)
     w.Transfer(doc, STEPControl_AsIs); w.Write(str(to))
     # no date, and whose wires
@@ -146,29 +147,41 @@ def in_the_open():
 def _open(): return "[\n" + ",\n".join(json.dumps(w, ensure_ascii=False) for w in in_the_open()) + "\n]\n"
 
 
-def _sums(name, wires):
+def _wanted():
+    """Every file and what it is made of: wires, and the plugs on their ends."""
+    import ends
+    return {**{n: [(c, thick, lay.H.SHADE[lay.H.harness()[c]["drawn"]], np.round(line, 2).tolist()) for c, thick, line in wires] for n, wires in files().items()}, **{n: ends.said(row) for n, row in ends.files().items()}}
+
+
+def _there():
+    """The STEP files of this folder and of tools/, by their names in files.json."""
+    return {f.relative_to(lay.HERE).with_suffix("").as_posix(): f for f in sorted([*lay.HERE.glob("*.step"), *lay.HERE.glob("tools/*.step")])}
+
+
+def _sums(name, of):
     """What a file was made of, and the file as it was written."""
-    said = json.dumps([(n, thick, lay.H.SHADE[lay.H.harness()[n]["drawn"]], np.round(line, 2).tolist()) for n, thick, line in wires]); f = lay.HERE / f"{name}.step"
+    said = json.dumps(of); f = lay.HERE / f"{name}.step"
     return [hashlib.sha256(b).hexdigest()[:16] for b in (said.encode(), f.read_bytes().replace(b"\r\n", b"\n") if f.exists() else b"")]
 
 
 def stale():
     """What is not as it was drawn: in words."""
-    known, wanted = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, files()
-    return [f"{n}.step is not of the wires in laid.json, cut in the middle of the bores: run Hardware/cables/draw.py" for n, wires in wanted.items() if known.get(n) != _sums(n, wires)] + [
-        f"{f.name} belongs to no section any more: run Hardware/cables/draw.py" for f in sorted(lay.HERE.glob("*.step")) if f.stem not in wanted] + (
+    known, wanted = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, _wanted()
+    return [f"{n}.step is not of the {'plugs as they sit in their sockets today' if n.partition('-plugs')[1] else 'wires in laid.json, cut in the middle of the bores'}: run Hardware/cables/draw.py" for n, of in wanted.items() if known.get(n) != _sums(n, of)] + [
+        f"{n}.step belongs to no section any more: run Hardware/cables/draw.py" for n in _there() if n not in wanted] + (
         ["open.json does not hold the wires that lie in the open today: run Hardware/cables/draw.py"] if not OPEN.exists() or OPEN.read_text(encoding="utf-8") != _open() else [])
 
 
 def main():
-    known, wanted = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, files()
-    for f in lay.HERE.glob("*.step"):
-        if f.stem not in wanted: f.unlink(); print(f"{f.name}: gone")
-    for name, wires in wanted.items():
-        new = known.get(name) != _sums(name, wires)
-        if new: write(name, [(n, lay.H.SHADE[lay.H.harness()[n]["drawn"]], solid(line, thick)) for n, thick, line in wires])
-        print(f"{name}.step: {len(wires)} wires, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB{'' if new else ', as it was'}")
-    MADE.write_text(json.dumps({n: _sums(n, wires) for n, wires in wanted.items()}, indent=0) + "\n", encoding="utf-8", newline="\n"); OPEN.write_text(text := _open(), encoding="utf-8", newline="\n")
+    import ends
+    known, wanted, wires, plugs = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, _wanted(), files(), ends.files()
+    for n, f in _there().items():
+        if n not in wanted: f.unlink(); print(f"{n}.step: gone")
+    for name, of in wanted.items():
+        new = known.get(name) != _sums(name, of); (lay.HERE / f"{name}.step").parent.mkdir(exist_ok=True)
+        if new: write(name, [(n, lay.H.SHADE[lay.H.harness()[n]["drawn"]], solid(line, thick)) for n, thick, line in wires[name]] if name in wires else [(p["name"], colour, s, other) for p in plugs[name] for s, colour, other in [ends.solid(p)]])
+        print(f"{name}.step: {len(of)} {'wires' if name in wires else 'plugs'}, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB{'' if new else ', as it was'}")
+    MADE.write_text(json.dumps({n: _sums(n, of) for n, of in wanted.items()}, indent=0) + "\n", encoding="utf-8", newline="\n"); OPEN.write_text(text := _open(), encoding="utf-8", newline="\n")
     print(f"open.json: {len(rows := json.loads(text))} stretches of wire that can be touched from outside, {sum(len(w['points']) - 1 for w in rows)} straight pieces")
 
 

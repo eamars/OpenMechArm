@@ -50,5 +50,77 @@
 "forearm-skin": [
 "a19b736a40a7a798",
 "18ca988cd9fca80c"
+],
+"base-plugs": [
+"dd4fbdc52a805dbe",
+"b22deda04d8fd248"
+],
+"base-plugs-2": [
+"4ea2c9d03e1f8b87",
+"9e197ecbfca29651"
+],
+"base-plugs-3": [
+"8c65fa1e4700fecf",
+"feddee615f6e922a"
+],
+"shoulder-bracket-plugs": [
+"c1bd4b82d1431d9b",
+"0a661b3cfd96f7a1"
+],
+"shoulder-bracket-plugs-2": [
+"7b90ef0ad9cedc63",
+"a3f2741477714039"
+],
+"upper-arm-plugs": [
+"9db128b1acd46954",
+"a34d5cc6540c9fd3"
+],
+"upper-arm-plugs-2": [
+"bae668ceff8a57fe",
+"03b127ed6ec0d17e"
+],
+"forearm-plugs": [
+"561c3b3c8522da06",
+"52502d34026e8b01"
+],
+"forearm-plugs-2": [
+"041c20c9bc4ac536",
+"b56b8a98d9fad654"
+],
+"wrist-bracket-1-plugs": [
+"575c311d70569102",
+"fef342ccc7bf1a0c"
+],
+"wrist-bracket-2-plugs": [
+"5f7d4f40c8e8463c",
+"be4aed1b9391fcde"
+],
+"base-skin-plugs": [
+"15a34774aaf315e5",
+"04ab08952659784b"
+],
+"shoulder-bracket-skin-plugs": [
+"d8f74f6656ba51e2",
+"1e2718c00e07dcf4"
+],
+"upper-arm-skin-plugs": [
+"abca0d899c2f7e8f",
+"5422bdcec55e0109"
+],
+"forearm-skin-plugs": [
+"16d4894a1e0207cb",
+"f81e6202c88a58ff"
+],
+"tools/gripper-plugs": [
+"ee884de13ad4a507",
+"97126cce2fafa0c2"
+],
+"tools/touch-probe-plugs": [
+"2ac8743e15f4c5a4",
+"43abd8fa8fb59d7b"
+],
+"tool-flange-plugs": [
+"c952c496d04dac41",
+"341ee8c8b600eafb"
 ]
 }

@@ -665,13 +665,13 @@ mass = 0.001
 name = "control board, room for the bench's plugs"       # what plugs in from the bench, and the first bend of its cables
 on = "bench"
 fitted = "boards"
-box = [[-139.0, 60.0, 23.6], [-84.0, 80.0, 34.0]]
+box = [[-139.0, 60.0, 23.6], [-84.0, 80.0, 34.6]]
 mass = 0.03
 [[shape]]
 name = "control board, room for the arm's plugs"
 on = "bench"
 fitted = "boards"
-box = [[-139.0, -68.0, 23.6], [-85.0, -60.0, 37.1]]
+box = [[-139.0, -68.0, 23.6], [-81.0, -60.0, 37.1]]
 mass = 0.02
 [[shape]]
 name = "wire clamp, control board"   # printed: the bench's cables lie over its screws and are tied to it before they turn into their plugs
