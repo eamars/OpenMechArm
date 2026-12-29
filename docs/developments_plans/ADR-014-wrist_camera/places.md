@@ -48,7 +48,7 @@ In the tool face's frame, as on [the camera's page](README.md#for-the-scan-of-pl
 ## What electronics and mechanical should know
 
 - **The head's own board has to move.** On the flange's side at 36°, where the camera's page has it, the hotend's holder touches it when that tool is taken. From 65 to 85° round and 64 mm out it is 20 mm clear of every holder and 4 mm clear of the tools. The table counts it there.
-- **At B, aimed anew, a lens of 80° corner to corner would do.** It would show the work 1.8 times as large as the one of 120°. Which one is better for training is open.
+- **The lens of 120° stays the right one, at B aimed anew as well.** One of 80° would cover the angle there, but by electronics' sum it is sharp only from 72 to 89 mm with its focus at 80, and the work lies from 73 to 119 mm away. The 120° lens is sharp from 60 to 120.
 - **The stalk** is a straight bar of 4 mm from the ear to the head's back, assumed for this count. A real one is thicker.
 
 ## How it was counted
@@ -58,4 +58,5 @@ In the tool face's frame, as on [the camera's page](README.md#for-the-scan-of-pl
 - **The poses:** for each of the three tools 2,500 with the tip anywhere from 5 to 350 mm over the bench and 2,500 with it 2 to 30 mm over it. The tool leans by up to 60° and is turned at random. Only poses count in which the arm and its tool touch nothing. The holders, the plate and the powder job's stations stand where they are.
 - **The view** is electronics' measure: how much of a disc of 25 mm round the tool's tip is in the picture and hidden by nothing. Before J6 it is the mean over twelve angles that J6 takes with that tool in the jobs, and the worst of them.
 - **The hotend's view is better than the table says.** With the makers' shapes in place of the simulator's boxes it is 80 for today's camera, 84, 83 and 74 for the three places. Gripper and probe stay as they are.
+- **Not tried:** the board of 32 mm before J6. The small head finds no good place there, and the board needs more room.
 - **Not counted:** the cup in the gripper's jaws, which hides part of the view from any place, and how firm the bracket is.
