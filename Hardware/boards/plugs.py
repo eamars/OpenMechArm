@@ -14,7 +14,7 @@ For each it looks for the way of least trouble:
          they are drawn out by their wires, held 12 mm behind the plug. Where a hand is too thick, a flat one reaches in with two fingers. The caps and the empty plugs stay in and are not looked at
   wires  a plug between two wires, or a camera's: a hand comes to it from any side
 What stands before that comes off first, by CAD/ways_out.py: a shell with all that sits in it, or a part with its own screws. Wires do not count: they are held aside,
-and so are the two temperature sensors that hang free on theirs.
+and so is the shoulder's temperature sensor that hangs free on its own.
 
 Before it searches, it is tried on two answers that are known; if one is wrong, it does not search:
   the watch's USB on the control board: a straight plug goes in as the module stands, and 2.54 mm lower the supply's socket refuses it, 13.5 mm in front
@@ -57,7 +57,7 @@ FLAT = ((18.0, 0.0, 70.0), (40.0, 70.0, 150.0))
 PLIERS = ((3.0, 0.0, 15.0), (7.0, 15.0, 60.0), (14.0, 60.0, 130.0), (45.0, 130.0, 190.0))          # slim ones, 200 mm long (assumed)
 LONG_KEY, KEY = ((6.0, 0.0, 100.0), (32.0, 100.0, 180.0)), {"M3": (3.0, 18.0, 56.0), "M4": (3.5, 20.0, 63.0)}         # an ordinary key: how thick, its short arm, its long one (ISO 2936)
 TRIED = [{}] + [{f"J{k}": float(a)} for k, turns in ((1, (90, -90, 135, -135)), (2, (45, 90, -45)), (3, (60, 90, -60, -90)), (4, (90, -90)), (5, (60, -60, 90, -90))) for a in turns]
-LOOSE = ("temperature sensor 1, base", "temperature sensor 1, shoulder")
+LOOSE = ("temperature sensor 1, shoulder",)
 unit = lambda v: np.array(v, float) / np.linalg.norm(v)
 
 
