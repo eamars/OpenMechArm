@@ -40,6 +40,7 @@ import stamp  # noqa: E402
 # file -> what is fitted. What is there without it goes into one of ALWAYS. The hotend here is only an outline for the simulator
 FILES = {"tool plate": {"tool plate"}, "wired camera": {"wired camera"},
          "boards": {"boards"}}
+STAYING = "boards always on the arm"     # our own boards that no option brings, with what is named after them: apart, so that all boards are hidden at once
 LAID = "wires, "       # the arm's own wires: here only the ways that Hardware/cables lays the cables along
 BENCH = ("fixed camera", "front camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),
@@ -166,7 +167,11 @@ def main() -> int:
     out |= {f"screws {name}": [(n, p) for n, p, on in screws if on in ons] for name, ons in ALWAYS.items()}
     if sum(len(v) for v in out.values()) + len(ours) != len(always) + len(screws):
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
-    boards = {name: [(s.get("printed", s["name"]), *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
+    boards = {name: [(s.get("printed", s["name"]), *s["board"]) for s in ours if s.get("shown") and "printed" in s and s["on"] in ons] for name, ons in ALWAYS.items()}
+    boards[STAYING] = [(s["name"], *s["board"]) for s in ours if s.get("shown") and "printed" not in s]
+    theirs = tuple(f"{n}, " for n, *_ in boards[STAYING])
+    out[STAYING] = [t for name in ALWAYS for t in out[name] if t[0].startswith(theirs)]
+    out |= {name: [t for t in out[name] if not t[0].startswith(theirs)] for name in ALWAYS}
     for name, ons in ALWAYS.items():            # what sits in the skin, a file for each link
         those = [(s, p) for s, p in solids.bought({"boards"}) if "seat" in s and not solids.bought_items.is_room(s["name"]) and s["on"] in ons]
         if those:

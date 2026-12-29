@@ -1,13 +1,13 @@
 {
  "run": "CAD/bench.py",
  "wrote": {
-  "docs/pictures/bench.svg": "3ab3010faf67"
+  "docs/pictures/bench.svg": "300135534ce1"
  },
  "read": {
   "CAD/base/base-plate.step": "e323e66c838d",
   "CAD/base/base-post-1.step": "13d3edd0226a",
   "CAD/base/base-top.step": "ac3d0c85105f",
-  "CAD/bench.py": "4c75f5199c74",
+  "CAD/bench.py": "deaccefa92ae",
   "CAD/bought/write_steps.py": "ff5dd11ffafe",
   "CAD/carriers/Jetson-tray.step": "a4b8e1084180",
   "CAD/carriers/Orbiter-duct.step": "c183ff3baf45",
@@ -122,7 +122,7 @@
   "Hardware/vendor/models/PHU-20H-90-XX-XX-E&C-A04-20260203.stp": "f680e6d6307e",
   "arm/arm.toml": "bf99d49c04e3",
   "arm/bought.py": "66354db7d437",
-  "arm/bought.toml": "3e68dc3d2874",
+  "arm/bought.toml": "b46904403ba1",
   "arm/buses.toml": "e3ea0fe1f827",
   "arm/joints.toml": "7cabe7d92a12",
   "arm/kinematics.py": "9ab67cc9d9e2",

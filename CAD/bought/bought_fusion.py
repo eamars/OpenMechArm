@@ -37,9 +37,11 @@ NOTE = HERE.parent / "assembly" / "in-fusion.json"  # what the model holds, for 
 HOLDER = "tool holder"
 OPTIONS = ("tool plate", "wired camera", "boards")
 SKINS = "skins"
-KINDS = (       # which files make a kind, and its group in the tree: the first that fits. What is fixed in the skin comes off with it, so it is hidden with it, but can stay as it is when only the shells are faded
+KINDS = (       # which files make a kind, and its group in the tree: the first that fits. What is fixed in the skin comes off with it, so it is hidden with it, but can stay as it is when only the shells are faded.
+                # With our own boards goes what holds them and what is plugged into them
     (r"skin, ", (SKINS, "shells")), (r"in the skin |cables, .* skin$", (SKINS, "lights and fans in them")), (r"tool, |(metal, )?tool plate$", ("tools",)),
-    (r"metal, ", ("metal",)), (r"cables, ", ("cables",)), (r"screws ", ("screws",)), (r"", ("bought parts",)))
+    (r"metal, ", ("metal",)), (r"cables, ", ("cables",)), (r"screws ", ("screws",)),
+    (r"boards", ("boards",)), (r"wired camera", ("cameras",)), (r"", ("bought parts",)))
 
 
 def _ours():

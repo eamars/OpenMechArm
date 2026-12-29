@@ -33,9 +33,9 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
                              the plate's lower edge, the picture's height upright: so every wall stands, and the layers run along the bend. The camera's wires come up through
                              the slot in the foot
-  Jetson tray                on the bench behind the base plate, for the arm's computer, its USB hub and the isolator, so that none of their metal meets the
-                             arm's. A floor; low rims round the kit, open where its sockets are; slots for cable ties under hub and isolator, whatever their size
-                             (the hub up to 110 x 45 x 20); and a tongue on the base plate, two screws. Printed lying, with support from the bed under the tongue
+  Jetson tray                on the bench behind the base plate, for the arm's computer and the UPS's isolator, so that none of their metal meets the
+                             arm's. A floor; low rims round the kit, open where its sockets are; slots for cable ties under the isolator, whatever its size, and under
+                             room for a USB hub up to 110 x 45 x 20, which a fourth camera would bring; and a tongue on the base plate, two screws. Printed lying, with support from the bed under the tongue
   plug plate                 on the base plate's rear corner, two screws: on it lie the three plug pairs where the wrist's and the shoulder's cameras' own cables end
   wire clamp bench trunk     on the base plate beside the control board, two screws: the arm's thick wires lie in its groove, the power box's signals on top of them, two ties round
                              both. Pulling at the bench's cables ends here
@@ -199,7 +199,7 @@ KIT = dict(x=(-280.0, -177.0), y=(0.0, 90.5))       # the Jetson on its own stan
 RIM, RIM_AIR, RIM_TOP = 1.9, 0.5, 8.0       # round the kit; at the front only at its two corners, as its sockets are there
 RIM_FRONT = (8.0, 5.0)                      # so long, and so high: under the plugs, which come out above the kit's stand (assumed)
 TIE_SLOT, TIE_GROOVE = (4.4, 2.0), 1.4      # for ties up to 3.6 wide; below the floor they lie in a groove, so that the tray stands flat
-HUB_TIES = dict(x=(-336.6, -323.0, -311.0, -299.0, -286.0), y=(12.0, 50.0, 88.0))           # a row of slots across the hub in three places: two of the three hold it
+HUB_TIES = dict(x=(-336.6, -323.0, -311.0, -299.0, -286.0), y=(12.0, 50.0, 88.0))           # a row of slots across the room for a hub in three places: two of the three would hold it
 ISOLATOR_TIES = dict(x=(-262.0, -240.0, -218.0), y=(95.6, 113.0, 130.4))
 TRAY_FOOT = dict(x=(-158.0, -152.0), y=(99.0, 149.0))        # a wall beside the base plate, on it the tongue
 TRAY_RIBS = (-172.0, 3.0)                   # three ribs behind it: from there, so thick
@@ -698,7 +698,7 @@ def front_post():
     face, lowest = back - SEAT_HIGH, SHOULDERS + SEAT - half
     if abs(frame[0][0] + face - half) > 1e-6:
         raise RuntimeError("the front camera's plate is to be flush with its column")
-    plate = pf.prism([_at(frame, [u, v, face - SEAT_BACK]) for u, v in _blunt([[-SEAT, -SEAT], [SEAT, -SEAT], [SEAT, SHOULDERS], [half, lowest], [-half, lowest], [-SEAT, SHOULDERS]])], frame[3], SEAT_BACK)
+    plate = pf.prism([_at(frame, [u, v, face - SEAT_BACK]) for u, v in _blunt([[-SEAT, -SEAT], [SEAT, -SEAT], [SEAT, SHOULDERS], [half - 3.0, lowest + 3.0], [3.0 - half, lowest + 3.0], [-SEAT, SHOULDERS]])], frame[3], SEAT_BACK)      # its slopes end inside the column: a blunt corner beside it would hang too flat
     _usb(plate, frame, face)
     s.add_solid(plate)
     bosses, holes = _seat(frame, back, face, SHOULDERS)

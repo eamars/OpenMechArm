@@ -172,7 +172,7 @@ What is assumed: the strength of the prints and of the threaded inserts, how tig
 
 A bought probe, in a small foot on the tool plate. It finds the tool holders and the work, and levels the print bed.
 
-**Which product it is stays open, and may change later.** The foot is a family: one shape, whose sizes follow from the probe's own ([`probes.toml`](../CAD/probe/probes.toml), one table a probe). Another probe takes a new table, a new foot and four screws, and nothing else on the arm changes. `python CAD/probe/try_probes.py` runs the arm with every probe in it, and `python CAD/probe/try_probes.py write <name>` writes its foot for the shop, or for the printer while a probe is only tried. Three are in it: Amastone's, which is drawn on the arm as the example, and two cheap ones, MT25-2-PLus and MT27-1mini.
+**Which product it is stays open, and may change later.** The foot is a family: one shape, whose sizes follow from the probe's own ([`probes.toml`](../CAD/probe/probes.toml), one table a probe). Another probe takes a new table, a new foot and four screws, and nothing else on the arm changes. `python CAD/probe/try_probes.py` runs the arm with every probe in it, and `python CAD/probe/try_probes.py write <name>` writes its foot for the shop, or for the printer while a probe is only tried. Three are in it: Amastone's, which is drawn on the arm as the example, and two cheap ones, MT25-2-PLus and MT27-1mini. With the printed skin on, each of the three is fetched and put back, levels the hot plate, and reaches every place on the base plate by which the arm sets its zeros fine.
 
 **Any probe fits that has all of this:**
 

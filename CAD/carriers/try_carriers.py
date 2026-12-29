@@ -86,7 +86,7 @@ HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the c
                                [((540.3, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-25.5, -21.1)]),
          "wire strap wrist": ("wrist bracket 1", ("wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2"), [[505.4, -5.0, 191.0], [505.4, -20.2, 191.0], [503.2, -25.0, 191.0], [503.2, -41.0, 191.0]], 2.3,
                               [((502.6, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-8.1, -11.7, -15.3)])}
-TRAY, HUB = "Jetson tray", (110.0, 45.0, 20.0)      # and the largest hub it has to take, mm
+TRAY, HUB = "Jetson tray", ((-333.0, -5.0, 3.0), (-288.0, 105.0, 23.0))      # and the room it keeps for a USB hub, which a fourth camera would bring
 
 
 def rod(at, way, start, end, d):
@@ -316,16 +316,16 @@ def on_the_plate(shape):
 
 
 def on_the_tray(shape, there):
-    """What stands on it: does all of it lie flat on the floor and clear of the rims, is the room for the hub as large as promised, and does a tie go round it?"""
+    """What stands on it: does all of it lie flat on the floor and clear of the rims, does the room kept for a hub stay free, and does a tie go round it?"""
     wrong = []
     for n, (s, pieces) in there.items():
         if n.startswith("Jetson") and not n.startswith(TRAY) and (v := sum(solids.common(shape, p) for p in pieces)) > 0.01:
             wrong.append(f"{n} cuts into it by {v:.1f} mm³")
-    hub = there["Jetson, hub"][0]
-    if any(have < need for have, need in zip(sorted(hub["size"]), sorted(HUB))):
-        wrong.append(f"its room for the hub is only {hub['size'].tolist()} mm")
-    for n, ties, across, enough in (("Jetson, hub", cf.HUB_TIES, 0, 2), ("Jetson, isolator", cf.ISOLATOR_TIES, 1, 1)):
-        at, half, xy = there[n][0]["at"], there[n][0]["size"] / 2, ("x", "y")
+    room, isolator = solids.box(*HUB), there["Jetson, isolator"][0]
+    wrong += [f"{n} stands in the room for a hub" for n, pieces in [(TRAY, [shape]), *((n, p) for n, (_, p) in there.items() if not n.startswith(TRAY))] if sum(solids.common(room, p) for p in pieces) > 0.01]
+    lo, hi = np.array(HUB)
+    for n, at, size, ties, across, enough in (("a hub", (lo + hi) / 2, hi - lo, cf.HUB_TIES, 0, 2), ("Jetson, isolator", isolator["at"], isolator["size"], cf.ISOLATOR_TIES, 1, 1)):
+        half, xy = size / 2, ("x", "y")
         ends, rows = ties[xy[across]], ties[xy[1 - across]]
         k = 1 - across
         if not (min(ends) < at[across] - half[across] and max(ends) > at[across] + half[across]):

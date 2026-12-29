@@ -5,10 +5,11 @@
     python CAD/probe/try_probes.py write MT25-2-PLus [printed]      only its foot as a STEP file, milled or for the printer, into out/probe
 
 For each: the foot goes through a holder's mouth and has metal enough round its holes; the tip hangs clear of the bench while it waits; the arm fetches it, puts it back and levels the hot plate
-with it, in its skin, and nothing touches; and it reaches the places on the base plate that the arm's zero is to be found by.
+with it, in its skin, and nothing touches; and it reaches the places on the base plate by which the arm sets its zeros fine (arm/touches.toml).
 """
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -19,7 +20,7 @@ import probes  # noqa: E402
 MOUTH = 31.5            # what goes through a holder's mouth: so far from the axis, as the hotend's wedge
 OVER_BENCH = 9.0        # the tip while it waits
 WAYS = ("take touch probe", "level", "put back touch probe")
-TOP, EDGE, HOLE = [(140, y) for y in (-125, -75, 0, 75, 125)] + [(110, 0), (75, 125), (-100, 120)], [(152.2, y) for y in (-125, 0, 125)] + [(130, 152.2), (130, -152.2)], [(130, 50), (130, -50)]
+TOUCHES = tomllib.loads((REPO / "arm" / "touches.toml").read_text(encoding="utf-8"))["touch"]      # where the arm touches the plate to set its zeros fine
 METAL = 1.5
 
 
@@ -60,21 +61,23 @@ def touches(T, ball):
                 return False
         return True
 
-    for kind, places, z, leans in (("top", TOP, D.BASE_PLATE[2], (0, 15, 30, 45)), ("edge", EDGE, 8.0, (0, 10)), ("hole", HOLE, 8.0, (0, 10))):
-        for x, y in places:
-            ways = 0
-            for lean in map(math.radians, leans):
-                for az in map(math.radians, range(0, 360, 45) if lean else (0,)):
-                    look = np.array([math.sin(lean) * math.cos(az), math.sin(lean) * math.sin(az), -math.cos(lean)])
-                    for spin in map(math.radians, range(0, 360, 45)):
-                        side = np.cross([math.sin(spin), math.cos(spin), 0.1], look)
-                        side /= np.linalg.norm(side)
-                        p = np.eye(4)
-                        p[:3, 0], p[:3, 1], p[:3, 2], p[:3, 3] = side, np.cross(look, side), look, np.array([x, y, z]) - long * look
-                        if any(clear(q) for q in map(np.asarray, T.ARM.ik(p)) if T.ARM.working(q)):
-                            ways += 1
-                            break
-            out[f"{kind} {x:g}, {y:g}"] = ways
+    for place, face in dict.fromkeys((tuple(t["place"]), tuple(t["face"])) for t in TOUCHES):
+        top = face[2] > 0
+        leans = (0, 15, 30, 45) if top else (0, 10)
+        x, y, z = place if top else (place[0] + face[0] * (ball / 2 + 0.2), place[1] + face[1] * (ball / 2 + 0.2), place[2] - ball / 2)       # where the ball's end is, at an edge a hair beside it
+        ways = 0
+        for lean in map(math.radians, leans):
+            for az in map(math.radians, range(0, 360, 45) if lean else (0,)):
+                look = np.array([math.sin(lean) * math.cos(az), math.sin(lean) * math.sin(az), -math.cos(lean)])
+                for spin in map(math.radians, range(0, 360, 45)):
+                    side = np.cross([math.sin(spin), math.cos(spin), 0.1], look)
+                    side /= np.linalg.norm(side)
+                    p = np.eye(4)
+                    p[:3, 0], p[:3, 1], p[:3, 2], p[:3, 3] = side, np.cross(look, side), look, np.array([x, y, z]) - long * look
+                    if any(clear(q) for q in map(np.asarray, T.ARM.ik(p)) if T.ARM.working(q)):
+                        ways += 1
+                        break
+        out[f"{'top' if top else 'edge'} {place[0]:g}, {place[1]:g}"] = ways
     return out
 
 
@@ -91,8 +94,6 @@ def one(name):
     found = touches(T, r["stylus"][2])
     wrong += [f"does not reach the base plate at {n}" for n, k in found.items() if not k]
     lines.append("base plate, ways of holding the wrist: " + "; ".join(f"{n}: {k}" for n, k in found.items()))
-    if r["stylus"][2] > 3.5:
-        lines.append(f"its ball of {r['stylus'][2]:g} does not go into the reference holes of 4 to feel them from inside")
     return name, r, lines, wrong
 
 
