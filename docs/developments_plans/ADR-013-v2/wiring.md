@@ -7,7 +7,7 @@
 - **Every wire through J1, J2 or J3 ends on both sides of that joint,** so one section is replaced, not a whole line. In v1 CAN B runs whole through all three.
 - **No plug goes through a bore.** The 48 V go through bare, the thin wires with their contacts on. The ends are finished at the arm, with spare wire for two more times.
 - **One 48 V wire a pole,** ending in an XT30 with a snap nub, soldered on. It is the plug the joints have already.
-- **The wrist is one module:** plugs at the forearm board, an earth lug, two ties, six screws and its shells.
+- **The wrist is one module:** plugs at the forearm board, an earth lug, three ties, six screws and its shells.
 - **The safety line is out.**
 - **J1, J2 and J3 get a magnet mark each** for the first zero. The wrist keeps its pins.
 - **Yours to decide:** the marks (part 6), where the wires end, and how (part 7). The page describes what I recommend.
@@ -18,16 +18,16 @@
 
 | Bore | v1: wires, full | v2: wires, full | In v2 | Its 48 V wire lasts, full swings |
 |---|---|---|---|---|
-| J1 | 25, 32 % | 21, 28 % | 48 V 2, CAN 6, three cameras 12, earth 1 | 7,400 |
+| J1 | 25, 32 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 7,400 |
 | J2 | 17, 24 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 32,900 |
-| J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 7,700 |
-| J4 | 21, 38 % | 19, 31 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 | 14,100 |
-| J5 | 21, 38 % | 17, 25 % | the same without J5's pair | 10,100 |
+| J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 10,300 |
+| J4 | 21, 38 % | 19, 30 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 | 8,600 |
+| J5 | 21, 38 % | 17, 25 % | the same without J5's pair | 9,900 |
 | J6 | 13, 22 % | 13, 18 % | tool 2 and its signals 4, camera 6, earth 1 | 8,600 |
 
-- **The limits:** 45 % full, 5,000 swings from stop to stop. First to wear is, as in v1, the camera's trigger wire at J6, 5,300.
+- **The limits:** 45 % full, 5,000 swings from stop to stop. First to wear, as the wires lie, is the tool's 48 V at J6, at about 5,200.
 - **J1's 48 V last 7,400,** v1's 7,900: v2's hold at the shoulder leaves two bends between the holds, but the wires leave the bore on a slope, with a bend of 17 mm. That piece also ends in a plug on both sides of J1, so it can be changed.
-- **Screened camera cables,** the way back if a camera is disturbed, would bring J1 to 33 % and J3 to 29. At J1 they would last some 5,300 swings, just enough.
+- **Screened camera cables,** the way back if a camera is disturbed, would bring J1 to 21 % and J3 to 29. At J1 they would last some 5,300 swings, just enough.
 - **No bore forces two wires a pole.** The trunk's 16 AWG is 3 mm thick and bends there to 12.5 to 14 mm, four times its thickness; under three the check fails. J5, J6 and the tool have 20 AWG behind 5 A.
 
 **How a wire ends, and is made again:**
@@ -51,14 +51,14 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 | **T boards,** three alike: branch 48 V and CAN; warmth, lights, trigger, the mark | XT30: in, on, the joint's, at the base a fourth for the clamp; all live, changed over they harm nothing. CAN in and on (6), the joint's (3); sensors and mark (10); shell (11); trigger (2) | one shell off: every plug by hand, but the joint's CAN at the base by slim pliers | shoulder 5 screws, elbow 6; v1 11 and 12. Base 2 and its cover's; v1 16 | 48 V and CAN go on as bare copper, but a board silent for 0.3 s brings the arm to a stand. Then it starts only by hand, weak. v1 spares the base's; here the clamp's trial needs it |
 | **Clamp,** new, base: burns what a hard stop sends back | XT30 into the base's T board, its trial (12). Its resistor stands apart on the base plate, on two soldered wires | the same cover off | 2 screws, resistor 2 more | the next start is refused |
 | **Control board** | power box and CAN A, B, C on its free side edge | nothing off: all by hand | 4 screws | the arm stops |
-| **Forearm board:** feeds the wrist, switches the tool | XT30: in, J4, J5, J6; the tool's with the socket on the board, so it fits no live one. CAN in (6), wrist's CAN (3), tool's signals (5); sensors (10), shell (11), trigger (2) | one shell off: every plug by hand | 8 screws; v1 14 | the arm stops |
+| **Forearm board:** feeds the wrist, switches the tool | XT30: in, J4, J5, J6; the tool's with the socket on the board, so it fits no live one. CAN in (6), wrist's CAN (3), tool's signals (5); sensors (10), shell (11), trigger (2) | one shell off, all other plugs in: the four XT30, the wrist's, the tool's and the trigger's by fingertips, the shell's by a flat hand, CAN in and the sensors' by slim pliers | 8 screws; v1 14 | the arm stops |
 | **Contact block** | made at the bench with its wires; one plug behind J6 (3.0 mm kind, 6) | one shell off, J5 turned 60° | its screws, plug, switch, earth lug, a tie | the tool |
 
 **Where they sit** ([outlines, holes and plugs](boards.toml), [mechanical's measures](research/mechanical-room-and-heat.md)):
 
 - **T board, 52 x 50 mm, one kind with room for the fourth XT30.** Four of its thin plugs open upwards, so fingers come from above, over the plugs beside them. They stand no higher than the processor's module. Shoulder: beside the joint, the shell 6 mm wider. Elbow: outside on the bar. It stands in nothing at any of its three places [tried on the drawn arm, all plugs in].
 - **At the base** it leaves its place under J1 and goes beside the posts, on the side of the control board's plugs, with the clamp, under one flat cover [the arm's own way past it not tried].
-- **Forearm board, 74 x 92 mm in place of 131 x 80.** The 48 V come in on the elbow's side. All other plugs stand up, those to J4, J5 and J6 above the notch, the tool's below it, and their wires run along the arm, so that the shell over it stays slim.
+- **Forearm board, 74 x 92 mm in place of 131 x 80.** The 48 V come in on the elbow's side. All other plugs stand up, those to J4, J5 and J6 above the notch, the tool's below it, and their wires run along the arm, so that the shell over it stays slim. All plugs with 48 V snap in but one, the tool's: a cable tie holds it, and is cut to take the plug off.
 - **Plug behind J6:** the shell grows by up to 9 mm. Fingers reach it with 15 mm of wire at each end; 30 were not tried.
 
 **CAN A, B and C share one plug at each T board.** A short or a bad contact still takes only one line, as [ADR-011](../ADR-011-fewer_wires/README.md) wants. A whole plug off takes all three, and each joint brakes by itself after 0.05 s. A plug for each line would mean twelve more, alike enough to be mixed up.
@@ -70,10 +70,10 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 | 1. Nothing soldered on the arm | given up for the 48 V, by your word |
 | 2. A joint comes out without unpinning others' wires | J1 to J3 met; J4 to J6 on the bench |
 | 3. 30 mm to spare at every end | 40 for the 48 V; behind J6 not tried |
-| 4. Plugs that fit each other carry the same voltage | gone through by kind and pins for the whole arm, the check by program comes with the cables. One pair is left: J6's plug fits the gripper motor's two sockets, and 48 V kill that motor. **Both get closed for good:** its own cable is fixed in one, an empty plug in the other |
+| 4. Plugs that fit each other carry the same voltage | gone through by kind and pins for the whole arm, and tried by program on the list of cables. One pair is left: J6's plug fits the gripper motor's two sockets, and 48 V kill that motor. **Both get closed for good:** its own cable is fixed in one, an empty plug in the other |
 | 5 to 7. No board over others' screws; every hold tied again in place; one lug a screw | met; three holds move for it, and two lugs lie side by side at most |
 | 8. Measuring without unplugging | met: marked pads on each board for the 48 V and for each CAN line |
-| 9. 25 mm for fingers | met: fingers reach every plug on the four boards and hold it by its housing, tried on the drawn arm with all other plugs in. **One is left:** J1's CAN at the base wants the slim pliers, as a camera's post stands before it; the cameras get new places later |
+| 9. 25 mm for fingers | met but at three plugs, which want the slim pliers: J1's CAN at the base, where the post of a low camera stands in the way until that camera goes, and CAN in and the sensors on the forearm board. Fingers reach all others on the four boards and hold them by the housing, tried on the drawn arm with all other plugs in |
 
 ## 3. Power and heat
 
@@ -108,7 +108,7 @@ I would take the first. Our boards cannot feed them all: J5 and J6 have none.
 ## 5. Lights and cameras
 
 - **Lights, decided:** one stiff board a side, eight in place of sixteen.
-- **Cameras** come after the skin; their lines and triggers are kept. The two plug pairs more in the wrist camera's line leave 200 mV of 250; 150 are asked.
+- **Cameras** come after the skin, three in place of six. Only the wrist's has its wires in the arm: four through J1 to J3, six from the forearm on. The two plug pairs more in the wrist camera's line leave 200 mV of 250; 150 are asked.
 
 ## 6. The marks for the first zero
 
@@ -158,18 +158,18 @@ Recommended in bold.
 | Six wires on the board | 12 mm | 17 mm |
 | At the joints' own sockets | the same contacts | contacts all the same |
 
-**What it comes to,** from power box to tool mount, without lights, fans and sensors:
+**What it comes to,** counted for both by one rule from the list of cables: from the power box to the tool mount, with the earth, the wrist's camera and the clamp, without lights, fans and sensors.
 
 | | v1 | v2 |
 |---|---|---|
-| Plugs | 51 | 59 |
-| Crimps by hand | 184 | 173 |
-| Soldered joints | 44 | 61; for the 48 V six at the arm, the rest at the bench |
+| Plugs | 47 | 58 |
+| Crimps by hand | 156 | 133 |
+| Soldered joints | 36 | 61; for the 48 V six at the arm, the rest at the bench |
 | Screws that carry 48 V | 24 | none |
 | Screws to a T board: base, shoulder, elbow | 16, 11, 12 | 2 and a cover, 5, 6 |
 | Screws to the forearm board | 14 | 8 |
 
-**The price of my recommendation:** contacts do not get fewer, only easier to reach and replace. And CAN B has nine plugs in a row before J4: a loose one silences J4, J5 and J6 together. **A meter should find it** [sum, to be tried]: the control board keeps calling, and the CAN B pads show that up to the loose plug, and next to nothing behind it. That is four boards at most, then two plugs. The command for it is not written, and a contact that opens only at times is not found so.
+**The price of my recommendation:** eleven plugs and 25 soldered joints more, for a seventh fewer crimps. And CAN B has nine plugs in a row before J4: a loose one silences J4, J5 and J6 together. **A meter should find it** [sum, to be tried]: the control board keeps calling, and the CAN B pads show that up to the loose plug, and next to nothing behind it. That is four boards at most, then two plugs. The command for it is not written, and a contact that opens only at times is not found so.
 
 ## 8. What a bench has to show
 
