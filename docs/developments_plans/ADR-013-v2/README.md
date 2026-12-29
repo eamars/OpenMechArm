@@ -127,7 +127,7 @@ The project page the owner named shows no camera places, counts or settings. Its
 
 ## Not in v2
 
-A slip ring, a new look, anything for trained models, software polish and security, a filament sensor, a load cell, a spare small joint. The list with its sources is in [`research/v2-candidates.md`](research/v2-candidates.md), written before the owner's answer; where it differs from this page, this page holds.
+A slip ring, a new look, anything for trained models, software polish and security, a filament sensor, a load cell, a spare small joint. And, by the owner's word of 2026-12-30, the skin made smaller while the arm stays as repairable, for which printed cable channels are one way: a task after v2, in [`docs/todo.md`](../../todo.md). The list with its sources is in [`research/v2-candidates.md`](research/v2-candidates.md), written before the owner's answer; where it differs from this page, this page holds.
 
 ## Papers
 
