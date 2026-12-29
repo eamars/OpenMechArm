@@ -230,7 +230,7 @@
 "Jetson to the watch" = ["The cable is bought whole, and its 5 V wire is cut: near the USB A plug the sheath is opened for about 20 mm, the red wire alone cut through, and its two ends turned back and covered with a shrink sleeve each", "The meter: from the A plug's 5 V contact, one of the two outer ones, nothing gets through to the other end any more; the board has its own supply"]
 "sensor, base" = ["The base has one sensor only: pins 1 and 2 of that plug stay empty"]
 "sensors, shoulder" = ["The first sensor is the one that stays in the air beside the board. The second is glued beside the joint"]
-"sensors, upper arm" = ["The first sensor is glued at the bar's shoulder end, the second at the elbow's end, near the board"]
+"sensors, upper arm" = ["The first sensor is glued at the bar's shoulder end, near the plug, the second at its elbow end"]
 "mark's sensor, *" = ["The three wires twisted together, then soldered to the sensor's legs, each joint in its own shrink sleeve", "The sensor goes into its printed plug with epoxy only after it was measured"]
 "sensors, forearm" = ["The first sensor is glued at the bar's elbow end, near the plug, the second at J4's end"]
 
@@ -240,6 +240,7 @@
 "PWR-*" = "the power box is built from its circuit, not from this manual"
 "PRT-T-CLIP" = "only for an arm built before our own T boards are there"
 "PLG-LEVER" = "the same"
+"PLG-MR30" = "it comes with the hot tool, which has no steps of its own yet"
 "BRD-SOCKET" = "the board house solders them in with the other parts of the T boards and the forearm board; if one comes without, they go in from above and are soldered from below before its first test"
 "CTL-PROBE" = "for whoever writes the boards' programs"
 "WIR-CLIP-BENCH" = "it holds the arm's wires under the bench: its step comes when the cables are drawn as they lie"
@@ -935,7 +936,7 @@ cables = ["trunk, J3 to the forearm", "CAN B, J3 to the forearm", "CAN C, J3 to 
 adds = ["wires, through the elbow joint", "wires, elbow joint to forearm board"]
 see = [0.1, -1, 0.25]
 links = ["J3"]
-uses = { "RES-120" = 1, "RES-120-FUSE" = 1 }
+uses = { "PLG-GH-PIN" = 2, "RES-120" = 1, "RES-120-FUSE" = 1 }
 mind = ["Measuring a cable", "Sleeves in a bore"]
 [[step]]
 do = "The hold on the forearm at the elbow's end, for all that comes out of the elbow. The list above has the wires in the order in which they go in: what lies nearest the groove's floor first, so that none has to be pushed in under another. The groove is open on the side away from the bar. J3 stands at its zero: the zero pin goes in once more, as a check, and comes out. The clamp's two ties, and the pull test"
@@ -981,7 +982,7 @@ tools = ["BLD-METER"]
 [[step]]
 do = "The wires on the upper arm's outer face, as they come out of the shoulder joint and go on towards the elbow. The printed clamp at the shoulder's end, by two M3 x 10; two ties through its slots, still open. Into its groove go all the wires that come out of the joint, in the order of the list above; the two ties, the pull test. From there they run between the two rows of threads to the elbow, where they hang until the next step. Beside them the earth's two lugs, one on the other in a V, under one M3 x 10: that of the wire that came through the shoulder joint, crimped on only now, and that of the wire that goes on through the elbow, which has its own already"
 tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-TAPE", "BLD-CRIMP-LUG", "BLD-METER"]
-note = "With our own boards two temperature sensors first, on one plug, glued to the bar: the one with its whole wire at the shoulder's end, the one cut to 100 mm at the elbow's, close to where the T board will sit. Together they tell the bar's length as it warms"
+note = "With our own boards two temperature sensors first, on one plug, glued to the bar: the one cut to 100 mm at the shoulder's end, as the T board's plug for them will sit on that side, the one with the longer wire at the elbow's. Together they tell the bar's length as it warms"
 cables = ["sensors, upper arm"]
 plugs = ["earth lug, upper arm"]
 way = { "wire clamp, upper arm's shoulder end*" = [0, 40, 0], "earth lug, upper arm" = [0, 40, 0], "temperature sensor*" = [0, 30, 0] }
