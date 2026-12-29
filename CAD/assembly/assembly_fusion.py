@@ -109,6 +109,17 @@ def tagged(root, attr):
     return found
 
 
+def out(root, attr, name):
+    """Takes a thing out of the tree. Deleting a member of a group only puts it back at the top, where it
+    stood before it was moved into the group: deleted there as well, it is gone."""
+    for _ in range(3):
+        occ = tagged(root, attr).get(name)
+        if occ is None:
+            return
+        occ.deleteMe()
+    raise RuntimeError(f"{name} does not go out of the tree")
+
+
 def into(root, occ, kind):
     """Moves a thing into its group, made if it is not there: ("skins", "shells") is one group inside
     another. Returns the thing where it stands now."""
@@ -161,7 +172,7 @@ def sync():
             # Moving a linked occurrence through the API did not hold (2026-12-21: transform2
             # and snapshots moved some joints and not others, and read back stale values). A
             # joint whose position changed is therefore removed and inserted again.
-            occ.deleteMe()
+            out(root, ATTR_JOINT, j["name"])
             print(j["name"], "position changed: removed, to be inserted again.",
                   "Anything fixed to this joint's faces must be attached again.")
         if spec["fusion_model"] not in files:

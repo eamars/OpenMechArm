@@ -13,87 +13,115 @@
  },
  "bought/boards-always-on-the-arm.step": {
   "file": "56957ca5e2db58eb",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/boards-more-2.step": {
+  "file": "93acd3866fe3467b",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/boards-more.step": {
-  "file": "cc30b2687fe1dfc5",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "6e826b4e3ef30404",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/boards.step": {
-  "file": "396d3277c44990ec",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "d138d6bce88983f6",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/in-the-skin-on-the-base.step": {
   "file": "fb7b959ee2b57e76",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/in-the-skin-on-the-forearm.step": {
   "file": "eb0373d4a7a8ebe0",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/in-the-skin-on-the-shoulder.step": {
   "file": "8e7688149a42afa6",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/in-the-skin-on-the-upper-arm.step": {
   "file": "183469664ed2199b",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/on-the-base-more.step": {
+  "file": "1f6fe82bb2bf8d3b",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/on-the-base.step": {
-  "file": "ec3af35b751bc781",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "07b2bb4d6cffdb9e",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/on-the-forearm.step": {
   "file": "f5a124a5dd75fb1d",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/on-the-shoulder-more.step": {
+  "file": "c79ce05e704dd6af",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/on-the-shoulder.step": {
-  "file": "7cdbc99e6dadae79",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "04579aeae83a159b",
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/on-the-upper-arm-more.step": {
+  "file": "11eee7608c299019",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/on-the-upper-arm.step": {
-  "file": "d4313b7ed11262b1",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "673e3047e3e7c90c",
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/on-wrist-bracket-1-more.step": {
+  "file": "2ebf76b851e02821",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/on-wrist-bracket-1.step": {
-  "file": "cd276bdbee3dac1e",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "d8f923cb2091e039",
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/on-wrist-bracket-2-and-the-flange-more.step": {
+  "file": "36352b0a4e760bb7",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/on-wrist-bracket-2-and-the-flange.step": {
-  "file": "9e154fd9ec920242",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "52eb8951432dea0a",
+  "drawn from": "8cc769eb45a6397c"
+ },
+ "bought/screws-on-the-base-more.step": {
+  "file": "7c256d689c299b52",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/screws-on-the-base.step": {
-  "file": "d767ac483538138c",
-  "drawn from": "6c1809f8ac52518c"
+  "file": "74a7518608dfdfec",
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/screws-on-the-forearm.step": {
   "file": "1d1aa9ea021eee17",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/screws-on-the-shoulder.step": {
   "file": "c55bcdc822b9847d",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/screws-on-the-upper-arm.step": {
   "file": "ba4e46f03b38a8a2",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/screws-on-wrist-bracket-1.step": {
   "file": "4ef7408ddcc9b251",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/screws-on-wrist-bracket-2-and-the-flange.step": {
   "file": "cef82211015321e5",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/tool-plate.step": {
   "file": "389d4b12c1046e4f",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "bought/wired-camera.step": {
   "file": "93aba3b052be8c48",
-  "drawn from": "6c1809f8ac52518c"
+  "drawn from": "8cc769eb45a6397c"
  },
  "carriers/Jetson-tray.step": {
   "file": "a4b8e10841809bb7",

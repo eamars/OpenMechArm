@@ -6,8 +6,9 @@ and the cables' in Hardware/cables.
 Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
 
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
-            shapes inside keep their names. A shape takes some 9 seconds to come in, as the design is one that is saved in the cloud, and a call has to be done
-            within five minutes: so one file a call, only=(name,), an hour for the whole arm. left() names those still to be taken in. Each goes into the group of its kind, KINDS,
+            shapes inside keep their names. A shape takes 13 to 18 seconds to come in and a file 50 more, as the design is one that is saved in the cloud, and a call has to be
+            done within five minutes: so one file a call, only=(name,), three hours for the whole arm. A call that takes longer does its work, but its answer is lost
+            and the connection waits up to half an hour for it. left() names those still to be taken in. Each goes into the group of its kind, KINDS,
             so that all skins or all cables are hidden or faded at once
   note()    after saving: writes down what the model holds, CAD/assembly/in-fusion.json, to be committed. write_model.py behind says from it what has changed since
   show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of. skin=False hides the skin
@@ -91,7 +92,7 @@ def sync(only=None):
         print(name, "comes from its file now: the old one taken out")
     placed, files = tree.tagged(root, ATTR), _files()
     for name in placed.keys() - files.keys():
-        placed[name].deleteMe()
+        tree.out(root, ATTR, name)
         print(name, "has no file any more: taken out")
     for name, (path, mark) in files.items():
         if only and name not in only:
@@ -102,7 +103,7 @@ def sync(only=None):
                 tree.into(root, old, _kind(name))
                 print(name, "is up to date")
                 continue
-            old.deleteMe()
+            tree.out(root, ATTR, name)
         new = _take_in(root, path)
         new.component.name = name if name in ours or name.startswith("cables, ") else f"bought, {name}"
         new.attributes.add(pf.ATTR_GROUP, ATTR, name)
@@ -152,7 +153,7 @@ def show(options=("tool plate", "wired camera"), skin=True):
     for kind, occ in tree.tagged(root, tree.ATTR_KIND).items():
         occ.isLightBulbOn = skin or kind != SKINS
     for name, occ in groups.items():
-        kind = name.removesuffix(" more").removeprefix("metal, ")
+        kind = re.sub(r" more( \d+)?$", "", name).removeprefix("metal, ")
         occ.isLightBulbOn = kind not in OPTIONS or kind in options
         (there if occ.isLightBulbOn else hidden).update(_name(c) for c in occ.childOccurrences)
     instead = {s["name"] for s in tomllib.loads((HERE.parents[1] / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s.get("not_with") in options}
