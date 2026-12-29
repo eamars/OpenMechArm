@@ -49,7 +49,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V and CAN to th
 | A wire of a temperature sensor touches 48 V | nothing is lost: 100 kΩ stand before the converter |
 | A wire in the sensors' plug comes off | that sensor alone. It reads near 0 or 3.3 V |
 | The mark's 3.3 V wire touches zero or the arm's metal | **the board falls silent and the arm stands,** until that is mended. Nothing burns. With the sensors' plug out the board speaks again, which tells it from a dead module |
-| 48 V touches any wire of the shell's plug but zero, or the mark's 3.3 V or signal | **this board is lost;** the joints and the CAN lines go on. Accepted: the lights' and the fan's wires run in a sleeve where they pass the 48 V |
+| 48 V touches any wire of the shell's plug but zero, or the mark's 3.3 V or signal | **this board is lost;** the joints and the CAN lines go on. Accepted: two whole insulations lie between them, and nothing moves there |
 | A CAN wire touches 48 V | the line is dead, nothing is broken, and it may stay so for good: the firmware stops sending on it, see "What the firmware has to keep". So no protection diode that opens below 60 V |
 | A USB cable on the bench, without the 48 V | runs the module alone, feeds only the small 3.3 V parts |
 

@@ -50,7 +50,7 @@ HELD_FAST, OTHER_END = 3.0, {"camera heads to their posts": "camera posts to yok
 SPANNER, OPENS = (14.0, 58.0, 24.0, 200.0), 24.0     # the adjustable spanner on the parts list at its largest: how thick, its head's and its handle's width, how long; how far it opens
 LOOSE = 4.0                 # degrees a part may turn before what it stands in stops it
 ZERO_PIN_LONG = 60.0
-ASIDE = {"J4": 45.0}         # degrees J5 is turned for J4's zero pin: with J5 at zero, J6's back is in the pin's way
+ASIDE = {"J4": 30.0}         # degrees J5 is turned for J4's zero pin: with J5 at zero, J6's back is in the pin's way, from 40 on the wires behind J6 are
 # each joint: the part its ring sits in, and the part on its output
 HOLDS = {"J1": ("base top", "shoulder bracket"), "J2": ("shoulder bracket", "upper arm"), "J3": ("upper arm", "forearm"),
          "J4": ("forearm end wall", "wrist bracket 1"), "J5": ("wrist bracket 1", "wrist bracket 2"), "J6": ("wrist bracket 2", "tool flange")}
@@ -514,7 +514,7 @@ def loose(_):
     return wrong + [f"{n} is held by arm/held.toml, but " + ("CAD/mounts.py has its screws" if n in bolted else "arm/bought.toml has no such thing") for n in said if n in bolted or n not in kinds]
 
 
-COVERS = {"J1": ("skin, base, corner", "skin, base, back"), "J2": ("skin, upper arm, cap",), "J4": ("skin, wrist 2, shell",)}
+COVERS = {"J1": ("skin, base, corner", "skin, base, back")}
 # what of the skin comes off before a joint's zero pin goes in, in this order. The base's is not in the pin's way: behind it a hand gets to the hole
 
 

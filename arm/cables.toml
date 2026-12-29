@@ -1,3 +1,48 @@
+[[cable]]
+name = "lights, base, to the first"
+ends = ["T board at J1", "light 1, base"]
+wires = [["J13.1", "J1.1"], ["J13.2", "J1.2"], ["J13.3", "J1.3"], ["J13.4", "J1.4"]]
+is = "a ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug"
+[[cable]]
+name = "lights, base, 1 to 2"
+ends = ["light 1, base", "light 2, base"]
+wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
+is = "ready-made, JST SH at both ends"
+[[cable]]
+name = "lights, shoulder, to the first"
+ends = ["T board at J2", "light 1, shoulder"]
+wires = [["J13.1", "J1.1"], ["J13.2", "J1.2"], ["J13.3", "J1.3"], ["J13.4", "J1.4"]]
+is = "a ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug"
+[[cable]]
+name = "lights, shoulder, 1 to 2"
+ends = ["light 1, shoulder", "light 2, shoulder"]
+wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
+is = "ready-made, JST SH at both ends"
+[[cable]]
+name = "lights, upper arm, to the first"
+ends = ["T board at J3", "light 1, upper arm"]
+wires = [["J13.1", "J1.1"], ["J13.2", "J1.2"], ["J13.3", "J1.3"], ["J13.4", "J1.4"]]
+is = "a ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug"
+[[cable]]
+name = "lights, upper arm, 1 to 2"
+ends = ["light 1, upper arm", "light 2, upper arm"]
+wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
+is = "ready-made, JST SH at both ends"
+[[cable]]
+name = "lights, forearm, to the first"
+ends = ["forearm board", "light 1, forearm"]
+wires = [["J13.1", "J1.1"], ["J13.2", "J1.2"], ["J13.3", "J1.3"], ["J13.4", "J1.4"]]
+is = "a ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug"
+[[cable]]
+name = "lights, forearm, 1 to 2"
+ends = ["light 1, forearm", "light 2, forearm"]
+wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
+is = "ready-made, JST SH at both ends"
+[[cable]]
+name = "fan, shoulder"
+ends = ["fan, shoulder", "T board at J2"]
+wires = [["wires.1", "J13.10"], ["wires.2", "J13.11"]]
+is = "the fan's own wires, crimped into the same plug as the shoulder's lights: the shell comes off with one plug"
 # Every cable of the arm and its bench, from pin to pin, and every socket a plug can go into. Read by arm/cables.py, which finds a wire that ends on
 # nothing, a socket nobody has thought of, two pins joined that do not belong together, and what a plug does in a wrong socket.
 # The pins of our own boards come from their KiCad files; the joints', the tools' and the bench's stand here.
@@ -14,7 +59,7 @@
 #
 # A wire changes: its ends are changed here. If it passes a joint, its kind, its number and its way are changed in arm/wiring.toml. arm/cables.py fails while
 # the two do not say the same: how many wires each line has, from which part of the arm to which, and that no cable passes a joint without a line there.
-# Not here: the wires inside the power box (docs/pictures/power-box.svg), the mains, the network's cable, and the lights' and the fan's, which hang in the printed shells.
+# Not here: the wires inside the power box (docs/pictures/power-box.svg), the mains, and the network's cable.
 
 [fit]
 narrower = ["SH 1.0"]                   # no latch, and room at its sides: a plug with fewer pins goes in as well (JST's sheet, judged)
@@ -588,6 +633,12 @@ pins = ["clamp's resistor"]            # its two tags, one like the other
 either = "all"
 single = "either way round"
 [[socket]]
+name = "skin's fan"
+plug = "soldered"
+pins = ["fan", "fan's return"]
+labels = ["red", "black"]
+single = "red and black. The wrong way round it stands still"
+[[socket]]
 name = "extruder motor's wires"
 plug = "crimped"
 pins = ["heater, fan or motor, fed", "heater, fan or motor, fed", "heater, fan or motor, fed", "heater, fan or motor, fed"]
@@ -708,6 +759,15 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "mark's sensor, J1" = { legs = "mark's sensor" }
 "mark's sensor, J2" = { legs = "mark's sensor" }
 "mark's sensor, J3" = { legs = "mark's sensor" }
+"light 1, base" = { board = "light-piece" }
+"light 2, base" = { board = "light-piece" }
+"light 1, shoulder" = { board = "light-piece" }
+"light 2, shoulder" = { board = "light-piece" }
+"light 1, upper arm" = { board = "light-piece" }
+"light 2, upper arm" = { board = "light-piece" }
+"light 1, forearm" = { board = "light-piece" }
+"light 2, forearm" = { board = "light-piece" }
+"fan, shoulder" = { wires = "skin's fan" }
 "sensors, shoulder" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, shoulder", second = "temperature sensor 2, shoulder" } }
 "sensors, upper arm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, upper arm", second = "temperature sensor 2, upper arm" } }
 "sensors, forearm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, forearm", second = "temperature sensor 2, forearm" } }
@@ -1323,8 +1383,16 @@ places = ["J6.1", "J6.2"]
 why = "a resistor of 120 Ω and a fuse of 0.125 A, in the plug that takes CAN B and C on: CAN A ends here"
 [[free]]
 at = ["T board at J1", "T board at J2", "T board at J3", "forearm board"]
-places = ["J13"]
-why = "for the lights and the shoulder's fan in the printed shells"
+places = ["J13.5", "J13.6", "J13.7", "J13.8", "J13.9"]
+why = "empty places between the lights' wires and the fan's"
+[[free]]
+at = ["T board at J1", "T board at J3", "forearm board"]
+places = ["J13.10", "J13.11"]
+why = "only the shoulder has a fan"
+[[free]]
+at = ["light 2, base", "light 2, shoulder", "light 2, upper arm", "light 2, forearm"]
+places = ["J2"]
+why = "the last one's out"
 [[free]]
 at = ["T board at J1", "T board at J2", "T board at J3"]
 places = ["J14"]

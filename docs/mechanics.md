@@ -252,8 +252,8 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air to the metal there, 0.3 mm at 110°, and passes the heads of three cable ties at 1.1 mm. Its two brackets meet at 111°, metal on metal.
   Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first. A runaway into the brackets leaves J5's eight output screws x1.53, with an uneven pull x1.39, and with one missing x1.24.
   Printing with a leaning nozzle needs 105°. The powder jobs need 103° with the pan 503 mm from J1; about 3° more for every 10 mm it stands nearer.
-- **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
-  Once the skin is on, some of it comes off first at four of the joints: at J1 the base's cover, two pieces, at J2 the upper arm's cap, at J3 its drum, at J4 the shell of the wrist's second half (`python CAD/fit.py` tries it;
+- **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 30° aside: anything from 18 to 37° keeps the pin clear of J6 and of the wires behind it.
+  With the skin on, all but J1's go in as they are, through holes in it; at J1 the base's back cover comes off first, two pieces (`python CAD/fit.py` tries it;
   how the zeros are taken: [`zeroing.md`](zeroing.md)).
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
   to a few hundredths, and two round holes that far off each other would refuse the pin.
@@ -273,7 +273,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
 - **Clampings, holes and tools cost the time, not chips.** Lightening holes save next to nothing.
 - **Weight is worth fighting from J5 outwards, and nowhere else.**
-- **How much heavier the arm may get, with 2 kg in hand:** the elbow's drive comes first. It needs 26.8 of its 27 N·m when all joints move at full speed at once (`python sim/dynamics.py loads`), so forearm and wrist together may gain 0.1 kg, or 0.06 kg if it all sits at the wrist. The upper arm may gain 2 kg. The ring screws at the stops would take 1.2 kg more, spread as the skin is.
+- **How much heavier the arm may get, with 2 kg in hand:** the elbow's drive comes first. It needs 26.7 of its 27 N·m when all joints move at full speed at once (`python sim/dynamics.py loads`), so forearm and wrist together may gain 0.1 kg, or 0.06 kg if it all sits at the wrist. The upper arm may gain 2 kg. The ring screws at the stops would take 1.2 kg more, spread as the skin is.
 - **No pointed corners** where a hand can meet them (owner, 2026-12-23). In the model where the cutter does it for free, by a note on the drawing elsewhere.
 - **JLC's cutter reach:** Ø3 12 mm, Ø4 15, Ø6 25, Ø8 35, Ø10 45, Ø12 55, Ø16 75, Ø20 95.
 
@@ -347,7 +347,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 ## The skin
 
-It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections are drawn as they are made, 20 pieces, about 1.1 kg together. The simulator shows it and weighs it, as solid as it is drawn, but lets nothing touch it, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). How it is held, split, printed and cooled, with the threads it needs in the metal: [`skin.md`](skin.md). The covers taken out on 2026-12-24 are in git.
+It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections are drawn as they are made, 22 pieces, about 1.1 kg together. The simulator shows it and weighs it, as solid as it is drawn, but lets nothing touch it, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). How it is held, split, printed and cooled, with the threads it needs in the metal: [`skin.md`](skin.md). The covers taken out on 2026-12-24 are in git.
 
 **Whether it still fits the arm** says `python CAD/skin/try_skin.py`: every piece against everything drawn, as it sits and with each joint turned through its travel. It also looks for walls thinner than the printer can lay, 0.5 mm, and for large ones under 1 mm; a hole that nobody meant shows up that way, as the wall round it runs out to nothing. It names each place by its coordinates, and fails as long as there is one. Poses with several joints turned are the simulator's; of the jobs, `check.py` runs only the finding of the shells with the skin counted.
 

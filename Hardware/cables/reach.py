@@ -20,8 +20,8 @@ def ties():
     trials = str(lay.REPO / "CAD" / "trials")
     if trials not in sys.path: sys.path.append(trials)
     import outside
-    f = outside.kf; walls = [("base", f.base_wall(a, z), x) for a, x, z in f.G_TIES] + [(n, w, 0.0) for n, of in (("shoulder", f.shoulder_ties), ("upper arm", f.body_ties), ("forearm", f.fore_ties)) for w in of()]
-    return [(n, np.array(w.point(x, -.5, f.WALL + 7.2), float)) for n, w, x in walls]
+    f = outside.kf
+    return [(n, np.array(w.point(0.0, -.5, f.WALL + 7.2), float)) for n, of in (("base", f.base_ties), ("shoulder", f.shoulder_ties), ("upper arm", f.body_ties), ("forearm", f.fore_ties)) for w in of()]
 
 
 @lru_cache

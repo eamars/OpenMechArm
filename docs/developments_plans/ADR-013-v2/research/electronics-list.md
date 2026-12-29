@@ -170,7 +170,7 @@ Names as in `arm/cables.toml`.
 | "gripper motor's cable" | parts in three: 48 V to the converter, 24 V on to the motor, CAN |
 | "gripper board's cable" | as it is, with 48 V on it |
 | "safety line, ..." (6) and "bench lead, safety line" | [open] |
-| lights' cables (16) | [open] |
+| lights' cables (16) | eight: in each part of the arm one from the board there to the first light board, its four wires in the shell's plug, and one on to the second |
 
 **The tool's pair keeps blue and white.** Red and black mean the joints' 48 V, which are always live, and J6's pair runs beside it. Blue then means "the tool's supply, switched", at the mount and along the tube. The line in `docs/electrics.md` that says "24 V blue" changes with it.
 

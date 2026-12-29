@@ -67,23 +67,25 @@ def gripper_supply():
     return p
 
 def light_piece():
-    p = Page(old, "Light piece", 1, paper="A4")
-    p.block("Two lights in a row", 5.5, 5.5, 111.5, 40, "10 mA for each colour at most: 60 mA for the piece.")
+    p = Page(old, "Light board", 1, paper="A4")
+    p.block("Four lights in a row", 5.5, 5.5, 111.5, 40, "10 mA for each colour at most: 120 mA for the board.")
     i = p.part("J1", 12, 21, mirror="y", name=(0, -4.6, ""), value=(0, -3.7, "")); o = p.part("J2", 104, 21, name=(0, -4.6, ""), value=(0, -3.7, ""))
-    lamp = [p.part(d, x, 22, name=(1.2, 3, "left"), value=(1.2, 3.9, "left")) for d, x in (("D1", 43), ("D2", 66))]
+    lamp = [p.part(f"D{k + 1}", 38 + 13 * k, 22, name=(1.2, 3, "left"), value=(1.2, 3.9, "left")) for k in range(4)]
     for u in lamp: p.w(u["4"], (u["4"][0], 17)); p.up("+5V", u["4"][0], 17); p.gnd(*u["3"])
     p.w(i["1"], (16, 20), (16, 17)); p.up("+5V", 16, 17); p.w(o["1"], (100, 20), (100, 17)); p.up("+5V", 100, 17); p.gnd(*i["2"], "right"); p.gnd(*o["2"], "left"); p.gnd(*i["MP"]); p.gnd(*o["MP"])
-    a, b = p.h("R3", 22, 22); p.w(i["3"], a); p.w(b, lamp[0]["2"]); a, b = p.h("R4", 22, 28); p.w(i["4"], (18, 23), (18, 28), a); p.w(b, (37, 28), (37, 21), lamp[0]["1"])
-    p.name("CLK_IN", 18.3, 22); p.name("DATA_IN", 18.2, 28); p.name("CLK_FIRST", 28, 22); p.name("DATA_FIRST", 28, 28)
-    p.w(lamp[0]["6"], lamp[1]["1"]); p.w(lamp[0]["5"], lamp[1]["2"]); p.name("DATA_MID", 51, 21); p.name("CLK_MID", 51, 22)
-    a, b = p.h("R1", 82, 22); p.w(lamp[1]["5"], a); p.w(b, o["3"]); a, b = p.h("R2", 82, 28); p.w(lamp[1]["6"], (73, 21), (73, 28), a); p.w(b, (97, 28), (97, 23), o["4"])
-    p.name("CLK_END", 75, 22); p.name("DATA_END", 75, 28); p.name("CLK_OUT", 88, 22); p.name("DATA_OUT", 88, 28)
-    p.say("From the board of this link,\nor from the piece before.", 7, 31); p.say("220 Ω at both ends: a crossed\ncable must not burn a light.", 42, 31); p.say("To the next piece. The\nlast one's stays empty.", 87, 31)
-    p.block("The 5 V", 5.5, 41, 68, 58, "One small capacitor beside each light, one large for the piece.")
-    p.up("+5V", 12, 49); p.w((12, 49), (12, 50), (40, 50))
-    for r, x in (("C3", 18), ("C1", 29), ("C2", 40)): a, b = p.v(r, x, 50); p.gnd(*b)
-    p.flag(23, 50); p.gnd(52, 52); p.flag(52, 52)
-    p.block("Screw", 69, 41, 111.5, 58, "Into the printed skin."); p.part("H1", 76, 51, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
+    a, b = p.h("R3", 21, 22); p.w(i["3"], a); p.w(b, lamp[0]["2"]); a, b = p.h("R4", 21, 28); p.w(i["4"], (18, 23), (18, 28), a); p.w(b, (32, 28), (32, 21), lamp[0]["1"])
+    p.name("CLK_IN", 17.6, 22); p.name("DATA_IN", 18.2, 28); p.name("CLK_1", 26, 22); p.name("DATA_1", 26, 28)
+    for k in (1, 2, 3):
+        p.w(lamp[k - 1]["6"], lamp[k]["1"]); p.w(lamp[k - 1]["5"], lamp[k]["2"]); x = lamp[k - 1]["6"][0] + .8; p.name(f"DATA_{k + 1}", x, 21); p.name(f"CLK_{k + 1}", x, 22)
+    a, b = p.h("R1", 87, 22); p.w(lamp[3]["5"], a); p.w(b, o["3"]); a, b = p.h("R2", 87, 28); p.w(lamp[3]["6"], (82, 21), (82, 28), a); p.w(b, (97, 28), (97, 23), o["4"])
+    p.name("CLK_END", 82.6, 22); p.name("DATA_END", 82.6, 28); p.name("CLK_OUT", 91, 22); p.name("DATA_OUT", 91, 28)
+    p.say("From the board of this link,\nor from the light board before.", 7, 31); p.say("220 Ω at both ends: a crossed\ncable must not burn a light.", 45, 31); p.say("To the second light board.\nThe last one's stays empty.", 85, 31)
+    p.block("The 5 V", 5.5, 41, 78, 58, "One small capacitor beside each light, one large for the board.")
+    p.up("+5V", 12, 49); p.w((12, 49), (12, 50), (57, 50))
+    for r, x in (("C5", 18), ("C1", 27), ("C2", 37), ("C3", 47), ("C4", 57)): a, b = p.v(r, x, 50); p.gnd(*b)
+    p.flag(22, 50); p.gnd(67, 52); p.flag(67, 52)
+    p.block("Screws", 79, 41, 111.5, 58, "Into the printed skin.")
+    for r, x in (("H1", 85), ("H2", 97)): p.part(r, x, 51, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
     return p
 
 page = {"contact-block": contact_block, "pad-board": pad_board, "gripper-board": gripper_board, "gripper-supply": gripper_supply, "light-piece": light_piece}[old.project]()

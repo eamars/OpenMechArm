@@ -50,9 +50,9 @@ It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are onl
 
 **100 mm of 48 V wire between the last tie and the plug,** wherever the trunk ends beside J1, J2 or J3. These plugs are soldered on at the arm: that leaves room for two hands and an iron, and for another try after a bad one. The wire lies there in a loop beside the board, which is part of its drawn way. Less fails the check. A thin wire, and all of the wrist's, are made again at the bench as a whole. **One plug must never get any:** J6's for the 48 V also fits the gripper motor's socket, and only its short wire keeps it away. The check fails if that wire reaches more than 60 mm past its last tie.
 
-**A piece of the skin is plugged in before it is screwed on.** Whoever holds it beside the arm, as far off as its step in the [assembly manual](../../docs/manual/the-skin.md) says, has to get its plug into the board. The check fails for a cable that would not reach.
+**A piece of the skin is plugged in before it is screwed on.** Whoever holds it beside the arm, as far off as its step in the [assembly manual](../../docs/manual/the-skin.md) says, has to get its plug into the board. So the cable from the board to the first light of each piece is longer than the way it lies, and the rest lies as a bow inside the skin (`[bows]` in `spare.toml`). The check fails for a cable that would not reach.
 
-**No wire runs on the outside of the printed skin.** The check looks at every laid wire that has a printed wall within 15 mm, every 8 mm along it, and asks from how many directions that place can be seen past skin and metal. Up to 40 % passes. Wires that lead to the power box are left out. **Until the new skin is drawn round these cables, laying and check leave the skin out** (`SKIN` in `lay.py`), and `check.py` says so.
+**No wire runs on the outside of the printed skin.** The check looks at every laid wire that has a printed wall within 15 mm, every 8 mm along it, and asks from how many directions that place can be seen past skin and metal. Up to 40 % passes. Wires that lead to the power box are left out.
 
 ## How tightly it may bend
 

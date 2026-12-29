@@ -62,7 +62,7 @@ def main():
     for n, c in laid.items():
         over = min(c["cut"] - lay.to_cut(r["s"], r["long"]) for r in rows if r["s"]["cable"] == n)
         if not -1 <= over <= 11: bad.append(f"{n}: cut to {c['cut']} mm, which is {over:.0f} mm more than it is drawn, with its ends")
-    bad += reach.short(laid) + spare.missing(lines); out, many = outside(rows, lines) if lay.SKIN else ([], 0); bad += out
+    bad += reach.short(laid) + spare.missing(lines); out, many = outside(rows, lines); bad += out
     _, cuts, deep = turning.wires(); passing = turning.passing(); bad += cuts
     bad += [f"{n}: {what} comes within {max(mm, 0):.1f} mm of it, at {where}, with {joint} at {at:.0f} degrees; {turning.asked(what):g} mm are asked" for mm, joint, at, n, what, where in passing if mm < turning.asked(what)]
     print(f"{len(laid)} cables of {len(lay.H.harness())} are laid, {len(rows)} lines, {sum(r['long'] for r in rows) / 1000:.1f} m. The others have no drawn way yet.")
@@ -73,7 +73,6 @@ def main():
     print(f"Where the wires turn, the {lasts[0][2]} lasts the shortest: about {lasts[0][0]:,.0f} full swings of {lasts[0][1]}, by a sum that is good to a factor of ten.")
     bore = min(np.linalg.norm(j["face"] - j["rear"]) for j in turning.joints()) / 2; print(f"The sections' wires meet in the middle of the joints' bores, {bore:.0f} mm deep or more and at most {max(q[1] for q in deep):.1f} mm from the axis.")
     print("Each joint turned through its whole travel: " + (f"nearest passes the {passing[0][4]}, {passing[0][0]:.1f} mm from the {passing[0][3]}, with {passing[0][1]} at {passing[0][2]:.0f} degrees." if passing else f"nothing passes a wire nearer than {turning.LOOK:g} mm."))
-    if not lay.SKIN: print("The printed skin is not looked at: it is v1's, and v2's is drawn round these cables.")
     for b in bad: print("FAIL ", b)
     print("Verdict:", f"FAIL, {len(bad)} wrong" if bad else "pass"); return bool(bad)
 

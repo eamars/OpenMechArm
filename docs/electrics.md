@@ -5,7 +5,7 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 
 The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
 
-**Two parts of this page still show the arm as it was:** "Cameras" has six of them, where [three](developments_plans/ADR-013-v2/README.md) are decided and only the wrist's has wires in the arm; and which piece of the skin comes off for a plug follows with the new skin.
+**One part of this page still shows the arm as it was:** "Cameras" has six of them, where [three](developments_plans/ADR-013-v2/README.md) are decided and only the wrist's has wires in the arm.
 
 ![Power and data from the bench to the tool](pictures/power.svg)
 
@@ -250,8 +250,8 @@ Each board is a KiCad project in its own folder under `Hardware/boards/`, design
 Which boards there are, what each does and in which order they come: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2.
 
 - **Every board that does something has a processor,** a small module on a base board that carries the CAN part, the supply and the plugs: in low sockets on the T boards and the forearm board, on pins on the control board, soldered on flat on the tools' boards. None on the contact block, the pads, the clamp and the gripper's supply board. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
-- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints, the [clamp](../Hardware/boards/clamp/README.md) beside the lowest, and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light pieces](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin.
-- **Lights** sit in the skin and are wired to the board in that part of the arm.
+- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints, the [clamp](../Hardware/boards/clamp/README.md) beside the lowest, and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light boards](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin.
+- **Lights** sit in the skin, two boards of four in each part of the arm, wired to the board there.
 - **One fan** sits in the skin, at the shoulder: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). Without it the board there would reach 86 °C, and at 70 the arm stands still. It hangs on the plug its T board has for the shell, together with the lights, and is switched there. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
 - **The bought braking module stays,** and with it the rest of the power box.
 
@@ -272,7 +272,7 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 | Gripper's board | 48 x 26 | 2 x Ø3.4, 27 apart | the gripper's printed body | none | |
 | Gripper's supply board | 58 x 26 | 2 x Ø3.4, 33 apart | the same, on its other side | none | |
 | Hotend's board | 46 x 44 | 2 x Ø3.4, 38 apart | a post of the printhead's printed plate | none | |
-| Light piece | 57 x 10 | 1 x Ø3.4 | the printed skin | none | |
+| Light board | 65 x 15 | 2 x Ø3.4, 39 apart | the printed skin | none | |
 
 - **The lights move none of them:** none go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md)). With lights on it a T board would grow, and its three places with it.
 - **The control board stands 13 mm deep in the base's skin,** over 112 mm of its back wall and 54 mm up from the plate, plugs and all. It cannot go back: 3 mm behind it the base plate ends. So the board stays on its four threads and the skin opens there (decided for the owner, 2026-12-26). Its plugs and its USB have to be reached from behind anyway. How the opening looks is settled with the skin.
@@ -283,8 +283,8 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 
 | Board | Reached with fingers | Wants the slim pliers |
 |---|---|---|
-| T board, all three places | all but one: the 48 V, CAN in and on, sensors, shell, trigger | the joint's CAN at the base; the debug plug |
-| Forearm board | the four 48 V plugs, the wrist's and the tool's lines, the trigger; the shell's with a flat hand | CAN in, sensors, debug |
+| T board, all three places | all but one; at the base the 48 V in, CAN on, the joint's CAN, the sensors' and the shell's with a flat hand | CAN in at the base; the debug plug |
+| Forearm board | all; the shell's with a flat hand | debug |
 | Clamp | its trial | |
 | Control board, nothing off | all; the power box's, CAN B and the watch's debug plug with a flat hand | |
 | Gripper's board | its one plug, nothing off | |
@@ -296,14 +296,14 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 
 | Plugs | Off first | Reached with |
 |---|---|---|
-| Base joint (J1), CAN and the empty ones | the base's skin, 8 screws | two fingers of a flat hand, in the 30 mm between joint and base plate |
+| Base joint (J1), CAN and the empty ones | the cover over the base's boards, then the front piece of its skin, 7 screws | two fingers of a flat hand, in the 30 mm between joint and base plate |
 | Base joint, 48 V | the same | slim long pliers, from the front. **The tightest of all:** 3 mm at the tip, 7 at 60 mm; thicker ones meet the wire clamp |
 | Shoulder joint (J2), all | the shoulder's shell, 3 screws | fingers |
 | Elbow joint (J3), all | the drum of the upper arm's skin, 4 screws | fingers |
 | J4, all | the deep shell of the forearm's skin, 4 screws | fingers |
 | J5, all | the cap over it, 4 screws | fingers |
 | J6, all | the shell over it, 2 screws | fingers |
-| The fan's small plug at the shoulder | the shell the fan sits in; the plug is parted as the shell comes away | fingers |
+| The light boards' plugs | the shell they sit in, which comes off with them; then the tie beside them is cut | fingers |
 | Wrist camera's plugs at the shoulder, at the elbow and beside the forearm board | the shell over that joint or board | fingers |
 | Plug behind J6, with all the tool's wires but the earth | the wrist's shell over it | fingers |
 | Wrist camera's plug behind the base | nothing | fingers |

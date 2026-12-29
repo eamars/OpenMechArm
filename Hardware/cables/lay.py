@@ -234,7 +234,6 @@ def drawn_way(points):
 
 # ---------------------------------------------------------------- the parts, as a field of distances
 SKIP = ("cable tie", ", room for", "power box", "filament", "controller", "fixed camera", "emergency", "hold-to-run", "earth lug", "contact block, room", ", ties", ", the other way")          # of the two places kept for a camera's plug only one is used; a light's plugs are in no other cable's way
-SKIN = False                            # it is still v1's, with its lights and fans: v2's is drawn round these cables, and then this goes (docs/todo.md, "The skin of v2")
 def things():
     """All that a wire has to keep clear of, whichever tool is on: [(name, solid, how many joints turn it)]."""
     import travel
@@ -245,7 +244,6 @@ def things():
     seen = set()
     for s, pieces in (q for f in B.FITTINGS if "boards" in f for q in solids.bought(f)):
         if s["name"] in WIRES or s["name"] in seen or any(k in s["name"] for k in SKIP) and not s["name"].startswith("light "): continue
-        if not SKIN and s["name"].startswith(("light ", "fan, ", "fan's plug")) and s["name"] not in ("fan, shoulder", "fan's plug, shoulder"): continue        # the shoulder's fan stays where it is
         seen.add(s["name"])
         if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block", "clamp"):
             if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "clamp board", "contact block"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
@@ -257,7 +255,7 @@ def things():
             room = solids.block(s["at"], s["axes"], np.array(s["size"]) + .002) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"])
             pieces = solids.pieces(_common(solids.placed(solids._own_board(s["printed"]), np.column_stack([axes, at])), room))
         out += [(s["name"], one, link(s["on"])) for q in pieces for one in solids.pieces(q)]
-    skin = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"] if SKIN else []
+    skin = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
     return out + [(p["name"], one, link(p["on"])) for p in skin for one in solids.pieces(solids.step(solids.CAD / f"{p['step']}.step"))]
 
 

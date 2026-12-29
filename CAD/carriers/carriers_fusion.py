@@ -219,7 +219,8 @@ PLATE = 12.0                                    # the base plate's face
 TRUNK = dict(x=(-134.0, -121.0), y=(-81.0, -62.2), slot=-71.8, wires=(-67.0, 19.6), screws=[(-131.0, -76.5), (-124.0, -76.5)], ties=(-130.9, -124.1))       # `slot`: here the ties go down
 CABLES = dict(x=(-149.6, -132.4), y=(80.2, 97.8), deck=19.2, under=16.2, screws=[(-141.0, 85.0), (-141.0, 93.0)], ties=(-146.6, -135.4))      # the deck clears the screws' heads by 0.2
 # beside the posts: its floor, and how thick; as high as the boards' backs lie: their pins need 6 over the floor, and an M3 x 10 goes 8.4 deep into a post; the pattern's threads (CAD/mounts.py); the boards' screws, the T board's first, and what else that lies on
-BOARD_TRAY = dict(floors=[((-26.0, -114.0), (62.0, -70.0)), ((56.0, -102.0), (102.0, -91.0)), ((84.0, -102.0), (102.0, -56.0)), ((71.0, -62.0), (118.0, -13.0))],    # the T board's, round a bolt of the bench, the clamp's
+BOARD_TRAY = dict(floors=[((-26.0, -114.0), (62.0, -70.0)), ((56.0, -102.0), (73.0, -91.0)), ((71.0, -62.0), (118.0, -13.0))],    # the T board's with a tongue, the clamp's
+                  round=[[(69.0, -102.0), (75.5, -102.0), (116.0, -67.8), (103.0, -62.3), (69.0, -91.0)], [(103.0, -62.3), (116.0, -67.8), (116.0, -58.0), (103.0, -58.0)]],         # from one to the other, outside a bolt of the bench and inside the skin's slanted side
                   floor=3.0, top=21.0, screws=[(-21.0, -95.0), (55.0, -95.0), (93.0, -19.0)], under=(9.0, 9.0, 6.0),     # the last head's seat is narrow: the clamp's board begins 3 beside it
                   holes=[(20.0, -72.0), (20.0, -108.0), (75.5, -42.0), (113.5, -42.0)], rests=[(-2.0, -92.0), (42.0, -97.0)],
                   open=[((-34.0, -80.0), (-5.0, -60.0)), ((46.0, -91.0), (68.0, -64.0)), ((46.0, -124.0), (68.0, -102.0))])       # below the T board's 48 V plugs, where a fingertip goes under them
@@ -241,7 +242,7 @@ ELBOW = dict(x=300.0, z=191.0, y=120.5, face=77.0, screws=[(242.0, 176.0), (242.
 FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.5, 199.5)], bed=177.0, high=205.0, half=5.2, to=323.0)
 # in its own frame, on J4's axis: from the column's far side to the end wall; the arm's distance from the axis; the underside as it is printed, the arm's side, and the foot's far side; the
 # foot's thickness; the screws, how far out and at which heights; half the column's width; the slope where the arm turns in
-BEHIND_J4 = dict(x=(380.4, 473.0), r=(36.5, 46.5), w=(-14.0, -4.0, 14.0), thick=6.0, screws_r=40.0, screws=(-0.8, 9.6), half=5.7, root=6.0)
+BEHIND_J4 = dict(x=(380.4, 473.0), r=(36.5, 46.5), w=(-14.0, -4.0, 14.0), thick=6.0, screws_r=40.0, screws=(-0.8, 9.6), half=5.7, root=6.0, plug_tie=(10.1, 17.1))       # `plug_tie`: from there out two slots for the tie that holds J4's power wire on the column's side
 WRIST = dict(x=(503.0, 514.0), y=-133.5, z=186.0, face=-64.0, screws=[(508.5, 172.5), (508.5, 207.5)], bed=167.5, high=211.5, back=505.2, deep=-72.0, low=177.5, end=533.0, half=4.0)
 CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6,
               finger=(546.0, 188.0, 195.6, 199.8, 0.0), plug_tie=-1.6)       # `finger`: the back wall made thicker, and on from there over the wires, which
@@ -985,6 +986,9 @@ def clamp_j4():
     s.cut_box([x0 - 1, -1.0, w0 - 1], [x0 + TIED + 1, low + HOLD_TIE[1] + 2.4, -half])                              # as thin round the ties as on the other side
     _groove(s, 0, x0, x0 + TIED, [0.0, 0.0, 0.0], d)
     _ties(s, 0, x0, 1, low, low + HOLD_TIE[1], 0.0)
+    lane = x0 + TIED - END_WALL
+    for r in p["plug_tie"]:
+        s.cut_box([lane - HOLD_TIE[0], r, w0 - 1], [lane, r + HOLD_TIE[1], half + 1])
     for z in p["screws"]:
         _screw_hole(s, [wall, p["screws_r"], z], [1.0, 0.0, 0.0], 130.0)
     return s
@@ -1094,6 +1098,8 @@ def board_tray():
     s = pf.rounded([*p["floors"][0][0], z0], [*p["floors"][0][1], floor], 2, 4.0)
     for a, b in p["floors"][1:]:
         s.add_solid(pf.rounded([*a, z0], [*b, floor], 2, 4.0))
+    for outline in p["round"]:
+        s.add_solid(pf.prism([[x, y, z0] for x, y in outline], [0.0, 0.0, 1.0], p["floor"]))
     for a, b in p["open"]:
         s.cut_solid(pf.rounded([*a, z0 - 1], [*b, floor + 1], 2, 4.0))
     for (x, y), d in zip(p["screws"], p["under"]):

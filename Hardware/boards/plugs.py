@@ -48,7 +48,7 @@ from workers import side_by_side  # noqa: E402
 
 BOARDS = ("T board, base", "T board, shoulder", "T board, elbow", "control board", "forearm board")
 JOINTS, WIRES = ("J1", "J2", "J3", "J4", "J5", "J6"), "in the wires"
-LOOSELY = ("fan's plug, ", "camera plugs, ", "camera's plug, ", "plug beside the forearm board", "plug behind J6")            # and the cameras' own, whose names end so: ", USB plug"
+LOOSELY = ("camera plugs, ", "camera's plug, ", "plug beside the forearm board", "plug behind J6")            # and the cameras' own, whose names end so: ", USB plug"
 #        how far it sits in its socket, how far it then stands out, how far its wires go on before they bend; its height; its width beyond the outer pins' middles
 PLUG = {"GH": (4.5, 2.8, 5.0, 4.0, 4.5, 1.25), "SH": (3.5, 2.5, 4.0, 2.7, 3.0, 1.0), "XT30": (11.0, 13.0, 5.0, 5.6, 5.2, 5.0), "XT30 pins": (11.0, 6.8, 5.0, 5.6, 5.2, 5.0)}
 USB = (12.4, 6.5, 6.5, 25.0, 12.0, 14.0)            # mm: a plug's width and thickness, how far it goes in, its grip, its cable's bend, and the length of an angled one

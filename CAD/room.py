@@ -262,6 +262,11 @@ def _board(name):
     return "forearm board" if name.startswith("forearm board") else name.split(ROOM)[0].split(PINS)[0]
 
 
+def ends_in(wire, others):
+    """Whether one of a wire's two ends sits in this, as in the plug on a board that it goes to. How it lies there is Hardware/cables/check.py's."""
+    return any(BRepExtrema_DistShapeShape(BRepBuilderAPI_MakeVertex(solids.pnt(wire["points"][k])).Vertex(), o).Value() < HELD for k in (0, -1) for o in others)
+
+
 def place(fitted):
     """Overlaps, the tool mount, heat and sight with this fitted: a list of sentences, and the names of all that was looked at."""
     around, items, wrong = fixed(), solids.bought(fitted), []
@@ -279,6 +284,8 @@ def place(fitted):
                 continue
             wires = [bought_items.is_wire(q["name"]) for q in (s, t)]
             if frozenset((s["name"], t["name"])) in together or (any(wires) and any(w in (s if wires[1] else t)["name"] for w in WIRES_ENTER)):
+                continue
+            if any(q["kind"] == "wire" and ends_in(q, p) for q, p in ((s, others), (t, pieces))):
                 continue
             rooms = [q["name"] for q in (s, t) if ROOM in q["name"] or PINS in q["name"]]
             if rooms and (_board(s["name"]) == _board(t["name"]) or any(PINS in n for n in rooms) and any(q["name"].startswith(UNDER) for q in (s, t))):

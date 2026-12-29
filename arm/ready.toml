@@ -76,7 +76,6 @@
 "mark's sensor, J?" = "stand-in"
 "J? plug*" = "stand-in"             # plain boxes for the plugs in the joints' sockets. The laid cables end in the sockets
 "fan, *" = "stand-in"
-"fan's plug, *" = "stand-in"
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
 "hotend, Rapido, *" = "stand-in"
 "hotend, tube's cable tie ?" = "stand-in"

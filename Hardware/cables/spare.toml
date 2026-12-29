@@ -6,6 +6,12 @@ trunk = 100
 
 [bows]
 # a bow beside a plug that is not in the drawn way. {cable: [its bows]}: `mm` more than the way it lies, going out from that way near `at` towards `out` and back; `legs`, mm between the bow's two legs, 10
+# what hangs on a piece of the skin, its first light and its fan, has to reach its board while the piece is held beside the arm; reach.py says how much is missing
+"lights, base, to the first" = [{ mm = 74.0, at = [20.7, -91.4, 44.2], out = [-0.69, 0.7, -0.19], legs = 8.0 }]
+"lights, shoulder, to the first" = [{ mm = 80.0, at = [57.1, -67.9, 188.8], out = [-0.24, 0.14, 0.96], legs = 8.0 }]
+"fan, shoulder" = [{ mm = 44.0, at = [40.0, -70.0, 181.5], out = [0.15, 0.02, 0.99], legs = 12.0 }]
+"lights, upper arm, to the first" = [{ mm = 81.0, at = [156.2, 121.0, 203.0], out = [0.94, 0.11, 0.33], legs = 12.0 }]
+"lights, forearm, to the first" = [{ mm = 77.0, at = [340.0, -0.6, 157.3], out = [-0.82, -0.51, 0.27], legs = 8.0 }]
 # where none are given; `of`, which of the cable's ropes, where it has several
 
 [never]

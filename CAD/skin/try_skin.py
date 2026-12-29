@@ -5,13 +5,16 @@ Run:  python CAD/skin/try_skin.py                    (two minutes)
       python CAD/skin/try_skin.py "wrist 1" base     only the pieces with one of these words in their names
 
   still     what sits on the same link as a piece: nothing cuts into it, nor into the room a plug's wires need to turn away; 1.5 mm of air to our own boards;
-            what gets hot keeps its distance
-  screws    each has the skin under its head and 3.5 mm of its thread in metal, in an insert's seat or in plastic, before its end; the light pieces' and the fan's too
+            what gets hot keeps its distance; and where a hand has to get in once a piece is off (arm/bought.toml, "hand"), no other piece stands
+  screws    each has the skin under its head and 3.5 mm of its thread in metal, in an insert's seat or in plastic, before its end; the light boards' and the fan's too. No head of a
+            shell's screw stands in a wire or in anything else
   eyes      each eye for a cable tie is whole: a tie holds on to it
-  inside    the light pieces, fans and sensors with their plugs and wires lie in the skin, not on its outside, which nothing else here would notice
+  inside    the light boards, the fan and the sensors with their plugs and wires lie in the skin, not on its outside, which nothing else here would notice
   walls     none is thinner than it prints. So a hole that nobody meant is found as well: the wall round it runs out to nothing
   turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
             the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
+  off       a piece comes off its link the way pieces.toml gives, past metal, boards, plugs in their places and holds, once what comes off before it is gone.
+            Not wires, which bend, nor what stands on another link
 
 Each place is given in the arm's frame and zero pose, as the piece is drawn. Not looked at: poses in which several joints are turned, where links that are not
 neighbours can meet, nor the bench where only the arm's outer end comes to it. That is for the simulator, with load_model(skin="touched").
@@ -103,6 +106,13 @@ def things():
     return out
 
 
+@lru_cache
+def hands():
+    """Where a hand has to get in: [(its name, link, what of the skin is off then, the room it needs)]."""
+    listed = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["hand"]
+    return [(h["name"], link(h["on"]), h["off"], solids.block(np.mean(h["box"], axis=0), np.eye(3), np.subtract(h["box"][1], h["box"][0]))) for h in listed]
+
+
 def one_shape(solids_):
     """Several as one, to measure how near they are. Not for a volume: the pieces of a wire lie in one another, and what they share with a third then comes out wrong."""
     if len(solids_) == 1:
@@ -171,6 +181,9 @@ def still(name):
             names.add(other)
             if other > name and (v := solids.volume(shared := BRepAlgoAPI_Common(skin, s).Shape())) > CUTS:
                 cut[other] = [(v, box(shared))]
+    for what, at, off, one in hands():
+        if at == on and name not in off and (v := solids.volume(shared := BRepAlgoAPI_Common(skin, one).Shape())) > CUTS:
+            cut[f"the room of a hand at {what}"] = [(v, box(shared))]
     wrong = {}
     for what, found in close.items():
         d, p, ask = min(found)
@@ -278,6 +291,33 @@ def turning(job):
     return out, names
 
 
+@lru_cache
+def ways():
+    """How each piece comes off: name -> (its moves one after the other, the beginnings of the names of what is off before it)."""
+    listed = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
+    return {p["name"]: (p["off"], tuple(p.get("after", ()))) for p in listed if "off" in p}
+
+
+def coming_off(name):
+    """What a piece meets on its way off: sentences. A ray goes out from every place of its surface that leads, as far as the move is long; it begins a little inside, so that what only slides past does not count."""
+    if name not in ways():
+        return []
+    (on, skin), (moves, gone) = pieces()[name], ways()[name]
+    others = [(w, one_shape([solids.own_board(board)] if board else own)) for w, at, own, board, _ in things() if at == on and not w.startswith(("wires", "light", "fan", *gone)) and "wires turning" not in w]
+    others += [(w, s) for w, (at, s) in pieces().items() if at == on and w != name and not w.startswith(gone)]
+    model, data = meshed([s for _, s in others])
+    points, out, _ = _spread(np.array(mill.triangles(skin)), 1.0)
+    moved, wrong, hit = points - 0.3 * out, {}, np.zeros(1, np.int32)
+    for move in moves:
+        far = float(np.linalg.norm(move))
+        way = np.array(move, float) / far
+        for p in moved[out @ way > 0.05]:
+            if 0.3 < (d := mujoco.mj_ray(model, data, p, way, None, 1, -1, hit)) < far:           # nearer it lies on it, and "still" looks at that
+                wrong.setdefault(others[hit[0]][0], []).append((d, tuple(p + d * way)))
+        moved = moved + move
+    return [f"it does not come off: it meets {what} after {min(met)[0]:.0f} mm, near {place(min(met)[1])}" for what, met in wrong.items()]
+
+
 def ring(at, way, start, end, inner, outer):
     a, b = at + start * way, at + end * way
     return solids.cut(solids.cylinder(a, b, 2 * outer), solids.cylinder(a - way, b + way, 2 * inner))
@@ -298,8 +338,11 @@ def holds(section):
     else:
         all_, seat = [(None, np.array(p, float), np.array(w, float), 10.0) for p, w in kf.SECTIONS[section][2]()], True
     wrong, count = [], Counter()
+    fitted = [(n, s, room.bound(s)) for n, _, own, *_ in things() for s in own if room.ROOM not in n and "wires turning" not in n]
     for name, at, way, long in all_:
         way = way / np.linalg.norm(way)
+        if seat and (hit := room.cuts(solids.cylinder(at - 3.0 * way, at, 5.5), fitted)):
+            wrong.append((f"skin, {section}", f"the head of the screw at {place(at)} stands in {hit}"))
         share, under = filled(ring(at, way, 0.0, 0.8, 1.8, 2.9), skin) if seat else (1.0, None)
         if share < .7:
             wrong.append((under, f"nothing under the head of the screw at {place(at)}"))
@@ -328,9 +371,14 @@ def eyes():
 
 @lru_cache
 def scene():
-    """All of the skin and the metal in the zero pose, as MuJoCo has them: its model and its data."""
+    """All of the skin and the metal in the zero pose."""
+    return meshed([s for _, s in pieces().values()] + list(solids.parts().values()))
+
+
+def meshed(shapes):
+    """Solids as MuJoCo has them, each with its number: the model and its data."""
     mesh, geom = [], []
-    for i, solid in enumerate([s for _, s in pieces().values()] + list(solids.parts().values())):
+    for i, solid in enumerate(shapes):
         v, f = np.unique(meshes.triangles(solid, .2, .4).reshape(-1, 3).round(3), axis=0, return_inverse=True)
         f = f.reshape(-1, 3)
         f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
@@ -413,7 +461,8 @@ def main() -> int:
         turns = {(n, j): pool.submit(turning, (n, j)) for j in numbers for n in listed}
         screws = {k: pool.submit(holds, k) for k in ([*outside.kf.SECTIONS, "seats"] if not words else [])}
         thin = {n: pool.submit(walls, n) for n in listed}
-        whole = [(pool.submit(eyes), "eyes for cable ties", "whole"), (pool.submit(inside), "light pieces, fans, sensors, their plugs and wires", "inside the skin")] if not words else []
+        offs = {n: pool.submit(coming_off, n) for n in listed}
+        whole = [(pool.submit(eyes), "eyes for cable ties", "whole"), (pool.submit(inside), "light boards, fan, sensors, their plugs and wires", "inside the skin")] if not words else []
         for n in listed:
             bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
             but = without | {f"{m}*": "on the bench, for the simulator" for m in bench}
@@ -424,9 +473,9 @@ def main() -> int:
                 more, names = turns[n, j].result()
                 wrong = wrong + more
                 left.at(*names)
-            wrong = wrong + left.missing() + thin[n].result()
+            wrong = wrong + left.missing() + thin[n].result() + offs[n].result()
             bad += len(wrong)
-            print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still and turning, no wall too thin"), flush=True)
+            print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still, turning and coming off, no wall too thin"), flush=True)
             for w in wrong:
                 print(f"        FAIL  {n}: {w}")
     if screws:
@@ -436,7 +485,7 @@ def main() -> int:
         for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
             loose += [(p["name"], f"pieces.toml says {p[what]} {what}, drawn are {drawn[what, p['name']]}") for what in ("screws", "inserts") if p[what] != drawn[what, p["name"]]]
         bad += len(loose)
-        print(f"  {'FAIL' if loose else 'pass'}  {sum(n for _, n, _ in found)} screws of the skin, its light pieces and its fan" + ("" if loose else ": each has its seat and bites"))
+        print(f"  {'FAIL' if loose else 'pass'}  {sum(n for _, n, _ in found)} screws of the skin, its light boards and its fan" + ("" if loose else ": each has its seat and bites"))
         for n, w in loose:
             print(f"        FAIL  {n}: {w}")
     for job, what, good in whole:
