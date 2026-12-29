@@ -11,6 +11,7 @@
 #           manual's picture draws it so far apart, and CAD/manual.py checks that nothing already there is in its way, one after the other as they stand here. Screws come
 #           the way they are driven, wires and cable ties have none
 #   aside   what is there but stands elsewhere while this step's parts come in, so that the check does not count it: wires still loose, the lock ring when it is open
+#   again   what lies over this step's screws on the finished arm and is held aside by hand when they are tightened once more: wires, by their names in arm/bought.toml. The note says so
 #   pose    how the arm stands meanwhile, if not in its zero pose: joints and their degrees. The check turns it so; the picture does not, and the step says that
 #   turned  the part lies turned over in this step: by what a stranger sees that. Stands in the picture
 #   near    the things its picture is about, where that is less than all the step adds
@@ -326,7 +327,8 @@ turned = "The six sunk holes are up"
 tools = ["BLD-ADJUSTABLE"]
 [[step]]
 do = "The base plate stands the right way up on the bench, whose top is {bench: size}, a short side to the front. Its front edge is towards the bench's front, its rear edge {bench: rear} from the bench's rear edge, its side edge beside the touch probe's two posts {bench: side} from the bench's edge on that side. There it is the template for four Ø9 holes through the bench top: drill through its four holes beside the posts. Those at its corners stay empty. A fifth hole, Ø30, is for the arm's wires, its middle {holes: the arm's wires}; both its edges are rounded by 3 mm with the half-round file. Two steel strips under the bench top, one along each side, each below a front hole and the rear one behind it, and four M8 x 50 from above into them. That is for a top 30 mm thick; for another the screws are 20 mm longer than it is thick"
-note = "After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before"
+note = "After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before. The arm is without power, and over the screw at the front on the right three wires are held aside by hand meanwhile: they lie loose there and stay plugged in"
+again = ["wires, 48 V on from the base's T board", "wires, clamp's trial", "wires, tap to J1"]
 adds = []
 screws = ["base to bench"]
 shows = { "bench strip, base plate*" = [0, 0, -130], "bench top" = [0, 0, 0], "wide hole through the bench top" = [0, 0, 0] }
@@ -514,7 +516,7 @@ note = "With our own boards the 10-pin plug, with the mark's sensor, the tempera
 cables = ["tap to J1"]
 plugs = ["T board at J1: J12"]
 adds = ["J1 plug, power", "J1 plug, cap", "wires, tap to J1", "cable tie, J1's plug", "temperature sensor 1, base", "wires, sensor, base", "wires, mark's sensor, J1"]
-way = { "J1 plug, power" = [[0, 0, -10], [0, -35, 0], [0, 0, 20], [0, -60, 0]], "J1 plug, cap" = [[0, 0, -10], [0, -35, 0], [0, 0, 20], [0, -60, 0]], "temperature sensor*" = [30, 0, 0] }
+way = { "J1 plug, power" = [[0, 0, -10], [60, 0, 0], [0, 0, 20], [60, 0, 0]], "J1 plug, cap" = [[0, 0, -10], [60, 0, 0], [0, 0, 20], [60, 0, 0]], "temperature sensor*" = [30, 0, 0] }
 see = [1, -0.75, 0.35]
 still = ["temperature sensor*"]
 only = ["base plate", "bench top", "base top", "J1*", "T board, base*", "wire clamp, base*"]

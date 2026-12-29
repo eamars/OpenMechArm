@@ -105,6 +105,11 @@ def there(known, thing=None, screws=None, before=False):
     return None
 
 
+def held_aside(screws):
+    """What is held aside by hand when a group of screws is tightened once more on the finished arm."""
+    return {n for s in steps() if screws in s.get("screws", []) for n in s.get("again", [])}
+
+
 def skin():
     """The printed skin's pieces: name -> file. What asks whether screws, keys and boards have room does not count them, as they come last."""
     here = Path(__file__).resolve().parent
@@ -118,6 +123,7 @@ def faults(known, groups):
         out += [f"{what}{n}: no step of arm/order.toml fits it" for n in all_ if n not in done]
         out += [f"{what}{n}: {done.count(n)} steps of arm/order.toml fit it" for n in sorted(set(done)) if done.count(n) > 1]
         out += [f"{what}{n}: arm/order.toml fits it, but there is no such thing" for n in sorted(set(done)) if n not in all_]
+    out += [f"{n}: arm/order.toml holds it aside, but there is no such thing" for s in steps() for n in s.get("again", []) if n not in known]
     apart, taken = {s["apart"] for s in steps() if "apart" in s}, {t for s in steps() for t in s.get("takes", [])}
     return out + [f"{u}: put together apart, and no step takes it in, or the other way round" for u in sorted(apart ^ taken)]
 
