@@ -1,7 +1,7 @@
 # ADR-006: the motor at the shoulder
 
 **Decided: the PHU20 for this run** (owner, 2026-12-27: "On the selection of motors, PHU-20 will become the top candidate as the PHU-25 is hard to source. We may going to switch to PHU-25 later but not in this run."). It is the motor that is drawn, and the one in
-the parts list and in `arm/arm.toml`: two of them, at base and shoulder. All six motors can be bought as listed.
+the parts list and in `arm/arm.toml`: two of them, at base and shoulder. All six motors can be bought as listed. **Ordered (owner, 2026-12-30):** all six joints as the parts list names them, the two PHU20 among them.
 
 **What would open it again:** a realistic date for a PHU25 from a shop, for a later run. The shoulder is then drawn again; what that takes stands below, under "What a PHU25 costs". This page keeps the comparison for that day.
 
