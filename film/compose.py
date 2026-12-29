@@ -58,7 +58,7 @@ class Simulator:
         self.stage = drawn_film.Stage([drawn_film.Motion(self.told["motion"])], (1920, 1080))
         self.m, self.d = self.stage.m, self.stage.d
         for g in range(self.m.ngeom):
-            if self.m.geom(g).name.startswith(("skin", "fixed camera")):       # there only when it is ready, as in Fusion
+            if self.m.geom(g).name.startswith(("skin", "fixed camera", "front camera")):       # there only when it is ready, as in Fusion
                 self.m.geom_rgba[g, 3] = float(scene.ready.ready(self.m.geom(g).name)[0] and not self.told["bare"])
             elif self.m.geom(g).name.startswith("forearm board"):       # Fusion's scene has it (film/scene.py)
                 self.m.geom_rgba[g, 3] = 1.0

@@ -34,7 +34,7 @@ from screws import HEAD_HIGH, HOLDERS, SCREWS, STEEL, weight
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
-SETTLED = ("T board carrier", "board tray", "forearm board", "mark's sensor", "wire clamp, shoulder bracket", "wire clamp, base", "wire clamp, J4's back", "wire strap", "wire saddle", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "base camera post", "camera bracket", "camera yoke", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
+SETTLED = ("T board carrier", "board tray", "forearm board", "mark's sensor", "wire clamp, shoulder bracket", "wire clamp, base", "wire clamp, J4's back", "wire strap", "wire saddle", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "camera bracket", "plug post, shoulder", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
 UNDER_HEAD = {"clamp's resistor": 2.5, "forearm board, standoff": 9.6, "wire clamp": 4.0, "wire saddle": 4.0, "wire strap, wrist bracket 1": 2.0, "earth lug": 0.8, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
 THROUGH = ("control board, standoff", "forearm board, standoff")     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
 OTHERS = [           # screws of neither list: (size, length, how many in each, what for, the things of arm/bought.toml that take so many each)
@@ -53,7 +53,7 @@ OTHERS = [           # screws of neither list: (size, length, how many in each, 
     ("M3", 10, 2, "the touch probe's shank in its foot", ("touch probe, body",)),
     ("M2", 6, 2, "the lock's switch under its bridge", ("lock switch",)),
     ("M2.5", 8, 4, "the cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
-     ("camera, wired", "base camera, open side", "base camera, upper arm's side", "shoulder camera, open side", "shoulder camera, upper arm's side", "fixed camera"))]
+     ("camera, wired", "front camera", "fixed camera"))]
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 

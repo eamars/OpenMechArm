@@ -10,15 +10,11 @@ The parts (docs/mechanics.md):
   upper arm         one solid bar, narrow between two round ends. One end bolts onto the shoulder joint's
                     output, on a round pad that stands out of its inner face, with the keys of the shoulder's stops on either side; the
                     other holds the elbow joint. Wires, boards and clips lie on its outer face
-  camera yoke       a flat plate behind and beside the bracket, with a post for a camera at each end (the posts are those of the touch probe's
-                    holder, CAD/rack). It hangs on two screws in the bracket's rear edge and one in the ear of its upright: its three slots are
-                    open below, so it is set down onto them
 """
 
 import importlib
 import math
 import sys
-import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,7 +70,7 @@ def shoulder_bracket(j1, p1, j2, p2):
     head.add_cyl([c2[0], y0, c2[2]], [c2[0], y1, c2[2]], SHOULDER_WIDE)
     head.cut_box([c2[0] - half - 1, y0 - 1, c2[2] - half - 1], [c2[0] + half + 1, y1 + 1, c2[2] - 1])      # only its upper half
     s.add_solid(head)
-    out, up = FOOT_EAR                                      # the camera yoke's third hold
+    out, up = FOOT_EAR                                      # a spare hold for whatever has to stand beside the bracket
     s.add_solid(pf.rounded([x - half - out, y0, z0 + FOOT_RAISE], [x - half + 5, y1, up], 1, 3.0))
     fill = pf.Solid()                                       # round where it meets the upright's side, for a Ø10 cutter from the front
     fill.add_box([x - half - FOOT_EAR_IN, y0, up - 1], [x - half + 1, y1, up + FOOT_EAR_IN])
@@ -124,7 +120,7 @@ def shoulder_bracket(j1, p1, j2, p2):
     pf.mark_sensor(s, j2, y0, y1)
     pf.mounts(s, "shoulder bracket")
     for m in mounts.MOUNTS:                                 # the ear's thread is drilled and cut from the front: from behind, the bracket's side leaves no room for a tap's holder
-        if "camera yoke" in m[1] and m[6][0][1] > rear:
+        if m[1] == ["spare: the bracket's ear"]:
             (ex, ey, ez), = m[6]
             s.cut_cyl([ex, ey + m[3], ez], [ex, y1 + 1, ez], M3_HOLE)
     return s
@@ -195,67 +191,4 @@ def upper_arm(j2, p2, j3, p3):
     pf.bevel(s, [c2[0], y1, zc], [0, 1, 0], PHU20_CABLE_HOLE)
     pf.mark_sensor(s, j3, y1, y0 - high)
     pf.mounts(s, "upper arm")
-    return s
-
-
-def _camera_posts():
-    """The top of each post on the yoke, from where its camera is: arm/bought.toml, `head`."""
-    text = tomllib.loads((pf.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["camera"]
-    out = []
-    for c in (c for c in text.values() if "head" in c and c["on"] == "J1"):
-        level, (back, high) = [q - p for p, q in zip(c["at"][:2], c["looks_at"])], c["head"]
-        out.append([*(p - back * v / math.hypot(*level) for p, v in zip(c["at"], level)), c["at"][2] - high])
-    return sorted(out, key=lambda p: p[1])
-
-
-def _round_inside(s, corner, a, b, r, low, thick):
-    """Fills an upright inside corner to a radius: a and b lead from it along its two sides."""
-    a, b = ([v / math.hypot(*w) for v in w] for w in (a, b))
-    half = math.acos(a[0] * b[0] + a[1] * b[1]) / 2
-    middle = [p + (u + v) / (2 * math.cos(half)) * r / math.sin(half) for p, u, v in zip(corner, a, b)]
-    along = r / math.tan(half)
-    fill = pf.prism([[*p, low] for p in (corner, [p + along * v for p, v in zip(corner, a)], middle, [p + along * v for p, v in zip(corner, b)])], [0, 0, 1], thick)
-    fill.cut_cyl([*middle, low - 1], [*middle, low + thick + 1], 2 * r)
-    s.add_solid(fill)
-
-
-def camera_yoke(j1):
-    places = sorted(at for m in mounts.MOUNTS if "camera yoke" in m[1] for at in m[6])
-    screws, side = [p for p in places if p[1] == min(q[1] for q in places)], max(places, key=lambda p: p[1])
-    posts = _camera_posts()
-    if len(posts) != 2 or abs(posts[0][2] - posts[1][2]) > 1e-6:
-        raise RuntimeError("the camera yoke is drawn for two posts of one height")
-    z1 = posts[0][2] - PROBE_POST_LONG
-    z0, face, r = z1 - YOKE_THICK, screws[0][1], YOKE_PAD / 2
-    rear, inner, outer, end = face - YOKE_ROOT, YOKE_INNER, YOKE_INNER - YOKE_WIDE, screws[-1][0] + YOKE_END
-    plate = lambda *corners: pf.prism([[*c, z0] for c in corners], [0, 0, 1], YOKE_THICK)
-    s = plate((end, face), (end, rear), (outer, rear), (outer, face))
-    for (px, py, _), y in zip(posts, (rear, face)):          # each arm runs from the foot to the circle under its post, its sides touching it
-        way, sides = 1 if py > y else -1, []
-        for x, out in ((inner, 1), (outer, -1)):
-            dx, dy = px - x, py - y
-            far = math.hypot(dx, dy)
-            turn = math.atan2(dy, dx) + out * way * -1 * math.asin(r / far)
-            long = math.sqrt(far ** 2 - r ** 2)
-            sides.append((x + long * math.cos(turn), y + long * math.sin(turn)))
-        s.add_solid(plate((inner, y), (outer, y), sides[1], sides[0]))
-        side_end = sides[0]                                 # of the long arm, which comes last
-        s.add_cyl([px, py, z0], [px, py, z1], YOKE_PAD)
-        _round_inside(s, (inner, y), (1, 0), (sides[0][0] - inner, sides[0][1] - y), YOKE_CORNERS[0 if way > 0 else 1], z0, YOKE_THICK)
-        s.cut_cyl([px, py, z0 - 1], [px, py, z1 + 1], POST_SCREW_HOLE)
-        s.cut_cyl([px, py, z0 - 1], [px, py, z1 - YOKE_FLOOR], POST_HEAD_BORE)
-    # its second hold, beside the bracket: a tongue behind the ear on the bracket's upright
-    (long_, gap), (sx, sy, _) = YOKE_TONGUE, side
-    x1 = -FOOT_HALF - gap
-    s.add_solid(plate((inner - 1, sy - long_), (x1, sy - long_), (x1, sy), (inner - 1, sy)))
-    lean = (side_end[0] - inner) / (side_end[1] - face)     # the beam's side runs a little aslant to its post
-    for y, way, r_in in ((sy - long_, -1, YOKE_CORNERS[0]), (sy, 1, YOKE_CORNERS[2])):
-        _round_inside(s, (inner + lean * (y - face), y), (1, 0), (way * lean, way), r_in, z0, YOKE_THICK)
-    near, thick, half = *YOKE_NEAR, YOKE_SLOT / 2
-    s.cut_cyl([*j1["output_face"][:2], z0 - 1], [*j1["output_face"][:2], z1 - thick], 2 * near)
-    for x, _, z in screws:                                  # open below, and flat above the screw, as the cutter leaves it
-        s.cut_box([x - half, rear - 1, z0 - 1], [x + half, face + 1, z + half])
-    first = screws[0][0] + half                             # and nothing is left standing between the first slot and the round cut
-    s.cut_box([first - .1, rear - 1, z0 - 1], [first + 9.0, -math.sqrt(near ** 2 - first ** 2) + .5, z1 - thick])
-    s.cut_box([sx - half, sy - long_ - 1, z0 - 1], [sx + half, sy + 1, side[2] + half])
     return s

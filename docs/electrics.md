@@ -5,8 +5,6 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 
 The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
 
-**One part of this page still shows the arm as it was:** "Cameras" has six of them, where [three](developments_plans/ADR-013-v2/README.md) are decided and only the wrist's has wires in the arm.
-
 ![Power and data from the bench to the tool](pictures/power.svg)
 
 ## Power
@@ -20,7 +18,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so the trunk stands 13.5 A |
 | Clamp at the arm's foot | burns what a hard stop sends back, above 56.2 to 57.4 V | the box's braking module does it from 54 V on. The clamp is there for a dead module or an unplugged trunk ([its page](../Hardware/boards/clamp/README.md)) |
 | Tool power at the mount | 48 V, 120 W at most, on only while a tool is locked and has said which it is | no converter sits in the arm. The gripper [makes the 24 V](../Hardware/boards/gripper-supply/README.md) of its motor itself |
-| Hot tool's power | 24 V from the power box, two wires of 18 AWG along the filament's tube, 2.8 m | the Rapido takes 143 W, 6 A, for about a minute. That goes round the arm and not through six joints |
+| Hot tool's power | 24 V from the power box, two wires of 18 AWG by way of the camera's mast and along the filament's tube, 3.5 m | the Rapido takes 143 W, 6 A, for about a minute. That goes round the arm and not through six joints |
 | 24 V in the power box | two supplies, one for the stop circuit alone and one for the hot tool, behind the same main switch and UPS | a short in the hot tool's long wire then takes nothing from the stop contactors, which would drop the arm. A contact in that wire lets go in every stop, and when the control board's watch no longer permits it |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | the arm's are joined in one place, in the power box, the hot tool's with them; the control side's zero is tied to none of them; on each board the 5 V return is tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
@@ -82,7 +80,8 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **What that plug carries:** 30 A by its maker, 20 A with wires of 16 AWG as here, 40 A for a minute ([sheet](https://electrokit.com/upload/quick/cc/af/7822_410235149en-tds.pdf)). The arm takes 8.7 A for a second at most, reckoned with more at its mount than a tool may take. The 10 A fuse may let 13.5 A through for half an hour, and in a short 19.6 A for a minute and a half at worst. The joints' own type, XT30, is listed at 15 A, less than that short.
 - **Eleven terminals lead to the arm, the control board and the hot tool, one more to the bench lead, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires and those of the hot tool's contact are thin, as the board's plugs take nothing thicker, and leave the box together with the arm's.
 - **The way from the box to the arm is under the bench's top** and up through a hole of Ø30 behind the base plate. Nothing else goes through that hole: the computer's cables go over the bench's rear edge. The gland is in the box's side, high up and next to the terminals, as the mounting plate stands before the rear wall. The wires are cut for 1.8 m: 1.4 to the gland, the rest for the frame's beams and inside the box.
-- **Everything that leaves the box for the arm and the hot tool runs in one woven sleeve, through one gland:** the trunk, the earth, the hot tool's pair, the signals and the wires of its contact, twelve wires, about 8 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M20) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes the pull at the bench's side, for the plug at the control board too. The hot tool's pair goes on from there to the camera's mast. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
+- **Everything that leaves the box for the arm runs in one woven sleeve, through one gland:** the trunk, the earth, the signals and the wires of the hot tool's contact, ten wires, about 7 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M20) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes the pull at the bench's side, for the plug at the control board too. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
+- **The hot tool's 24 V take a way of their own,** as the camera's mast stands closer to the box than the arm's base does: through a gland M16 with a piece of the same sleeve round the two wires, under the bench's top, over its left edge and up the mast, to a plug at its top. 2.1 m, and 1.4 from there to the tool's board; by way of the base it would be 2 m more, right across the bench. They come with the hot tool. The hole for their gland is drilled with the others, before anything is in the box, and a stub of the button's cable closes the gland until then.
 
 ### What its terminals have to show
 
@@ -232,16 +231,15 @@ an unknown one. The joints' own 48 V is never touched. If the line opens while t
 | Where | What for |
 |---|---|
 | Wrist, beside the tool flange, on the arm's side of the tool mount | looking at what the tool does. Wired, on one clock with the joints. It comes off for prints with a leaning nozzle |
-| A mast at the bench's front corner | sees the whole arm and bench, and does not move |
-| Two on a yoke on the shoulder, turning with the base joint | see the thing held in nearly every place, also with the arm turned aside |
-| Two low at the middle of the base plate's side edges, and four empty seats at its corners | see the nozzle and the first layers |
+| On a mast at the bench's left edge, 0.78 m high | looks down on the work from beside it: the plate it prints on, the shells, what the tool holds |
+| On a post on the bench in front of the arm, 0.2 m high | looks level under tool and cup: the nozzle, the first layers, a pour |
 
-- **The camera is chosen:** six Arducam B0385, with colour, a global shutter and a trigger input, so that all see the same instant; with the maker's lens M27210H08, about 94° across. All six sit on drawn mounts. **All hang on their heads, USB plug up, so software turns each picture by 180°** ([why](mechanics.md)). Each is held by its four inner holes, 28 mm apart, never by its outer ones or its edges: that frame is made to be broken off ([sizes](developments_plans/ADR-001-hardware_stack/facts.md#cameras)). No more than four send at a time.
-- **Not on the base plate's front corners:** there the wrist touches them while printing.
-- **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
-- **The yoke is metal,** and with its cameras shakes 104 times a second, the arm 17 to 24 (`python CAD/camera_yoke.py`). Printed, it would shake as slowly as the arm does.
+- **Three show more of the work than the six before them:** 92 points of 100 against 89, by rays in the simulator ([how it was tried](developments_plans/ADR-013-v2/README.md)). Where each stands: [`mechanics.md`](mechanics.md).
+- **The camera is chosen:** three Arducam B0385, with colour, a global shutter and a trigger input, so that all see the same instant. The wrist's, close to its work, gets the maker's lens M27210H08, about 94° across; the two on the bench keep the 70° they are sold with. **All hang on their heads, USB plug up, so software turns each picture by 180°** ([why](mechanics.md)). Each is held by its four inner holes, 28 mm apart, never by its outer ones or its edges: that frame is made to be broken off ([sizes](developments_plans/ADR-001-hardware_stack/facts.md#cameras)).
+- **Nothing brings a camera back to the same place.** Its place is measured after it is mounted, and again whenever it or its mount has been off.
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
-- **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve where a joint turns them.
+- **The camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply, as its holder is printed. So it needs no USB isolator. Its wires pass the shoulder, the elbow and the forearm in plugs of their own, off the boards, and wear a sleeve where a joint turns them.
+- **The two on the bench have cables of 3 m,** USB and trigger, which lie along the bench's edges, beyond what the arm sweeps in its jobs. The longest way takes some 2.5 m.
 - **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.
 
 ## Our own boards

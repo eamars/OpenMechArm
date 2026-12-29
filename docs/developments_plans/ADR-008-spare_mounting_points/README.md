@@ -35,7 +35,7 @@
 | Tool flange | full |
 | Tool plate | has the standard pattern for tools already, four M6 (ISO 9409-1-50-4-M6) |
 
-**The shoulder bracket's rear edge** gets none: the camera yoke's foot, the T board's carrier, a wire clamp and the earth lug take all of it. Another camera or a fixture there can hang on the yoke's posts or its beam.
+**The shoulder bracket's rear edge** gets none: the T board's carrier, a wire clamp, the earth lug and the post of a camera's plug take nearly all of it. Two threads that the shoulder's cameras left are spare: one in that edge and one in the ear on the upright, 60 mm further forward. A fixture there hangs on both.
 
 **The tools' own plates** get the same rule when they are drawn, the one for two printheads first ([ADR-007](../ADR-007-hotend_feed/README.md)).
 

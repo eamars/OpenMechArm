@@ -1,6 +1,6 @@
 """What was made from what: each script notes it by itself, as it runs. Nobody keeps a list. Why it is done so: docs/developments_plans/ADR-010-what_follows_from_what.
 
-    python arm/noted.py CAD/part_pictures.py camera-yoke        runs the script and notes which files of the repo it, and what it starts, has read and written
+    python arm/noted.py CAD/part_pictures.py lock-switch        runs the script and notes which files of the repo it, and what it starts, has read and written
     python arm/noted.py                                         has every picture on the pages its maker noted, and is it the one that was made then?
     python behind.py                                            what is behind by now, here as everywhere
 

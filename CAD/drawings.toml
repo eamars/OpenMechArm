@@ -185,47 +185,6 @@ frame = [{ on = "S", tip = [-30.0, 15.0], at = [58, 212], cells = ["flat", "0.03
          { on = "S", at = [58, 206.4], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [222, 14], wide = 184 }]
 
-[camera-yoke]
-name = "camera yoke"
-read = { on = 2026-12-28, of = "adf550bb46f8" }
-cut_from = "16 mm plate, 6061-T651"
-from = "16 mm plate. Both faces stay as supplied: not milled, not polished"
-rest = 5
-notes = ["Tight is only how far apart the two faces are that meet the shoulder bracket, 61.5: both are cut in one clamping. The general class holds for all the rest.",
-         "All of it comes from below. It need not be turned over; then the edges of the other side are broken by hand.",
-         "The three slots are as wide as a 4 mm end mill leaves them, 4.4."]
-notes_at = { at = [222, 152], wide = 184 }
-view = [{ key = "V", title = "From below", look = "+z", up = "+x", at = [14, 72], scale = 0.5 },
-        { key = "D", title = "The two ears, from below", look = "+z", up = "+x", at = [150, 124], scale = 1, only = [115.0, -1.0, 240.0, 92.0], holes = false }]
-cut = [{ key = "S", view = "D", through = [148.42, 0.0], angle = 0.0, at = [34, 128], scale = 1, title_off = 16 },
-       { key = "T", view = "D", through = [212.67, 0.0], angle = 0.0, at = [154, 128], scale = 1, title_off = 16, ends = [0.0, 41.0], only = [-1.0, 41.5] }]
-size = [{ on = "V", along = "x", of = [0.0, 411.78], at = 0.0, off = -14 },
-        { on = "V", along = "x", of = [0.0, 139.32], at = 0.0, off = -7 },
-        { on = "V", along = "y", of = [0.0, 89.5], at = 139.32, off = 12 },
-        { on = "D", along = "x", of = [139.32, 157.52], at = 0.0, off = -14 },
-        { on = "D", along = "x", of = [157.52, 206.32], at = 0.0, off = -14 },
-        { on = "D", along = "x", of = [206.32, 219.02], at = 0.0, off = -14 },
-        { on = "D", along = "x", of = [157.52, 219.02], at = 0.0, off = -22, ask = "±0.05", row = "The camera yoke on the shoulder bracket" },
-        { on = "D", along = "y", of = [0.0, 41.0], at = 219.02, off = -14 },
-        { on = "S", along = "x", of = [48.3, 52.7], at = 0.0, off = 7 },
-        { on = "S", along = "x", of = [82.8, 87.2], at = 0.0, off = 7 },
-        { on = "S", along = "x", of = [0.0, 48.3], at = 16.0, off = -9 },
-        { on = "S", along = "x", of = [0.0, 82.8], at = 16.0, off = -17 },
-        { on = "S", along = "deep", of = [0.0, 6.0], at = 89.5, off = 7 },
-        { on = "S", along = "deep", of = [0.0, 11.0], at = 89.5, off = 14 },
-        { on = "S", along = "deep", of = [0.0, 13.2], at = 0.0, off = -14 },
-        { on = "S", along = "deep", of = [0.0, 16.0], at = 0.0, off = -7, supplied = true },
-        { on = "T", along = "x", of = [34.3, 38.7], at = 0.0, off = 7 },
-        { on = "T", along = "x", of = [0.0, 34.3], at = 16.0, off = -9 },
-        { on = "T", along = "deep", of = [0.0, 6.0], at = 41.0, off = 7 },
-        { on = "T", along = "deep", of = [0.0, 13.2], at = 41.0, off = 14 }]
-word = [{ on = "V", tip = [404.0, 22.4], at = [222, 50], text = "{n} × R{r}", of = { rounds = 22.0 } },
-        { on = "D", tip = [136.8, 28.4], at = [262, 60], text = "R{r}", of = { rounds = 24.0 } },
-        { on = "D", tip = [160.0, 26.3], at = [322, 50], text = "{n} × R{r}", of = { rounds = 16.0 } },
-        { on = "D", tip = [220.8, 25.4], at = [384, 78], text = "R{r}", of = { rounds = 12.0 } },
-        { on = "D", tip = [152.0, 42.05], at = [322, 36], text = "R{r} about {x} | {y}, {deep} deep", of = { rounds = 144.0, floors = 6.0 } }]
-table = [{ at = [11, 190], wide = 195 }]
-
 [lock-ring]
 name = "lock ring"
 accepted = { on = 2026-12-29, of = "a0f20362bc2a", after = "86e814adcedd" }
@@ -356,7 +315,7 @@ size = [{ on = "F", along = "x", of = [-55.0, 65.0], at = -65.7, off = -20 },
         { on = "S", along = "x", of = [-54.7, -49.7], at = 78.5, off = -11 },
         { on = "S", along = "deep", of = [2.5, 72.5], at = -65.2, off = -10, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "deep", of = [0.0, 7.0], at = 36.0, off = -7 },
-        { on = "S", along = "deep", of = [17.0, 78.5], at = -49.7, off = 12, ask = "±0.05", row = "The camera yoke on the shoulder bracket" },
+        { on = "S", along = "deep", of = [17.0, 78.5], at = -49.7, off = 12 },
         { on = "S", along = "deep", of = [0.0, 17.0], at = 55.0, off = 9 }]
 word = [{ on = "F", tip = [-38.89, 38.89], at = [36, 30], text = "R{r}", of = { rounds = 110.0 } },
         { on = "F", tip = [46.64, 45.26], at = [152, 26], text = "R{r} about {places},\nstraight lines from it to R{off}", of = { rounds = 18.0, walls = 55.0 } },

@@ -291,7 +291,7 @@ def inputs():
 def left_out():
     """Metal that is neither bent here nor said to be summed elsewhere."""
     left = looked.Looked("bent under its loads", [s for s in looked.steps() if not s.startswith("skin/")], {
-        "wrist/lock-ring.step": "CAD/ring.py", "shoulder/camera-yoke.step": "CAD/camera_yoke.py", "wrist/switch-bridge.step": "it carries a switch of one gram",
+        "wrist/lock-ring.step": "CAD/ring.py", "wrist/switch-bridge.step": "it carries a switch of one gram",
         "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool",
         "probe/probe-foot.step": "a block 20 mm thick for a probe that gives way at 5 N"})
     left.at(*BENT)

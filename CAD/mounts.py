@@ -56,8 +56,8 @@ MOUNTS = [
     ("base plate", ["control board, standoff 4", "control board"], "M3", BASE_M3, 9.0, DOWN, [(-76.0, 56.0, 12.0)]),
     ("base plate", ["wire clamp, control board"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, 85.0, 12.0), (-141.0, 93.0, 12.0)]),
     ("base plate", ["wire clamp, trunk past the control board, foot"], "M3", BASE_M3, 6.0, DOWN, [(-131.0, -76.5, 12.0), (-124.0, -76.5, 12.0)]),
-    ("base plate", ["base camera post, open side"], "M3", BASE_M3, 6.0, DOWN, [(-6.0, -141.0, 12.0), (22.0, -141.0, 12.0)]),
-    ("base plate", ["base camera post, upper arm's side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, 141.0, 12.0), (14.0, 141.0, 12.0)]),
+    ("base plate", ["spare: a camera seat, open side"], "M3", BASE_M3, 6.0, DOWN, [(-6.0, -141.0, 12.0), (22.0, -141.0, 12.0)]),
+    ("base plate", ["spare: a camera seat, upper arm's side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, 141.0, 12.0), (14.0, 141.0, 12.0)]),
     ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x, y in ((141.0, -142.0), (141.0, -106.0), (141.0, 106.0), (141.0, 142.0))]),
     ("base plate", ["plug plate"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, -142.0, 12.0), (-141.0, -106.0, 12.0)]),
     ("base plate", ["Jetson tray, tongue"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, 106.0, 12.0), (-141.0, 142.0, 12.0)]),
@@ -78,8 +78,9 @@ MOUNTS = [
     ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 10.7, 9.2, IN_Y, [(46.5, -41.0, 141.0)]),
     ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),
     ("shoulder bracket", ["T board carrier, shoulder, foot 2"], "M3", 8.0, 6.0, IN_Y, [(38.0, -41.0, 138.8)]),
-    ("shoulder bracket", ["camera yoke", "camera yoke, washer 1", "camera yoke, washer 2"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0), (-12.0, -41.0, 138.8)]),      # clear of the screws in the foot, and beside the T board
-    ("shoulder bracket", ["camera yoke", "camera yoke, washer 3"], "M3", 8.5, 6.5, IN_Y, [(-60.5, 20.5, 141.0)]),        # in the ear on its upright
+    ("shoulder bracket", ["plug post, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0)]),
+    ("shoulder bracket", ["spare: the bracket's rear edge"], "M3", 8.0, 6.0, IN_Y, [(-12.0, -41.0, 138.8)]),      # clear of the screws in the foot, and beside the T board
+    ("shoulder bracket", ["spare: the bracket's ear"], "M3", 8.5, 6.5, IN_Y, [(-60.5, 20.5, 141.0)]),
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
     ("shoulder bracket", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(-19.0, 20.5, 238.0), (19.0, 20.5, 238.0), (-48.0, 20.5, 172.0)]),
     ("shoulder bracket", ["mark's sensor, J2, ear"], "M3", 8.0, 6.0, IN_Y, [(0.3, 20.5, 241.0)]),

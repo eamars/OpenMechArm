@@ -143,11 +143,12 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 #### The tube and the tool's wires
 
-- **Tube and wires come in one braided sleeve,** 1.30 m from the mast to the tool: two wires of 18 AWG with the tool's 24 V, and for the Rapido the four of its extruder's motor.
+- **Tube and wires come in one braided sleeve,** 1.20 m from the mast to the tool: two wires of 18 AWG with the tool's 24 V, and for the Rapido the four of its extruder's motor.
 - **They are tied to the plate, not to a plug.** A third post on it has a groove in line with the nozzle, 78 to 90 mm behind its tip, and two cable ties. So neither the plugs nor the inlet feel the tube's pull.
-- **The pull is up to 9 N,** and the tightest bend has a radius of 65 mm, in simulation with the heaviest bundle, for a tool change, the pipe, the dome and a layer at 200 mm. The post is reckoned for 30 N, for a hand or a knot: 2.5 MPa, of 5 allowed.
-- **In its holder the tube leans on one of the holder's posts** and slides along it for some five seconds, whenever the tool is taken or put back. The sleeve takes that and is replaced when it is worn; the post is round and gets nothing on it.
-- **It brushes the skin of forearm and wrist** in the dome and at 200 mm, for moments. The skin is drawn again for v2, and the tube is then run again with it.
+- **It hangs on the side of the mast that looks at the arm,** 20 mm below the top, and leaves it level. From the mast's front, beside the camera, the same tube caught on the upper arm.
+- **The pull is up to 7 N,** and the tightest bend has a radius of 66 mm, in simulation with the heaviest bundle, for a tool change, the pipe, the dome and a layer at 200 mm, over v2's skin and with the mast in its new place. The post is reckoned for 30 N, for a hand or a knot: 2.5 MPa, of 5 allowed.
+- **In its holder the tube leans on the holder's plate and one of its posts** and slides along them, whenever the tool is taken or put back, and lies there while the tool waits. The sleeve takes that and is replaced when it is worn; the post is round and gets nothing on it.
+- **It touches no part of the arm** in the pipe, the dome or at 200 mm. 50 mm longer it brushes the spool.
 - **The 24 V go to a plug on the edge of the board that looks at the tube.** On the edge beside the flange, where the old plug sat, the wrist camera's lens leaves no room for one so long. How far it stands out is assumed.
 - **CAN comes from the mount,** by three thin wires round the wedge's low end, to a small plug where the old one was.
 

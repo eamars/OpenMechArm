@@ -304,7 +304,7 @@ def check(fitted=(), folder=HERE):
 
     for w in lines(text, fitted=fitted):
         if "over" in w:
-            inside = [v for v in lines(text, fitted=fitted) if v is not w and v.get("from", STARTS.get(v.get("through", [""])[0])) == w["over"]]
+            inside = [v for v in lines(text, fitted=fitted) if v is not w and not v.get("own_gland") and v.get("from", STARTS.get(v.get("through", [""])[0])) == w["over"]]
             d = PACKED * math.sqrt(sum(v["count"] * kinds[v["kind"]]["outside"] ** 2 for v in inside)) + 2 * kinds[w["kind"]]["wall"]
             say(w["gland"][0] <= d <= w["gland"][1], "gland", f"{w['name']}: {', '.join(v['name'] for v in inside)}; {d:.1f} mm together, the gland grips {w['gland'][0]:g} to {w['gland'][1]:g}")
 

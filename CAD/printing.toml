@@ -96,21 +96,17 @@ up = "-y"
 name = "camera bracket"
 up = "-y"
 
-[camera-post-open-side]
-name = "camera post open side"
-up = "+z"
-
-[camera-post-upper-arm-side]
-name = "camera post upper arm side"
-up = "+z"
-
-[camera-head]
-name = "camera head"
-up = "+z"
-
 [camera-head-mast]
 name = "camera head mast"
+up = "+x"
+
+[camera-post-front]
+name = "camera post front"
 up = "+z"
+
+[camera-plug-post]
+name = "camera plug post"
+up = "+x"
 
 [plug-plate]
 name = "plug plate"

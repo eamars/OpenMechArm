@@ -169,12 +169,12 @@ def base():
 
 def shoulder():
     up, at = np.array([0, 0, 130]), [wall for wall, _ in skin.shoulder_lights()]
-    items = made("shoulder bracket", "camera yoke") + joint("J2") + bought("T board, shoulder", "T board carrier, shoulder") + piece("shoulder, body", up) + lights("shoulder", up) + fan(skin.shoulder_fan(), up)
+    items = made("shoulder bracket") + joint("J2") + bought("T board, shoulder", "T board carrier, shoulder") + piece("shoulder, body", up) + lights("shoulder", up) + fan(skin.shoulder_fan(), up)
     for x, z in skin.H_FEET:
         items += thread((x, skin.H_UPRIGHT, z), (0, -1, 0))
     write("shoulder", items, (62, -14, 960, (0, -10, 250)), [
         ("one arch", (0, -40, 378)), ("holes for the lights", at[1].point(0, 0, 0) + up), ("slots, the air's way out", (-58, 8, 300)), ("fan on the shoulder's motor", (-29.5, -78, 295)),
-        ("two threads at the top", (19, 20.5, 238)), ("one thread low down", (-48, 20.5, 172)), ("shoulder's T board", (20, -62, 150)), ("camera yoke", (-85, -120, 138))],
+        ("two threads at the top", (19, 20.5, 238)), ("one thread low down", (-48, 20.5, 172)), ("shoulder's T board", (20, -62, 150))],
         ("thread", "light", "fan", "off"), [((88, -20, 225), (88, -20, 300))])
     write("shoulder-inside", piece("shoulder, body") + lights("shoulder") + fan(skin.shoulder_fan()), (-118, -22, 480, (0, -15, 192)), [
         ("two light boards,\ntwo screws each", at[1].point(0, 0, 4.8)), ("fan, beside the\nT board", (-29.5, -66, 165)), ("feet on the upright,\nthe key comes in\nfrom behind", (-49, 20.5, 172)),

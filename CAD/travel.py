@@ -54,7 +54,7 @@ TOGETHER = 0.1              # degrees apart that a joint's two rings may be met 
 TOUCH = 0.02                # mm: nearer than this, two pieces of metal have met
 TOOLS = {"tool plate", "gripper", "hotend", "touch probe"}
 # what stands on the bench where only the arm's end comes: the simulator watches it in every job
-ON_THE_BENCH = ("fixed camera", "power box", "emergency stop button", "hold-to-run button", "controller")
+ON_THE_BENCH = ("fixed camera", "front camera", "power box", "emergency stop button", "hold-to-run button", "controller")
 
 
 def rings(squeezed):

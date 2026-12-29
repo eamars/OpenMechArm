@@ -42,7 +42,7 @@ Read out of the order of assembly backwards, with a straight key for every screw
 
 | Part | What is off first | Screws | Also |
 |---|---|---|---|
-| **Wrist camera, shoulder and base cameras** | nothing | 4 | its plugs; its aim is measured again |
+| **Wrist camera, the two on the bench** | nothing | 4 | its plugs; its aim is measured again |
 | **Contact block** | the shell of the wrist's second half | 4 | the two ties behind J6 cut; **eleven wires to solder;** new ties, with the zero pins of J5 and J6 in |
 | **The lock's switch** | that shell; contact block, left on its wires | 7 | the same ties; two wires to solder; set again with an 8 mm key |
 | **Latch screws of a tool** | the tool, in the hand | 3 | – |

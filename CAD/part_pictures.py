@@ -1,6 +1,6 @@
 """Pictures of the drawn metal for the pages in docs/, with a few words in them. All from the STEP files, so that they follow the parts.
 
-Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch] [tool-mount] [tool-holder] [touch-probe] [gripper] [hot-tool]          writes docs/pictures/<name>.png
+Run:  python CAD/part_pictures.py [round-posts] [lock-switch] [tool-mount] [tool-holder] [touch-probe] [gripper] [hot-tool]          writes docs/pictures/<name>.png
 """
 
 from __future__ import annotations
@@ -105,28 +105,6 @@ def holder():
     picture, where = seen(items, turn + 180 - 35, -16, 425, middle + 22 * along - (0, 0, 32))
     return picture, [((40, 30), f"two flats near the upper end,\n{across:.0f} mm across", where(middle + (0, 0, (high - low) / 2 - 2) + out * across / 2)),
                      ((40, 370), "a spanner holds the post\nwhile its screw turns", where(middle + 90 * along))], None
-
-
-def yoke(lifted):
-    """The camera yoke behind the shoulder bracket, as it stands or as it is set down."""
-    parts, up = solids.parts(), 45.0 if lifted else 0.0
-    drawn = {s["name"]: p for s, p in solids.bought(("boards",))}
-    items = [(parts["shoulder bracket"], METAL)] + ([] if lifted else [(p, SCREW) for p in solids.joint_shapes(solids.joints()["J2"]).get("body", [])])
-    back = (0, -14.0, up) if lifted else (0, 0, 0)
-    items += [(solids.moved(parts["camera yoke"], back), TOOL)] + [(solids.moved(p, back), POST) for n, ps in drawn.items() if n.startswith("camera yoke, post") for p in ps]
-    items += [(p, SCREW) for n, ps in drawn.items() if not lifted and n.startswith("shoulder camera") and "wires" not in n and "other way" not in n for p in ps]
-    places = [p for m in mounts.MOUNTS if "camera yoke" in m[1] for p in m[6]]
-    rear, side = sorted((p for p in places if p[1] < 0), key=lambda p: p[0]), next(p for p in places if p[1] > 0)
-    for p in places:
-        head = np.array([p[0], p[1] - D.YOKE_ROOT if p[1] < 0 else p[1] - D.YOKE_TONGUE[0], p[2]])
-        items += [(solids.cylinder(head - (0, .8, 0), head, 9.0), SCREW), (solids.cylinder(head - (0, 3.8, 0), head - (0, .8, 0), 5.5), RED), (solids.cylinder(head, p, 3.0), RED)]
-    if lifted:
-        picture, where = seen(items, 38, -34, 720, (-50, 0, 170))
-        a = np.array([-85.0, -60.0, 130.0])
-        return picture, [((30, 600), "set down over the three screws from behind,\nthen pushed against the bracket", where(a + back)), ((560, 30), "an ear on the upright\nfor the third screw", where(np.array(side) + (0, 4, 0)))], (where(a + (73, -14, up - 2)), where(a + (73, -14, 14)))
-    picture, where = seen(items, 48, -20, 900, (-50, 0, 205))
-    return picture, [((30, 30), "each camera on a post of the touch\nprobe's kind, with a printed head", where((-85, 202, 240))), ((30, 610), "one flat plate, milled from below:\n16 thick, 440 g", where((-85, -120, 138))),
-                     ((560, 610), "two M3 into the bracket's edge", where((rear[-1][0], rear[-1][1] - D.YOKE_ROOT - 3, rear[-1][2])))], None
 
 
 def switch(front):
@@ -334,7 +312,6 @@ def hot_tool(head):
 
 
 PICTURES = {"round-posts": (("The base's four: the top plate lies upside down", base), ("A tool holder's two, and the touch probe's", holder)),
-            "camera-yoke": (("The yoke with the shoulder's two cameras, from behind", lambda: yoke(False)), ("How it goes on", lambda: yoke(True))),
             "lock-switch": (("The switch under the lock ring, on its bridge", lambda: switch(True)), ("How it is set", lambda: switch(False))),
             "tool-mount": (("The arm's half: tool flange and lock ring", lambda: mount("arm")), ("Every tool's half: the tool plate", lambda: mount("tool")), ("On and locked, cut through a screw", lambda: mount("cut"))),
             "tool-holder": (("A tool's holder", lambda: holding(False)), ("Letting the hotend go: J6 turns, the ring stands still", lambda: holding(True))),

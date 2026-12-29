@@ -41,7 +41,7 @@ import stamp  # noqa: E402
 FILES = {"tool plate": {"tool plate"}, "wired camera": {"wired camera"},
          "boards": {"boards"}}
 LAID = "wires, "       # the arm's own wires: here only the ways that Hardware/cables lays the cables along
-BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
+BENCH = ("fixed camera", "front camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),
           "on wrist bracket 1": ("J4",), "on wrist bracket 2 and the flange": ("J5", "J6")}     # file -> what its things ride on
 COLOURS = solids.bought_items.COLOURS

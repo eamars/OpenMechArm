@@ -46,7 +46,6 @@ SPRUNG = {"mark's sensor": .3}         # stands off the metal so far until its s
 STACK = 30.0                # how far out from the metal a thing may lie that such a screw still holds: a board on a spacer
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
 IN_STEEL = 1.0              # and into a steel strip
-HELD_FAST, OTHER_END = 3.0, {"camera heads to their posts": "camera posts to yoke"}      # a post does not turn along with one end's screw if the other end's is in, glued, and so many times as tight
 SPANNER, OPENS = (14.0, 58.0, 24.0, 200.0), 24.0     # the adjustable spanner on the parts list at its largest: how thick, its head's and its handle's width, how long; how far it opens
 LOOSE = 4.0                 # degrees a part may turn before what it stands in stops it
 ZERO_PIN_LONG = 60.0
@@ -209,7 +208,7 @@ def holes(part):
 
 @lru_cache
 def beside_the_arm():
-    """The same for what is no part of the arm and has threads for our M8: the holders' posts, the cameras' posts on the yoke, the strips under the bench, the camera's mast."""
+    """The same for what is no part of the arm and has threads for our M8: the holders' posts, the strips under the bench, the camera's mast."""
     import room                                             # here, as it reads this file itself
     out = {}
     for n, s in (*room.holders(), *room.strips()):
@@ -217,9 +216,6 @@ def beside_the_arm():
             metal = solids.Probe(s)
             out[n] = [h for h in metal.rounds() if h["whole"]], metal
     for s in solids.bought_items.shapes():
-        if s.get("printed") == "probe post":                    # the two on the camera yoke
-            metal = solids.Probe(solids.own_board(s))
-            out[s["name"]] = [h for h in metal.rounds() if h["whole"]], metal
         for thread, deep in s.get("tapped", {}).items():
             along = s["axes"][:, int(np.argmax(s["size"]))]
             out[s["name"]] = [dict(r=TAPPED[thread] / 2, at=s["at"] + way * (max(s["size"]) - deep) / 2 * along, axis=along, height=deep) for way in (1, -1)], solids.Probe(solids.block(s["at"], s["axes"], s["size"]))
@@ -272,7 +268,7 @@ def in_thread(i):
     if side and into @ j["axis"] < 0:                       # EYOU's thread, whose end is taken as closed
         low, high = j["spec"]["threads"][side]
         return grip(name, size, long, [(p, into) for p in at], lambda p, _: [(low - (sits := (j["face"] - p) @ j["axis"]), high - sits, True, IN_METAL)])
-    ours = {n: holes(n) for n in solids.parts()} | (beside_the_arm() if part in ("base plate", "camera yoke") else {})
+    ours = {n: holes(n) for n in solids.parts()} | (beside_the_arm() if part == "base plate" else {})
     return grip(name, size, long, [(p, into) for p in at], lambda p, way: threads(p, way, size, ours))
 
 
@@ -321,16 +317,6 @@ def flats(shape, p, into):
     return [(a[1] + b[1], a[0], max(a[2], b[2]), min(a[3], b[3])) for a, b in combinations(one, 2) if a[0] @ b[0] < -.999 and min(a[3], b[3]) > max(a[2], b[2])]
 
 
-def held_fast(name):
-    """How many times as tight the screws at the part's other end are, if they are in before, glued and tight enough to keep it from turning. By arm/order.toml."""
-    tight = order._order()["tight"]
-    here, other = (tight.get(order.like(n, tight) or "", {}) for n in (name, OTHER_END.get(name, "")))
-    times = other.get("nm", 0) / here["nm"] if "nm" in here else 0
-    step = lambda screws: next((i for i, s in enumerate(order._order()["step"]) if screws in s.get("screws", [])), None)
-    first, then = step(OTHER_END.get(name, "")), step(name)
-    return times if other.get("glue") and times >= HELD_FAST and None not in (first, then) and first < then else None
-
-
 def keeps_still(name, size, places, ours, there):
     """How each round part that these screws go into is kept from turning with them: ({part: by what}, what is wrong, in words). `there` = what a spanner has to get past."""
     by, wrong, (thick, head, wide, long) = {}, set(), SPANNER
@@ -340,9 +326,6 @@ def keeps_still(name, size, places, ours, there):
         if part is None or not round_about(shape := ours[part][1].shape, p, into):
             continue
         near = [(n, s, b) for n, s, b in there if n != part]
-        if times := held_fast(name):
-            by[part] = f"its other screw, glued and {times:.0f} times as tight"
-            continue
         stops = [set(hits(turned(shape, p, into, way * LOOSE), near)) - set(hits(shape, near)) for way in (1, -1)]
         if all(stops):
             by[part] = " and ".join(sorted(stops[0] & stops[1])) or "what it stands in"
@@ -376,7 +359,7 @@ def still(i):
         return out
     name, size, _, _, _, part, _, _, circle, *_ = SCREWS[i]
     at, into = screw_places(SCREWS[i], solids.parts(), solids.joints())
-    ours = {n: holes(n) for n in solids.parts() if n != part} | (beside_the_arm() if part in ("base plate", "camera yoke") else {})
+    ours = {n: holes(n) for n in solids.parts() if n != part} | (beside_the_arm() if part == "base plate" else {})
     # a part may also be laid there for this step alone, as the top plate under the base's posts
     return keeps_still(name, size, [(p, into) for p in at], ours, [*in_the_way(screws=name), *((n, s, _box(s)) for n, s in solids.parts().items() if n == "base top")])
 

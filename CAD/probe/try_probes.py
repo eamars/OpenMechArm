@@ -18,8 +18,6 @@ import probes  # noqa: E402
 
 MOUTH = 31.5            # what goes through a holder's mouth: so far from the axis, as the hotend's wedge
 OVER_BENCH = 9.0        # the tip while it waits
-YOKE, YOKE_AIR = 130.0, 3.0             # the shoulder cameras' yoke passes over the waiting tool: its underside, and the least left
-HEADS = 14.0            # how far the heads of the tool plate's shoulder screws stand behind the tool face
 WAYS = ("take touch probe", "level", "put back touch probe")
 TOP, EDGE, HOLE = [(140, y) for y in (-125, -75, 0, 75, 125)] + [(110, 0), (75, 125), (-100, 120)], [(152.2, y) for y in (-125, 0, 125)] + [(130, 152.2), (130, -152.2)], [(130, 50), (130, -50)]
 METAL = 1.5
@@ -42,8 +40,6 @@ def geometry(name, r):
     face = D.PROBE_HOLDER_FACE
     if face - f["tip"] < OVER_BENCH:
         wrong.append(f"the tip waits {face - f['tip']:.1f} over the bench")
-    if face + HEADS > YOKE - YOKE_AIR:
-        wrong.append(f"its holder, {lift:g} higher, comes too near to the camera yoke")
     return wrong, f"foot {f['front'] - D.TOOL_PLATE:.1f} high, tip {f['tip']:.1f} before the tool face, {face - f['tip']:.1f} over the bench"
 
 

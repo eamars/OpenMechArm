@@ -15,7 +15,6 @@
 "tool flange" = "drawn"
 "lock ring" = "drawn"
 "switch bridge" = "drawn"
-"camera yoke*" = "drawn"            # with its two posts and washers
 "tool plate*" = "drawn"             # the hotend's and the touch probe's too, without what they carry
 "tool mount, *" = "drawn"           # pins, springs, washers
 "holder *" = "drawn"                # a tool's holder on the bench: plate, posts, foot
@@ -41,10 +40,11 @@
 "plug plate*" = "drawn"
 "Jetson tray*" = "drawn"
 "camera post *" = "drawn"
-"base camera post*" = "drawn"
+"front camera, post*" = "drawn"
+"camera plug post" = "drawn"         # holds the wrist camera's plug at the shoulder
+"plug post, *" = "drawn"
 "camera bracket*" = "drawn"
 "camera head*" = "drawn"
-"shoulder camera, *, head*" = "drawn"
 "board spacer *" = "drawn"
 "hotend wedge" = "drawn"            # the hotend tool (ADR-007): what carries the printhead
 "hotend, wedge*" = "drawn"
@@ -85,12 +85,7 @@
 "nozzle" = "stand-in"
 "filament path*" = "stand-in"      # the spool's place, and how the tube hangs, are not settled (ADR-007)
 "*wires*" = "a way only"            # plain rods for the checks and the simulator. The cables as they lie are in Hardware/cables: those are shown in their place
-"base camera, *" = "stand-in"       # all six cameras are plain boxes. What a camera sees is ready: that needs only its place
-"shoulder camera, open side" = "stand-in"
-"shoulder camera, upper arm's side" = "stand-in"
-"shoulder camera, *, parts on its back" = "stand-in"
-"shoulder camera, *, USB plug*" = "stand-in"
-"shoulder camera, *, lens" = "stand-in"
+"front camera*" = "stand-in"        # all three cameras are plain boxes. What a camera sees is ready: that needs only its place
 "camera, wired*" = "stand-in"
 "fixed camera*" = "stand-in"        # a box on a plain bar; its foot and its head are drawn, but would stand there alone
 "camera plugs, *" = "stand-in"

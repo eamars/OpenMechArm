@@ -84,6 +84,7 @@ SEAT = 3.0                  # plastic under a screw's head
 CAP_SCREWS = [(43.0, a) for a in (90, 210, 330)]    # radius and angle about the shoulder's axis
 DRUM_SCREWS = [(44.7, a) for a in (60, 120, 240, 300)]
 MOTOR = 40.9                # radius that stays clear of the elbow joint's body
+TIE_ROOM = (88.5, 91.9, 200.0, 203.6)       # a notch in the foot at x 90, up into the room for its screw's head, past the tie round the camera's plug: from and to along x and z
 FRAME_ROWS = [(1, 1), (1, -1), (2, 1), (7, 1), (7, -1), (8, 1)]        # steps along the bar's rows of threads, and which row: three for each half
 PIN_ROOM = 4.0              # all round the middle of a zero pin
 UNDER = 4.0                 # plastic under the heads that hold the frame on the bar: 6 mm of the screw are in the metal
@@ -212,6 +213,7 @@ def frames():
         x, z = dims.UPPER_ROW + dims.UPPER_ROW_STEP * step, Z + side * dims.UPPER_ROW_OFF
         a, b = sorted((z - side * 4.5, Z + side * (INNER + 0.5)))
         s.add_box([x - 5.5, FACE, a], [x + 5.5, FACE + 9.0, b])
+    s.cut_box([TIE_ROOM[0], 0.0, TIE_ROOM[2]], [TIE_ROOM[1], 200.0, TIE_ROOM[3]])
     for x in SIDE:                                  # what the body's screws go into
         for side in (1, -1):
             a, b = sorted((Z + side * (half(x) - 16.5), Z + side * (half(x) - 5.8)))
@@ -930,8 +932,8 @@ H_BAY = ([(0.0, 75.6), (45.0, 72.5), (90.0, 70.0), (135.0, 56.0), (152.0, 50.2),
                                                 # faces looks about the shoulder's axis, and how far out it is; y where they begin to slope back to the arch, at 45 degrees as it is printed; the bevel along its back
 H_STOP = 9.0                                    # y where the bulge round the upper stop's screw begins: its end sticks out behind the upright, to 12.5
 H_FEET = [(-19.0, 238.0), (19.0, 238.0), (-48.0, 172.0)]        # its screws into the upright, from behind: x and z
+H_EAR = 153.8            # up to there the open side's wall goes round the ear on the bracket's upright
 H_PAST = -45.5                                  # x: the lowest foot ends here, so that it goes up past the motor
-H_YOKE = (-60.5, 146.8, (-58.0, -45.5, 153.6), 153.8)           # the open side's lower edge goes round the camera yoke: from this y on, up to this z; higher where the cameras' wires come
                                                 # out over it, from and to; and up to the last z beside the bracket's foot
 H_FAN = (-29.5, 165.0)                          # the fan's middle in the back wall, x and z, beside the T board's 48 V wire: it blows on the shoulder's motor
 H_SLOTS = (8.0, {0.0: [159.4, 165.0, 170.6, 176.2, 181.8], 180.0: [159.4, 165.0, 170.6, 176.2, 181.8]}, 8.0)       # the way out for the air, in both sides beside the motor's front: y of their middle, z of each, half their length
@@ -1060,10 +1062,7 @@ def shoulder_body():
         seat(s, x, H_UPRIGHT - UNDER, z, -100.0, 1)
         s.cut_cyl([x, -100.0, z], [x, H_UPRIGHT + 1, z], HOLE)
     s.cut_box([-4.5, 15.9, 230.0], [14.8, 21.1, 245.6])                     # the ear that holds the shoulder mark's sensor, and its way out below as the shell goes up
-    y0, top, (a, b, over), beside = H_YOKE
-    s.cut_box([-100.0, y0, 100.0], [-50.0, 60.0, top])
-    s.cut_solid(pf.prism([[-100.0, a, 100.0], [-100.0, a, over], [-100.0, b, over], [-100.0, b + over - top + 0.2, top - 0.2]], [1.0, 0.0, 0.0], 50.0))
-    s.cut_box([-100.0, H_UPRIGHT - AIR, 100.0], [-50.0, 60.0, beside])
+    s.cut_box([-100.0, H_UPRIGHT - AIR, 100.0], [-50.0, 60.0, H_EAR])
     return {"skin, shoulder, body": s}
 
 
@@ -1073,8 +1072,8 @@ def shoulder_screws():
 
 # ---------------------------------------------------------------- the base
 
-G_SHAPE = [(12.4, 85.6, 91.2), (36.0, 86.0, 91.2), (84.0, 76.4, 85.4), (128.4, 74.2, 84.1)]       # z, half the width, and from the axis to a corner's face. The bar of the shoulder's
-                                                # cameras passes the top at 130
+G_SHAPE = [(12.4, 85.6, 91.2), (36.0, 86.0, 91.2), (84.0, 76.4, 85.4), (128.4, 74.2, 84.1)]       # z, half the width, and from the axis to a corner's face. The post of the wrist
+                                                # camera's plug turns over the top at 134.6
 G_HOLE, G_BAY = 57.5, (55.0, 16.0)              # radius of the hole for the stop's key; the bay round the rubber: x and radius
 G_HEADS = 15.0                                  # the holes round the top plate's four screw heads
 G_BACK, G_OPEN = -44.5, (63.0, 70.0)            # x where the two pieces meet, along two edges of the shape; the opening for the control board: half its width, its height

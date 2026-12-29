@@ -78,7 +78,7 @@ def sources(step):
             texts += [hashlib.sha256(board(name).read_bytes()).hexdigest(), _text(place) if place.exists() else ""]
     else:
         texts = [_text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
-                   _joints(), _places(group), repr(mounts.of(name := Path(step).stem.replace("-", " ")))] + ([_cameras()] if group == "carriers" or name == "camera yoke" else [])
+                   _joints(), _places(group), repr(mounts.of(name := Path(step).stem.replace("-", " ")))] + ([_cameras()] if group == "carriers" else [])
         texts += [repr(held) for m in mounts.MOUNTS if name in (held := m)[1]]           # the threads it hangs on, in another part
     return hashlib.sha256("\n".join([_sizes(texts), *texts]).encode()).hexdigest()[:16]
 

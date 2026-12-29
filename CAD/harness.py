@@ -197,9 +197,6 @@ def _runs(name):
     way = {run: (kind, joint) for kind in ("enters", "leaves") for joint, rows in text[kind].items() for run in rows}
     out = [(np.array(s["points"], float), s["on"], bundle()[0].get(n), way.get(n)) for n, s in shapes.items()
            if "points" in s and solids.bought_items.is_wire(n) and (n in own or n in w.get("along", ()) or s.get("stretch") and (s["stretch"] in w.get("through", ()) or s["on"] == lug))]
-    boxes = [shapes[n] for n in w.get("along", ()) if "points" not in shapes[n]]                 # up the camera yoke no wire is drawn: along its arms
-    if len(boxes) > 1:
-        out.append((np.array([s["at"] for s in boxes], float), boxes[0]["on"], None, None))
     return out
 
 

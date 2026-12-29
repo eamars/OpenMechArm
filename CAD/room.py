@@ -129,11 +129,9 @@ def holder_screws():
     at = dict(feet())["mast"]
     add("mast to its foot", at, [dims.MAST_HOLE], dims.POST_HEAD_SINK, 1)
     add("mast's foot to the bench", at, dims.HOLDER_BOLTS, thick, -1)
-    for head in bought_items.shapes():
-        if head.get("printed", "").startswith("camera head") and head["name"].endswith(", head"):
-            hole = next(h for h in solids.Probe(solids.own_board(head)).rounds() if h["whole"] and abs(2 * h["r"] - dims.POST_SCREW_HOLE) < .05)
-            name = "mast's camera head to the mast" if head["on"] == "bench" else "camera heads to their posts"
-            out[name].append((hole["at"] + [0, 0, hole["height"] / 2], np.array([0.0, 0.0, -1.0])))
+    head = next(s for s in bought_items.shapes() if s.get("printed") == "camera head mast")
+    hole = next(h for h in solids.Probe(solids.own_board(head)).rounds() if abs(2 * h["r"] - dims.POST_SCREW_HOLE) < .05)
+    out["mast's camera head to the mast"].append((hole["at"] + [0, 0, hole["height"] / 2], np.array([0.0, 0.0, -1.0])))
     return out
 
 

@@ -30,7 +30,8 @@ FITTED = ("boards", "hotend", "wired camera")
 # what is shown under one name: (the names' beginnings, label, where the label stands: x, y in mm, hung under the top or not)
 THINGS = [(("Jetson",), "Jetson and\nUSB hub", (-440, 210), False), (("power box",), "power box, upright\nunder the edge", (900, -160), True),
           (("emergency stop button",), "stop\nbutton", (985, 186), False), (("hold-to-run button",), "hold-to-run\nbutton", (1060, -540), False),
-          (("filament path, spool",), "filament\nspool", (1050, 610), False), (("fixed camera",), "camera\non its mast", (900, 590), False)]
+          (("filament path, spool",), "filament\nspool", (870, 590), False), (("fixed camera",), "camera\non its mast", (560, 590), False),
+          (("front camera",), "front\ncamera", (1085, 110), False)]
 
 
 def seen(points):

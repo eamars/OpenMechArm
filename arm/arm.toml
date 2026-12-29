@@ -218,12 +218,6 @@ moves_with = "J6"
 material = "aluminium"
 step = "wrist/switch-bridge"
 
-[[part]]
-name = "camera yoke"
-moves_with = "J1"
-material = "aluminium"
-step = "shoulder/camera-yoke"
-
 # Drawn too, but only there with a tool on: what it weighs and where it touches is in arm/bought.toml, with each tool.
 [[tool_part]]
 name = "tool plate"
@@ -273,25 +267,21 @@ name = "Orbiter plate"
 material = "ABS"
 step = "carriers/Orbiter-plate"
 [[tool_part]]
-name = "camera post open side"
-material = "ABS"
-step = "carriers/camera-post-open-side"
-[[tool_part]]
-name = "camera post upper arm side"
-material = "ABS"
-step = "carriers/camera-post-upper-arm-side"
-[[tool_part]]
 name = "camera bracket"
 material = "ABS"
 step = "carriers/camera-bracket"
-[[tool_part]]          # two alike, on the camera yoke
-name = "camera head"
-material = "ABS"
-step = "carriers/camera-head"
 [[tool_part]]
 name = "camera head mast"
 material = "ABS"
 step = "carriers/camera-head-mast"
+[[tool_part]]
+name = "camera post front"
+material = "ABS"
+step = "carriers/camera-post-front"
+[[tool_part]]
+name = "camera plug post"
+material = "ABS"
+step = "carriers/camera-plug-post"
 [[tool_part]]
 name = "Jetson tray"
 material = "ABS"

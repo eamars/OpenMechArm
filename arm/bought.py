@@ -46,7 +46,7 @@ FITTINGS = ((), ("tool plate", "wired camera"), ("gripper", "wired camera"), ("h
             ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera"), ("boards", "hotend", "Rapido", "wired camera"), ("boards", "touch probe", "wired camera"))    # what is ever fitted together
 
 # the first word that fits gives the colour, in Fusion and in the simulator
-COLOURS = [("carrier", (.95, .85, .2)), ("cap over", (.75, .75, .78)), ("camera yoke", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
+COLOURS = [("carrier", (.95, .85, .2)), ("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
            ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("bridge", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
            ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("contact block", (.1, .55, .3)), ("converter", (.1, .55, .3)),
            ("screw", (.6, .62, .66)), ("pin", (.6, .62, .66)), ("", (.35, .36, .4))]
@@ -81,7 +81,7 @@ def frames(text, arm, catalogue):
         out[name] = (o + r @ np.array(f["origin"], float), r @ _axes(f["x"], f["z"]))
     for name, c in text.get("camera", {}).items():          # a camera that is given by where it stands and what it looks at
         if "stands_on" in c:                                # or by the top of its post, whereto it looks from above, and how far down
-            (o, r), (back, below) = out[c["in"]], c["head"]
+            (o, r), (back, below) = out[c.get("in")], c["head"]
             top = o + r @ np.array(c["stands_on"], float)
             way = np.array(c["towards"], float) - top[:2]
             way /= np.linalg.norm(way)
@@ -97,8 +97,6 @@ def frames(text, arm, catalogue):
                 ahead, up = np.array([look[0], look[1], 0.0]) / np.hypot(*look[:2]), np.array([0.0, 0.0, 1.0])
                 top, axes = at - c["head"][0] * ahead - c["head"][1] * up, _axes(ahead, up)
                 out[f"camera head, {name}"] = (top, axes)
-                foot = [*dims.PROBE_POSTS[0], dims.BASE_PLATE[2] + dims.PROBE_POST_LONG]       # the post's top, where it is drawn: the touch probe's
-                out[f"camera post, {name}"] = (top - axes @ foot, axes)
     return out
 
 

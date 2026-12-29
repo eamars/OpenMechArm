@@ -26,7 +26,7 @@ import bought  # noqa: E402
 import model as arm_model  # noqa: E402
 import printer  # noqa: E402
 
-NOT_SHOWN = ("fixed camera", "filament path, spool")        # boxes for things on the bench whose place is not settled: they would stand in the picture
+NOT_SHOWN = ("filament path, spool",)        # its place is not settled: it would stand in the picture
 
 
 def build(fitted):

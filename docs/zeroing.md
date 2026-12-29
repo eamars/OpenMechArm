@@ -43,7 +43,7 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 **Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 16° when the grip is let go in a move.
 
-**When the arm wears its skin,** a piece of it comes off first ([`skin.md`](skin.md)): for J1 the base's cover, two pieces with two screws each, the corner first; it comes off with J1 at any angle. For J2 the upper arm's cap, for J3 its drum, for J4 the shell of the wrist's second half. For J5 and J6 none.
+**When the arm wears its skin,** it stays on for every joint but J1 ([`skin.md`](skin.md)). J1's pin goes in from below, inside the base: the two pieces of the base's back cover come off first, two screws each, the corner before the other, with J1 at any angle. The other pins go in through a hole in the skin or past its edge, J4's with J5 at about 30°.
 
 **A new control board has never seen a pin.** On an arm that has run with this computer that needs none either: the computer knows the joints, and the page asks whether they are as they were ("What the arm remembers", below). On a new arm, or with another computer, it asks for all six.
 

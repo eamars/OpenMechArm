@@ -193,31 +193,6 @@ board = [[[-38.0, -38.0, 141.3], [-12.0, -2.0, 250.0]], [[28.0, -38.0, 141.3], [
 cut = [{ rough = 20, to = 136.3 }, { rough = 6, to = 136.3 }, { floors = 6, to = 136.3 }, "holes", { slot = 10, at = [8.5, 0.0, 132.8], to = 141.8 }, { slot = 3, at = [-45.48, -25.21, 136.3], to = 147.5 },
        { walls = 6, to = 136.3 }, { walls = 10, to = 156.3 }, { bevel = 8, at = [0.0, 0.0, 125.8], d = 70.0 }]
 
-[camera-yoke]
-name = "camera yoke"
-block = [[-101.0, -202.5, 130.0], [-3.5, 217.5, 146.0]]
-
-[[camera-yoke.clamping]]
-up = "-z"
-from = "the underside"
-right = "+x"
-held = "flat on a board on the machine's table, four straps"
-jaw = [[[-101.0, -108.0, 115.0], [-87.0, -92.0, 130.0]], [[-101.0, 92.0, 115.0], [-87.0, 108.0, 130.0]], [[-17.5, -108.0, 115.0], [-3.5, -92.0, 130.0]], [[-17.5, 92.0, 115.0], [-3.5, 108.0, 130.0]]]
-board = [[[-101.0, -202.5, 146.0], [-3.5, 217.5, 164.0]]]
-cut = ["holes", { bore = 10, d = 15.0, at = [[-85.52, -187.52, 134.0], [-85.17, 202.26, 134.0]] }]
-
-[[camera-yoke.clamping]]
-up = "-z"
-stays = true
-from = "the underside, still in its place"
-right = "+x"
-held = "the straps off, screwed down through the holes for its two posts, two M8, their heads sunk"
-screw = [[-85.52, -187.52, 138.0, 13.0, 8.0], [-85.17, 202.26, 138.0, 13.0, 8.0]]
-board = [[[-101.0, -202.5, 146.0], [-3.5, 217.5, 164.0]]]
-cut = ["rough 20", "rough 10", "floors 10", "walls 10",
-       { walls = 4, step = 1.0, start = 136.0, to = 143.2, inside = [[-60.5, 14.15, 136.0, 27.0], [-46.5, -50.1, 136.0, 27.0], [-12.0, -50.1, 136.0, 27.0]] },
-       { floors = 4, start = 136.2, inside = [[-60.5, 14.15, 136.0, 27.0], [-46.5, -50.1, 136.0, 27.0], [-12.0, -50.1, 136.0, 27.0]] }]
-
 [wrist-bracket-1]
 name = "wrist bracket 1"
 block = [[484.5, -67.0, 150.5], [592.5, 33.0, 231.5]]

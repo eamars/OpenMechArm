@@ -175,7 +175,6 @@ colour = "white"
 screws = 3
 inserts = 0
 off = [[0, 0, 42], [0, -9, 0], [0, 0, 120]]
-after = ["shoulder camera"]
 
 [[piece]]
 name = "skin, base, front"
@@ -214,4 +213,3 @@ colour = "white"
 screws = 4
 inserts = 0
 off = [[0, 0, 45]]
-after = ["base camera post, open side", "base camera, open side"]

@@ -791,8 +791,8 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "a board on the bench", "plug at the mast", "front camera", "clamp", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
-"shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
+"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "a board on the bench", "plug at the mast", "front camera", "clamp", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "mast's camera", "J1", "base", "base plate"]
+"shoulder" = ["J2", "shoulder", "shoulder bracket"]
 "upper arm" = ["J3", "upper arm", "camera's plug, elbow"]
 "forearm" = ["J4", "forearm board", "plug beside the forearm board", "forearm"]
 "wrist bracket 1" = ["J5", "wrist bracket 1"]
@@ -1183,7 +1183,7 @@ is = "2 x 28 AWG Teflon, 3 m"
 name = "front camera's trigger"
 ends = ["control board", "front camera"]
 wires = [["J4.1", "trigger.1"], ["J4.2", "trigger.3"]]
-is = "2 x 28 AWG Teflon, 2 m"
+is = "2 x 28 AWG Teflon, 3 m"
 # ---- sensors. Those of a board share one plug with its mark's, and at a T board with the resistor that says which joint it is
 [[cable]]
 name = "sensor, base"

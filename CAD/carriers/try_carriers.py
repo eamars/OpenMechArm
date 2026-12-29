@@ -37,7 +37,8 @@ SOLID = 1.05 * 0.8      # g/cm³ of a print, its hollows counted
 # whose threads hold a carrier, by which things, and the boards on it: their name and place in OUTLINES, which rests of theirs it uses, and whether they shake with it
 SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("T board carrier, shoulder, foot",), [("T board", "shoulder", (0,))]),
           "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), [("T board", "elbow", ())]),
-          "board tray base": ("base plate", ("board tray, floor",), [("T board", "base", (0, 1)), ("clamp", "base", ())])}
+          "board tray base": ("base plate", ("board tray, floor",), [("T board", "base", (0, 1)), ("clamp", "base", ())]),
+          "camera plug post": ("shoulder bracket", ("plug post, shoulder, foot",), [])}
 LEANS, BACK_OF_J2, PRESSED = "T board carrier shoulder", -42.8, 3.0        # it leans on that joint's back; the least its pads have to press, N, new. The board pulls with a tenth of that in a knock that stops the arm (50 mm/s in 8 ms),
                         # and plastic lets go of half its press or more in time
 SHAKEN = ("T board carrier shoulder", "T board carrier elbow")
@@ -45,12 +46,9 @@ OUTLINES = REPO / "docs" / "developments_plans" / "ADR-013-v2" / "boards.toml"  
 THICK = 1.6             # a board
 
 # a camera's mount: the part it is on, whose threads, the frame the camera is given in, z of the back of its board there
-CAMERAS = {"camera post open side": ("base plate", ("base camera post, open side",), "camera, base, open side", -cf.CAMERA_BOARD),
-           "camera post upper arm side": ("base plate", ("base camera post, upper arm's side",), "camera, base, upper arm's side", -cf.CAMERA_BOARD),
-           "camera bracket": ("tool flange", ("camera bracket, foot",), "camera", cf.WRIST_BACK)}
-# a camera's head on a post: the cameras that have one, each with a copy of it
-HEADS = {"camera head": ("shoulder, open side", "shoulder, upper arm's side"), "camera head mast": ("bench mast",)}
-POST_WIDE = 20.0            # what a head stands on, round
+CAMERAS = {"camera bracket": ("tool flange", ("camera bracket, foot",), "camera", cf.WRIST_BACK)}
+# a camera's own mount on the bench: the camera, the way it is held, and where: a screw's place in its own frame, how wide its head or washer presses; how fine it is cut up
+HEADS = {"camera head mast": ("bench mast", [(0.0, 0.0)], 20.0, 2.5), "camera post front": ("bench front", [(u * cf.FRONT["screws"][0], v * cf.FRONT["screws"][1]) for u in (-1, 1) for v in (-1, 1)], 10.0, 6.0)}
 CAMERA = dict(kg=0.025, size=(38.0, 38.0, 15.0), middle=5.0)        # with its lens and plug (assumed), as a plate; its middle in front of the board's back
 ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 a second (ADR-001); the share of it that a camera's mount may add
 
@@ -250,27 +248,23 @@ def camera(name, shape, there):
 
 
 def head(name, shape, there):
-    """A camera's printed head: as camera(), for each of its copies; the list has their names. What it stands on counts as stiff; for the two on the camera yoke CAD/camera_yoke.py has the whole."""
-    frames, wrong, found, places = bought.all_frames(), [], [], {}
-    x, tets = fea.mesh([f"carriers/{name.replace(' ', '-')}.step"], 2.5, finest=3)
-    held = fea.on_face(x, np.zeros(3), np.array([0.0, 0.0, 1.0]), 0, POST_WIDE, tol=0.05)
-    for copy, whose in enumerate(HEADS[name], 1):
-        (at, axes), (o, r) = frames[f"camera head, {whose}"], frames[f"camera, {whose}"]
-        bad, holes, look = seat(shape, axes.T @ r, lambda p: axes.T @ (o + r @ p - at), -cf.CAMERA_BOARD)
-        wrong += [f"{w}, {whose}" for w in bad + outline(name, shape, there, copy)]
-        places[whose] = at, axes, r, holes, np.mean(holes, axis=0) + CAMERA["middle"] * look, look
-    for what, a, b, d in (("its screw", -1.0, 100.0, 8.0), ("the screw's head", cf.HEAD_FOOT, 100.0, 13.0), ("a key", cf.HEAD_FOOT, 100.0, 8.0)):
-        if (v := solids.common(shape, solids.cylinder(np.array([0.0, 0.0, a]), np.array([0.0, 0.0, b]), d))) > 0.01:
-            wrong.append(f"no way for {what}: {v:.1f} mm³ are in it")
-    for whose, (at, axes, r, holes, middle, look) in places.items():
-        moved = np.concatenate([fea.on_face(x, h, look, cf.TAP_CAMERA, 5.4, tol=0.1) for h in holes])
-        if len(held) < 20 or len(moved) < 20:
-            raise RuntimeError(f"{name}: faces not found ({len(held)} and {len(moved)} nodes)")
-        turn = np.kron(np.eye(2), axes)
-        give = turn @ (fea.solve(x, tets, held, moved, middle)[0] * fea.E / ABS_E) @ turn.T
-        mass = plate(CAMERA, r)
-        found.append((whose, *(slowest(give, mass, soft) for soft in (1.0, 1.25))))
-    return wrong, found
+    """The same for a camera on the bench: what is wrong, and how often a second it shakes on its mount. The mast and the bench count as stiff."""
+    (whose, screws, wide, fine), frames = HEADS[name], bought.all_frames()
+    x, tets = fea.mesh([f"carriers/{name.replace(' ', '-')}.step"], fine, finest=6 if fine > 3 else 3)
+    held = np.concatenate([fea.on_face(x, np.array([*p, 0.0]), np.array([0.0, 0.0, 1.0]), 0, wide, tol=0.05) for p in screws])
+    (at, axes), (o, r) = frames[f"camera head, {whose}"], frames[f"camera, {whose}"]
+    wrong, holes, look = seat(shape, axes.T @ r, lambda p: axes.T @ (o + r @ p - at), -cf.CAMERA_BOARD)
+    wrong += outline(name, shape, there)
+    if name == "camera head mast":
+        for what, a, b, d in (("its screw", -1.0, 100.0, 8.0), ("the screw's head", cf.HEAD_FOOT, 100.0, 13.0), ("a key", cf.HEAD_FOOT, 100.0, 8.0)):
+            if (v := solids.common(shape, solids.cylinder(np.array([0.0, 0.0, a]), np.array([0.0, 0.0, b]), d))) > 0.01:
+                wrong.append(f"no way for {what}: {v:.1f} mm³ are in it")
+    moved = np.concatenate([fea.on_face(x, h, look, cf.TAP_CAMERA, 5.4, tol=0.1) for h in holes])
+    if len(held) < 20 or len(moved) < 20:
+        raise RuntimeError(f"{name}: faces not found ({len(held)} and {len(moved)} nodes)")
+    give = fea.solve(x, tets, held, moved, np.mean(holes, axis=0) + CAMERA["middle"] * look)[0] * fea.E / ABS_E
+    mass = plate(CAMERA, axes.T @ r)
+    return wrong, slowest(give, mass, 1.0), slowest(give, mass, 1.25)
 
 
 def on_the_head(there):
@@ -497,16 +491,11 @@ def main() -> int:
         elif name == RAPIDO:
             wrong += outline(name, shape, rapido) + on_the_plate_s_holes(shape, rapido)
         elif name in CAMERAS or name in HEADS:
-            if name in HEADS:
-                found, all_ = head(name, shape, there)
-            else:
-                found, *one = camera(name, shape, there)
-                all_ = [("", *one)]
+            found, shakes, soft = (head if name in HEADS else camera)(name, shape, there)
             wrong += found
-            for whose, shakes, soft in all_:
-                line += f"; {f'the camera {whose}' if whose else 'its camera'} shakes at {shakes:.0f} a second by itself, with a print a fifth softer than reckoned at {soft:.0f}"
-                if (adds := 1 / (1 - (ARM_SHAKES / soft) ** 2) - 1) > CAMERA_ADDS or soft < 2 * ARM_SHAKES:
-                    wrong.append(f"it is too soft: it adds {100 * adds:.0f} % to the arm's own shaking, {100 * CAMERA_ADDS:.0f} % at most")
+            line += f"; its camera shakes at {shakes:.0f} a second by itself, with a print a fifth softer than reckoned at {soft:.0f}"
+            if (adds := 1 / (1 - (ARM_SHAKES / soft) ** 2) - 1) > CAMERA_ADDS or soft < 2 * ARM_SHAKES:
+                wrong.append(f"it is too soft: it adds {100 * adds:.0f} % to the arm's own shaking, {100 * CAMERA_ADDS:.0f} % at most")
         else:
             high = float(name.split()[-1])
             for s, _ in there.values():

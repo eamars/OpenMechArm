@@ -1,6 +1,6 @@
 # Fasteners and small parts: the review
 
-**Done on every part of our own metal (owner, 2026-12-24), the camera yoke among them since 2026-12-26.** Open: the tools' screws.
+**Done on every part of our own metal (owner, 2026-12-24).** Open: the tools' screws.
 When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](mechanics.md). When all are, this page is deleted.
 
 ## What the owner asks
@@ -31,7 +31,7 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 
 ## Washers
 
-One kind, wide M3. Three lie under the screws that stop the tool mount's lock ring, whose slots are wider than those screws' heads. Two lie under each tool's earth lug screw: there the usual M3 x 10 would otherwise come out behind and touch the flange. Three lie under the camera yoke's screws, whose slots are 4.4 wide. One is a gauge as well, for the lock's switch.
+One kind, wide M3. Three lie under the screws that stop the tool mount's lock ring, whose slots are wider than those screws' heads. Two lie under each tool's earth lug screw: there the usual M3 x 10 would otherwise come out behind and touch the flange. One is a gauge as well, for the lock's switch.
 
 ## Where the design trusts a printed part's position
 
@@ -65,9 +65,11 @@ Gone from the tool flange:
 
 New with the gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and four threaded inserts in its printed body, for its rails. Its other screws are the arm's M3 x 10 and M3 x 20.
 
+New with the camera in front of the arm: four wood screws 5 x 25, as its post stands on the bench's wooden top and carries nothing else. The power box's angles take the same.
+
 New with our own boards, the same M3 x 6 again: two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6. The boards' power wires are plugged, not screwed, so no small screw can fall between live terminals.
 
-New with the cameras: M2.5 x 8, four for each of the six, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
+New with the cameras: M2.5 x 8, four for each of the three, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
 have spared the size, but they hold a board loosely, and a camera must not move on its mount.
 
 
@@ -80,7 +82,6 @@ Gone from the shoulder bracket (2026-12-24):
 
 - the two pressed pins of the shoulder's stops: M8 x 25 from behind, the rings on their thread
 - the twelve M3 x 12 that hold the shoulder joint: M3 x 10, their heads sunk 2 mm
-- the camera yoke's pin and its two M3 x 16: M3 x 25, further apart, and an M3 x 20 beside the bracket
 
 Gone from the base (2026-12-24):
 
@@ -114,8 +115,6 @@ A screw in a post's end also turns the post. Tightened to 12 N·m, 5 to 8 N·m o
 | The tool holders' four and the touch probe's two, Ø20 | two flats near the upper end, 17 mm across and 15 long, for a spanner | their plate ends 10 mm from the post's middle: outside a groove there would be too little metal, however it is cut. Near the foot, boards and cables are in the spanner's way at the touch probe's posts |
 
 ![The base's posts in their grooves, and a holder's post held by a spanner](pictures/round-posts.png)
-
-The camera yoke stands two more of the touch probe's posts under the shoulder's cameras. A spanner holds them as they are screwed to the yoke; after that this screw, glued and six times as tight, keeps them still under the cameras' heads.
 
 `python CAD/posts.py` has the sums, `python CAD/part_pictures.py` the picture. The top plate's corner, bent by a post that turns in its groove with 42 N·m, sees 241 of 275 MPa. What that stands on:
 

@@ -16,7 +16,7 @@
 |---|---|---|
 | **Shoulder, the bay behind the motor: new** | over the last 42 mm of its depth, away from the upper arm, the arch becomes a flat box: 76 mm from the shoulder's axis to the front and 70 above it, where the arch has 58. In it are the T board, its plugs and the loops of the wires ([picture](#shoulder)) | none with the T board there: its power plug and the wires' turn reach that far out |
 | **Base, a cover of its own on the open side: new** | 54 mm high, over the T board and the clamp, which stand outside the base's front piece ([picture](#base)) | one large front piece round all of it: it could not come off past the wires and the posts |
-| Base, top | flat, and the four black M8 heads show in it | none: the bar that carries the shoulder's cameras passes too close above them for a cover |
+| Base, top | flat, and the four black M8 heads show in it | none: the shoulder bracket turns 8 mm above it, too close for a cover over them |
 | Base, back | an opening 126 mm wide and 58 high for the control board; its plugs and USB are used there | none: the board cannot move back |
 | Forearm, elbow end | the deep shell reaches 14 mm further past the elbow than the first shape, and a narrow rim stands back from it | a smaller forearm board, with other corners |
 | Upper arm, white band | in two, with a fine joint in the middle of each long side | none: it is 406 mm long, the printer's bed 256 |
@@ -39,7 +39,7 @@
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
-- **Printing:** ABS on the X2D, wall 2 mm. Four pieces need a little support or a steeper wall; it says so at each.
+- **Printing:** ABS on the X2D, wall 2 mm. A few pieces need a little support; it says so at each.
 
 ## Base
 
@@ -49,13 +49,13 @@
 
 - **Split:** a front piece with three sides and the top; a low cover over the T board and the clamp on the open side; and a cover over the control board, whose corner beside the touch probe's holder is a piece of its own. In one piece the skin could never come off, as the arm stands on it. On the two slanted walls beside the opening behind, the joint runs down at 45°: level, the front's rear corners would begin in the air as it is printed.
 - **Held:** the front piece by three feet on the base plate, the low cover by four, on ADR-008's threads. The back cover and its corner by two screws each from behind, into inserts in the front piece. The corner's wall lies over a lip of the cover, 6 mm wide, and so holds its edge there. Eleven screws.
-- **Off, with the arm's base at any angle,** so also when it cannot turn: the low cover up, its four screws first, once the low camera on that side is off; then the corner, 50 mm back and out past the holder's post; the back cover straight back; and the front piece forwards, its lights' plug pulled first.
-- **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its underside at 130 mm.
+- **Off, with the arm's base at any angle,** so also when it cannot turn: the low cover up, its four screws first; then the corner, 50 mm back and out past the holder's post; the back cover straight back; and the front piece forwards, its lights' plug pulled first.
+- **Top at 128.4 mm over the bench.** The shoulder bracket turns 8 mm above it.
 - **Stays open:** the back, for the control board; the low cover's rear end, for the wires from the bench.
 - **Lights:** one board in front, one on the upper arm's side, 104 mm over the bench, where the cameras on the bench see them. **Cables:** five eyes along the walls.
 - **Air:** eight slots in the low cover's outer side and the opening behind.
 - **A hand** gets over the clamp's fuse with the low cover off.
-- **Printed** upside down, all four, without support: every slope is 45° or steeper, and the widest bridges are in the feet.
+- **Printed** upside down, all four: every slope is 45° or steeper, and the widest bridges are in the feet. Only the low cover needs a little support, 12 mm² under one foot.
 
 ## Shoulder
 
@@ -69,8 +69,8 @@
 
 - **The bay behind the motor** gives the T board room for its plugs and for the wires that turn round over it. It is as wide as they need on each side: 76 mm from the axis to the front, 50 to the rear, and 70 above.
 - **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright, with the long key.
-- **Off,** the upper arm level: 42 mm up, 9 mm back, then up. Straight up it would catch the head of the upper stop's screw with its lowest foot. The shoulder's cameras come off before.
-- **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the camera yoke and the cameras' wires.
+- **Off,** the upper arm level: 42 mm up, 9 mm back, then up. Straight up it would catch the head of the upper stop's screw with its lowest foot.
+- **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the ear on the bracket's upright.
 - **Lights:** one board upright in the bay's front, one askew in the slanted face at the rear.
 - **Fan,** in the back wall beside the T board, blowing on the shoulder's motor, the warmest place of the arm. The air leaves through five slots in each side beside the motor's front, and below.
 - **Cables:** four eyes: one beside each light board's plugs, one at the very top for the cable between the two, and one for the fan's wires.
@@ -91,7 +91,7 @@
 - **Lights:** one board on the main face, 20° askew, one in the lower side. The inner side is bare metal, along which the forearm passes.
 - **Air:** in through ten slots in the lower side, out through five in the main face near the elbow, so there is a low and a high way however the arm stands.
 - **Cables:** two eyes, one beside each board's plugs.
-- **Printed:** band, frame, cap and drum lying flat. The faceted body stands on its shoulder end, 204 mm high, on two narrow ends of its walls: with a wide brim, and support.
+- **Printed:** band, frame, cap and drum lying flat, the frame's elbow end with a little support, 63 mm² under one block. The faceted body stands on its shoulder end, 204 mm high, on two narrow ends of its walls: with a wide brim, and support.
 
 ## Forearm
 

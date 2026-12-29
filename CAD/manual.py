@@ -100,8 +100,6 @@ def screws():
         rods = [r for at, into in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
         out[name] = dict(name=name, part=holds, holds=holds, rods=rods, size="M3", long=long, into=group[0][1])
     for name, places in room.holder_screws().items():
-        if name == "camera heads to their posts":                           # drawn when the cameras' page is made again, with its cables
-            continue
         ways = {tuple(np.round(into)): [at for at, w in places if w @ into > .9] for _, into in places}
         for into, group in ways.items():                                    # those from above and those from below are drawn apart each on their own side
             into, long = np.array(into), HOLDERS[name][0]
@@ -856,7 +854,7 @@ def sleeves():
     text, items, out = harness.data("wiring"), bought.shapes(("boards", "wired camera")), {}
     for w in wiring.lines(text, fitted=("boards", "wired camera")):
         if w.get("kind") == "sleeve":
-            whose = {"sleeve over the safety line": "safety line", "wrist USB": "wrist camera's USB", "shoulder cameras'": "shoulder camera's USB"}
+            whose = {"sleeve over the safety line": "safety line", "wrist USB": "wrist camera's USB"}
             of = next(v for k, v in whose.items() if w["name"].startswith(k))
             for joint, (_, _, mm) in zip(w["through"], wiring.pieces(w, text, items)):
                 for n in harness.harness():

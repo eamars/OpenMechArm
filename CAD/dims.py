@@ -197,9 +197,9 @@ MAST_HOLE = (3.5, -78.0)    # the same foot also carries the fixed camera's mast
 # shorter posts, closer together, without a foot; and it is open away from the arm, as its posts have to stand on the base plate
 HOTEND_FOOT, HOTEND_FOOT_CORNER = (26.0, 25.0), 11.0        # the hotend's wedge: half its length and width; its corners keep inside the circle of 64 that goes through a holder's mouth
 PROBE_HOLDER = (-125.0, 208.0)          # degrees round J1 and how far out: the waiting probe's axis. There it is clear of the arm's skin and of the control board
-PROBE_HOLDER_FACE = 108.0               # its tool face over the bench: the shoulder camera's yoke passes over it from 130 on
+PROBE_HOLDER_FACE = 108.0               # its tool face over the bench
 PROBE_POSTS = [(-40.0, -78.0), (40.0, -78.0)]   # in the holder's frame, y towards the open side
-PROBE_POST_LONG = PROBE_HOLDER_FACE - TOOL_PLATE - HOLDER_FLOOR - 12.0          # from the base plate's top up. The camera yoke stands two more of them under its cameras
+PROBE_POST_LONG = PROBE_HOLDER_FACE - TOOL_PLATE - HOLDER_FLOOR - 12.0          # from the base plate's top up
 HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into a steel strip: as far apart as those of the base's strips, so that it is the same strip
 
 # ================================================================ the forearm (docs/mechanics.md)
@@ -297,7 +297,7 @@ FOOT = 8.5                  # the foot's middle: the heads of its M3 x 25 lie on
 FOOT_SIDE = 23.5            # a straight wall along each side carries the upright, 15 over the middle: without them it is left with x2.0
 FOOT_CORNER = 12.0          # radius from the foot's middle up into each wall: a Ø20 cutter from behind. The heads beside it lie flat
 FOOT_HALF, FOOT_REAR = 55.0, -41.0      # half its width: flush with the walls
-FOOT_EAR = (10.0, 150.0)     # on the upright's open side, for the camera yoke's third screw: how far it stands out, and its top
+FOOT_EAR = (10.0, 150.0)     # on the upright's open side, with a spare thread: how far it stands out, and its top
 FOOT_EAR_IN = 6.0           # radius of the corner over it
 FOOT_RAISE = 3.5            # outside the rim the underside lies this much higher: 1 mm over the turn's stop
 FOOT_WINDOW, FOOT_WINDOW_R = 33.0, 10.5     # under the shoulder joint the collar is open, down to the seat's own face: half its
@@ -331,16 +331,3 @@ BENCH_TOP = 30.0            # its wooden top (assumed: no bench is bought yet)
 BENCH_STRIP = (200.0, 40.0, 10.0)   # steel, under the bench: two of those M8 end in it, 140 apart
 HOLD_DOWN_NEAR = 70.0       # the four hold-downs just outside the posts, this far from the axis along X and along Y
 HOLD_DOWN_FAR = 125.0       # four more holes at the plate's corners, the same way: spare, for a bench that proves too soft (docs/mechanics.md, "Base")
-
-# The camera yoke: a flat plate, all of it cut from below. It hangs on two M3 x 25 in the shoulder bracket's rear edge and one M3 x 20 in an ear of its upright, and has
-# a post for a camera at each end (CAD/shoulder/shoulder_fusion.py). Its top passes just under the shoulder joint's back. Bending and twisting go with its thickness
-YOKE_THICK = 16.0
-YOKE_NEAR = (72.0, 10.0)    # so near the base joint's axis it is only so thick: the base's stop ring and the heads on its top plate pass below
-YOKE_SLOT = 4.4             # its three slots for M3: a Ø4 cutter's, so a wide washer lies under each head
-YOKE_ROOT = 18.2            # how far its foot reaches to the rear of the bracket, all of it under the M3's heads
-YOKE_TONGUE = (12.7, 1.0)   # the tongue behind the ear: how long, all of it under the M3's head, and how far it keeps from the bracket's side
-YOKE_END = 4.5              # past its last screw
-YOKE_INNER, YOKE_WIDE = -73.0, 24.0         # x of the beam's side towards the bracket, and its width there
-YOKE_PAD = 22.0             # round, under each Ø20 post; the beam's sides touch this circle
-YOKE_FLOOR = 8.0            # over the M8's heads: an M8 x 25 is 17 in the post
-YOKE_CORNERS = (8.0, 12.0, 6.0)     # radius of its inside corners: beside the bracket, where a washer lies next to it, behind the foot, and before the tongue, where the ear is near

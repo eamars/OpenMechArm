@@ -99,7 +99,7 @@ Sums and simulation; nothing is measured.
 | Limits in the drive | the lifting torque goes from 66 to about 80 N·m, as the larger rotor needs 4 of the 66 itself. The change-over at the rear stops is summed again |
 | Stays | base, elbow, forearm and wrist as they are; the board itself: both motors have their sockets where the PHU20 has them, only 8 mm further back (20 with the F); its wires, the fuse and the supply; the 13 mm bore |
 
-The camera yoke hangs on that bracket and goes up with it.
+What hangs on that bracket goes up with it.
 
 ## What the PHU20 costs
 
