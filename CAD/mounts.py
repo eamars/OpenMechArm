@@ -76,10 +76,10 @@ MOUNTS = [
     ("shoulder bracket", ["wire saddle, shoulder bracket, ears"], "M3", 9.5, 6.0, DOWN, [(11.0, -14.0, 141.3), (11.0, 14.0, 141.3)]),
     ("shoulder bracket", ["wire clamp, shoulder bracket, ear"], "M3", 8.0, 6.0, IN_Y, [(22.0, -41.0, 138.8), (30.0, -41.0, 138.8)]),
     ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 10.7, 9.2, IN_Y, [(46.5, -41.0, 141.0)]),
-    ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),
-    ("shoulder bracket", ["T board carrier, shoulder, foot 2"], "M3", 8.0, 6.0, IN_Y, [(38.0, -41.0, 138.8)]),
-    ("shoulder bracket", ["plug post, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0)]),
-    ("shoulder bracket", ["spare: the bracket's rear edge"], "M3", 8.0, 6.0, IN_Y, [(-12.0, -41.0, 138.8)]),      # clear of the screws in the foot, and beside the T board
+    ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(-12.0, -41.0, 138.8)]),
+    ("shoulder bracket", ["T board carrier, shoulder, foot 2"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0)]),
+    ("shoulder bracket", ["plug post, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(38.0, -41.0, 138.8)]),
+    ("shoulder bracket", ["spare: the bracket's rear edge"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),      # clear of the screws in the foot
     ("shoulder bracket", ["spare: the bracket's ear"], "M3", 8.5, 6.5, IN_Y, [(-60.5, 20.5, 141.0)]),
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
     ("shoulder bracket", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(-19.0, 20.5, 238.0), (19.0, 20.5, 238.0), (-48.0, 20.5, 172.0)]),

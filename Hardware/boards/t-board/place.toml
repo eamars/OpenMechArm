@@ -7,12 +7,13 @@ origin = [-5.0, -68.0, 21.0]
 x = [0.0, -1.0, 0.0]
 z = [0.0, 0.0, 1.0]
 
-[[place]]                               # behind the shoulder joint, parts backwards
+[[place]]                               # behind the shoulder joint, parts backwards. The frame, in arm/bought.toml, is this board's own, so that its lean is said once
 room = ["T board, shoulder", "T board, shoulder, pins"]
 carried = "T board carrier shoulder"
-origin = [10.0, -55.25, 168.0]
+frame = "T board behind J2"
+origin = [0.0, 0.0, 0.0]
 x = [1.0, 0.0, 0.0]
-z = [0.0, -1.0, 0.0]
+z = [0.0, 0.0, 1.0]
 
 [[place]]                               # on the upper arm, parts outwards
 room = ["T board, elbow", "T board, elbow, pins"]

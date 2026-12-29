@@ -35,7 +35,7 @@ SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that
 OVER = 0.1              # mm a drawn part may stand out of its boxes
 SOLID = 1.05 * 0.8      # g/cm³ of a print, its hollows counted
 # whose threads hold a carrier, by which things, and the boards on it: their name and place in OUTLINES, which rests of theirs it uses, and whether they shake with it
-SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("T board carrier, shoulder, foot",), [("T board", "shoulder", (0,))]),
+SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("T board carrier, shoulder, foot",), [("T board", "shoulder", (1,))]),
           "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), [("T board", "elbow", ())]),
           "board tray base": ("base plate", ("board tray, floor",), [("T board", "base", (0, 1)), ("clamp", "base", ())]),
           "camera plug post": ("shoulder bracket", ("plug post, shoulder, foot",), [])}
