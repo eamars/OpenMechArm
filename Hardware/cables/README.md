@@ -60,7 +60,9 @@ It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are onl
 
 **A plug stands by its socket, not by its wires.** So its place is right even where a wire was laid a little beside it. At the upright thin plugs of our boards the wires begin 2 mm beside the plug's middle, by its side.
 
-**One rule is checked:** each plug lies inside the room that is kept for it in `arm/bought.toml`, a joint's in its box, a board's in the board's own room or in one kept for its plugs.
+**One rule is checked:** each plug lies inside the room that is kept for it in `arm/bought.toml`, a joint's in its box, a board's in the board's own room or in one kept for its plugs, the gripper motor's in its box and with its nose in the motor.
+
+**The gripper motor's plug sits where the motor's own model has the socket:** its mouth 26.6 mm from the axis, its middle 4.0 over the motor's back. The motor has two such sockets, across from each other, and a small one for its maker's debug cable a quarter turn round. The gripper's own wires are not laid: from the plug to where `arm/bought.toml` lets them begin, 20 mm out, they are drawn straight.
 
 **What is not from a maker's drawing:** how deep the two halves of a pair between wires sit in each other, how deep the camera's plug sits in the camera, and the width of the gripper motor's plug, which is read off the half it goes into.
 

@@ -31,6 +31,7 @@ DEEP = 10.8                             # mm that a joint's power socket is deep
 SMALL = 4.2                             # and one of its small ones
 PAIRS = {"plug behind the base, wrist camera": 4, "camera's plug, shoulder": 4, "camera's plug, elbow": 4, "plug beside the forearm board": 4, "plug behind J6": 6, "touch probe's plug": 2}    # between two wires, and their pins
 CAMERAS = {"wrist camera": "camera, wired", "front camera": "front camera", "mast's camera": "fixed camera"}
+MOTOR = 26.6, 4.0, [(4.2, 0.0), (-0.8, 0.0)], [(-4.65, 1.0), (-4.65, -1.0)]         # the gripper motor's power socket, in its maker's model: its mouth from the axis, its middle over the motor's back; where its two thick pins and its two thin ones sit
 TOOLS = {"gripper": ("gripper, board",), "touch probe": ()}           # with a file of its own each: the tool's boards whose plugs are in it
 
 
@@ -76,7 +77,7 @@ def _frame(at, way, up):
 
 @lru_cache
 def plugs():
-    """Every plug, in the order of the list of cables' things; one that a box of arm/bought.toml keeps the place for has that box's name: [dict(name, thing and place as in arm/cables.toml, cables = [(name, which end)], on, kind, pins, pose, rods = [(point, thickness)], skin, tool, rooms)]."""
+    """Every plug, in the order of the list of cables' things; one that a box of arm/bought.toml keeps the place for has that box's name: [dict(name, thing and place as in arm/cables.toml, cables = [(name, which end)], on, kind, pins, pose, rods = [(point, thickness, and from which pin where that is known)], skin, tool, rooms)]."""
     who, where = _ends(); out = []
     def add(name, thing, place, on, kind, pins, pose, rooms, tool="", empty=False, **more):
         cables = who.get((thing, place), []); out.append(dict(name=name, thing=thing, place=place, cables=cables, on=on, kind=kind, pins=pins, pose=pose, rods=[] if empty else where.get((thing, place), []), tool=tool,
@@ -109,10 +110,11 @@ def plugs():
     for thing, camera in CAMERAS.items():
         s, body = SHAPES[f"{camera}, USB plug"], SHAPES[camera]; axes, size = np.array(s["axes"]), np.array(s["size"]); way = axes[:, int(np.argmax(size))]; way = way if (np.array(s["at"]) - body["at"]) @ way > 0 else -way
         add(s["name"], thing, "USB", s["on"], "ZH", 4, _frame(np.array(s["at"]) - way * size.max() / 2, way, axes[:, int(np.argmin(size))]), [s])
-    # the gripper's motor: its own half is the motor's
-    s, motor = SHAPES["gripper, plug"], SHAPES["gripper, motor"]; axes, size = np.array(s["axes"]), np.array(s["size"]); order = np.argsort(size)[::-1]; way = axes[:, order[0]]
-    way = way if (np.array(s["at"]) - np.mean(motor["ends"], axis=0)) @ way > 0 else -way
-    add(s["name"], "gripper's motor", "in", s["on"], "XT30(2+2)", 4, _frame(np.array(s["at"]) + way * (11.7 - size.max() / 2), way, axes[:, order[2]]), [s], "gripper")
+    # the gripper's motor: its own half lies in the motor. Where its wires begin arm/bought.toml says: they are not laid
+    s, motor = SHAPES["gripper, plug"], SHAPES["gripper, motor"]; back, front = (np.array(q, float) for q in motor["ends"]); axis = lay.unit(front - back); mouth, high, thick, thin = MOTOR
+    way = np.array(s["at"]) - back; way = lay.unit(way - (way @ axis) * axis); begin = lambda n: (np.array(SHAPES[f"gripper, wires, {n}"]["points"][-1], float), SHAPES[f"gripper, wires, {n}"]["d"] / 2)
+    add(s["name"], "gripper's motor", "in", s["on"], "XT30(2+2)", 4, _frame(back + axis * high + way * mouth, way, axis), [s, motor], "gripper")
+    out[-1]["rods"] = [(*begin(n), pin) for n, pins in (("24 V to the motor", thick), ("to the motor", thin)) for pin in pins]
     return out
 
 
@@ -126,11 +128,11 @@ def solid(p):
     from OCP.TopoDS import TopoDS
     blocks, back, colour = KINDS[p["kind"]](p["pins"]); r, o = p["pose"][:, :3], p["pose"][:, 3]; out = None
     parts = [solids.block(o + r[:, 2] * (a + b) / 2, r, np.array([w, h, b - a])) for w, h, a, b in blocks]
-    for q, thick in p["rods"]:
+    for q, thick, *pin in p["rods"]:
         x, y, z = r.T @ (q - o)
         if z < back + .05: continue                     # the laid wire begins inside the housing
         wide, high = blocks[-1][0] / 2 - thick / 2, blocks[-1][1] / 2 - thick / 2; cup = p["kind"].startswith("XT30")
-        foot = np.array([math.copysign(2.5, x), 0] if cup else [np.clip(x, -wide, wide), np.clip(y, -high, high)]); a, b = o + r @ np.array([*foot, back - .5]), q
+        foot = np.array(pin[0] if pin else [math.copysign(2.5, x), 0] if cup else [np.clip(x, -wide, wide), np.clip(y, -high, high)]); a, b = o + r @ np.array([*foot, back - .5]), q + r[:, 0] * math.copysign(thick / 2, foot[0]) * bool(pin)
         parts.append(solids.cylinder(a, b, thick + .5 if cup else thick))
     for q in parts: out = q if out is None else BRepAlgoAPI_Fuse(out, q).Shape()
     one = solids.pieces(out)
@@ -162,14 +164,14 @@ def files():
 
 def said(row):
     """What a file of plugs is made of, in figures."""
-    return [(p["name"], p["kind"], p["pins"], KINDS[p["kind"]](p["pins"]), np.round(p["pose"], 2).tolist(), [(np.round(q, 2).tolist(), d) for q, d in p["rods"]]) for p in row]
+    return [(p["name"], p["kind"], p["pins"], KINDS[p["kind"]](p["pins"]), np.round(p["pose"], 2).tolist(), [(np.round(q, 2).tolist(), d, *pin) for q, d, *pin in p["rods"]]) for p in row]
 
 
 def beside_their_rooms():
-    """The plugs that do not lie inside the room kept for them, in words: a joint's in its box, one of our boards' in the board's room or in one kept for its plugs. Up to .1 mm beside it passes. What a rod does on its way to its wire is the wire's."""
+    """The plugs that do not lie inside the room kept for them, in words: a joint's in its box, one of our boards' in the board's room or in one kept for its plugs, the gripper motor's in its box or, straight in, in the motor. Up to .1 mm beside it passes. What a rod does on its way to its wire is the wire's."""
     out = []
     for p in plugs():
-        blocks, *_ = KINDS[p["kind"]](p["pins"]); r, o = p["pose"][:, :3], p["pose"][:, 3]; rooms = [solids.block(s["at"], np.array(s["axes"]), np.array(s["size"]) + .2) for s in p["rooms"] if s["kind"] == "box"]
+        blocks, *_ = KINDS[p["kind"]](p["pins"]); r, o = p["pose"][:, :3], p["pose"][:, 3]; rooms = [solids.block(s["at"], np.array(s["axes"]), np.array(s["size"]) + .2) if s["kind"] == "box" else solids.block(np.mean(s["ends"], axis=0), r, np.array([s["d"], math.dist(*s["ends"]), s["d"]])) for s in p["rooms"]]
         left = 0.0
         for w, h, a, b in blocks:
             rest = solids.block(o + r[:, 2] * (a + b) / 2, r, np.array([w, h, b - a]))
