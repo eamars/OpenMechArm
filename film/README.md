@@ -2,7 +2,7 @@
 
 A film shows a job as the simulator ran it, drawn by Fusion from the real solids: the milled parts, EYOU's joints, our boards, the powder machine. The simulator says where everything stands, 25 times a second; nothing in between is made up, and nothing is posed by hand.
 
-The same moments are drawn from outside and from each of the arm's six cameras: from where the camera is at that moment, with its angle of view and its 1280 x 800 pixels.
+The same moments are drawn from outside and from each of the arm's three cameras, the one at the wrist, the one on the mast and the one low in front: from where the camera is at that moment, with its angle of view and its 1280 x 800 pixels.
 
 **Only what is ready is shown.** [`arm/ready.toml`](../arm/ready.toml) says what is drawn as it is made, or is its maker's own model; plain boxes that stand in for a bought thing are left out. What becomes ready there is in the next film by itself, the printed skin too. What stands beside the arm for a job is not on that list: the table below says what it is.
 
@@ -54,7 +54,7 @@ The page's what-ifs, one picture each, come from [`what_if.py`](what_if.py). [`w
 
 ## The way they are drawn
 
-**The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from the six cameras, all of one moment, 1.1 s. So one charge of 29.5 s in all seven views takes 22 minutes of Fusion, bringing the scene in four times included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
+**The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from a camera 0.2 s. So one charge of 29.5 s from outside and from the three cameras takes about a quarter of an hour of Fusion, by these figures, bringing the scene in included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
 
 Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes 6 to 9 s a picture, 2.5 to 4 hours for a minute of film; as a program beside Fusion, 40 to 55 s a picture. Neither lets the powder be seen through the cup.
 
@@ -71,8 +71,8 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | Powder cup | real, 3 mm too high | the job uses the lower one, of which there is only a print file |
 | Shells, their block and the funnels | real, a proposal | `sim/apps/shell_tray.py` |
 | **Scale**, A&D FX-120i | a box, its size assumed | A&D's [product page](https://aandd.jp/products/weighing/balance/toploader/fz-i_fx-i.htm) gives one only to who fills in a form about themselves. It names the size, 193 x 262.5 x 85.5 mm |
-| **Computer**, its USB hub and isolator | left out, their tray is there | the kit: [NVIDIA's download centre](https://developer.nvidia.com/embedded/downloads). Hub and isolator are not chosen as products |
-| **Cameras** and their lenses | left out, their heads and posts are there. What they see is drawn all the same | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
+| **Computer** and what is plugged into it | left out, its tray is there | the kit: [NVIDIA's download centre](https://developer.nvidia.com/embedded/downloads). The isolator is not chosen as a product |
+| **Cameras** and their lenses | left out; the wrist's bracket is there. What they see is drawn all the same | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
 | Gripper's motor, DM-J4310-2EC | real, where the file was fetched | [`DM-J4310-2EC-3D-20261130.stp`](https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d) from its maker's repository, no licence stated. It goes to `out/software/film/makers/motor/`; without it the motor is a stand-in |
 | **Gripper's rails**, MGN9H | drawn from their sheet | the parts list names no maker. The springs and the pinion do not move |
 | Cables | real, those that are laid | `Hardware/cables/` |
@@ -80,7 +80,7 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | Screws, standoffs, spring stacks | plain, in their real sizes | not needed at this distance |
 | Bench | its top, as large and thick as it is laid out | its frame is not chosen |
 | Printed skin | left out until `arm/ready.toml` has it ready | `CAD/skin/` |
-| Mast of the bench camera | left out | the camera on it is a stand-in |
+| Mast of the bench camera, post of the front one | left out | the camera on each is a stand-in, and mast or post would stand there alone |
 | Power box, stop buttons | left out, no part in this job | mock-ups |
 
 | Printing, besides the arm | Today | A real model |
