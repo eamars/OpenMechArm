@@ -121,7 +121,6 @@
 "tools' holders to the bench" = { nm = 12, held = "bench strip, holder*", glue = false }
 "contact block, *" = { nm = 0.45, held = "hand", grip = 20, glue = true }      # on a bare board
 "forearm board, standoff *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
-"converter" = { nm = 0.45, held = "hand", glue = true, why = "the first time dry, as the heat pad still gives; the thread glue goes on in the second round" }     # mechanical's sum: 0.85 MPa on the pad; the pad's own sheet has the last word
 "the gripper's motor onto its tool plate" = { nm = 0.45, held = "hand", glue = true, why = "its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole" }     # mechanical's sum
 "the touch probe's foot onto its tool plate*" = { nm = 1.2, held = "BLD-VICE", glue = true }
 "the touch probe's earth lug onto its tool plate, with two wide washers" = { nm = 0.45, held = "hand", glue = true }
@@ -647,18 +646,26 @@ near = ["forearm", "upper arm"]
 tools = ["MET-PLUG-THIN", "BLD-FILE", "BLD-CLEANER", "BLD-EPOXY"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
-do = "On the forearm's bar, its long flat part between the elbow and the fork, with our own boards first two temperature sensors glued to it with epoxy, one at each end. Then the converter on its heat pad, its small board already on its pins and facing outwards, four screws without washers in that board's cut-out corners: crosswise, all four to about half first, then to their full torque, and dry. They get their thread glue in a second round, when the wrist comes onto the forearm. The printed wire clamp, two M3 x 10, without thread glue: before it goes on, two ties through the slots at the end of its long arm, still open, their heads on the side away from the converter, as beside the converter none can be pushed through any more"
+do = "On the forearm's bar, its long flat part between the elbow and the fork. With our own boards first two temperature sensors, glued to it with epoxy, one at each end. Then, close to the elbow, the printed wire clamp, two M3 x 10, without thread glue; before it goes on, two ties through its slots, open"
 adds = ["wire clamp, forearm", "wire clamp, forearm, foot", "temperature sensor 1, forearm", "temperature sensor 2, forearm"]
-way = { "converter" = [0, -60, 0], "converter board, standoff*" = [0, -60, 0], "converter board*" = [0, -60, 0], "wire clamp, forearm*" = [0, -40, 0], "temperature sensor*" = [0, 0, -30] }
-cables = ["48 V, to the converter", "24 V, from the converter", ["sensors, forearm", "fan's plug, forearm, from the board"]]
+way = { "wire clamp, forearm*" = [0, -40, 0], "temperature sensor*" = [0, 0, -30] }
+cables = ["sensors, forearm"]
 see = [0.3, -1, 0.45]
 links = ["J3"]
 mind = ["Temperature sensors"]
-uses = { "BRD-TIE" = 2, "SEN-NTC" = 2, "PWR-PAD" = 1 }
+uses = { "BRD-TIE" = 2, "SEN-NTC" = 2 }
 tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-TAPE"]
-still = ["converter*", "temperature sensor*"]
+still = ["temperature sensor*"]
 near = ["forearm"]
-label = { "converter board" = "the converter, its board outwards", "wire clamp, forearm, foot" = "the printed wire clamp" }
+label = { "wire clamp, forearm, foot" = "the printed wire clamp" }
+[[step]]
+do = "With our own boards: the forearm board, on four printed spacers, 8 mm high, over their threads in the bar, the edge with its row of fuses up. An M3 x 20 through board and spacer at each, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. The two sensors' 10-pin plug goes into the board's lower edge, with the slim pliers. All other plugs come from the front, over the board, so nothing has to go behind it. The four fuses stay out for now"
+plugs = ["forearm board: J12"]
+adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, pins", "forearm board, pins above J4's plugs", "forearm board, pins below J4's plugs", "forearm board, room for its plugs, left, 48 V", "wires, sensors, forearm, first sensor", "wires, sensors, forearm, second sensor"]
+way = { "forearm board, standoff*" = [0, -30, 0], "forearm board*" = [0, -60, 0] }
+see = [0.3, -1, 0.45]
+near = ["forearm", "forearm board"]
+tools = ["BLD-PLIERS"]
 [[step]]
 apart = "wrist"
 do = "The wrist is built on the bench, the end wall held upright in a vice by its edges. Which way up: round its middle are nine small holes, eight for screws and between two of them a ninth, for J4's zero pin. That one belongs in the upper half. The ledge on its straight edge stands out to the rear. J4 into it from the rear, its two power sockets in the lower half, on the side away from the ledge: the screws fit other ways too, and only this one is right. They go in from the front"
@@ -910,7 +917,7 @@ adds = []
 mind = ["Turning a joint"]
 [[step]]
 takes = ["wrist"]
-do = "First the converter's four screws once more, before wires lie over them, as the heat pad has settled since, which takes an hour at least: one at a time out, thread glue on it, back in to the same torque as then, {torque: converter}, crosswise, the other three holding meanwhile. Then the wrist onto the forearm as one piece: its wires over the bar first, then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, so that the wrist ends up pointing down and J4's zero pin can be reached later, the bench lead still on as for J5 before, in J6's power socket, and J5's two lugs still taped. The prop stays until all six are in. Then the power off, the lead out, the empty plug back onto J6. A dummy joint is turned by hand"
+do = "The wrist onto the forearm as one piece. Its wires are held back over the wrist meanwhile, and the printed arm behind J4 goes ahead over the bar, past the board's cut-out. Then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on as for J5 before, in its second power socket. The prop stays until all six are in. Then J5 to its zero, the power off, the leads out, the empty plugs back on. A dummy joint is turned by hand"
 adds = []
 screws = ["end wall to forearm"]
 way = { "wrist" = [120, 0, 0] }
@@ -919,23 +926,15 @@ page = "The wrist on the forearm, and the forearm's wires"
 links = ["J3", "J4", "J5", "J6"]
 mind = ["Turning a joint"]
 [[step]]
-do = "The wires through the elbow and over the bar towards J4. Until now none could go through it, as the plug that centres the forearm was in its bore. The four above go in from the forearm's side, their ends for the upper arm first, as those have no housing yet; there they hang free until the elbow joint gets its plugs. CAN B and the wrist camera's four thin wires, in outline in the picture, have come all the way from the base and hang out of the shoulder joint: they go in from the upper arm's side, their front ends first. Out of the elbow they all turn towards J4 at once. The trunk and CAN C then go up, to where the board's upper edge will be; the earth goes down beside the printed clamp and along below the converter, to where its lug will be; the other two go straight on over the bar"
+do = "The wires through the elbow. Until now none could go through it, as the plug that centres the forearm was in its bore. They go in from the upper arm's side, their front ends first, which are bare or have only their contacts: the trunk's two and the green one, then the thin ones, the camera's four last, whose Teflon sleeve stays inside the bore. Their other ends have their plugs and their lug already and hang free there, until the elbow's T board comes. Out of the elbow they all turn towards J4"
 through = "J3"
 strand = { through = "J3", holds = ["wire clamp, elbow joint's back", "wire clamp, forearm"], said = ["tied on the upper arm", "tied on the forearm"] }
-cables = ["trunk, J3 to the forearm", "CAN C, J3 to the forearm", "safety line, J3 to J4", "earth, to the forearm"]
+cables = ["trunk, J3 to the forearm", "CAN B, J3 to the forearm", "CAN C, J3 to the forearm", ["wrist camera's USB, elbow to the forearm", "wrist camera's 5 V, elbow to the forearm"], "earth, to the forearm"]
 adds = ["wires, through the elbow joint", "wires, elbow joint to forearm board"]
 see = [0.1, -1, 0.25]
 links = ["J3"]
+uses = { "RES-120" = 1, "RES-120-FUSE" = 1 }
 mind = ["Measuring a cable", "Sleeves in a bore"]
-[[step]]
-do = "J4's first sockets, and the forearm's two earth lugs. First everything that has come through J4 is laid over towards the elbow, close to the bar, as J4's power plug goes in over two of these: J5's 48 V and the tool's 24 V. Then the lugs. Both earth wires, the one from the elbow and the one that goes on to the wrist, first go down through the gap of 5 mm between the printed clamp and the converter, and along below the converter, their ends still bare: a lug is wider than that gap. Only then they get their lugs, two on this link: the wire from the elbow and J4's CAN reference together in one, the wire to the wrist alone in the other. Both go under the one screw, one on the other in a V, the sleeves side by side: flat back to back, one sleeve would press on the metal and lift them. The meter from each of the two to the bare metal. So the wrist comes off one day without a cut wire. J4's own 48 V hangs out towards J4 until the forearm board is on"
-cables = ["48 V, to J4", "J4's CAN reference"]
-plugs = ["J4, its first sockets", "earth lug, forearm"]
-adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, tap to J4", "wires, down to J4's first plugs", "wires, J4's CAN reference to the forearm's lug", "wires, earth to the forearm's lug", "earth lug, forearm"]
-way = { "J4 plug*" = [[-8, 0, 0], [0, -40, 0]], "earth lug, forearm" = [0, -40, 0] }
-aside = ["wires, on from J4's second plugs"]
-see = [0.1, -1, 0.25]
-mind = ["An earth lug", "Power plugs"]
 [[step]]
 do = "The hold on the forearm at the elbow's end, for all that comes out of the elbow. The list above has the wires in the order in which they go in: what lies nearest the groove's floor first, so that none has to be pushed in under another. The groove is open on the side away from the bar. J3 stands at its zero: the zero pin goes in once more, as a check, and comes out. Two ties, and the pull test"
 adds = []
@@ -947,49 +946,36 @@ groove = { "In the hold at the elbow's end" = ["wire clamp, forearm", [0, -1, 0]
 label = { "wire clamp, forearm, foot" = "the hold at the elbow's end" }
 
 [[step]]
-do = "The hold at the other end of the same clamp, for all that comes out of J4. Its groove is open upwards, and each wire has to come to it from the elbow's side: the earth out of its gap beside the converter and over in a bow, first of all, as it lies at the bottom; the thin loops from J4's second plugs turn round in front of the clamp; J5's 48 V, the tool's, the trigger's and the camera's come down from where the board's upper edge will be. The two that go to J4's first plugs, CAN B and the safety line, pass this hold on the outside. The outer half of the thin loops stays outside the ties and is laid along the clamp afterwards, where the board's back holds it. J4 stands at its zero: its zero pin goes in from the front, past the wrist, which points down, and the wires behind J4 run straight on, none wound round the others. J4 has not turned since the wrist joints ran. It stays in until both ties are closed and [the ring](rules.md#the-ring-on-the-earth-wire) sits on the earth wire behind J4. Then it comes out. The two ties wait in their slots; their heads end low beside the groove, as the forearm board comes close there. The pull test"
-adds = ["wires, 48 V to J5, from its lugs", "wires, earth on from the forearm's lug", "wires, forearm board to J4 and through it", "wire clamp, J4's back", "wire clamp, J4's back, corner", "wire clamp, J4's back, arm", "wire clamp, J4's back, foot"]
-way = { "wire clamp, J4's back*" = [0, -30, -30] }
-see = [0.1, -1, 0.25]
-mind = ["The ring on the earth wire", "Gripping the wires", "The pull test", "At its zero"]
-holds = { "In the hold at J4's end" = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 1", "CAN B, J4 to J5", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
-groove = { "In the hold at J4's end" = ["wire clamp, J4's back", [0, 0.7, 0.7]] }
-label = { "wire clamp, J4's back" = "the hold at J4's end" }
-
-[[step]]
-do = "The last plugs on the forearm. The wrist camera's four thin wires from the base get their plug here, behind the last bore on their way, beside the forearm board and never on it. It lies along the bar's upper side: the four from the base go on past it, turn back and enter it from J4's side; the four that go on to the camera begin in the other half, on the elbow's side. Without a camera the two stay apart. The camera's trigger and the tool's line get plugs for the board, and so do the tool's 24 V: behind that plug each of the two wires forks into two contacts, soldered, under shrink tube. The housings and contacts are those in the lists of [these cables](cables.md). Then the meter from each contact of the contact block, at the wrist's other end, to its pin: in the plug with 4 pins 1 and 2 are +, 3 and 4 -; in the one with 5 pins 1 is H, 2 L, 3 Z, 5 P, and 4 stays empty"
-note = "The board will hide all this, and its wires come round its edges from behind. So until it is on they hang out: upwards the trunk, CAN C, the tool's, the trigger's and J5's 48 V; downwards the converter's and the sensors'; towards J4 its own 48 V"
-plugs = ["plug beside the forearm board"]
-adds = ["plug beside the forearm board", "wires, thin, to the plug beside the forearm board", "wires, thin, on from the plug beside the forearm board"]
+do = "The ends of what came through the elbow. The trunk gets its 48 V plug here, soldered on as [Ends made at the arm](ends-made-at-the-arm.md#a-48-v-plug-soldered-on) says, 100 mm behind the hold's last tie. The two CAN pairs go into one 6-pin housing, into pins 3 to 6; 1 and 2 stay empty, as CAN A ends at the elbow. The camera's four go into their half of the latching plug. The meter through every one of them, plus to plus and minus to minus above all. Then into the board's edge towards the elbow: 'CAN in' above, with the slim pliers, '48 V in' below it. What the trunk is longer lies beside the board in one flat loop, as drawn, and a cable tie holds both its legs, within 30 mm of the plug. The two halves of the camera's plug are joined below that, beside the board, and a tie round the plug and the hold's foot keeps it there. Without a camera they are joined all the same"
+plugs = ["forearm board: J1, J3", "plug beside the forearm board"]
+adds = ["wires, 48 V to the forearm board", "wires, CAN to the forearm board", "plug beside the forearm board", "wires, to the plug beside the forearm board", "wires, on from the plug beside the forearm board"]
 way = { "plug beside the forearm board" = [0, -40, 0] }
 see = [0.1, -1, 0.25]
-mind = ["Before it is hidden"]
-tools = ["BLD-CRIMP-GH", "BLD-CRIMP-POWER", "BLD-IRON", "BLD-SOLDER", "BLD-SHRINK"]
+links = ["J3"]
+uses = { "BRD-TIE" = 2 }
+mind = ["Measuring a cable", "30 mm to spare"]
+tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER", "BLD-PLIERS"]
 [[step]]
-do = "The forearm board over all of it. Its four standoffs into the bar, thread glue on their studs; the board onto them with four M3 x 10, each standoff held with the 5.5 mm spanner meanwhile, so that it does not turn in the bar. Before the board goes on, the wrist camera's plug is tied to the upper standoff at J4's end with one cable tie. All other wires stay out of the way of the four standoffs and come round the board's edges from behind"
+do = "The earth's two lugs on the forearm, one on the other in a V, under one M3 x 10, near the end wall: that of the wire from the elbow, which runs along the lower part of the board and is crimped on only now, and that of the wire to the wrist, which has had its own since the bench. So the wrist comes off one day without a cut wire"
+plugs = ["earth lug, forearm"]
+adds = ["earth lug, forearm", "wires, earth to the forearm's lug", "wires, earth on from the forearm's lug"]
+way = { "earth lug, forearm" = [0, -40, 0] }
+see = [0.1, -1, 0.25]
+links = ["J3"]
+mind = ["An earth lug"]
+tools = ["BLD-CRIMP-LUG", "BLD-METER"]
+[[step]]
+do = "The wrist's plugs into the forearm board. Along its upper edge, from the elbow's end: J5's 48 V, J6's, and J4's at the corner. The three fit each other's sockets: each by its flag. Changed over they harm nothing, as each has a fuse of the same kind; the trunk never goes there, or everything hangs on one such fuse. Along its lower edge, after the sensors: the tool's 48 V, the only power plug whose half has bare pins, the tool's line with 5 pins, the wrist's CAN with 3, the camera's trigger with 2. The tool's power plug does not snap in: a cable tie goes down through one of the two slots beside it, up through the other, and closes over the plug between its two wires. The socket named 'shell', with 11 pins, is for the skin. J4's two cables pass the hold behind J4 on the outside"
+plugs = ["forearm board: J2, J4, J5, J6, J10, J11, J14"]
+adds = ["wires, 48 V to J5 from the forearm board", "wires, 48 V to J6 from the forearm board", "wires, tool's 48 V from the forearm board", "wires, tool's signals from the forearm board", "wires, trigger from the forearm board"]
+see = [0, -1, 0.12]
+links = ["J3"]
 uses = { "BRD-TIE" = 1 }
-adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, pins", "forearm board, pins above J4's plugs", "forearm board, pins below J4's plugs", "forearm board, room for its plugs, left, 48 V"]
-way = { "forearm board, standoff*" = [0, -40, 0], "forearm board*" = [0, -60, 0] }
-aside = ["wires, 48 V to J5, from its lugs", "wires, elbow joint to forearm board", "wires, tap to J4", "wires, forearm board to J4 and through it"]
-see = [0.3, -1, 0.45]
-tools = ["BLD-SPANNER"]
+mind = ["Power plugs"]
 [[step]]
-do = "What comes round the forearm board's upper edge, in the board's own order from the elbow towards the wrist: 5 pins, the tool's line; 2 pins, the camera's trigger; the power plug with 4 pins, 24 V to the tool; 3 pins, CAN C; the trunk's two lugs, minus, then plus. The lugs carry 48 V: they are M4, the only ones on the arm, so that no other wire's lug fits there. Each under an M4 x 6 with thread glue, never a longer one, flat on the board, its sleeve outwards"
-plugs = ["forearm board: J1, J4, J9, J10, J11, J14"]
+do = "The forearm board's four fuses. First the meter on its beeper, while the trunk's other end still hangs free on the upper arm's side: from the board's hole '48 V' to its hole '0 V'. It may chirp once, as capacitors fill, but not go on. Then the fuses by hand into their holders at the board's upper edge, 5 A in each: the tool, J5, J4, J6. Never a larger one: it does not blow before the one in the power box, and then the whole arm is without power"
 adds = []
-see = [0, -1, 0.12]
-bag = ["the trunk's ring lugs onto the forearm board"]
-[[step]]
-do = "What comes round its lower edge, from the elbow towards the wrist: 6 pins, the sensors, and two thin wires more that end in one half of a small plug: they are for the fan in the skin, and hang out until its shell comes; the power plug with 6 pins, 24 V from the converter; the socket with 4 smaller pins stays empty, it is for the lights, which come with the skin; the converter's two lugs, minus, then plus. The 24 V wires lie inside the loop of these two, so their plug goes in before the lugs are screwed on. Then, towards J4, the wrist's two screws, plus below, minus above, two lugs under each, back to back: J4's with its sleeve towards J4, J5's with its sleeve towards the elbow. J5's pair comes over the upper edge with the tool's wires and down over the board's face; the tape comes off its lugs only now. An M3 x 6 with thread glue on every lug, never a longer one, the sleeves of all but J5's outwards"
-plugs = ["forearm board: J2, J3, J5, J6, J8, J12"]
-adds = ["wires, sensors, forearm, first sensor", "wires, sensors, forearm, second sensor", "wires, sensors, forearm, to the fan's plug"]
-see = [0, -1, 0.12]
-bag = ["ring lugs onto the terminals of the forearm board"]
-[[step]]
-do = "First a look at the forearm board's six screws for lugs: none is empty, and only the trunk's two lugs sit under the larger M4 screws. Then the meter, while the trunk's other end still hangs free on the upper arm's side: its two loose lugs apart from each other, red tip on the screw of '+ trunk', black on '- trunk', on ohms. It climbs for up to half a minute and stays between 100 and 250 kΩ. Any other reading, or none: no fuse goes in. Under 10 kΩ, look for a strand or a piece of metal between the two; nothing at all, for a lug that has no contact; anything else, and the board is tried by itself again, as before it went on. Only now its three fuses. They go in from the front, into the holders in the board's lower half, by the figures printed beside them: 7.5 A for the wrist, 7.5 A for the converter, 10 A for the tool. Never 10 A in place of 7.5: it does not blow before the one in the power box, and then the whole arm is without power"
-note = "The same look after every repair in which one of these lugs was opened: a lug under a wrong screw breaks nothing at once, but one fuse then carries what three should"
-adds = []
-uses = { "PWR-FUSE-10A" = 1, "BRD-FUSE-7A5" = 2 }
+uses = { "BRD-FUSE-5A" = 4 }
 tools = ["BLD-METER"]
 [[step]]
 do = "The wires on the upper arm's outer face, as they come out of the shoulder joint and go on towards the elbow. The printed clamp at the shoulder's end, by two M3 x 10; two ties through its slots, still open. Into its groove go all the wires that come out of the joint, in the order of the list above; the two ties, the pull test. From there they run between the two rows of threads to the elbow, where they hang until the next step. Beside them the earth lug: its three wires are crimped into it together only now, then it goes under its screw"
