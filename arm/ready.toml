@@ -68,7 +68,7 @@
 "contact block*" = "drawn"
 "pad board*" = "drawn"
 "hotend, power board*" = "drawn"
-"skin, *" = "drawn"                # its 20 pieces
+"skin, *" = "drawn"                # its pieces are in CAD/skin/pieces.toml
 "light ?, *" = "drawn"             # they sit in the skin
 
 [not_ready]
