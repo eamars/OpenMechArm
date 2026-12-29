@@ -2,7 +2,9 @@
 
 **Status:** open. Studied on 2026-12-30 from papers, data sheets and sums. Nothing is drawn, bought or changed for it.
 
-**What closes it:** the owner's yes or no to the recommendation below. A yes becomes the lines under "What each area would do" in [`docs/todo.md`](../../todo.md).
+**The owner, on reading it (2026-12-30):** "I was thinking about the load cell just for the gripper, not 6axis. We may be able to read torque feedback from each joint motor but grip force is what matters." So the six-axis cell recommended below is not taken, and this page answered more than was asked. What stays of it: what force adds in published trials, what the arm feels today, and the options side by side. A load cell for the grip itself is studied by electronics, in `grip-cell.md` beside this page.
+
+**What closes it:** the owner's choice on the grip's cell, once that page is in. This line replaces: the owner's yes or no to the recommendation below. A yes becomes the lines under "What each area would do" in [`docs/todo.md`](../../todo.md).
 
 **What started it (owner, 2026-12-30):** "a load cell at the gripper is definitely going to be extremely helpful for the later world model training so I want one of the coordinator to take on that research."
 
