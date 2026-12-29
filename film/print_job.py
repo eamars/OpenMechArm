@@ -5,7 +5,8 @@
     python film/print_job.py try                a sheet of coarse pictures without Fusion, to see what each view shows; to out/software/film/print/try.png
     python film/print_job.py things             the arm with its skin, its two tools and the bench as blocks for Fusion
     python film/print_job.py scene [<piece>]    where everything stands in each piece's pictures. Fusion draws them: use("out/software/film/print/<piece>"), all pieces in one document
-    python film/print_job.py film <file.mp4>    the pieces joined, each with its title; and beside it a folder with each view as a film of its own
+    python film/print_job.py film <file.mp4>    the pieces joined, each with its title; and beside it a folder with each view as a film of its own. With 4 at the end only the print's pieces
+    python film/print_job.py older              which pieces, and which of their views, show something that is drawn otherwise by now. Without Fusion, a few minutes; writes only beside
 
 The simulated arm gets three other joints, one after the other, as its page takes one joint in doubt at a time. Before that it has learnt its marks and its base plate, which is not in the film.
 """
@@ -34,12 +35,13 @@ PIECES = {
     "2 fine": ("Each new joint turns to its fine zero", "From now on the arm may run jobs", 16),
     "3 take the hot tool": ("The arm takes the hot tool", "", 1),
     "4 to the print": ("It goes to the hot plate", "", 1),
-    "4 the pipe grows": ("It prints a pipe that bends by 90°", "Each layer lies square to the bend, so the nozzle leans along with it", "One picture a layer"),
+    "4 the pipe grows": ("It prints a pipe that bends by 90°", "Each layer lies square to the bend: the nozzle leans along", "One picture a layer, 200 times as fast as the arm"),
     "4 the last layers": ("At the end the nozzle lies level", "", 4),
     "4 from the print": ("The pipe is printed", "", 1),
+    "4 put the hot tool back": ("The hot tool goes back into its holder", "", 1),
 }
 PIPE = REPO / "out" / "toolpath" / "pipe"
-WHOLE = "pipe, whole"
+WHOLE, DONE = "pipe, whole", ("4 from the print", "4 put the hot tool back")         # the finished pipe, and the pieces that show it
 LAST, STAYS = 32.0, 1.5         # seconds: of the print that are shown as they run, at its end; and that the last picture stays
 OTHER = {"J1": (170.0, 3.5), "J2": (25.0, -3.5), "J3": (33.0, -3.5)}         # what the joint that came says more than where it stands, and how far beside its mark it stands: degrees
 EYE = (240.0, 220.0, 415.0), 1900.0, 140.0, -20.0, 32.0        # outside: what it looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom.
@@ -180,20 +182,25 @@ def smooth(deg, layer, first, last):
 
 
 def pipe():
+    import job
     import scene
     import solids
+    job.python("sim/apps/tool_change.py", "put back hotend", "--skin", f"--out={FILM / 'planned'}")
     path, joints = np.load(PIPE / "path.npz"), [f"J{k}_deg" for k in range(1, 7)]
     there, back = (np.load(PIPE / "ways" / f"{way} the print" / "path.npz") for way in ("to", "from"))
     angles = lambda rows: np.column_stack([rows[j] for j in joints])
+    put = np.load(FILM / "planned" / "put back hotend" / "path.npz")
     t, deg = path["t_s"], angles(path)
     end = int(np.searchsorted(t, t[-1] - LAST))
     chosen = smooth(deg, path["layer"], 0, end)
     stays = lambda a, more: np.concatenate([a, a[-1:] + more])
+    stood = lambda rows: (stays(rows["t_s"], STAYS), stays(angles(rows), 0), np.full(len(rows["t_s"]) + 1, t[-1]))
     for piece, seconds, stands, printed in (("4 to the print", there["t_s"], angles(there), np.full(len(there["t_s"]), -1.0)), ("4 the pipe grows", np.arange(len(chosen)) / FPS, deg[chosen], t[chosen]),
-                                            ("4 the last layers", t[end:] - t[end], deg[end:], t[end:]), ("4 from the print", stays(back["t_s"], STAYS), stays(angles(back), 0), np.full(len(back["t_s"]) + 1, t[-1]))):
+                                            ("4 the last layers", t[end:] - t[end], deg[end:], t[end:]), ("4 from the print", *stood(back)), ("4 put the hot tool back", *stood(put))):
         (FILM / piece).mkdir(parents=True, exist_ok=True)
         n = len(seconds)
-        np.savez(FILM / piece / "path.npz", t_s=seconds - seconds[0], **dict(zip(joints, stands.T)), tool=np.ones(n, int), ring_deg=np.zeros(n), printed_s=printed)
+        tool, ring = (stays(put["tool"], 0), stays(put["ring_deg"], 0)) if piece == "4 put the hot tool back" else (np.ones(n, int), np.zeros(n))
+        np.savez(FILM / piece / "path.npz", t_s=seconds - seconds[0], **dict(zip(joints, stands.T)), tool=tool, ring_deg=ring, printed_s=printed)
         print(f"\n{piece:24} {n:6} rows, {seconds[-1] - seconds[0]:6.1f} s, a joint turns by up to {np.abs(np.diff(stands, axis=0)).max():.1f} degrees from one to the next")
     (FILM / "things").mkdir(parents=True, exist_ok=True)
     shapes = {}
@@ -255,7 +262,7 @@ def joins():
             raise SystemExit(f'between "{one}" and "{other}" a joint jumps by {jump:.1f} degrees')
 
 
-def things():
+def things(out=FILM / "things"):
     import printer
     import scene
     import solids
@@ -271,7 +278,7 @@ def things():
     blocks.add("world", (0.5, 0.5, 0.5), [slab(20, 0.0, top - thick)])
     for what, kind, source in dict.fromkeys(blocks.told):
         print(f"{kind:9} {what}: {source}")
-    out, files = FILM / "things", {}
+    files = {}
     out.mkdir(parents=True, exist_ok=True)
     for body, groups in blocks.of.items():
         groups, files[body] = scene.nearly(groups), body.replace(", ", "-").replace(" ", "-") + ".step"
@@ -294,17 +301,25 @@ def eye_outside(piece, share):
 
 
 def frames(only=None):
+    joins()
+    for piece, told in scenes([only] if only else PIECES):
+        (FILM / piece / "scene.json").write_text(json.dumps(told), encoding="utf-8")
+        shown, views = len(told["frames"]), len(told["views"])
+        print(f"{piece:24} {shown} moments, {shown / FPS:.1f} s, {shown * views} pictures")
+
+
+def scenes(pieces):
+    """Each piece with what Fusion needs to know to draw it."""
     import mujoco
     import scene
     from tool_change import place, scene as room
-    joins()
     m, d = room(skin="off")
     files = {b: f"../things/{f}" for b, f in json.loads((FILM / "things" / "files.json").read_text(encoding="utf-8")).items()}
     from_where = scene.views(m)
     from_where[scene.OUTSIDE]["angle"] = float(np.radians(EYE[4]))
-    for piece in [only] if only else PIECES:
+    for piece in pieces:
         rows, shown = moments(piece), []
-        plastic = {} if "printed_s" not in rows[0] else {WHOLE: (0.0, "")} if piece == "4 from the print" else bands()
+        plastic = {} if "printed_s" not in rows[0] else {WHOLE: (0.0, "")} if piece in DONE else bands()
         for i in rows[1]:
             share = len(shown) / max(1, len(rows[1]) - 1)
             place(m, d, [rows[0][f"J{k}_deg"][i] for k in range(1, 7)], int(rows[0]["tool"][i]), float(rows[0]["ring_deg"][i]))
@@ -313,9 +328,44 @@ def frames(only=None):
             places = {b: np.column_stack([scene.square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b != "world"}
             shown.append({"t": float(rows[0]["t_s"][i]), "places": places, "powder": [], "without": [b for b, (since, _) in plastic.items() if since > rows[0]["printed_s"][i]],
                           "eyes": {v: eye_outside(piece, share) if v == scene.OUTSIDE else scene.seen_from(m, d, v) for v in from_where}})
-        told = {"fps": FPS, "motion": str(FILM / piece / "path.npz"), "bare": False, "upright": True, "blocks": files | {b: f"../things/{b}.step" for b in plastic}, "kernel": None, "views": from_where, "frames": shown}
-        (FILM / piece / "scene.json").write_text(json.dumps(told), encoding="utf-8")
-        print(f"{piece:24} {len(shown)} moments, {len(shown) / FPS:.1f} s, {len(shown) * len(from_where)} pictures")
+        yield piece, {"fps": FPS, "motion": str(FILM / piece / "path.npz"), "bare": False, "upright": True, "blocks": files | {b: f"../things/{b}.step" for b in plastic}, "kernel": None, "views": from_where, "frames": shown}
+
+
+def older():
+    """Makes the blocks and the scenes anew, beside the old ones, and holds them against those that the pictures were drawn from. The motions are taken as they were run."""
+    import contextlib
+    import io
+    import scene
+    from noted import content
+    now, there, again = FILM / "now", [p for p in PIECES if (FILM / p / "pictures").exists()], 0
+    with contextlib.redirect_stdout(io.StringIO()):
+        things(now)
+    text = lambda file: scene._same(file.read_text(encoding="utf-8"))
+    files = json.loads((now / "files.json").read_text(encoding="utf-8"))
+    others = {b for b, f in files.items() if not (FILM / "things" / f).exists() or text(now / f) != text(FILM / "things" / f)}
+    marks = {}
+    for piece, told in scenes(there):
+        was, says, views = json.loads((FILM / piece / "scene.json").read_text(encoding="utf-8")), [], set()
+        for v in was["views"].values():
+            for source in json.loads((FILM / piece / "pictures" / v["folder"] / "drawn.json").read_text(encoding="utf-8"))["from"]:
+                for f, mark in source.items():
+                    if marks.setdefault(f, content(REPO / f)) != mark:
+                        says.append(f"{f} is not the one that they were drawn from")
+        if gone := others & set(told["blocks"]) | set(told["blocks"]) ^ set(was["blocks"]):
+            says.append(f"drawn otherwise by now: {', '.join(sorted(gone))}")
+        if len(told["frames"]) != len(was["frames"]) or set(told["views"]) != set(was["views"]):
+            says.append("other moments, or other views")
+        else:
+            far = lambda a, b: np.abs(np.array(a, float) - np.array(b, float)).max() > 0.01
+            stand = {b for one, other in zip(told["frames"], was["frames"]) for b in one["places"] if b not in other["places"] or far(one["places"][b], other["places"][b])}
+            if stand:
+                says.append(f"stands elsewhere: {', '.join(sorted(stand))}")
+            views = {v for v in told["views"] if told["views"][v] != was["views"][v] or any(far(one["eyes"][v], other["eyes"][v]) for one, other in zip(told["frames"], was["frames"]))}
+        says = list(dict.fromkeys(says))
+        again += bool(says or views)
+        print(f"{piece:24} " + (f"again, all views: {'; '.join(says)}" if says else f"again, only the view of: {', '.join(sorted(views))}" if views else "as it would be drawn now"))
+    print(f"{again} of {len(there)} pieces have to be drawn again. Not told here: a motion that would run otherwise by now, after a change of the programs, a holder or the base plate")
+    return again
 
 
 def try_it(only=None):
@@ -371,14 +421,14 @@ def said(fast):
     return fast if isinstance(fast, str) else "At the arm's own speed" if fast == 1 else f"{fast} times as fast as the arm"
 
 
-def film(out):
+def film(out, only=""):
     """The pieces joined, and beside that a film from each view alone."""
     import subprocess
     import imageio_ffmpeg
     import compose
     import job
     joins()
-    there = [p for p in PIECES if (FILM / p / "pictures").exists()]
+    there = [p for p in PIECES if p.startswith(only) and (FILM / p / "pictures").exists()]
     job.joined({FILM / p: (PIECES[p][0], PIECES[p][1] + (". " if PIECES[p][1] else "") + said(PIECES[p][2])) for p in there}, FILM, out)
     views = json.loads((FILM / there[0] / "scene.json").read_text(encoding="utf-8"))["views"]
     for piece in there:
@@ -401,8 +451,10 @@ def main() -> int:
         try_it(*more[:1])
     elif what == "scene":
         frames(*more[:1])
+    elif what == "older":
+        return 1 if older() else 0
     elif what == "film" and more:
-        film(Path(more[0]).resolve())
+        film(Path(more[0]).resolve(), *more[1:2])
     else:
         print(__doc__)
         return 2
