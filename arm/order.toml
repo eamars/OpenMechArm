@@ -1090,9 +1090,9 @@ links = ["J6"]
 near = ["camera, wired*"]
 [[step]]
 do = "The base's two cameras onto their posts, held like the wrist camera, on their heads, four M2.5 x 8 each. They keep their own cables. A cable tie round each post's column holds that camera's USB cable and its trigger's two wires. Both USB cables and the open side's trigger go down over the base plate's edge and lie on the bench; that trigger goes round behind the plate and up over its rear edge to the control board, the other side's stays on the plate. All three triggers share one plug there. The third is the mast's: its two wires go in with the others now, as one of them shares a contact, and stay coiled behind the base until the mast stands"
-cables = ["base camera's USB, open side", "base camera's USB, upper arm's side", "base camera's trigger, open side", "base camera's trigger, upper arm's side", "mast's camera's trigger"]
+cables = ["mast's camera's trigger"]
 coiled = ["mast's camera's trigger"]
-adds = ["base camera, *", "wires, USB of the base camera*", "wires, trigger of the base camera*"]
+adds = ["base camera, *"]
 way = { "base camera, open side*" = [37, 16, 3], "base camera, upper arm's side*" = [37, -16, 3] }
 see = [0.75, -1, 0.75]
 links = ["bench"]
@@ -1100,13 +1100,11 @@ uses = { "BRD-TIE" = 2 }
 [[step]]
 do = "The shoulder's two cameras. Each printed head onto its post on the yoke, by one M8 x 25 from above, 2 N·m and no thread glue, as it presses on plastic; the post does not turn along, as its own screw below is glued and six times as tight. Then each camera onto its head, held the same way as the base's. Their two fours of thin wires, coiled behind their tie at the carrier's foot, go up the yoke, each to the camera it is marked for, the longer one to the upper arm's side. A cable tie round each post, two joined end to end, holds them and the trigger's two wires, by hand and only until it holds. Only now they get their small plug with 4 pins, by the pattern, as the wrist camera's. The meter from each pin to the latching plug behind the base before it goes in: 5 V and zero changed over cost the camera. Their triggers share one plug with 2 pins, on the T board there, two wires in each contact"
 note = "Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
-cables = ["shoulder camera's trigger, open side", "shoulder camera's trigger, upper arm's side"]
-plugs = ["shoulder camera, open side", "shoulder camera, upper arm's side"]
 way = { "shoulder camera*" = [0, 0, 60] }
 see = [-0.75, -1, 0.55]
 uses = { "BRD-TIE" = 4 }
 links = ["J1"]
-adds = ["shoulder camera, *", "wires, to both shoulder cameras", "wires, triggers of both shoulder cameras", "wires, to the shoulder camera, *"]
+adds = ["shoulder camera, *"]
 screws = ["camera heads to their posts"]
 [[step]]
 do = "The skin's twenty printed pieces, first on the bench. Twenty-four threaded inserts go in with the soldering iron, each into one of the wide holes, straight, until its end is level with the plastic: two in each half of the upper arm's dark frame, in its two long sides; five in each half of the forearm's dark frame, four in its long side and one in its tongue; one in each half of the forearm's rim; four in the body of the wrist's first half; four in the front piece of the base, beside its opening. The thin holes, 2.8 mm wide, get none: there each screw cuts its own thread"
@@ -1129,11 +1127,8 @@ turned = "It lies on its top"
 apart = "front piece of the base's skin"
 do = "The cables of the base's lights, ready-made with the same plug at both ends, from light to light in the order of their numbers, always from 'out' of one to 'in' of the next. A fourth goes into 'in' of light 1; its other end hangs out of the piece until the piece goes onto the arm. A cable tie through each eye in the wall that a cable passes, seven here: only until it holds, as thin wires are easily crushed"
 links = ["bench"]
-adds = ["wires, lights, base*"]
-cables = ["lights, base, to the first", "lights, base, 1 to 2", "lights, base, 2 to 3", "lights, base, 3 to 4"]
+adds = []
 uses = { "BRD-TIE" = 7 }
-see = [-0.75, -0.6, -0.9]
-turned = "It lies on its top"
 
 [[step]]
 apart = "shell of the shoulder's skin"
@@ -1148,9 +1143,8 @@ uses = { "WAS-M3-WIDE" = 2 }
 apart = "shell of the shoulder's skin"
 do = "The cables of the shoulder's lights, in the same way: the three from light to light, the one into 'in' of light 1, and two ties. The fan's own two wires, red and black, end in the other half of the small plug that hangs at the shoulder's T board; a third tie round that half, only until it holds, keeps it at the eye beside the fan"
 links = ["J1"]
-adds = ["wires, lights, shoulder*", "wires, fan, shoulder", "fan's plug, shoulder"]
+adds = ["fan's plug, shoulder"]
 way = { "fan's plug, shoulder" = [[25, 0, 0], [0, 100, 0]] }
-cables = ["lights, shoulder, to the first", "lights, shoulder, 1 to 2", "lights, shoulder, 2 to 3", "lights, shoulder, 3 to 4", "fan, shoulder"]
 uses = { "BRD-TIE" = 3 }
 see = [0.1, 1, 0.25]
 label = { "fan's plug, shoulder" = "the fan's plug, its half tied to the eye" }
@@ -1169,9 +1163,8 @@ see = [0.35, -1, 0.35]
 apart = "body of the upper arm's skin"
 do = "The cables of the upper arm's lights, in the same way: the three from light to light, the one into 'in' of light 1, and one tie. The fan's two wires, red and black, end in the fan's half of a small plug; one more tie round that half, only until it holds, keeps it at the eye beside light 3"
 links = ["J2"]
-adds = ["wires, lights, upper arm*", "wires, fan, upper arm", "fan's plug, upper arm"]
+adds = ["fan's plug, upper arm"]
 way = { "fan's plug, upper arm" = [[0, -18, 0], [0, 0, 15], [0, -95, 0]] }
-cables = ["lights, upper arm, to the first", "lights, upper arm, 1 to 2", "lights, upper arm, 2 to 3", "lights, upper arm, 3 to 4", "fan, upper arm"]
 uses = { "BRD-TIE" = 2 }
 see = [0.1, -1, 0.3]
 label = { "fan's plug, upper arm" = "the fan's plug, its half tied to the eye" }
@@ -1190,9 +1183,8 @@ see = [0.35, 1, 0.45]
 apart = "deep shell of the forearm's skin"
 do = "The cables of the forearm's lights, in the same way: the three from light to light, the one into 'in' of light 1, and four ties. The fan's two wires, red and black, end in the fan's half of a small plug; one more tie round that half, only until it holds, keeps it at the eye beside the fan"
 links = ["J3"]
-adds = ["wires, lights, forearm*", "wires, fan, forearm", "fan's plug, forearm"]
+adds = ["fan's plug, forearm"]
 way = { "fan's plug, forearm" = [0, 110, 0] }
-cables = ["lights, forearm, to the first", "lights, forearm, 1 to 2", "lights, forearm, 2 to 3", "lights, forearm, 3 to 4", "fan, forearm"]
 uses = { "BRD-TIE" = 5 }
 see = [0.1, 1, 0.35]
 label = { "fan's plug, forearm" = "the fan's plug, its half tied to the eye" }
@@ -1200,14 +1192,13 @@ still = ["fan's plug, forearm"]
 
 [[step]]
 takes = ["shell of the shoulder's skin"]
-plugs = ["T board at J2: J3", "fan's plug, shoulder"]
 do = "The arm to its zero pose, stretched out level, by the buttons of its page, as in {step: Each joint slowly from limit to limit}. Then the stop button, and the joints' lights go out: the arm stands on its brakes. It is the same before each step of this page, and nobody has a hand at the arm while it has its power. Whoever holds a piece with lights beside the arm first plugs its lights in, here, the shell held some 70 mm above its place, into the socket \"LEDs\" of the shoulder's T board. Then the small plug that hangs at the board goes into its other half, at the eye beside the fan, two fingers behind that half. If the piece ever comes off again, these two plugs are parted first; the one at light 1 stays in. The shell of the shoulder comes from above, its wall with the slots to the right, 9 mm further to the right than its place; 40 mm above its place it goes those 9 mm to the left, and then down. As the fan passes J2's thin wires and those of the sensor behind it, a finger holds them in. Three M3 x 10 from the right, through the wall's holes and some 90 mm deep, into the shoulder bracket"
 near = ["skin, shoulder, body"]
 links = ["J1"]
 adds = []
 way = { "shell of the shoulder's skin" = [[0, 0, 40], [0, -9, 0], [0, 0, 80]] }
 bag = ["skin, shoulder, body"]
-aside = ["wires, on from J2's second plugs", "wires, sensors, shoulder, *"]           # a finger holds them in
+aside = ["wires, CAN to J2", "wires, sensors, shoulder, *"]           # a finger holds them in
 see = [-0.6, -1, 0.5]
 mind = ["The lights' plugs"]
 
@@ -1225,7 +1216,6 @@ way = { "skin, upper arm, cap" = [0, 70, 0], "skin, upper arm, drum" = [0, 70, 0
 see = [0.4, 1, 0.45]
 [[step]]
 takes = ["body of the upper arm's skin"]
-plugs = ["T board at J3: J3", "fan's plug, upper arm"]
 do = "The body with its lights between the two, from outside, its lights plugged in first, into the socket \"LEDs\" of the elbow's T board. Then the small plug that hangs at the board goes into its other half, at the eye in the shell. Four M3 x 10 into the dark frame, two from above and two from below"
 near = ["skin, upper arm, body"]
 adds = []
@@ -1239,7 +1229,7 @@ do = "The wrist's first half. The body from the right, over J5, two M3 x 10 into
 links = ["J4"]
 adds = ["skin, wrist 1, body", "skin, wrist 1, seam", "skin, wrist 1, cap"]
 way = { "skin, wrist 1, body" = [0, -70, 0], "skin, wrist 1, seam" = [0, -100, 0], "skin, wrist 1, cap" = [0, -125, 0] }
-aside = ["wires, power on from J5"]           # a finger holds it in
+aside = ["wires, power to J5"]           # a finger holds it in
 see = [0.5, -1, 0.45]
 [[step]]
 do = "The wrist's second half, one shell, from the left. Two M3 x 10 into wrist bracket 2, the key through the two holes in its face"
@@ -1262,7 +1252,6 @@ only = ["forearm*", "J3*", "J4*", "J5*", "J6*", "wrist*", "skin, forearm*", "ski
 see = [-0.35, 1, 0.55]
 [[step]]
 takes = ["deep shell of the forearm's skin"]
-plugs = ["forearm board: J13", "fan's plug, forearm"]
 do = "The deep shell with its lights, from the other side, over the forearm board, its lights plugged in first, into the board's socket \"lights\". Then the small plug that hangs at the board goes into its other half, at the eye in the shell. Four M3 x 10 from outside, down the long holes: two into the frame, two into the rim"
 near = ["skin, forearm, back"]
 adds = []
@@ -1274,7 +1263,6 @@ mind = ["The lights' plugs"]
 
 [[step]]
 takes = ["front piece of the base's skin"]
-plugs = ["T board at J1: J3"]
 do = "The elbow back to 0°, and the power off again. The front piece from the front, its lights plugged in first, into the socket \"LEDs\" of the base's T board. Its four feet go just above the base plate until the hole in its top lies round the base joint. Four M3 x 10 from above into the base plate, two in front and one on either side."
 near = ["skin, base, front"]
 links = ["bench"]
@@ -1307,6 +1295,7 @@ mind = ["The pad board's glue"]
 apart = "tool"
 do = "The gripper's supply board, on the bench. It makes 24 V for the gripper's motor, which the 48 V at the tool mount would destroy. The converter is soldered on by hand, its case flat on the board, its six pins cut to 1.5 mm behind it. Then four wires from the board's outer side, each into the hole that the first table below names. Into '48 V in' go a blue one for plus and a white one for minus, 20 AWG, 110 mm long. Into 'motor 24 V' go red and black of the motor's own cable, which comes with it: its plug stays on, these two are cut to 80 mm from the plug, its two CAN wires to about 100. Each pair gets a cable tie through the two slots before it. Now the first try, as the second table says: the bench supply on the free ends of blue and white, and **the motor's plug into nothing but the meter until the last row is right**: that also shows whether the two pairs have changed places"
 adds = []
+cables = ["gripper's 48 V, to its supply", "gripper motor's 24 V"]
 uses = { "BRD-TIE" = 2, "BRD-GRIPPER-CONVERTER" = 1 }
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER", "BLD-SUPPLY"]
 quotes = ["Hardware/boards/gripper-supply/README.md#wires", "Hardware/boards/gripper-supply/README.md#first-try-on-the-bench"]
@@ -1350,7 +1339,7 @@ apart = "tool"
 do = "First the gripper's board by itself, on the bench, as the table below says: its module is soldered on only after the second row. One of the two [test plugs](cables.md#test-plug-for-a-joint) brings the bench supply to it, by its wires 1 and 2. Then the board onto the body's tongue beside the motor, two M3 x 10, and its one small plug, until it latches. The supply board onto the other tongue, across from it, its converter outwards, two M3 x 10: blue and white run over the motor's plug, red and black back to that plug. A tie round the motor's cable and the first board's, 23 mm before the motor's plug, and one behind the plug round the supply board's two pairs. Pull the jaws open by hand and let go: the springs close them"
 adds = ["gripper, board*", "gripper, supply board*", "gripper, plug", "gripper, wires*", "cable tie, gripper motor's*"]
 way = { "gripper, board*" = [0, 0, 40], "gripper, supply board*" = [0, 0, -40], "gripper, plug" = [[8, 0, 0], [0, 40, 0]] }
-plugs = ["gripper, board"]
+plugs = ["gripper, board", "gripper, supply board"]
 uses = { "BRD-TIE" = 2 }
 mind = ["Power plugs"]
 see = [-0.3, 1, 0.7]
@@ -1366,7 +1355,7 @@ see = [0.75, -1, 0.55]
 page = "Tools, their holders and the mast"
 [[step]]
 do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: {holes: the camera's mast}. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires, coiled behind the base since the base's cameras, go along the bench and up the mast with the USB cable, and are soldered on. Two cable ties round the profile hold both, each of two 100 mm ties joined end to end: one just below the head, so that nothing pulls at the camera, one above the foot. There lies, too, what the USB cable is longer than its way, about 0.25 m, in one round bow"
-adds = ["fixed camera*", "wires, USB of the mast's camera", "wires, trigger of the mast's camera"]
+adds = ["fixed camera*"]
 uses = { "BRD-TIE" = 4 }
 screws = ["mast to its foot", "mast's foot to the bench", "mast's camera head to the mast"]
 way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-28, -17, -19] }
@@ -1402,7 +1391,7 @@ do = "First the meter, before anything is soldered or crimped. From each of the 
 adds = ["touch probe, shank", "touch probe, body", "touch probe, stylus*", "touch probe, tip", "touch probe, plug", "touch probe, wires*", "cable tie, touch probe's cable"]
 way = { "touch probe, shank" = [50, 0, 0], "touch probe, body" = [50, 0, 0], "touch probe, stylus*" = [50, 0, 0], "touch probe, tip" = [50, 0, 0], "touch probe, plug" = [0, 50, 0] }
 shows = { "tool plate*" = [0, 0, 0] }
-cables = ["touch probe's contact"]
+cables = ["touch probe's plug, from the pad board", "touch probe's contact"]
 uses = { "BRD-TIE" = 1 }
 see = [0.75, 1, 0.55]
 tools = ["BLD-METER", "BLD-STRIPPER", "BLD-IRON", "BLD-SOLDER", "BLD-CLEANER"]
@@ -1440,7 +1429,7 @@ open = "The arm's own program moves only the simulated arm so far (docs/todo.md,
 [[step]]
 do = "Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet"
 later = true
-adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder*", "hotend, tube's*", "filament path, spool holder", "filament path, spool"]
+adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder*", "hotend, tube's*", "hotend, Rapido*", "filament path, spool holder", "filament path, spool"]
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder*", "touch probe*", "cable tie, touch probe*"]
 
