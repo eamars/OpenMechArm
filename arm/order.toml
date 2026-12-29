@@ -1433,6 +1433,222 @@ adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fa
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder*", "touch probe*", "cable tie, touch probe*"]
 
+[[beside]]      # a page that is no part of the building: `page` its title, `about` its line on the manual's front page, `text` in Markdown. {step: Beginning of a step} is a link here, {picture: Beginning of a step} that step's picture. `side` = a face of the metal whose spare threads (CAD/mounts.py) are drawn and counted there: its part and what is drawn `with` it
+page = "Mending the wrist"
+about = "how it comes off the finished arm, and what is done again"
+text = """
+The wrist, J4 to J6 with their brackets, wires and skin, comes off the forearm in one piece of about 4 kg, by six screws. J4, J5 and the wires through them are mended with it on the bench, held as it was when it was built. A step named here is read backwards while things come off, and forwards when they go on again; where that does not do, it is said.
+
+All this is worked out on the drawing. Nobody has done it on a real arm yet.
+
+## Does it have to come off?
+
+| What is wrong | The wrist | What comes off besides |
+| --- | --- | --- |
+| The contact block | stays on the arm | the note at {step: The contact block onto the flange} says how |
+| The lock's switch, the lock ring, its springs | stay on the arm | the contact block; for ring and springs the tool flange, too |
+| J6 | stays on the arm | the contact block, the tool flange, the cradle behind J6 |
+| J5 | comes off | the same, then J6, wrist bracket 2 and the skin round J5 |
+| J4 | comes off | the holds on both its sides, then wrist bracket 1 with all in front of it |
+| A wire in J4 or J5 | comes off | the ties along its way |
+
+## At hand
+
+- **To take it off:** hex keys of 2.5 and 3 mm, ordinary bent ones; a long 2.5 mm one for the shell's deep holes; meter, cutters, tape; wood to prop the forearm.
+- **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, the thin centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, M3 ring lugs, 48 V plugs, spare contacts. A new joint also needs the test plugs.
+- **For J4** a luggage scale, too.
+- **For the glue on the lights' plug** a thin blade.
+- **To get a contact out of its housing,** a thin needle that presses its tongue in. How it lets go is tried on a spare plug first.
+
+## Off the arm
+
+Two people for the last two points.
+
+1. **No tool on the flange.** The arm stretched out level, as for {step: The arm to its zero pose}, if it still goes there. If J4 is to be changed: J5 to 45°, to either side. There every screw is reached and J4's zero pin goes in, and J5 stays there until the end.
+2. **No power:** the stop button, the main switch off, the mains lead out of the box, the lights at the joints out. The computer shut down and its brick out of the UPS, as the wrist camera's wires and the control board get theirs from there. The forearm is propped from below. From here on a photo of all wires at each point.
+3. **The forearm's deep shell off,** {step: The deep shell with its lights}: four screws, then its two plugs. A blade first cuts [the drop of glue on the lights' plug](rules.md#the-lights-plugs).
+4. **The wrist's plugs out of the forearm board,** which stays on. First the meter, from its hole "48 V" to its hole "0 V": under 1 V, or wait. Then the seven of {step: The wrist's plugs into the forearm board}, the tool's after its tie is cut. The wrist camera's plug beside the board apart.
+5. **The wrist's earth lug off its screw,** {step: The earth's two lugs on the forearm}. Two lie under it: the other one goes back under the screw, so that it is not lost.
+6. **The six screws.** The short end of a bent key goes into the screw: so all six are reached with J5 at any angle, also when it no longer turns. Only if J5 stands past its limit of {limit: J5}, one of them needs a key whose short end is cut to 10 mm. One person holds the wrist before the last two are loose.
+7. **Straight forwards,** the printed arm behind J4 and all wires with it, until J4 is clear of the forearm.
+
+**If J4 is stuck more than 45° away from its zero,** wrist bracket 1 stands in front of some of the six. Then that bracket comes off first, here on the arm, as under J4 below, points 1 to 4. Behind it all six lie free.
+
+![The wrist and its six screws; coming off, it goes the same way forwards]({picture: The wrist onto the forearm as one piece})
+
+## On the bench
+
+The end wall upright in the vice, as in {step: The wrist is built on the bench}.
+
+The shell of the wrist's second half off, {step: The wrist's second half, one shell}, and the cap of its first half, {step: The wrist's first half}: behind them are the sockets for the bench lead and the service lead. Both stay off until the wrist is on the arm again and has run.
+
+**In the power box the bench lead takes the arm's place.** The main switch off and the mains lead out of the box. The arm's plug out of the 48 V socket, the lead's in: with that plug out nothing on the arm has 48 V. The arm's other wires stay where they are.
+
+**A new joint** is tried alone before it goes in: its sockets, {step: With real joints, before any wire comes near one}, its first power, {step: With real joints, before anything is screwed together}, its number and its brake, {step: With real joints, that program on each joint}.
+
+### J6, here or on the arm
+
+1. The contact block off with its wires, as the note at {step: The contact block onto the flange} says.
+2. The wrist camera's plug off its wires, {step: The camera's plug goes onto its four wires}, and its trigger's two wires off the camera. They come back out of J6.
+3. The switch's bridge, one screw, and the tool flange, eight.
+4. J6's plugs, {step: J6's plugs}, the cradle, {step: The hold behind J6: the printed}, and J6, {step: All that came through J5 lies flat}.
+
+### J5
+
+It may stand at any angle. First all of J6's. Then:
+
+1. The rest of the skin round J5, {step: The wrist's first half}. The ties at the clamp behind J5 cut, {step: The hold behind J5}.
+2. At J6's end what stops the wires from going back through J5: J6's power plug and the lug of the green wire cut off, the contacts out of J6's CAN plug and of the plug behind J6. All wires back out of J5.
+3. Wrist bracket 2, eight screws, {step: Wrist bracket 2 onto J5}.
+4. J5's plugs, {step: J5's plugs}, the clamp, and J5, {step: J5 into wrist bracket 1}.
+
+### J4
+
+The contact block stays on: the wires come out forwards. J5 stays at its 45° all the while. If it is stuck, too, a key still reaches everything up to 60° from its zero.
+
+1. Behind J4 the two ties cut and the printed arm off, {step: The hold behind J4}. J4's plugs out, {step: J4's sockets, from behind}. A mark on every wire: which plug, which pin. Then the ends are made bare: the contacts out of their housings, also those of the plug in J4's second CAN socket; J5's, J6's and the tool's power plugs and the green wire's lug cut off close behind. New ones go on later.
+2. The three ties at the strap on wrist bracket 1 cut, {step: The hold on wrist bracket 1}. All wires out of J4, forwards, one after the other. The camera's go with their sleeve.
+3. The strap: two screws, the short end of the key in them. It comes off to the left.
+4. Wrist bracket 1 with all that hangs on it, {step: Wrist bracket 1 onto J4}: eight screws, again with the short end of the key, while somebody holds it.
+5. J4, eight screws from the front, {step: The wrist is built on the bench}.
+
+Back again it is not quite as when it was built, as J5 and J6 are there already:
+
+1. J4 into the end wall, {step: The wrist is built on the bench}.
+2. Wrist bracket 1 onto J4. With J5 at 45° the thin centring plug goes in past J6, through the bracket's middle hole into J4's bore, and stays there until the eight screws are tight. A driver does not get to these eight. So the key, and the luggage scale hooked onto it 50 mm from the screw, pulling square to it: 4 kg are 2 N·m. In three rounds, crosswise, as at every joint. Then J4's zero pin, and J4 is told its zero, {step: Wrist bracket 1 onto J4}. With the pin in, J5 is not turned.
+3. All wires from the front, the ends for the forearm board first. A new ring goes onto the green wire behind J4.
+4. The strap and its ties, {step: The hold on wrist bracket 1}, then the hold behind J4 and the ring, {step: The hold behind J4}. Only then the zero pin out.
+5. The ends behind J4: new power plugs, [as they are soldered on](ends-made-at-the-arm.md#a-48-v-plug-soldered-on), the contacts into their housings by the marks, a new lug. Each cable is measured.
+
+### A wire
+
+The meter from its end behind J4 to its end in front, while the joints are turned a little: a wire that breaks inside its insulation shows only so.
+
+- **Pinched or cut:** that one alone. The ties along its way are cut, the new one is tied to its end and drawn through after it.
+- **Bad only at its plug or lug:** that end cut off and made anew. The [30 mm to spare](rules.md#30-mm-to-spare) are there for it, once.
+- **Broken by bending:** the others have bent as often. All that go through J4 and J5 are changed for [the second set](cables.md#the-wrists-wires-a-second-time), along the way of the building. What is in their way there, J6 or the tool flange, comes off as above.
+
+At the end the three joints run, {step: The three wrist joints run once}, before the wrist goes back.
+
+## Back onto the arm
+
+1. As in {step: The wrist onto the forearm as one piece}: six screws with a driver to {torque: end wall to forearm}. For these J5 is driven to one side and then to the other, on the bench lead.
+2. The wrist's earth lug goes back under the same screw as the other, the two in a V, as they were.
+3. The wrist camera's plug, and the seven plugs into the forearm board, {step: The wrist's plugs into the forearm board}. Its four fuses out, the meter as in {step: The forearm board's four fuses}, and the fuses in.
+4. In the power box, off as before: the bench lead's plug out, the arm's in. Nothing is measured there, as the arm's wires never came off.
+5. The first power as in {step: The arm's power comes on for the first time}. Then the zero of each joint that was apart, {step: Now every joint's zero, and not before}, and J4 to J6 as in {step: Each joint slowly from limit to limit}.
+6. The skin: the cap, {step: The wrist's first half}, the shell, {step: The wrist's second half, one shell}, the forearm's deep shell, {step: The deep shell with its lights}.
+
+## What is done again
+
+| If this was apart | then |
+| --- | --- |
+| any screw with thread glue | the old glue brushed out of the thread, new glue |
+| any tie at a hold | new ties and the pull test, the joints on both sides at their zeros |
+| the wires in J4 or J6 | [the ring on the earth wire](rules.md#the-ring-on-the-earth-wire) is set anew, with the zero pin in |
+| any plug or lug that was made anew | [the cable is measured](rules.md#measuring-a-cable), pin by pin |
+| a joint, or what is screwed onto its output | [its zero is taken again](../zeroing.md) |
+| the tool flange, or its switch | the switch is set, {step: The lock switch is set}, and proved, {step: The first tool, taken by the arm} |
+| the wrist from the forearm, whatever else | the places of the tool holders, the tools' tips and the wrist camera's aim are measured again |
+"""
+
+[[beside]]
+page = "Ends made at the arm"
+about = "how a 48 V plug is soldered on beside the arm, how plugs come out and go in, and how a new wire is drawn through a joint"
+text = """
+Three ends are made at the arm and not at the bench: the 48 V plug behind J1, behind J2 and behind J3, as no plug goes through a bore. J5's and J6's are soldered on the same way, with the wrist on the bench. The same page serves later, when an end has gone bad or a wire through one of the first three joints is broken. A bad wire in the wrist is another job: [the wrist comes off](mending-the-wrist.md) and is mended on the bench.
+
+Nobody has done any of this on a real arm yet. The figures for heat, seconds and force are a guess: first a try on a piece of scrap wire.
+
+## On the finished arm, first
+
+While the arm is still being built none of this is needed: go on with [the plug](#a-48-v-plug-soldered-on).
+
+1. **Find the wire** on [the page of cables](cables.md): the two boards it joins, its length and its ties.
+2. **Only for a new wire: the joint it goes through is turned to its zero,** while there is power. The joint itself still has it, as its own wires do not pass its own bore. If the arm's page refuses to move because of the fault, [the joint maker's program](rules.md#turning-a-joint) does it.
+3. **No power:** the stop button pressed, the main switch off, the mains lead out of the box, the lights at the joints out. The computer shut down and its brick out of the battery supply, as the wrist camera's wires get theirs from there.
+4. **The skin off** over both boards.
+5. **The meter on both boards,** from the hole "48 V" to the hole "0 V": under 1 V, or wait.
+6. **A photo** of the wires as they lie.
+7. **Both ends of the wire unplugged,** [as below](#plugs-out-and-in). A wire that is still plugged in at its far end leads any slip of the iron into that board.
+
+**If a plug got hot,** look at the half on the board, too. Brown or bent plastic, or dark pins: that board is changed as well, or the new plug gets hot again. If the two halves have melted together, the wires are cut behind the plug and the board goes to the bench with it. Then look for the cause: a joint of solder that is dull or cracked, a plug that was not home, a missing tie.
+
+## Plugs out and in
+
+- **By the housing, never by the wires.** A plug that lies on the board is held over and under, one that stands up by its two long sides. Fingertips get to every plug on the boards but three, with all its neighbours in.
+- **The three want the slim long-nose pliers:** the joint's CAN at the base, and "CAN in" and the sensors' on the forearm board. They hold the housing over and under, no harder than needed.
+- **Of a small plug only about 3 mm stand out of its socket.** So first look which part is the housing and which the socket. Its catch is a tongue on one long side, with a ridge across it where the wires go in. Held as above, one finger or jaw is on that ridge. Pressing it should free the plug, which is tried on a spare plug and socket first.
+- **A 48 V plug on a board holds by itself** and wants a firm pull, straight out. It is never pulled or plugged with the power on.
+- Two small plugs may look alike and stand on different edges. Before several come out at once, each gets a flag of cloth tape with its name.
+
+## A 48 V plug soldered on
+
+1. **The wires are through the bore and gripped:** the hold behind the bore is closed, the pull test done. At J1, J2 and J3 there are 100 mm or more beyond the last tie.
+2. **Bring the end out** towards you, clear of board and metal. If it lies in its loop already, cut the loop's tie, the cutter's flat side on the wires. A dry cotton cloth, folded twice, over the board and the printed parts. The alcohol is out of reach: it burns.
+3. **An old plug first comes off:** cut close behind its sleeves, both wires to the same length. The strands have to be bright; dark or stiff ones are cut back further. **Less than 70 mm left beyond the last tie: a new wire goes in instead,** as below.
+4. **A sleeve on each wire now,** 12 mm of Ø4 shrink tube, pushed 25 mm back. Afterwards none goes on.
+5. **The new plug onto a spare half,** and the spare half into a clamp. It keeps the pins straight while the plastic is hot, and nothing else is connected to it.
+6. **Bare 3 mm,** the length of the plug's cups. Twist the strands and tin them thinly, so that they still go in. Tin the cups.
+7. **Red to the cup beside the + on the housing, black to the other.** The iron at 350 to 380 °C lies on the cup, not on the wire, for 3 seconds at most. If the solder has not run by then: iron off, let it cool for a minute, again.
+8. **Hold still** until the solder is hard. A firm pull on each wire.
+9. **Push the sleeves over the cups** and shrink them, the hot air pointing away from the arm: it softens the printed parts. No metal shows.
+10. **The meter, with the spare half still on:** the next section.
+
+## The meter before the first plugging
+
+The plug cannot go in the wrong way round, but it can be soldered the wrong way round, and then plus and minus meet the boards changed over, which they may not survive. Both ends of the wire are still unplugged, with a spare half on each. The meter goes on the bare cups of the two spare halves. First it touches the arm's metal in two places: it has to beep, or the last line of the table tells nothing.
+
+| From | To | It has to |
+| --- | --- | --- |
+| + at one end | + at the other | beep |
+| - at one end | - at the other | beep |
+| + | - | stay silent |
+| + and -, one after the other | bare metal of the arm | stay silent |
+
+If one is wrong, the plug is cut off and a new one soldered on. If all are right:
+
+1. The spare halves off, both plugs in, pushed until they are home.
+2. **On the boards' holes for the meter:** "48 V" of this board to "48 V" of the next beeps, and so does "0 V" to "0 V". From "48 V" to "0 V" a beep that dies away is the boards filling up; one that stays is a short.
+3. Then the loop and its tie.
+
+## The spare wire and its tie
+
+- **The pair lies flat on the link beside its board:** it runs on past its plug, turns back in a wide curve and comes to the plug from the other side. The loop is about 45 mm wide and 30 long. The curve is never tighter than a finger is thick.
+- **One tie holds it,** within 30 mm of the plug, over both legs of the loop. It keeps the loop flat and the plug from being shaken. Snug, not hard: the wires are not to be squeezed. The pull is taken by the hold before the loop.
+- **Never** into the bore, over the board, or under a screw.
+- **Each new end takes 15 mm** and makes the loop shorter. The length is enough for two.
+- **None at J6:** its plug fits the gripper's motor, and 48 V kill that. Its wire is too short to reach it, and stays so.
+
+## A new wire drawn in by the old one
+
+For J1, J2 and J3. Nobody has tried whether the new wire follows; J3 is tried first.
+
+1. The new pair is made and measured at the bench, contacts on both ends, to the length on the page of cables.
+2. **The zero pin goes in:** the joint stands at its zero since before the power went off. Every tie along the old pair is cut, at the holds on both sides of the bore and elsewhere. All wires in these two holds are loose now; only the old pair is moved.
+3. **The old pair's contacts out of their housings,** at both ends, with a thin needle. The other wires stay in. Write down which pin each colour came from.
+4. **Try each of the two wires by itself,** to and fro by a few millimetres. One whose far end moves with it is whole enough to draw. If one of them does not, the other draws alone, and the broken one is taken out at both ends afterwards. If neither does, both are taken out, and a stiff nylon line goes through from one side, its end rounded with a flame away from the arm, slowly and turned a little, so that it slides along the other wires and not between them. Then the line is the old wire in what follows.
+5. **Join them on the side where there is more room.** Cut the old contacts off there. Lay old and new side by side for 40 mm, the new contacts against the old wire. Bind them with thread before and behind the contacts, then one layer of thin smooth tape over all of it, no thicker than 5 mm in all.
+6. **One hand draws at the far side, the other feeds in straight.** Never harder than a full one-litre bottle weighs. If it sticks: back a little, turn, again.
+7. Tape and thread off. A look at each contact: straight, its small tongue standing out. Then into the housings by your notes, until each clicks.
+8. **The meter, before the housings are plugged in:** each colour from its pin at one end to its pin at the other has to beep. Each of the two against the other, against every other pin of its housing and against bare metal has to stay silent.
+9. **Both holds closed again with new ties,** and [the pull test](rules.md#the-pull-test) for every wire in them, as all were loose. The zero pin out. The other ties as on the photo.
+
+What is different for the others:
+
+- **The 48 V pair** goes bare, one wire after the other. Old and new are bared for 15 mm, the strands pushed into each other and taped. Then a plug is soldered on as above.
+- **The earth wire** goes in with one lug on, the bare end first. The second lug is crimped on behind the bore. The meter: from lug to lug it beeps.
+- **The wrist camera's four** go together, in their thin sleeve.
+
+## Until the arm runs again
+
+1. Every plug is in and every tie on, by the photo. Nothing lies on the boards, no pin sticks in a joint.
+2. **First power with the skin still off** and nobody touching the arm: the brick into the battery supply, the mains lead, the main switch, the stop button turned out. The meter on both boards, from "48 V" to "0 V": 48 V, with the plus on "48 V". If not, off at once.
+3. **All six joints answer** on the arm's page. If one does not, power off, and the housings opened last are looked at first.
+4. The joint whose wires were changed goes slowly from limit to limit, the grip in hand, and somebody watches the wires at both holds: none pulls, none rubs.
+5. Power off, as above, and the skin on. After a new 48 V plug it comes off once more after the first hour of work: the plug is felt by hand, without power, and is no more than warm.
+"""
+
 [[beside]]
 page = "Spare threads"
 about = "where a printed fixture can be screwed on, if something goes wrong or changes"
