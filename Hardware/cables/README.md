@@ -72,5 +72,5 @@ The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness
 
 ## What is not here
 
-- **Cables without a drawn way:** those of the tools, those round the Jetson and its hub, the leads of the two cameras that stand on the bench, and the leads to the bench.
+- **Cables without a drawn way:** those of the tools, those round the Jetson, the leads of the two cameras that stand on the bench, and the leads to the bench.
 - **Lugs and crimps are not drawn,** and a twisted pair is one round.

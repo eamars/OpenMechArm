@@ -517,18 +517,18 @@ pins = ["48 V", "zero"]
 labels = ["+", "-"]
 single = "red on +, black on -, at the posts and on the board. The wrong way round a board takes nothing, as a diode holds it back"
 [[socket]]
-name = "computer's USB"                 # USB A: the kit's four and the hub's
+name = "computer's USB"                 # USB A: the kit's four
 side = "control"
 plug = "USB A"
 pins = ["computer's 5 V", "USB data", "USB data", "zero"]
 missed = "that device is not there"
-alike = "not noticed: everything works in every socket. But only two cameras may send on one line, the kit's four sockets or the hub's, or pictures get lost: so each plug and its socket carry the same mark"
+alike = "not noticed: everything works in every socket. But the four are one line, on which two cameras may send, or pictures get lost: so the mast's keeps its adapter on, which fits none of them"
 [[socket]]
-name = "Jetson's USB-C"                 # for the hub. Its plug is the hub's own
+name = "Jetson's USB-C"                 # the kit's second line, for the mast's camera. The plug is that of a small adapter to USB A
 side = "control"
 plug = "USB C"
 pins = ["computer's 5 V", "USB data", "USB data", "zero"]
-missed = "whatever hangs on the hub is not there"
+missed = "the mast's camera is not there"
 alike = "nothing: there is only one"
 [[socket]]
 name = "watch's USB"                    # its cable has no 5 V wire, and a cable tie holds it
@@ -567,14 +567,7 @@ name = "Jetson's supply, branched off"  # two bare wires of the branch, soldered
 side = "control"
 plug = "soldered"
 pins = ["Jetson's supply", "zero"]
-single = "red and black; and a meter at the 8-pin plug and at the hub's plug before either is put in: 7 and 8 are plus. The control board stands it the wrong way round, a hub may not"
-[[socket]]
-name = "hub's 5 V"                      # must not be 5.5 mm round: the Jetson's own plug would fit, with 19 V
-side = "control"
-plug = "round, not 5.5"
-pins = ["computer's 5 V", "zero"]
-missed = "the hub's devices stay dark or come and go"
-alike = "nothing: there is only one"
+single = "red and black; and a meter at the 8-pin plug before it is put in: 7 and 8 are plus. The control board stands it the wrong way round"
 [[socket]]
 name = "Jetson's bare pins"             # J12, two rows of 20. A housing of 2 x 20 covers them all, with contacts in 1, 6, 8 and 10 only
 side = "control"
@@ -744,8 +737,6 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "joint on the bench lead" = { "power 1" = "joint's power", "CAN 1" = "joint's CAN", lug = "earth lug" }
 "Jetson" = { supply = "Jetson's supply", pins = "Jetson's bare pins", "USB-C" = "Jetson's USB-C", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "Jetson's supply cable" = { plug = "Jetson's supply", branch = "Jetson's supply, branched off" }
-"USB hub" = { up = "Jetson's USB-C", "5 V" = "hub's 5 V", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
-"hub's converter" = { in = "Jetson's supply, branched off", out = "hub's 5 V" }
 "UPS's isolator" = { up = "isolator's USB" }
 "plug behind the base, wrist camera" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
 "camera's plug, shoulder" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
@@ -791,7 +782,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "a board on the bench", "plug at the mast", "front camera", "clamp", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "mast's camera", "J1", "base", "base plate"]
+"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "a board on the bench", "plug at the mast", "front camera", "clamp", "Jetson", "UPS's isolator", "mast's camera", "J1", "base", "base plate"]
 "shoulder" = ["J2", "shoulder", "shoulder bracket"]
 "upper arm" = ["J3", "upper arm", "camera's plug, elbow"]
 "forearm" = ["J4", "forearm board", "plug beside the forearm board", "forearm"]
@@ -1092,23 +1083,7 @@ name = "Jetson's supply"
 ends = ["Jetson's supply cable", "Jetson"]
 wires = [["plug.1", "supply.1"], ["plug.2", "supply.2"]]
 is = "the branch's own plug, behind the kit's brick"
-[[cable]]
-name = "hub's converter, its supply"
-ends = ["Jetson's supply cable", "hub's converter"]
-wires = [["branch.1", "in.1"], ["branch.2", "in.2"]]
-is = "the converter's own wires, behind the same fuse"
-forks = "the branch feeds the control board and this"
-[[cable]]
-name = "hub's 5 V"
-ends = ["hub's converter", "USB hub"]
-wires = [["out.1", "5 V.1"], ["out.2", "5 V.2"]]
-is = "the converter's own plug"
-# ---- cameras. Two may send on one line: the kit's four sockets are one, the hub's the other. The wrist's and the one in front send on the kit, the mast's on the hub
-[[cable]]
-name = "hub, to the Jetson"
-ends = ["USB hub", "Jetson"]
-wires = [["up.1", "USB-C.1"], ["up.2", "USB-C.2"], ["up.3", "USB-C.3"], ["up.4", "USB-C.4"]]
-is = "the hub's own cable"
+# ---- cameras. Two may send on one line: the kit's four sockets are one, its USB-C the other. The wrist's and the one in front send on the four, the mast's on the USB-C
 [[cable]]
 name = "wrist camera's lead"
 ends = ["Jetson", "plug behind the base, wrist camera"]
@@ -1156,9 +1131,9 @@ ends = ["plug beside the forearm board", "wrist camera"]
 wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
 [[cable]]
 name = "mast's camera's USB"
-ends = ["USB hub", "mast's camera"]
-wires = [["USB 3.1", "USB.1"], ["USB 3.2", "USB.2"], ["USB 3.3", "USB.3"], ["USB 3.4", "USB.4"]]
-is = "the camera's own cable, ordered with 3 m of it; the camera comes with 1"
+ends = ["Jetson", "mast's camera"]
+wires = [["USB-C.1", "USB.1"], ["USB-C.2", "USB.2"], ["USB-C.3", "USB.3"], ["USB-C.4", "USB.4"]]
+is = "the camera's own cable, ordered with 3 m of it; the camera comes with 1. Its plug sits in a small adapter from USB-C to USB A, which stays on it"
 [[cable]]
 name = "front camera's USB"
 ends = ["Jetson", "front camera"]
@@ -1166,7 +1141,7 @@ wires = [["USB 3.1", "USB.1"], ["USB 3.2", "USB.2"], ["USB 3.3", "USB.3"], ["USB
 is = "the camera's own cable, ordered with 3 m of it; the camera comes with 1"
 [[cable]]
 name = "UPS's USB"
-ends = ["USB hub", "UPS's isolator"]
+ends = ["Jetson", "UPS's isolator"]
 wires = [["USB 4.1", "up.1"], ["USB 4.2", "up.2"], ["USB 4.3", "up.3"], ["USB 4.4", "up.4"]]
 is = "the UPS's own cable, plugged into the isolator, and the isolator's own plug. Nothing is cut"
 [[cable]]

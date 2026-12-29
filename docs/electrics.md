@@ -174,7 +174,7 @@ Then on volts, in this order:
 - **The three share one plug at each T board** and pass through it as copper. A short takes one line only. A plug that is off takes all three, and each joint brakes by itself after 0.05 s.
 - **The tool has a line of its own:** isolated, from the forearm board, which passes messages on. A broken or half-seated tool then disturbs neither a joint nor a board, and a motor in the tool is kept from the rest.
 - **No safety line runs through the arm.** The emergency stop takes the 48 V away, by two contactors in a row, and each joint's safe-stop input is set to 0, read back at every start.
-- **Each camera has a cable of its own** to the computer. Two on one USB 2 hub is the most that works.
+- **Each camera has a cable of its own** to the computer. Two on one USB line is the most that works: the Jetson's four sockets are one line, its USB-C the other.
 
 ## One quick mount for every tool
 
@@ -329,10 +329,9 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 
 **No plug may do harm in a socket it fits.** `python arm/cables.py plugs` puts each into every other and says what happens. Two rules come from it: **every free 4-pin socket of a joint gets an empty plug before any wire comes near the joint,** as a safety plug in EYOU's service socket would destroy the joint; and a new plug on a board of ours gets a number of pins, or a kind, that is not taken.
 
-**Where no plug helps:** single wires, under a screw or soldered, can always be changed over. For each group the list says what keeps them apart: names beside the holes, colours, and a meter before the first power. Three places on the bench need care:
+**Where no plug helps:** single wires, under a screw or soldered, can always be changed over. For each group the list says what keeps them apart: names beside the holes, colours, and a meter before the first power. Two places on the bench need care:
 
 - **The Jetson's pins** stand bare, with 5 V beside our signals. Its plug is a housing over all 40, with contacts in 1, 6, 8 and 10 only: one row off, bare pins stick out where everyone sees them. A small housing would hide the mistake.
-- **The hub's 5 V input** must not be a round 5.5 mm one: the Jetson's own plug would fit, with 19 V.
-- **USB sockets are all alike.** No more than two cameras may send on one line, and the kit's four sockets are one line, the hub's the other. On the kit: the wrist camera, the low one in front, the control board's watch. On the hub: the mast's, the UPS. Each plug and its socket carry the same mark.
+- **The Jetson's four USB sockets are all alike,** and one line, on which no more than two cameras may send. They take the wrist camera, the one in front, the control board's watch and the UPS, in any order. The mast's camera goes to the USB-C, by a small adapter that stays on its plug, so that it fits none of these four. No socket is left over: a debug probe takes the front camera's or the UPS's for as long as it is used.
 
 **What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs have a nub that snaps in, but their maker does not say how hard it holds, so each gets a tie or a clamp close by.

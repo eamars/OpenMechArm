@@ -179,6 +179,7 @@ Recommended in bold.
 | Does a new wire follow the old one through a bore, and hold a pull? | J3 is tried first |
 | Do the XT30 stay cool at 10 A, and shut when shaken? | a tie within 30 mm of each |
 | Does the camera lose pictures over an hour of turning? | its wires can be laid whole, but are then no sections |
+| Does the Jetson's USB-C run a camera through a plain adapter? The first camera tells, in a minute | the hub comes back, onto its place on the tray |
 | Does a mark come back to 0.15°, and leave the joint's own sensors alone? | the pins stay |
 
 **Open on the boards:** the gripper motor's own capacitors. Its converter starts 350 µF at most, and the motor's maker does not say what it has. The meter tells, once there is a motor.
