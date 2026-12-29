@@ -21,9 +21,8 @@ HERE, FIELD = Path(__file__).resolve().parent, REPO / "out" / "electronics" / "c
 STEP = 1.5                              # mm between two points of a rope
 GRID, FAR = 1.0, 6.0                    # mm: the field's grid, and how far from a part it still tells
 ROUND = 16.0                            # mm round each drawn way in which the field is made
-PLUG = {"GH": 8.0, "SH": 6.0, "Mini-Fit": 14.0, "M3": 10.0, "M4": 12.0, "hole": 2.0, "joint": 3.5}      # mm that a wire goes straight out of it
+PLUG = {"GH": 8.0, "SH": 6.0, "XT30": 3.5, "hole": 2.0, "joint": 3.5}      # mm that a wire goes straight out of it
 LUGS = {"earth lug, shoulder bracket": ((-.5, 0, .87), (0, 1.7, 0))}       # turned on its screw so that its wires clear what stands beside it, here the foot of the T board's carrier: which way they leave, and how far off the lug's middle its sleeve holds them
-TURNED = math.radians(15)               # that a lug may be turned on its screw
 CAMERA = 3.5                            # mm: a camera's own USB cable (assumed, its maker gives none)
 KINDS, BENDS, LINES = wiring.load()["kind"], {n: (b["asks"], b["least"]) for n, b in wiring.load()["bend"].items()}, {w["name"]: w for w in wiring.load()["line"]}
 SHAPES = H.outlines()
@@ -37,7 +36,7 @@ LEGS = {f"legs.{k + 1}": SHAPES["lock switch"]["legs"][leg] for k, leg in enumer
 # ---------------------------------------------------------------- the ends
 @lru_cache
 def footprints(board):
-    """Each socket of a board: (its kind, the way its wires leave it, None for a lug or a hole; {pin: how far it is off the middle}, or for a lug how far the next one stands)."""
+    """Each socket of a board: (its kind, the way its wires leave it; {pin: how far it is off the middle})."""
     name, _, r = SHAPES[board]["board"][:3]; r = np.array(r); out, at = {}, {}
     text = (REPO / "Hardware" / "boards" / name / f"{name}.kicad_pcb").read_text(encoding="utf-8")
     for full, body in re.findall(r'\n\t\(footprint "([^"]+)"(.*?)\n\t\)', text, re.S):
@@ -47,21 +46,12 @@ def footprints(board):
         turn = lambda u, v: r @ np.array([u * math.cos(a) + v * math.sin(a), -(-u * math.sin(a) + v * math.cos(a)), 0.0])
         pins = {}
         for num, u, v in re.findall(r'\(pad "(\d+)" \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+)', body): pins.setdefault(num, turn(float(u), float(v)))
-        kind = "GH" if "JST_GH" in full else "SH" if "JST_SH" in full else "Mini-Fit" if "Mini-Fit" in full else full[-2:] if "Terminal_M" in full else "hole"
-        out[ref] = [kind, turn(0, 1.0) if kind in ("GH", "SH") else turn(0, -1.0) if kind == "Mini-Fit" else None, pins]; at[ref] = r @ np.array([x, -y, 0.0])
+        kind = "GH" if "JST_GH" in full else "SH" if "JST_SH" in full else "XT30" if "XT30" in full else "hole"
+        out[ref] = [kind, r @ np.array([0, 0, 1.0]) if "_Vertical" in full or kind == "hole" or any(k in full for k in H.UPRIGHT) else turn(0, 1.0 if kind in ("GH", "SH") else -1.0), pins, next((mm for k, mm in (H.LONG | H.UPRIGHT).items() if k in full), 0.0)]; at[ref] = r @ np.array([x, -y, 0.0])
     normal = r @ np.array([0, 0, 1.0])
-    for ref, row in out.items():
-        if row[0] in ("M3", "M4"):      # a lug leaves square to the row its terminal stands in
-            # and towards the edge
-            near = min((q for o, q in at.items() if o != ref and out[o][0] == row[0]), key=lambda q: np.linalg.norm(q - at[ref]))
-            row[1] = np.cross(normal, unit(near - at[ref]))
-            row[1] = row[1] * math.copysign(1, row[1] @ (at[ref] - np.mean(list(at.values()), axis=0))); row[2] = float(np.linalg.norm(near - at[ref]))
-        if row[0] == "hole": row[1] = normal
-        if row[0] in ("GH", "SH", "Mini-Fit"):
-            # its two rows of pins: one over the other
-            long = unit(np.cross(normal, row[1])); mid = np.mean([v @ row[1] for v in row[2].values()])
-            two = row[0] == "Mini-Fit"
-            row[2] = {k: long * (v @ long) + (normal * math.copysign(2.1, mid - v @ row[1]) if two else normal * -.9 if row[0] == "SH" else 0) for k, v in row[2].items()}         # an SH plug is lower than the others
+    for row in out.values():
+        if row[0] == "hole": continue
+        row[2] = {k: v - (v @ row[1]) * row[1] - (normal * .9 if row[0] == "SH" and abs(row[1] @ normal) < .5 else -normal * 1.15 if row[0] == "XT30" and abs(row[1] @ normal) < .5 else 0) for k, v in row[2].items()}         # an SH plug is lower than the others, an XT30 higher
     return out
 
 
@@ -75,25 +65,23 @@ def leaves(cable, end, places, mine, towards, thick):
     if re.fullmatch(r"J\d", end):
         plug = min((s for n, s in SHAPES.items() if n.startswith(f"{end} plug") and s["kind"] == "box"), key=lambda s: np.linalg.norm(np.array(s["at"]) - at))
         size = np.array(plug["size"], float); axes, out = np.array(plug["axes"]), np.array(plug["out"], float)
-        long = axes[:, int(np.argmax(size[:2]))]; many = {"power": 2, "CAN": 3, "safety": 4}[place.split()[0]]; pitch = 5.0 if many == 2 else 1.25
+        long = axes[:, int(np.argmax(size[:2]))]; many = {"power": 2, "CAN": 3}[place.split()[0]]; pitch = -5.0 if many == 2 else 1.25       # its pin 1 is the return
         off = np.mean([int(m.split(".")[1]) for m in mine]) - (many + 1) / 2
         return np.array(plug["at"]) + out * size[2] / 2 + long * off * pitch, out, PLUG["joint"], False
     if own in SHAPES and SHAPES[own].get("board") and re.fullmatch(r"J\d+", place):
-        kind, way, pins = footprints(own)[place]
-        tip = min((q for s in WIRES.values() for q in (s["points"][0], s["points"][-1])), key=lambda q: np.linalg.norm(q - at))
-        if kind in ("M3", "M4") and np.linalg.norm(tip - at) < 9 and way @ (towards - at) < 0: way = -way         # a wire that is drawn from this very lug says which way it leaves
-        if kind in ("M3", "M4") and pins >= 10:     # with room beside it, it is turned a little on its screw to where its wire goes
-            normal = np.array(SHAPES[own]["axes"])[:, int(np.argmin(SHAPES[own]["size"]))]; aside = np.cross(normal, way); to = towards - at - way * PLUG[kind]
-            a = np.clip(math.atan2(to @ aside, max(to @ way, 1e-6)), -TURNED, TURNED); way = way * math.cos(a) + aside * math.sin(a)
+        kind, way, pins, behind = footprints(own)[place]; at = at + way * behind
         if kind == "hole":              # soldered from the side its wire comes from: it lies flat on the board there, and only its bare end turns into the hole
             face = at - way * 4.0; side = 1.0 if way @ (towards - face) > 0 else -1.0; flat = towards - at
             flat = flat - (flat @ way) * way; far = np.linalg.norm(flat); return face + way * (.8 + side * (.9 + thick / 2)), flat / far, min(PLUG[kind], far / 4), False
-        off = np.mean([pins.get(m.split(".")[-1], np.zeros(3)) if "." in m else np.zeros(3) for m in mine], axis=0) if kind in ("GH", "SH", "Mini-Fit") else 0
+        off = np.mean([pins.get(m.split(".")[-1], np.zeros(3)) if "." in m else np.zeros(3) for m in mine], axis=0) 
         twins = [n for n, c in H.harness().items() if H.route(n) and any(c["ends"][k] == end and [w[k] for w in c["wires"]] == mine for k in (0, 1))]
         if len(twins) > 1: off = off + unit(pins["1"] - pins["2"]) * (twins.index(cable) - (len(twins) - 1) / 2) * thick * 1.05        # two wires in each contact: the two cables leave side by side
-        return at + off, way, PLUG[kind], kind in ("M3", "M4")
+        return at + off, way, PLUG[kind], False
     if end in LUGS: way, off = unit(np.array(LUGS[end][0])), np.array(LUGS[end][1]); return at + off + way * 3, way, 6.0, True
     if end.startswith("earth lug"): return at + unit(towards - at) * 3, unit(towards - at), 0.0, True      # it can be turned on its screw to where its wire goes
+    if end == "plug behind J6":         # two halves in the wire, six contacts in three rows of two, 3 mm apart
+        s = SHAPES[end]; long, wide, flat = (np.array(s["axes"])[:, k] for k in np.argsort(s["size"])[::-1]); way = long * (1.0 if (towards - at) @ long > 0 else -1.0)
+        off = np.mean([wide * 3.0 * ((int(m.split(".")[1]) - 1) % 3 - 1) + flat * (1.5 if int(m.split(".")[1]) < 4 else -1.5) for m in mine], axis=0); return at + way * max(s["size"]) / 2 + off, way, 6.0, False
     return None                         # a camera or its plug, or what stands outside: where the drawn way begins
 
 
@@ -105,24 +93,18 @@ def ways(n):
     run = H.order._order().get("runs", {}).get(n)
     if isinstance(run, str) and "own wires" in c.get("is", "") and all(e in SHAPES for e in c["ends"]):        # a bought thing's own wires to a plug close by: the whole of what is drawn for them
         s = WIRES[run]; return [[(np.array(p, float), s["on"], False) for p in (SHAPES[c["ends"][0]]["at"], *s["points"], SHAPES[c["ends"][1]]["at"])]]
-    if bought(c) and "camera" not in n: s = WIRES[run]; return [[(np.array(p, float), s["on"], False) for p in (*s["points"], SHAPES[c["ends"][1]]["at"])]]         # to a plug on a module, which has no place of its own in the board's drawing
+    if bought(c): s = WIRES[run]; return [[(np.array(p, float), s["on"], False) for p in (*s["points"], SHAPES[c["ends"][1]]["at"])]]         # to a plug on a module, which has no place of its own in the board's drawing
     return [to_the_camera([(np.array(p, float), on, many) for p, on, many in w], n, c["ends"][1]) for w in H.route(n)]
 
 
 def bought(c):
     """Whether this cable is bought whole, in one jacket."""
-    return c.get("is", "").startswith(("the camera's own cable", "USB A to USB C"))
+    return c.get("is", "").startswith("USB A to USB C")
 
 
 def to_the_camera(way, n, end):
     """A camera's cable goes on to the plug, where the wire that is drawn there ends. The manual's way leaves that wire at the camera's mount, for the camera's middle."""
     if "camera" not in end or end.startswith("plug"): return way
-    if "trigger" in n and end.startswith("shoulder"):
-        # soldered into its board, as at the base camera, on a head of the same kind: round the plate's side to the hole, before the drawn wire goes over the top to the plug
-        here, there = (SHAPES[k] for k in (end, "base camera, open side")); turn = np.array(here["axes"]) @ np.array(there["axes"]).T
-        hole, beside = (np.array(here["at"]) + turn @ (np.array(q) - there["at"]) for q in WIRES["wires, trigger of the base camera, open side"]["points"][:2])
-        up = -np.array(here["axes"])[:, 1]; k = next(i for i, (p, *_) in enumerate(way) if (p - hole) @ up > 0 and np.linalg.norm(p - hole) < 60)
-        return [*way[:k], (beside, way[-1][1], False), (hole, way[-1][1], False), way[-1]]
     last, middle, tips = way[-2][0], way[-1][0], []
     for w in WIRES.values():
         points = np.array(w["points"], float); a, e = points[:-1], np.diff(points, axis=0)
@@ -140,7 +122,7 @@ def ropes():
         if not (lie := ways(n)): continue
         line = LINES.get(c.get("line")); line = line if line and "kind" in line else None; count = line.get("count", 1) if line else len(c["wires"])
         own = "lead" in n or bought(c)
-        kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * 4 + ["28 AWG Teflon"] if n.startswith("24 V, from") else ["28 AWG Teflon" if any(k in c.get("is", "") for k in ("28 AWG Teflon", "JST SH", "own wires")) else "16 AWG soft"] * count
+        kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * count if "18 AWG" in c.get("is", "") else ["28 AWG Teflon" if any(k in c.get("is", "") for k in ("28 AWG Teflon", "JST SH", "own wires")) else "16 AWG soft"] * count
         where = [tuple(re.sub(r"\.\d+$", "", e) for e in w) for w in c["wires"]]; parts = list(dict.fromkeys(where))      # wires that part go each its own way: to two lugs, or a sensor and a fan out of one plug
         for i, way in enumerate(lie):
             mine = [k for k, w in enumerate(where) if w == parts[i]] if len(parts) == len(lie) and len(kinds) == len(where) else range(i, len(kinds), len(lie))
@@ -178,8 +160,9 @@ def begin(s):
         if got:
             at, way, long, s["lug"][side] = got; new = [at, at + way * long] if long else [at]
             if long > 2 and way @ unit(on - new[-1]) < .5: new.append(at + way * (long + 2.6 * s["wire"]))      # it goes on a little before it turns round
-            s["held"][side] = long
-            P = new + P[1:] if side == 0 else P[:-1] + new[::-1]
+            s["held"][side] = long; rest = P[1:] if side == 0 else P[-2::-1]
+            if len(rest) > 2 and np.linalg.norm(rest[0] - new[-1]) < 8: del rest[0]          # the drawn way begins in the middle of its plug: each wire goes on from its own pin
+            P = new + rest if side == 0 else rest[::-1] + new[::-1]
         elif (bead := H.data("cables")["thing"].get(s["ends"][side], {}).get("at", {}).get(re.sub(r"\.\d+$", "", mine[0]))) and max(SHAPES[bead]["size"]) < 5:       # a sensor's bead: up to its side
             Q = P if side == 0 else P[::-1]; far = [q for q in Q[1:] if np.linalg.norm(q - Q[0]) > 4]; Q = [Q[0] + unit(on - Q[0]) * (max(SHAPES[bead]["size"]) / 2 + .8), *far]; P = Q if side == 0 else Q[::-1]; s["held"][side] = 1.0
         elif H.spot(s["ends"][side], re.sub(r"\.\d+$", "", mine[0])) is not None: P = P[1:] if side == 0 else P[:-1]; s["held"][side] = 8.0 if s["skin"] == "USB" else 2.0; q = P[0] if side == 0 else P[-1]; o = P[1] if side == 0 else P[-2]; aside = unit(np.cross(o - q, [.3, .5, .8])) * (.8 if "5 V" in s["cable"] else -.8 if "USB" in s["cable"] and s["skin"] != "USB" else 0); P = [p + aside if p is q else p for p in P]      # a camera: from where its wire is drawn. The last of its own thick cable is the plug
@@ -251,6 +234,7 @@ def drawn_way(points):
 
 # ---------------------------------------------------------------- the parts, as a field of distances
 SKIP = ("cable tie", ", room for", "power box", "filament", "controller", "fixed camera", "emergency", "hold-to-run", "earth lug", "contact block, room", ", ties", ", the other way")          # of the two places kept for a camera's plug only one is used; a light's plugs are in no other cable's way
+SKIN = False                            # it is still v1's, with its lights and fans: v2's is drawn round these cables, and then this goes (docs/todo.md, "The skin of v2")
 def things():
     """All that a wire has to keep clear of, whichever tool is on: [(name, solid, how many joints turn it)]."""
     import travel
@@ -261,9 +245,10 @@ def things():
     seen = set()
     for s, pieces in (q for f in B.FITTINGS if "boards" in f for q in solids.bought(f)):
         if s["name"] in WIRES or s["name"] in seen or any(k in s["name"] for k in SKIP) and not s["name"].startswith("light "): continue
+        if not SKIN and s["name"].startswith(("light ", "fan, ", "fan's plug")) and s["name"] not in ("fan, shoulder", "fan's plug, shoulder"): continue        # the shoulder's fan stays where it is
         seen.add(s["name"])
-        if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block"):
-            if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "contact block"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
+        if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block", "clamp"):
+            if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "clamp board", "contact block"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
             elif ", legs " in s["name"]: out.append((s["name"], solids.block(s["at"], s["axes"], np.array(s["size"])), link(s["on"])))        # soldered ends behind a board, with room for the solder
             continue
         if "printed" not in s and s["name"].startswith("wire ") and "board" not in s: continue      # a hold that is only a block so far: its channel is not drawn
@@ -272,7 +257,7 @@ def things():
             room = solids.block(s["at"], s["axes"], np.array(s["size"]) + .002) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"])
             pieces = solids.pieces(_common(solids.placed(solids._own_board(s["printed"]), np.column_stack([axes, at])), room))
         out += [(s["name"], one, link(s["on"])) for q in pieces for one in solids.pieces(q)]
-    skin = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
+    skin = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"] if SKIN else []
     return out + [(p["name"], one, link(p["on"])) for p in skin for one in solids.pieces(solids.step(solids.CAD / f"{p['step']}.step"))]
 
 
@@ -284,9 +269,7 @@ def _common(a, b):
 def _keys():
     """The grid's points round every drawn way."""
     from scipy.ndimage import binary_dilation
-    far = lambda s: any(e.startswith("mast's camera") for e in s["ends"])        # these two leave the arm for the mast: where no other cable goes, only the bench is beside them, and they are not measured
-    P, Q = (np.vstack([sampled(s["corners"], 1.0) for s in ropes() if far(s) == off] or [np.zeros((0, 3))]) for off in (False, True)); low = np.floor(P.min(0) - ROUND - 2)
-    P = np.vstack([P, Q[((Q > P.min(0) - ROUND) & (Q < P.max(0) + ROUND)).all(1)]]); low = np.floor(np.minimum(low, P.min(0) - 2))
+    P = np.vstack([sampled(s["corners"], 1.0) for s in ropes()]); low = np.floor(P.min(0) - ROUND - 2)
     size = (np.ceil(P.max(0) + ROUND + 2) - low).astype(int) + 1
     coarse = np.zeros(size // 4 + 2, bool); c = ((P - low) // 4).astype(int); coarse[tuple(c.T)] = True; n = int(ROUND // 4)
     g = np.mgrid[-n:n+1, -n:n+1, -n:n+1]; coarse = binary_dilation(coarse, (g ** 2).sum(0) <= n * n + 1)
@@ -946,7 +929,7 @@ def changed(wires):
 
 def to_cut(s, long):
     """mm that this rope's wires are cut to when it is drawn so long: a wire that is twisted goes round, then come its two ends, and what lies between the edge of the picture and the power box."""
-    text = wiring.load(); loose = lambda e, held: held < 0 or any(k in e for k in ("camera", "contact block", "converter"))
+    text = wiring.load(); loose = lambda e, held: held < 0 or any(k in e for k in ("camera", "contact block"))
     if "ready-made" in H.harness()[s["cable"]].get("is", ""): return long + 2.0         # bought with its plugs on
     ends = sum(text["tails"] if loose(e, h) else text["spare"] for e, h in zip(s["ends"], s["held"]))
     return (long + (wiring.BENCH_TAIL - H.OUTSIDE if s["ends"][0] == "power box" else 0.0)) * math.hypot(1, math.pi * s["wire"] * s["turns"] / 100) + ends

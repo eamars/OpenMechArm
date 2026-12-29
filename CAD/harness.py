@@ -23,7 +23,7 @@ import solids
 FITTED = ("boards", "gripper", "wired camera")
 # what a colour of arm/wiring.toml is on paper
 SHADE = dict(red=(210, 50, 45), black=(40, 40, 40), blue=(50, 110, 200), white=(205, 205, 205), green=(60, 160, 80), yellow=(238, 190, 30), grey=(140, 140, 140), purple=(130, 80, 170), orange=(235, 130, 40), brown=(125, 80, 45))
-OWN = {"T board at J1": "T board, base", "T board at J2": "T board, shoulder", "T board at J3": "T board, elbow"}      # an end in arm/cables.toml: our board in arm/bought.toml, where the names differ
+OWN = {"T board at J1": "T board, base", "T board at J2": "T board, shoulder", "T board at J3": "T board, elbow", "clamp": "clamp board"}      # an end in arm/cables.toml: our board in arm/bought.toml, where the names differ
 LINKS = ("bench", "J1", "J2", "J3", "J4", "J5", "J6")       # as arm/bought.toml says what a thing stands on
 JOINTS = dict(J1="the base joint", J2="the shoulder joint", J3="the elbow joint", J4="J4", J5="J5", J6="J6")
 OUTSIDE = 60.0                          # mm: so far off the base plate a cable from the bench begins in a picture
@@ -31,6 +31,8 @@ FINE = 3.0                              # mm between two points of a wire when a
 REACH = 60.0                            # mm: so far a wire goes through the air from a socket, or from one drawn wire to the next, where a nearer one is drawn
 TWINS = 15.0                            # mm: wires whose ends lie nearer together than this at both ends are one line
 AT_IT = 20.0                            # mm: a wire whose end is drawn so near a socket is the one that goes into it
+LONG = {"AMASS_XT30APW-M": 25.8, "AMASS_XT30PW-F30": 20.8}      # mm from the middle of such a socket's pins to where the wires come out of its plug: 13 past the board's edge
+UPRIGHT = {"AMASS_XT30AW-M": 21.6, "AMASS_XT30UPB30-F": 14.7}        # the same for one that stands up: mm above the height at which a socket is taken, 4 over the board's underside
 LEAP = 3.0                              # what a mm through the air costs, from a socket to the wires or from one wire to the next, against one along a wire
 
 
@@ -68,16 +70,19 @@ def outlines():
 
 @lru_cache
 def sockets(board):
-    """The places for wires on one of our boards: {"J6": (what it is for, not what is printed beside it; where it is on the arm)}. Out of its KiCad file."""
+    """The places for wires on one of our boards: {"J6": (what it is for, not what is printed beside it; where it is on the arm; how far from there and which way the wires come out of a long plug)}. Out of
+    its KiCad file."""
     name, o, r = outlines()[board]["board"][:3]
     text = (solids.REPO / "Hardware" / "boards" / name / f"{name}.kicad_pcb").read_text(encoding="utf-8")
     zero = np.array([float(v) for v in re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", text).groups()])
     out = {}
-    for body in re.findall(r'\n\t\(footprint "[^"]+"(.*?)\n\t\)', text, re.S):
+    for kind, body in re.findall(r'\n\t\(footprint "([^"]+)"(.*?)\n\t\)', text, re.S):
         ref, what = (re.search(rf'"{k}" "([^"]*)"', body)[1] for k in ("Reference", "Value"))
         if re.fullmatch(r"J\d+", ref):
             x, y = np.array([float(v) for v in re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)", body).groups()]) - zero
-            out[ref] = (what, np.array(o) + np.array(r) @ (x, -y, 4.0))
+            turned = math.radians(float(re.search(r"\n\t\t\(at [-\d.]+ [-\d.]+ ?([-\d.]*)\)", body)[1] or 0)); long = next((mm for k, mm in LONG.items() if k in kind), 0.0)
+            up = next((mm for k, mm in UPRIGHT.items() if k in kind), 0.0)
+            out[ref] = (what, np.array(o) + np.array(r) @ (x, -y, 4.0), np.array(r) @ (-math.sin(turned) * long, math.cos(turned) * long, up))
     return out
 
 
@@ -106,6 +111,12 @@ def spot(thing, place):
     if thing in ("power box", "Jetson"):                                    # they stand behind the base: a wire to them leaves the picture
         return None
     return middle(shapes[own]) if own in shapes else None
+
+
+def mouth(thing, place):
+    """Where the wires come out of the plug there, and on which link: the same as spot(), but for a long plug on one of our boards."""
+    at, own = spot(thing, place), owner(thing)
+    return (at[0] + sockets(own)[place][2], at[1]) if at and own in outlines() and outlines()[own].get("board") and re.fullmatch(r"J\d+", place) else at
 
 
 def words(names, side):
@@ -179,7 +190,6 @@ def _runs(name):
     own = {own} if isinstance(own, str) else set(own)
     on = [(spot(e, p) or (None, "bench" if side == 0 else "J6"))[1] for side, (e, p) in enumerate(zip(c["ends"], (places([name], 0)[0], places([name], 1)[0])))]
     passes = LINKS[LINKS.index(min(on, key=LINKS.index)) + 1:LINKS.index(max(on, key=LINKS.index)) + 1]
-    passes += tuple(e[-2:] for e in c["ends"] if e.startswith("T board at "))          # the way drawn from a T to the bundle serves both directions
     own |= {run for table in (text["enters"], text["leaves"]) for joint, rows in table.items() if joint in passes for run, who in rows.items() if w.get("name") in who}
     if "taps" in w:
         own |= {f"wires, tap to {e}" for e in c["ends"]}
@@ -220,7 +230,7 @@ def _shortest(runs, a, b, begins, ends):
         i, j = np.unravel_index(int(off.argmin()), off.shape) if off[-1, 0] > FINE else (end - one, 0)      # at the forearm board one piece ends and the next begins beside it: what goes on changes over where they are nearest
         join(one + int(i), start + int(j), LEAP * float(off[i, j]) + .01)
     whole = {first for _, first, _ in along}
-    private = {node: [(first, last, tip) for (first, last), run in zip(near, runs) if run[2] is None and last - first > 3 for tip in (first, last) if np.linalg.norm(at[tip] - place[0]) < AT_IT]
+    private = {node: [(first, last, tip) for (first, last), run in zip(near, runs) if run[2] is None and last - first > 3 for tip in [min((first, last), key=lambda k: np.linalg.norm(at[k] - place[0]))] if np.linalg.norm(at[tip] - place[0]) < AT_IT]
                for node, place in ((A, a), (B, b)) if place is not None}      # a wire drawn from this very socket is this cable's: it is followed from there, never left at once for a nearer one
     begun = {tip for them in private.values() for *_, tip in them}
     for (first, last), run in zip(near, runs):
@@ -276,7 +286,7 @@ def _corners(way):
     for i in range(1, len(way) - 1):
         p, q, r = out[-1][0], way[i][0], way[i + 1][0]
         go, on = q - p, r - q
-        if np.linalg.norm(go) < 1e-6:
+        if np.linalg.norm(go) < 1.0:          # where one drawn wire meets another, it would go back a little
             continue
         if way[i][1:] != out[-1][1:] or way[i + 1][1:] != way[i][1:] or np.linalg.norm(np.cross(go, on)) > .02 * np.linalg.norm(go) * max(np.linalg.norm(on), 1e-9):
             out.append(way[i])
@@ -290,7 +300,7 @@ def route(name):
     if not runs:
         return []
     pairs = dict.fromkeys(tuple(re.sub(r"\.\d+$", "", p) for p in w) for w in c["wires"])
-    ends = [tuple(spot(e, p) for e, p in zip(c["ends"], pair)) for pair in pairs]
+    ends = [tuple(mouth(e, p) for e, p in zip(c["ends"], pair)) for pair in pairs]
     order_ = [i for i, _ in sorted(enumerate(runs), key=lambda r: LINKS.index(r[1][1]))]        # from the bench outwards
     out, seen = [], []
     for a, b in ends:
@@ -328,7 +338,7 @@ def laid():
 def spare():
     """The ends without the usual length to spare: {cable: [where]}, and of those the one that is never to get any: {cable: (where, why)}."""
     it = tomllib.loads((solids.REPO / "Hardware" / "cables" / "spare.toml").read_text(encoding="utf-8"))
-    return it["none"], {n: (e["end"], e["why"]) for n, e in it["never"].items()}
+    return it.get("none", {}), {n: (e["end"], e["why"]) for n, e in it["never"].items()}
 
 
 def row(hold):
@@ -386,7 +396,7 @@ def groove(hold, open_):
     for n, c in laid().items():
         for i, (thick, parts) in enumerate(c):
             p = np.concatenate([line for _, line in parts])
-            p = p[((p - at) @ up > -3) & ((p - at) @ up < 19) & (np.abs((p - at)[:, flat]) < 9).all(axis=1)]
+            p = p[((p - at) @ up > -3) & ((p - at) @ up < 22) & (np.abs((p - at)[:, flat]) < 9).all(axis=1)]
             if len(p) > 2:
                 near[n, i] = (thick, p)
     along = np.eye(3)[max(flat, key=lambda k: sum(abs(p[-1, k] - p[0, k]) for _, p in near.values()))]

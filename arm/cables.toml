@@ -14,7 +14,7 @@
 #
 # A wire changes: its ends are changed here. If it passes a joint, its kind, its number and its way are changed in arm/wiring.toml. arm/cables.py fails while
 # the two do not say the same: how many wires each line has, from which part of the arm to which, and that no cable passes a joint without a line there.
-# Not here: the wires inside the power box (docs/pictures/power-box.svg), the mains, and the network's cable.
+# Not here: the wires inside the power box (docs/pictures/power-box.svg), the mains, the network's cable, and the lights' and the fan's, which hang in the printed shells.
 
 [fit]
 narrower = ["SH 1.0"]                   # no latch, and room at its sides: a plug with fewer pins goes in as well (JST's sheet, judged)
@@ -25,25 +25,34 @@ into = { "XT30" = "XT30(2+2)" }         # whose shell is as high, and wider (Ama
 # supply = a source with some amperes behind it. It must meet none that is `low` either, a zero or a wire that is pulled down to one: that zero may not
 # be the supply's own, and is lifted with all that hangs on it, or the part that pulls burns
 [carries."zero"]
-nets = ["GND", "TOOL_GND", "ARM_GND", "CAN_ZERO"]
+nets = ["GND", "TOOL_GND", "ARM_GND", "CAN_ZERO", "MOTOR_ZERO"]
 here = [0, 99]
 there = [0, 99]
 low = true
 [carries."CAN high"]                    # our parts take 70 V. The joints' and the gripper's motor's are not known, and some makes take only 16
-nets = ["CANH", "CAN_A_H", "CAN_B_H", "CAN_C_H", "TOOL_CAN_H", "CAN_H"]
+nets = ["CANH", "CANA_H", "CANB_H", "CAN_A_H", "CAN_B_H", "CAN_C_H", "TOOL_CAN_H", "CAN_H"]
 here = [4.5, 70]
 there = [4.5, 16]
 [carries."CAN low"]
-nets = ["CANL", "CAN_A_L", "CAN_B_L", "CAN_C_L", "TOOL_CAN_L", "CAN_L"]
+nets = ["CANL", "CANA_L", "CANB_L", "CAN_A_L", "CAN_B_L", "CAN_C_L", "TOOL_CAN_L", "CAN_L"]
 here = [3, 70]
 there = [3, 16]
 [carries."which joint"]                 # a resistor in the plug; 100 kΩ on the board
 nets = ["WHICH"]
 here = [0, 60]
 there = [0, 99]
-[carries."tool present"]
+[carries."mark's 3.3 V"]                # for the magnetic sensor at J1, J2 and J3
+nets = ["t-board +3V3"]
+here = [3.3, 3.6]
+there = [0, 7]
+supply = true
+[carries."mark's signal"]               # 47 kΩ on the board, up to 3.3 V and in to the processor
+nets = ["MARK"]
+here = [3.3, 60]
+there = [3.3, 3.6]
+[carries."tool present"]                # 10 V over 9.4 kΩ
 nets = ["PRESENT"]
-here = [5, 60]
+here = [10, 60]
 there = [0, 99]
 [carries."lights' 5 V"]
 nets = ["LIGHT_5V", "+5V"]
@@ -116,19 +125,42 @@ there = [24, 99]
 nets = ["BOX_4"]
 here = [0, 60]
 there = [24, 99]
+[carries."hot tool's contact"]          # a switch worked by light on the control board. It stands 60 V
+nets = ["CONTACT_1", "CONTACT_2"]
+here = [0, 60]
+there = [24, 60]
+[carries."clamp's trial"]               # such a switch again. The clamp's board gives 12 V over a resistor
+nets = ["TRIAL_1", "TRIAL_2", "TRIAL_OUT", "TRIAL_IN"]
+here = [12, 60]
+there = [12, 60]
 [carries."debug clock or data"]
 nets = ["FIRST_SWCLK", "FIRST_SWDIO", "WATCH_SWCLK", "WATCH_SWDIO", "SWCLK", "SWDIO"]
 here = [3.3, 3.6]
 there = [3.3, 3.6]
-[carries."24 V"]
-nets = ["TOOL_24V", "V24", "THIN_24V"]
-here = [24, 60]
+[carries."48 V"]
+nets = ["TRUNK_IN", "+48V", "J4_48V", "J5_48V", "J6_48V"]
+here = [54, 60]
+there = [54, 60]
+supply = true
+[carries."clamp's resistor"]            # its two ends: the 48 V behind the clamp's fuse, and its switch
+nets = ["FUSED", "SWITCHED"]
+here = [54, 60]
+there = [0, 99]
+supply = true
+[carries."tool's 48 V"]                 # off until the forearm board has found a tool that wants it
+nets = ["TOOL_48V", "THIN_48V"]
+here = [54, 60]
+there = [54, 60]
+supply = true
+[carries."tool's 48 V, for its board"]  # which only takes it
+nets = ["gripper-board TOOL_48V", "gripper-supply TOOL_48V"]
+here = [0, 60]
+there = [54, 60]
+[carries."24 V"]                        # the hot tool's, from the power box
+nets = ["V24"]
+here = [24, 30]
 there = [24, 60]
 supply = true
-[carries."24 V, for a tool's board"]    # which only takes it
-nets = ["gripper-board TOOL_24V"]
-here = [0, 60]
-there = [24, 60]
 [carries."24 V, for the hotend"]        # its capacitors and its motor's driver
 nets = ["hotend-board TOOL_24V"]
 here = [0, 35]
@@ -156,14 +188,9 @@ supply = true
 nets = ["FILAMENT"]
 here = [0, 28]
 there = [5, 5.5]
-[carries."converter may run"]
-nets = ["CONV_RUN"]
-here = [5, 60]
-there = [12, 60]
-[carries."safety line, plus"]           # each joint passes it on, so a free socket is live too
-here = [24, 30]
+[carries."safe-stop input"]             # each joint has two sockets for it, joined inside. In v2 they stay empty (docs/safety.md)
+here = [0, 30]
 there = [24, 99]
-supply = true
 [carries."joint's serial line"]         # 3.3 V (assumed: EYOU gives no figure)
 here = [3.3, 3.6]
 there = [3.3, 3.6]
@@ -174,14 +201,10 @@ supply = true
 [carries."RS-485"]                      # what every part for it takes
 here = [5, 12]
 there = [5, 12]
-[carries."48 V"]
-nets = ["TRUNK_IN", "+48V", "WRIST_48V", "CONV_48V"]
-here = [54, 60]
-there = [54, 60]
-supply = true
-[carries."gripper motor's 24 V"]        # 28 V at most (its manual)
+[carries."gripper motor's 24 V"]        # 28 V at most (its manual). From the supply in the gripper
+nets = ["MOTOR_24V"]
 here = [24, 28]
-there = [24, 60]
+there = [28, 60]
 supply = true
 [carries."camera's 5 V"]
 here = [0, 5.5]
@@ -190,24 +213,22 @@ supply = true
 [carries."USB data"]
 here = [3.3, 3.6]
 there = [3.3, 3.6]
-
-[carries."converter's minus"]           # behind the forearm board's part that keeps a wrong way round off the converter
-nets = ["CONV_MINUS"]
+[carries."earth"]
+nets = ["EARTH", "METAL"]
 here = [0, 99]
 there = [0, 99]
 low = true
-[carries."earth"]
-nets = ["EARTH"]
+[carries."joint's shell"]               # pin 3 of a joint's CAN is its metal (EYOU's user manual, page 43)
 here = [0, 99]
 there = [0, 99]
 low = true
 [carries."lock switch, behind it"]      # "tool present" once more, past the switch
 nets = ["LOCKED"]
-here = [5, 60]
+here = [10, 60]
 there = [0, 99]
 [carries."touch probe's contact"]
 nets = ["Net-(JP2-B)"]
-here = [5, 60]
+here = [10, 60]
 there = [0, 99]
 [carries."computer's 5 V"]              # on USB, 0.5 A or more
 here = [5, 5.5]
@@ -221,30 +242,44 @@ supply = true
 here = [3.3, 3.6]
 there = [3.3, 3.6]
 
-# The sockets. on = those of our own boards;  or plug and pins.  missed = how it shows that the plug is not where it belongs
-# single = its pins take one wire each, under a screw or soldered: what keeps two of them from being changed over
-# side = "control": it belongs to the Jetson's side. A plug from there in a socket of the arm's joins the two sides
-# alike = what happens when two of the same sort are changed over.  covered = with what, so that no plug goes in.  unused = we have no plug for it
+[[socket]]
+name = "48 V in"      # the board has the pins, the wire the closed sockets, as its end is live
+on = ["t-board J1", "forearm-board J1"]
+missed = "that board and all behind it stay dark"
+alike = "nothing dies: each is the only one of its board, and the next board's is 150 mm further"
+[[socket]]
+name = "48 V on"
+on = ["t-board J2", "t-board J4", "t-board J5", "forearm-board J4", "forearm-board J5", "forearm-board J6"]
+missed = "what hangs on it stays dark"
+alike = "nothing dies: on a T board they are one piece of copper, on the forearm board each has its fuse of 5 A. If the wire that brings the 48 V sits here and not in \"48 V in\", that board counts its amps wrongly: at J1 the clamp's trial then fails, and the arm does not start"
+[[socket]]
+name = "tool's 48 V, forearm"      # the board has the closed sockets, the wire the pins: so it fits none of the live plugs beside it
+on = ["forearm-board J2"]
+missed = "the tool stays dark"
+[[socket]]
+name = "CANs, in and on"
+on = ["t-board J3", "t-board J6"]
+missed = "the joints and boards behind it do not answer"
+alike = "nothing: the two are one piece of copper, and each cable is cut for its own board"
+[[socket]]
+name = "CANs, forearm board"
+on = ["forearm-board J3"]
+missed = "the wrist and the forearm board do not answer"
 [[socket]]
 name = "CAN line"
-on = ["control J6", "control J7", "control J8", "t-board J2", "forearm-board J10"]
+on = ["control J6", "control J7", "control J8", "t-board J10", "forearm-board J10"]
 missed = "what stands on that line does not answer"
 alike = "noticed: joints and boards answer on the wrong line, or not at all"
 [[socket]]
 name = "joint's CAN"
 plug = "GH 1.25"
-pins = ["CAN high", "CAN low", "zero"]
+pins = ["CAN high", "CAN low", "joint's shell"]
 missed = "that joint does not answer"
 alike = "nothing: the two are joined inside. In another joint's, some do not answer"
 [[socket]]
-name = "CAN C in, T board"
-on = ["t-board J1"]
-missed = "that board does not answer"
-alike = "nothing: each cable is cut for its own board, and the next board's socket is 150 mm further"
-[[socket]]
 name = "tool's line, forearm"
 on = ["forearm-board J11"]
-missed = "no tool is found, and it gets no 24 V"
+missed = "no tool is found, and it gets no 48 V"
 [[socket]]
 name = "Jetson's serial line"
 side = "control"
@@ -253,7 +288,7 @@ missed = "the computer does not reach the control board"
 [[socket]]
 name = "camera's trigger"
 side = "control"
-on = ["t-board J5", "forearm-board J14"]
+on = ["t-board J14", "forearm-board J14"]
 missed = "from the first start on, that camera sends no pictures"
 alike = "nothing: all boards give their pulse on the same beat"
 [[socket]]
@@ -262,18 +297,23 @@ side = "control"
 on = ["control J1"]
 missed = "the control board stays dark"
 [[socket]]
-name = "temperatures and fan"
-on = ["t-board J4", "forearm-board J12"]
-missed = "both sensors read as a broken wire"
-alike = "nothing: the nearer of its two sensors has 100 mm of wire at most, and from there no other board's socket is in reach. It would not be noticed"
+name = "sensors"
+on = ["t-board J12", "forearm-board J12"]
+missed = "both sensors read as a broken wire, and a T board does not know which joint it stands at"
+alike = "nothing: the wires of the nearer sensor and of the mark reach no other board's socket. A plug of one T board in another would tell that board the wrong joint, and two boards then say they are the same"
 [[socket]]
 name = "triggers, control board"
 side = "control"
 on = ["control J4"]
-missed = "from the first start on, the low cameras and the mast's send no pictures"
+missed = "from the first start on, the cameras on the bench send no pictures"
+[[socket]]
+name = "shell's lights and fan"
+on = ["t-board J13", "forearm-board J13"]
+missed = "the lights stay dark, and at the shoulder the fan stands still"
+alike = "nothing: each hangs in its own shell"
 [[socket]]
 name = "lights"
-on = ["t-board J3", "forearm-board J13", "control J3", "light-piece J1", "light-piece J2"]
+on = ["control J3", "light-piece J1", "light-piece J2"]
 missed = "they stay dark"
 alike = "nothing, or the lights stay dark"
 [[socket]]
@@ -286,7 +326,7 @@ alike = "nothing: the program says in which place it runs"
 [[socket]]
 name = "debug probe, in the arm"
 isolated = true                         # while the 48 V is on. Nothing in the arm notices a bare one
-on = ["t-board J12", "forearm-board J15"]
+on = ["t-board J15", "forearm-board J15"]
 missed = "the probe finds no processor"
 alike = "nothing: the program says on which board it runs"
 [[socket]]
@@ -294,21 +334,33 @@ name = "power box's signals"
 on = ["control J5"]
 missed = "all of them read as stop"
 [[socket]]
-name = "24 V to the tool"
-on = ["forearm-board J9"]
-missed = "the tool stays dark"
+name = "watch's outputs"
+on = ["control J11"]
+missed = "the clamp's trial fails, so the arm does not start; and the hot tool gets no 24 V"
 [[socket]]
-name = "24 V from the converter"
-on = ["forearm-board J8"]
-missed = "no tool gets its 24 V"
+name = "clamp's trial"
+on = ["clamp J5"]
+missed = "the trial fails, and the arm does not start"
+[[socket]]
+name = "clamp's wires"
+on = ["clamp J1", "clamp J2", "clamp J3", "clamp J4"]
+single = "+ and - are printed beside two of the holes, \"resistor\" beside the other two, and those two may go either way round; and before its plug goes in, a meter from the plug to the holes"
 [[socket]]
 name = "gripper's board"
 on = ["gripper-board J1"]
 missed = "the gripper does not say who it is"
 [[socket]]
-name = "24 V and CAN, hotend"
+name = "gripper supply's wires"
+on = ["gripper-supply J1", "gripper-supply J2", "gripper-supply J3", "gripper-supply J4"]
+single = "each hole has its sign and its pair's name beside it; and before the motor is plugged in, 24 to 28 V at the plug, plus on its + side"
+[[socket]]
+name = "24 V, hotend"
 on = ["hotend-board J1"]
-missed = "the hotend does not say who it is, and stays cold"
+missed = "the hot tool stays dark"
+[[socket]]
+name = "CAN, hotend"
+on = ["hotend-board J5"]
+missed = "the hot tool does not answer, and stays cold"
 [[socket]]
 name = "hotend's heater"
 on = ["hotend-board J3"]
@@ -322,11 +374,11 @@ name = "hotend's fans and sensor"
 on = ["hotend-board J4"]
 missed = "the sensor reads as a broken wire, and nothing is heated"
 [[socket]]
-name = "joint's safety line"
+name = "joint's safe-stop socket"
 plug = "GH 1.25"
-pins = ["safety line, plus", "zero", "safety line, plus", "zero"]
-missed = "the joints stay off"
-alike = "nothing: the two are joined inside"
+pins = ["safe-stop input", "zero", "safe-stop input", "zero"]
+unused = true
+covered = "an empty plug, before any wire comes near the joint"
 [[socket]]
 name = "joint's service socket"         # UART, for EYOU's own program
 plug = "GH 1.25"
@@ -349,13 +401,14 @@ covered = "an empty plug, before any wire comes near the joint"
 [[socket]]
 name = "joint's power"
 plug = "XT30"
-pins = ["48 V", "zero"]
+pins = ["zero", "48 V"]                 # in the order of our own boards: 1 is the return
 missed = "that joint stays dark"
 alike = "nothing: the two are joined inside"
 [[socket]]
 name = "gripper's motor"
 plug = "XT30(2+2)"
-pins = ["gripper motor's 24 V", "zero", "CAN high", "CAN low"]
+pins = ["zero", "gripper motor's 24 V", "CAN high", "CAN low"]
+covered = "its own cable in one, held by a tie, and an empty plug in the other, from the day the gripper is put together: a joint's 48 V plug fits it and would kill the motor"
 missed = "the motor stays dark"
 alike = "nothing: the two are joined inside"
 [[socket]]
@@ -374,31 +427,31 @@ pins = ["trigger", "", "trigger's return"]
 labels = ["F", "S", "G"]
 single = "the names are printed beside the holes. Changed over, that camera sends no pictures"
 [[socket]]
-name = "48 V lugs"
-on = ["t-board J6", "t-board J7", "t-board J8", "t-board J9", "t-board J10", "t-board J11", "forearm-board J2", "forearm-board J3", "forearm-board J5", "forearm-board J6"]
-single = "red on those marked +, black on those marked -. On a T board the wire that brings the 48 V goes on the + that also says in: on another + nothing breaks, but the board counts the amps wrongly. And before the first 48 V a meter from the trunk's two ends at the power box to the two pins of every joint's power plug"
-[[socket]]
-name = "48 V lugs, trunk at the forearm board"    # M4, so that no other wire's lug goes over its screw: Hardware/boards/forearm-board/README.md, "The 48 V on a wrong lug"
-on = ["forearm-board J1", "forearm-board J4"]
-single = "red on +, black on -. No other lug goes over these two screws. The trunk's own could still be clamped under a smaller one: so at the end no screw on the board is empty"
-[[socket]]
 name = "contact block's wires"
 on = ["contact-block J1", "contact-block J2", "contact-block J3", "contact-block J4", "contact-block J5", "contact-block J6", "contact-block J7", "contact-block J8", "contact-block J9", "contact-block J10", "contact-block J11", "contact-block J12", "contact-block J13"]
-single = "each hole's letter is printed beside it, and each wire has its colour; and before the first tool goes on, a meter from each contact to its pin in the plugs at the forearm board"
+single = "each hole's letter is printed beside it, and each wire has its colour; and before its plug goes in, a meter from each contact to its pin in that plug"
+[[socket]]
+name = "contact block's plug"      # behind J6, so that the block with its wires comes off by itself. Two rows of three; a pair lies one over the other
+plug = "Micro-Fit 3.0, wire to wire, 6 pins"
+pins = ["tool's 48 V", "tool present", "CAN high", "zero", "zero", "CAN low"]
+missed = "no tool is found, and it gets no 48 V"
+alike = "nothing: there is only one"
 [[socket]]
 name = "pad board's wires"
 on = ["pad-board J1", "pad-board J2", "pad-board J3", "pad-board J4", "pad-board J5", "pad-board J6", "pad-board J7", "pad-board J8", "pad-board J9", "pad-board J10", "pad-board J11", "pad-board J12", "pad-board J13", "pad-board J14", "pad-board JP2"]
 single = "each hole's letter is printed beside it; and before the tool is used, a meter from each pad to its pin in the plugs on the tool"
 [[socket]]
-name = "converter board's wires"
-on = ["converter-board J1", "converter-board J2", "converter-board J3", "converter-board J4", "converter-board J5", "converter-board J6", "converter-board J7"]
-single = "each hole's name is printed beside it; and before the converter gets power, a meter from each hole to its lug or its pin in the 6-pin plug"
-[[socket]]
-name = "power box's terminals"          # what leaves the box, in the order of its terminals. Two wires share the 24 V return of the signals
+name = "power box's terminals"      # what leaves the box, in the order of its terminals. Two wires share the return of the signals
 plug = "terminal"
-pins = ["48 V", "zero", "earth", "safety line, plus", "zero", "safety line, plus", "zero", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "zero"]
-labels = ["48 V, plus", "48 V, return", "earth", "safety line 1, plus", "safety line 1, return", "safety line 2, plus", "safety line 2, return", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "signals, return"]
-single = "each terminal has its label, each wire its colour; and before the box is switched on with the arm on it, a meter from each terminal to its pin in J1's plugs and in the control board's"
+pins = ["48 V", "zero", "earth", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "zero", "24 V", "zero", "hot tool's contact", "hot tool's contact"]
+labels = ["48 V, plus", "48 V, return", "earth", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "signals, return", "hot tool, plus", "hot tool, return", "hot tool's contact, 1", "hot tool's contact, 2"]
+single = "each terminal has its label, each wire its colour; and before the box is switched on with the arm on it, a meter from each terminal to its pin in the plugs of the base's T board, the control board and the hot tool"
+[[socket]]
+name = "hot tool's plug at the mast"
+plug = "MR30"
+pins = ["24 V", "", "zero"]
+missed = "the hot tool stays dark"
+alike = "nothing: there is only one"
 [[socket]]
 name = "power box's 48 V socket"        # inside the box, and there is only one: the arm's plug sits in it, the bench lead's takes its place. So never both have 48 V
 plug = "XT60"
@@ -407,11 +460,11 @@ labels = ["+", "-"]
 missed = "the joint on the lead stays dark"
 alike = "nothing: there is only one such socket, and the arm's plug and the lead's carry the same"
 [[socket]]
-name = "power box's terminals for the bench lead"       # beside the arm's, each joined to the arm's of the same name: the arm's wires stay on theirs
+name = "power box's terminal for the bench lead"      # beside the arm's earth and joined to it: the arm's wire stays on its own
 plug = "terminal"
-pins = ["earth", "safety line, plus", "zero", "safety line, plus", "zero"]
-labels = ["lead: earth", "lead: safety line 1, plus", "lead: safety line 1, return", "lead: safety line 2, plus", "lead: safety line 2, return"]
-single = "each terminal has its label, each wire its colour; and before the box is switched on with the lead on it, a meter from each terminal to its pin at the joint's end"
+pins = ["earth"]
+labels = ["lead: earth"]
+single = "it has its label, and the wire is green"
 [[socket]]
 name = "bench supply's posts"           # 30 V at most, held at 0.1 to 0.5 A: it feeds a board of ours before 48 V ever do
 plug = "terminal"
@@ -488,12 +541,12 @@ pins = ["Jetson's 3.3 V", "Jetson's 5 V", "Jetson's signal", "Jetson's 5 V", "Je
 used = [1, 6, 8, 10]                    # the pins that have a wire in our housing
 beside = "one row or one column beside, pins of the strip stand free, in plain sight; and the housing's pin 1 is marked. Looked at before the Jetson gets power"
 [[socket]]
-name = "wrist camera's plug, forearm"   # beside the forearm board, never on it: so that the wrist's wires, which wear first, come out by themselves
+name = "wrist camera's plugs on its way"      # on each side of J2 and beside the forearm board, never on a board of ours: that is the arm's side
 side = "control"
 plug = "Micro-Fit 3.0, wire to wire"
 pins = ["camera's 5 V", "USB data", "USB data", "zero"]
 missed = "the wrist camera is not there"
-alike = "nothing: there is only one"
+alike = "nothing: all three are the same line, and each cable is cut for its own section"
 [[socket]]
 name = "cameras' plugs, base"          # behind the base: the end of the camera's own cable comes here from the Jetson, and the four thin wires begin
 side = "control"
@@ -523,17 +576,17 @@ labels = ["second sensor", "second sensor"]
 either = [[1, 2]]
 single = "either way round. Which is which is told by its wires' length"
 [[socket]]
-name = "fan's plug"                     # in the fan's wires: the fan comes off with the skin, the sensors on the same plug of the board are glued to the metal
-plug = "Micro-Fit 3.0, wire to wire, 2 pins"
-pins = ["fan", "fan's return"]
-missed = "the fan stands still"
-alike = "the other two fans' plugs, each in a section of its own and out of reach of the others. All three fans are the same"
-[[socket]]
-name = "skin's fan"
+name = "mark's sensor"      # a TI DRV5055 with three legs, soldered to its wires and glued into its plug
 plug = "soldered"
-pins = ["fan", "fan's return"]
-labels = ["red", "black"]
-single = "red and black. The wrong way round it stands still"
+pins = ["mark's 3.3 V", "zero", "mark's signal"]
+labels = ["leg 1", "leg 2", "leg 3"]
+single = "each leg by its number, seen as in the sensor's sheet. Changed over, the board reads 0 or 3.3 V and says so"
+[[socket]]
+name = "clamp's resistor"
+plug = "soldered"
+pins = ["clamp's resistor"]            # its two tags, one like the other
+either = "all"
+single = "either way round"
 [[socket]]
 name = "extruder motor's wires"
 plug = "crimped"
@@ -558,8 +611,15 @@ plug = "crimped"
 pins = ["hotend's sensor", "zero"]
 single = "either way round"
 [[socket]]
-name = "touch probe's wires"            # soldered to the two halves of the pad board's bridge B
-plug = "soldered"
+name = "touch probe's plug"      # beside its foot, so that a probe is changed without an iron. The pad board's wires have the closed sockets
+plug = "Micro-Fit 3.0, wire to wire, 2 pins"
+pins = ["zero", "touch probe's contact"]
+either = [[1, 2]]
+missed = "it reads as a touch"
+alike = "nothing: there is only one"
+[[socket]]
+name = "touch probe's wires"            # crimped into the plug's other half
+plug = "crimped"
 pins = ["zero", "touch probe's contact"]
 either = [[1, 2]]
 single = "either way round"
@@ -569,33 +629,31 @@ plug = "lug in metal"
 pins = ["earth"]
 single = "green, and measured to the bare metal"
 
+
 # What is printed on our boards beside each place for a wire, or for a module's USB plug. Two words in brackets stand apart. The names in the KiCad files are hidden on the board and say
 # more than the print. arm/cables.py looks each word up on its board. An arrow in the print (^ < >) is left out here: it points to the socket.
-# On the T board each name stands to the right of its socket, seen with the plugs at the top
+# On the T board each name stands beside its socket, seen with the plugs for the 48 V to the joint at the top
 [printed]
-"t-board" = { J1 = "CAN in", J2 = "CAN on", J3 = "LEDs", J4 = "fan, NTC", J5 = "camera", J12 = "probe", J6 = ["+", "in"], J7 = "+", J8 = "+", J9 = "-", J10 = "-", J11 = "-" }
-"forearm-board" = { J1 = "+ trunk", J2 = "+ wrist, 2 lugs", J3 = "+ converter", J4 = "- trunk", J5 = "- wrist, 2 lugs", J6 = "- converter", J8 = "converter 24 V", J9 = "tool 24 V", J10 = "CAN C", J11 = "tool", J12 = "fan, heat", J13 = "lights", J14 = "camera", J15 = "probe" }
-"control" = { J1 = "9 to 20 V", J2 = "Jetson, serial", J3 = "lights", J4 = "triggers", J5 = "power box", J6 = "CAN A", J7 = "CAN B", J8 = "CAN C", J9 = "debug first", J10 = "debug watch", "watch's USB" = "watch, USB to the Jetson", "first processor's USB" = "first" }
-"converter-board" = { J1 = "48 V +", J2 = "48 V 0", J3 = "24 V +", J4 = "24 V +", J5 = "24 V 0", J6 = "24 V 0", J7 = "run" }
+"t-board" = { J1 = "48 V in", J2 = "48 V on", J3 = "CAN in", J4 = "48 V joint", J5 = "48 V clamp", J6 = "CAN on", J10 = ["joint", "CAN"], J12 = "sensors", J13 = "shell", J14 = "camera", J15 = "debug" }
+"forearm-board" = { J1 = "48 V in", J2 = "tool 48 V", J3 = "CAN in", J4 = "J4", J5 = "J5", J6 = "J6", J10 = "wrist CAN", J11 = "tool CAN", J12 = "sensors", J13 = "shell", J14 = "camera", J15 = "debug" }
+"control" = { J1 = "9 to 20 V", J2 = "Jetson, serial", J3 = "lights", J4 = "triggers", J5 = "power box", J6 = "CAN A", J7 = "CAN B", J8 = "CAN C", J9 = "debug first", J10 = "debug watch", J11 = "watch's outputs", "watch's USB" = "watch, USB to the Jetson", "first processor's USB" = "first" }
+"clamp" = { J1 = "+", J2 = "-", J3 = "resistor", J4 = "resistor", J5 = "trial" }
 "contact-block" = { J1 = "+", J2 = "+", J3 = "-", J4 = "-", J5 = "E", J6 = "H", J7 = "L", J8 = "Z", J9 = "P", J10 = "1", J11 = "2", J12 = "SW", J13 = "SW" }
-"pad-board" = { J1 = "+", J2 = "+", J3 = "-", J4 = "-", J5 = "E", J6 = "H", J7 = "L", J8 = "Z", J9 = "1", J10 = "2", J11 = "H", J12 = "L", J13 = "+.2A", J14 = "-", JP1 = "A", JP2 = "B" }
+"pad-board" = { J1 = "+", J2 = "+", J3 = "-", J4 = "-", J5 = "E", J6 = "H", J7 = "L", J8 = "Z", J9 = "1", J10 = "2", J11 = "H", J12 = "L", J13 = "+.1A", J14 = "-", JP1 = "A", JP2 = "B" }
 "gripper-board" = { J1 = ["+", "-", "H", "L"] }
-"hotend-board" = { J1 = "24 V, CAN", J2 = "motor", J3 = "heater", J4 = "fans, sensor" }
+"gripper-supply" = { J1 = ["+", "48 V in"], J2 = ["-", "48 V in"], J3 = ["+", "motor 24 V"], J4 = ["-", "motor 24 V"] }
+"hotend-board" = { J1 = "24 V", J2 = "motor", J3 = "heater", J4 = "fans, sensor", J5 = "CAN" }
 "light-piece" = { J1 = "in", J2 = "out" }
 
 # Would do harm, and is left as it is. why = what keeps the two from meeting, or why the harm is small
 [[excused]]
-plug = "gripper's board"
-socket = "joint's safety line"
-why = "its cable is about 110 mm long and tied at the pad board, in a tool that is put together by itself; and no safety socket stays open: J6's second gets an empty plug"
+plug = "triggers, control board"
+socket = "CANs, in and on"
+why = "only a camera's trigger pin is at risk, for which its maker gives no figure: a CAN line rests at 2.5 V and comes to 4.5 at the very worst. And no line of CAN works then, so it does not stay unseen"
 [[excused]]
-plug = "joint's service socket"
-socket = "joint's safety line"
-why = "EYOU's program needs the joint under power, and then both safety sockets are taken, or covered at J6"
-[[excused]]
-plug = "joint's power"
-socket = "gripper's motor"
-why = "the nearest one, J6's, reaches at most 60 mm past its last tie on wrist bracket 2, which Hardware/cables/check.py holds, and 30 mm more if its end was not cut back; the motor's socket is 110 mm away, beyond J6 and the tool flange. So that hold and its ties have to stay"
+plug = "triggers, control board"
+socket = "CANs, forearm board"
+why = "as at a T board; and that board is not on the bench any more when the cameras' cables come"
 [[excused]]
 plug = "debug probe"
 socket = "lights"
@@ -607,68 +665,49 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # ================================================================ every cable, from pin to pin
 # What stands where: the board it is (its folder under Hardware/boards), or its places and the sort of socket each is. The joints J1 to J6 have the
-# sockets that arm/joints.toml gives them: "power 1", "power 2", "CAN 1", "CAN 2", "safety 1", "safety 2", "empty 1", "empty 2"
+# sockets that arm/joints.toml gives them: "power 1", "power 2", "CAN 1", "CAN 2", "safety 1", "safety 2" for the safe-stop inputs, "empty 1", "empty 2"
 [thing]
 "control board" = { board = "control", "watch's USB" = "watch's USB", "first processor's USB" = "first processor's USB" }
 "T board at J1" = { board = "t-board", USB = "USB of a module on the arm" }
 "T board at J2" = { board = "t-board", USB = "USB of a module on the arm" }
 "T board at J3" = { board = "t-board", USB = "USB of a module on the arm" }
 "forearm board" = { board = "forearm-board", USB = "USB of a module on the arm" }
-"converter board" = { board = "converter-board" }
+"clamp" = { board = "clamp" }
+"clamp's resistor" = { "tag 1" = "clamp's resistor", "tag 2" = "clamp's resistor", at = { "tag 1" = "clamp's resistor, tag 1", "tag 2" = "clamp's resistor, tag 2" } }
 "contact block" = { board = "contact-block" }
+"plug behind J6" = { in = "contact block's plug", on = "contact block's plug" }     # its two halves, as at every plug in a wire
 "gripper, pad board" = { board = "pad-board" }
 "gripper, board" = { board = "gripper-board", USB = "USB of a module on the arm" }
+"gripper, supply board" = { board = "gripper-supply" }
 "hotend, pad board" = { board = "pad-board" }
 "hotend, board" = { board = "hotend-board", USB = "USB of a module on the arm" }
 "touch probe, pad board" = { board = "pad-board" }
-"light 1, base" = { board = "light-piece" }
-"light 2, base" = { board = "light-piece" }
-"light 3, base" = { board = "light-piece" }
-"light 4, base" = { board = "light-piece" }
-"light 1, shoulder" = { board = "light-piece" }
-"light 2, shoulder" = { board = "light-piece" }
-"light 3, shoulder" = { board = "light-piece" }
-"light 4, shoulder" = { board = "light-piece" }
-"light 1, upper arm" = { board = "light-piece" }
-"light 2, upper arm" = { board = "light-piece" }
-"light 3, upper arm" = { board = "light-piece" }
-"light 4, upper arm" = { board = "light-piece" }
-"light 1, forearm" = { board = "light-piece" }
-"light 2, forearm" = { board = "light-piece" }
-"light 3, forearm" = { board = "light-piece" }
-"light 4, forearm" = { board = "light-piece" }
 "power box" = { out = "power box's terminals" }
-"power box, for the bench lead" = { "48 V" = "power box's 48 V socket", out = "power box's terminals for the bench lead" }
+"plug at the mast" = { in = "hot tool's plug at the mast", on = "hot tool's plug at the mast" }
+"power box, for the bench lead" = { "48 V" = "power box's 48 V socket", out = "power box's terminal for the bench lead" }
 "control board, the arm off it" = { J6 = "control J6" }
 "joint on the service lead" = { service = "joint's service socket" }
 "serial adapter" = { pins = "serial adapter's pins" }
 "bench supply" = { posts = "bench supply's posts" }
-"T board on the bench" = { J6 = "t-board J6", J11 = "t-board J11" }
-"forearm board on the bench" = { J1 = "forearm-board J1", J4 = "forearm-board J4" }
-"joint on the bench lead" = { "power 1" = "joint's power", "CAN 1" = "joint's CAN", "safety 1" = "joint's safety line", lug = "earth lug" }
+"a board on the bench" = { J1 = "t-board J1" }
+"joint on the bench lead" = { "power 1" = "joint's power", "CAN 1" = "joint's CAN", lug = "earth lug" }
 "Jetson" = { supply = "Jetson's supply", pins = "Jetson's bare pins", "USB-C" = "Jetson's USB-C", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "Jetson's supply cable" = { plug = "Jetson's supply", branch = "Jetson's supply, branched off" }
 "USB hub" = { up = "Jetson's USB-C", "5 V" = "hub's 5 V", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "hub's converter" = { in = "Jetson's supply, branched off", out = "hub's 5 V" }
 "UPS's isolator" = { up = "isolator's USB" }
 "plug behind the base, wrist camera" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
-"plug behind the base, shoulder camera, open side" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
-"plug behind the base, shoulder camera, upper arm's side" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
-"plug beside the forearm board" = { in = "wrist camera's plug, forearm", on = "wrist camera's plug, forearm" }     # its two halves
+"camera's plug, shoulder" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
+"camera's plug, elbow" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
+"plug beside the forearm board" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
 "wrist camera" = { USB = "camera", trigger = "camera's trigger holes" }
-"shoulder camera, open side" = { USB = "camera", trigger = "camera's trigger holes" }
-"shoulder camera, upper arm's side" = { USB = "camera", trigger = "camera's trigger holes" }
-"base camera, open side" = { USB = "camera", trigger = "camera's trigger holes" }
-"base camera, upper arm's side" = { USB = "camera", trigger = "camera's trigger holes" }
+"front camera" = { USB = "camera", trigger = "camera's trigger holes" }
 "mast's camera" = { USB = "camera", trigger = "camera's trigger holes" }
 "lock ring's switch" = { legs = "lock switch" }
-"sensors, base" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, base", second = "temperature sensor 2, base" } }
-"fan's plug, shoulder" = { in = "fan's plug", on = "fan's plug" }     # its two halves
-"fan, shoulder" = { wires = "skin's fan" }
-"fan's plug, upper arm" = { in = "fan's plug", on = "fan's plug" }
-"fan, upper arm" = { wires = "skin's fan" }
-"fan's plug, forearm" = { in = "fan's plug", on = "fan's plug" }
-"fan, forearm" = { wires = "skin's fan" }
+"sensor, base" = { second = "second temperature sensor", at = { second = "temperature sensor 2, base" } }
+"mark's sensor, J1" = { legs = "mark's sensor" }
+"mark's sensor, J2" = { legs = "mark's sensor" }
+"mark's sensor, J3" = { legs = "mark's sensor" }
 "sensors, shoulder" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, shoulder", second = "temperature sensor 2, shoulder" } }
 "sensors, upper arm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, upper arm", second = "temperature sensor 2, upper arm" } }
 "sensors, forearm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, forearm", second = "temperature sensor 2, forearm" } }
@@ -678,6 +717,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "hotend's sensor" = { wires = "hotend's sensor wires" }
 "heatsink's fan" = { wires = "tool's fan" }
 "cooling fan" = { wires = "tool's fan" }
+"touch probe's plug" = { in = "touch probe's plug", on = "touch probe's plug" }
 "touch probe" = { contact = "touch probe's wires" }
 "earth lug, base plate" = { lug = "earth lug" }
 "earth lug, shoulder bracket" = { lug = "earth lug" }
@@ -691,19 +731,20 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "T board on the bench", "forearm board on the bench", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
+"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "a board on the bench", "plug at the mast", "front camera", "clamp", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
 "shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
-"upper arm" = ["J3", "upper arm"]
-"forearm" = ["J4", "forearm board", "converter board", "plug beside the forearm board", "forearm"]
+"upper arm" = ["J3", "upper arm", "camera's plug, elbow"]
+"forearm" = ["J4", "forearm board", "plug beside the forearm board", "forearm"]
 "wrist bracket 1" = ["J5", "wrist bracket 1"]
-"wrist bracket 2" = ["J6", "wrist bracket 2"]
+"wrist bracket 2" = ["J6", "wrist bracket 2", "plug behind J6"]
 "tool flange" = ["contact block", "wrist camera", "lock ring's switch"]
 "tools" = ["gripper", "hotend", "touch probe", "extruder's motor", "heatsink's fan", "cooling fan"]
 
 # What may be joined although it is not the same: a source, and what takes it
 [meets]
-"24 V" = ["24 V, for a tool's board", "24 V, for the hotend", "gripper motor's 24 V"]
-"zero" = ["earth", "trigger's return"]   # each joint's CAN reference, to its link's lug; the triggers from the control board, which is on the cameras' side
+"24 V" = ["24 V, for the hotend"]
+"tool's 48 V" = ["tool's 48 V, for its board"]
+"zero" = ["trigger's return"]            # the triggers from the control board, which is on the cameras' side
 "computer's 5 V" = ["camera's 5 V"]
 
 # line = the [[line]] it is a piece of. wires = [a place and pin of the first end, one of the second], as in "J6.1"; a place with one pin needs no number.
@@ -715,206 +756,213 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 name = "trunk, to J1"
 line = "48 V trunk"
 ends = ["power box", "T board at J1"]
-wires = [["out.1", "J6"], ["out.2", "J9"]]
+wires = [["out.1", "J1.2"], ["out.2", "J1.1"]]
 [[cable]]
 name = "trunk, J1 to J2"
 line = "48 V trunk"
 ends = ["T board at J1", "T board at J2"]
-wires = [["J7", "J6"], ["J10", "J9"]]
+wires = [["J2.2", "J1.2"], ["J2.1", "J1.1"]]
 [[cable]]
 name = "trunk, J2 to J3"
 line = "48 V trunk"
 ends = ["T board at J2", "T board at J3"]
-wires = [["J7", "J6"], ["J10", "J9"]]
+wires = [["J2.2", "J1.2"], ["J2.1", "J1.1"]]
 [[cable]]
 name = "trunk, J3 to the forearm"
 line = "48 V trunk"
 ends = ["T board at J3", "forearm board"]
-wires = [["J7", "J1"], ["J10", "J4"]]
+wires = [["J2.2", "J1.2"], ["J2.1", "J1.1"]]
 [[cable]]
 name = "tap to J1"
 line = "taps to J1, J2, J3"
 ends = ["T board at J1", "J1"]
-wires = [["J8", "power 1.1"], ["J11", "power 1.2"]]
+wires = [["J4.2", "power 1.2"], ["J4.1", "power 1.1"]]
 [[cable]]
 name = "tap to J2"
 line = "taps to J1, J2, J3"
 ends = ["T board at J2", "J2"]
-wires = [["J8", "power 1.1"], ["J11", "power 1.2"]]
+wires = [["J4.2", "power 1.2"], ["J4.1", "power 1.1"]]
 [[cable]]
 name = "tap to J3"
 line = "taps to J1, J2, J3"
 ends = ["T board at J3", "J3"]
-wires = [["J8", "power 1.1"], ["J11", "power 1.2"]]
+wires = [["J4.2", "power 1.2"], ["J4.1", "power 1.1"]]
 [[cable]]
 name = "48 V, to J4"
 line = "tap to J4"
 ends = ["forearm board", "J4"]
-wires = [["J2", "power 1.1"], ["J5", "power 1.2"]]
-forks = "two lugs lie back to back under each of the board's two screws, this pair's and J5's"
+wires = [["J4.2", "power 1.2"], ["J4.1", "power 1.1"]]
 [[cable]]
 name = "48 V, to J5"
-line = "48 V wrist"
+line = "48 V to J5"
 ends = ["forearm board", "J5"]
-wires = [["J2", "power 1.1"], ["J5", "power 1.2"]]
-forks = "two lugs lie back to back under each of the board's two screws, this pair's and J4's"
+wires = [["J5.2", "power 1.2"], ["J5.1", "power 1.1"]]
 [[cable]]
-name = "48 V, J5 to J6"
-line = "48 V wrist"
-ends = ["J5", "J6"]
-wires = [["power 2.1", "power 1.1"], ["power 2.2", "power 1.2"]]
+name = "48 V, to J6"
+line = "48 V to J6"
+ends = ["forearm board", "J6"]
+wires = [["J6.2", "power 1.2"], ["J6.1", "power 1.1"]]
 [[cable]]
-name = "48 V, to the converter"
-line = "converter's feed"
-ends = ["forearm board", "converter board"]
-wires = [["J3", "J1"], ["J6", "J2"]]
-is = "2 x 16 AWG"
-# ---- 24 V
+name = "clamp's 48 V"
+ends = ["T board at J1", "clamp"]
+wires = [["J5.2", "J1"], ["J5.1", "J2"]]
+is = "2 x 18 AWG, soldered into the clamp, an XT30 for the T board"
 [[cable]]
-name = "24 V, from the converter"
-ends = ["converter board", "forearm board"]
-wires = [["J3", "J8.1"], ["J4", "J8.2"], ["J5", "J8.4"], ["J6", "J8.5"], ["J7", "J8.3"]]
-is = "4 x 18 AWG and one of 24 AWG"
-colours = ["blue", "blue", "white", "white", "blue"]      # the last is the thin one
+name = "clamp's resistor"
+ends = ["clamp", "clamp's resistor"]
+wires = [["J3", "tag 2"], ["J4", "tag 1"]]
+is = "2 x 18 AWG, soldered at both ends: board and resistor come out together"
+signal = "48 V"
 [[cable]]
-name = "24 V, to the tool"
-line = "24 V tool"
-ends = ["forearm board", "contact block"]
-wires = [["J9.1", "J1"], ["J9.2", "J1"], ["J9.3", "J3"], ["J9.4", "J3"]]
-forks = "one wire each way: behind the forearm's plug it forks into two contacts, soldered under shrink tube. In the contact block one hole is enough, as the board joins its two pins"
+name = "clamp's trial"
+ends = ["control board", "clamp"]
+wires = [["J11.11", "J5.11"], ["J11.12", "J5.12"]]
+is = "2 x 28 AWG Teflon, twisted. At the control board it shares its plug with the hot tool's contact"
+signal = "other"
+colours = ["orange", "brown"]
+# ---- a tool's power: 48 V through the mount, and the hot tool's 24 V past the arm
+[[cable]]
+name = "tool's 48 V, to the plug behind J6"
+line = "48 V to the tool"
+ends = ["forearm board", "plug behind J6"]
+wires = [["J2.2", "in.1"], ["J2.1", "in.4"]]
+[[cable]]
+name = "tool's 48 V, on to the contact block"
+line = "48 V to the tool"
+ends = ["plug behind J6", "contact block"]
+wires = [["on.1", "J1"], ["on.4", "J3"]]
+[[cable]]
+name = "hot tool's 24 V, to the mast"
+line = "hot tool's 24 V"
+ends = ["power box", "plug at the mast"]
+wires = [["out.8", "in.1"], ["out.9", "in.3"]]
+[[cable]]
+name = "hot tool's 24 V, along the tube"
+line = "hot tool's 24 V"
+ends = ["plug at the mast", "hotend, board"]
+wires = [["on.1", "J1.1"], ["on.3", "J1.3"]]
 # ---- CAN
 [[cable]]
 name = "CAN A, to J1"
 line = "CAN A"
-ends = ["control board", "J1"]
-wires = [["J6.1", "CAN 1.1"], ["J6.2", "CAN 1.2"]]
+ends = ["control board", "T board at J1"]
+wires = [["J6.1", "J3.1"], ["J6.2", "J3.2"]]
 [[cable]]
 name = "CAN A, J1 to J2"
 line = "CAN A"
-ends = ["J1", "J2"]
-wires = [["CAN 2.1", "CAN 1.1"], ["CAN 2.2", "CAN 1.2"]]
+ends = ["T board at J1", "T board at J2"]
+wires = [["J6.1", "J3.1"], ["J6.2", "J3.2"]]
 [[cable]]
 name = "CAN A, J2 to J3"
 line = "CAN A"
-ends = ["J2", "J3"]
-wires = [["CAN 2.1", "CAN 1.1"], ["CAN 2.2", "CAN 1.2"]]
+ends = ["T board at J2", "T board at J3"]
+wires = [["J6.1", "J3.1"], ["J6.2", "J3.2"]]
+[[cable]]
+name = "J1's CAN"
+line = "J1 to J3's CAN"
+ends = ["T board at J1", "J1"]
+wires = [["J10.1", "CAN 1.1"], ["J10.2", "CAN 1.2"]]
+[[cable]]
+name = "J2's CAN"
+line = "J1 to J3's CAN"
+ends = ["T board at J2", "J2"]
+wires = [["J10.1", "CAN 1.1"], ["J10.2", "CAN 1.2"]]
+[[cable]]
+name = "J3's CAN"
+line = "J1 to J3's CAN"
+ends = ["T board at J3", "J3"]
+wires = [["J10.1", "CAN 1.1"], ["J10.2", "CAN 1.2"]]
+[[cable]]
+name = "CAN B, to J1"
+line = "CAN B"
+ends = ["control board", "T board at J1"]
+wires = [["J7.1", "J3.3"], ["J7.2", "J3.4"]]
+[[cable]]
+name = "CAN B, J1 to J2"
+line = "CAN B"
+ends = ["T board at J1", "T board at J2"]
+wires = [["J6.3", "J3.3"], ["J6.4", "J3.4"]]
+[[cable]]
+name = "CAN B, J2 to J3"
+line = "CAN B"
+ends = ["T board at J2", "T board at J3"]
+wires = [["J6.3", "J3.3"], ["J6.4", "J3.4"]]
+[[cable]]
+name = "CAN B, J3 to the forearm"
+line = "CAN B"
+ends = ["T board at J3", "forearm board"]
+wires = [["J6.3", "J3.3"], ["J6.4", "J3.4"]]
 [[cable]]
 name = "CAN B, to J4"
-line = "CAN B"
-ends = ["control board", "J4"]
-wires = [["J7.1", "CAN 1.1"], ["J7.2", "CAN 1.2"]]
+line = "wrist's CAN"
+ends = ["forearm board", "J4"]
+wires = [["J10.1", "CAN 1.1"], ["J10.2", "CAN 1.2"]]
 [[cable]]
 name = "CAN B, J4 to J5"
-line = "CAN B"
+line = "wrist's CAN"
 ends = ["J4", "J5"]
 wires = [["CAN 2.1", "CAN 1.1"], ["CAN 2.2", "CAN 1.2"]]
 [[cable]]
 name = "CAN B, J5 to J6"
-line = "CAN B"
+line = "wrist's CAN"
 ends = ["J5", "J6"]
 wires = [["CAN 2.1", "CAN 1.1"], ["CAN 2.2", "CAN 1.2"]]
 [[cable]]
 name = "CAN C, to J1"
 line = "CAN C"
 ends = ["control board", "T board at J1"]
-wires = [["J8.1", "J1.1"], ["J8.2", "J1.2"]]
+wires = [["J8.1", "J3.5"], ["J8.2", "J3.6"]]
 [[cable]]
 name = "CAN C, J1 to J2"
 line = "CAN C"
 ends = ["T board at J1", "T board at J2"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"]]
+wires = [["J6.5", "J3.5"], ["J6.6", "J3.6"]]
 [[cable]]
 name = "CAN C, J2 to J3"
 line = "CAN C"
 ends = ["T board at J2", "T board at J3"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"]]
+wires = [["J6.5", "J3.5"], ["J6.6", "J3.6"]]
 [[cable]]
 name = "CAN C, J3 to the forearm"
 line = "CAN C"
 ends = ["T board at J3", "forearm board"]
-wires = [["J2.1", "J10.1"], ["J2.2", "J10.2"]]
+wires = [["J6.5", "J3.5"], ["J6.6", "J3.6"]]
 [[cable]]
-name = "J1's CAN reference"
-line = "each joint's CAN reference"
-ends = ["J1", "earth lug, base plate"]
-wires = [["CAN 1.3", "lug"]]
-[[cable]]
-name = "J2's CAN reference"
-line = "each joint's CAN reference"
-ends = ["J2", "earth lug, shoulder bracket"]
-wires = [["CAN 1.3", "lug"]]
-[[cable]]
-name = "J3's CAN reference"
-line = "each joint's CAN reference"
-ends = ["J3", "earth lug, upper arm"]
-wires = [["CAN 1.3", "lug"]]
-[[cable]]
-name = "J4's CAN reference"
-line = "each joint's CAN reference"
-ends = ["J4", "earth lug, forearm"]
-wires = [["CAN 1.3", "lug"]]
-[[cable]]
-name = "J5's CAN reference"
-line = "each joint's CAN reference"
-ends = ["J5", "earth lug, wrist bracket 1"]
-wires = [["CAN 1.3", "lug"]]
-[[cable]]
-name = "J6's CAN reference"
-line = "each joint's CAN reference"
-ends = ["J6", "earth lug, wrist bracket 2"]
-wires = [["CAN 1.3", "lug"]]
-[[cable]]
-name = "CAN, to the tool"
+name = "tool's CAN, to the plug behind J6"
 line = "CAN tool"
-ends = ["forearm board", "contact block"]
-wires = [["J11.1", "J6"], ["J11.2", "J7"]]
+ends = ["forearm board", "plug behind J6"]
+wires = [["J11.1", "in.3"], ["J11.2", "in.6"]]
 [[cable]]
-name = "zero of the tool's CAN"
+name = "tool's CAN, on to the contact block"
+line = "CAN tool"
+ends = ["plug behind J6", "contact block"]
+wires = [["on.3", "J6"], ["on.6", "J7"]]
+[[cable]]
+name = "zero of the tool's CAN, to the plug behind J6"
 line = "tool's zero for its CAN"
-ends = ["forearm board", "contact block"]
-wires = [["J11.3", "J8"]]
+ends = ["forearm board", "plug behind J6"]
+wires = [["J11.3", "in.5"]]
 [[cable]]
-name = "tool present"
+name = "zero of the tool's CAN, on to the contact block"
+line = "tool's zero for its CAN"
+ends = ["plug behind J6", "contact block"]
+wires = [["on.5", "J8"]]
+[[cable]]
+name = "tool present, to the plug behind J6"
 line = "tool present"
-ends = ["forearm board", "contact block"]
-wires = [["J11.5", "J9"]]
+ends = ["forearm board", "plug behind J6"]
+wires = [["J11.5", "in.2"]]
+[[cable]]
+name = "tool present, on to the contact block"
+line = "tool present"
+ends = ["plug behind J6", "contact block"]
+wires = [["on.2", "J9"]]
 [[cable]]
 name = "lock ring's switch"
 ends = ["contact block", "lock ring's switch"]
 wires = [["J13", "legs.1"], ["J12", "legs.2"]]           # so the two do not cross: the holes and the legs lie a few mm apart
 is = "two short wires, 28 AWG Teflon"
-# ---- safety line: two channels, each with its return
-[[cable]]
-name = "safety line, to J1"
-line = "safety line"
-ends = ["power box", "J1"]
-wires = [["out.4", "safety 1.1"], ["out.5", "safety 1.2"], ["out.6", "safety 1.3"], ["out.7", "safety 1.4"]]
-[[cable]]
-name = "safety line, J1 to J2"
-line = "safety line"
-ends = ["J1", "J2"]
-wires = [["safety 2.1", "safety 1.1"], ["safety 2.2", "safety 1.2"], ["safety 2.3", "safety 1.3"], ["safety 2.4", "safety 1.4"]]
-[[cable]]
-name = "safety line, J2 to J3"
-line = "safety line"
-ends = ["J2", "J3"]
-wires = [["safety 2.1", "safety 1.1"], ["safety 2.2", "safety 1.2"], ["safety 2.3", "safety 1.3"], ["safety 2.4", "safety 1.4"]]
-[[cable]]
-name = "safety line, J3 to J4"
-line = "safety line"
-ends = ["J3", "J4"]
-wires = [["safety 2.1", "safety 1.1"], ["safety 2.2", "safety 1.2"], ["safety 2.3", "safety 1.3"], ["safety 2.4", "safety 1.4"]]
-[[cable]]
-name = "safety line, J4 to J5"
-line = "safety line"
-ends = ["J4", "J5"]
-wires = [["safety 2.1", "safety 1.1"], ["safety 2.2", "safety 1.2"], ["safety 2.3", "safety 1.3"], ["safety 2.4", "safety 1.4"]]
-[[cable]]
-name = "safety line, J5 to J6"
-line = "safety line"
-ends = ["J5", "J6"]
-wires = [["safety 2.1", "safety 1.1"], ["safety 2.2", "safety 1.2"], ["safety 2.3", "safety 1.3"], ["safety 2.4", "safety 1.4"]]
-# ---- earth: from lug to lug, a lug takes the wire that comes and the one that goes on
+# ---- earth: from lug to lug. Two lugs lie side by side at most, each with one wire
 [[cable]]
 name = "earth, to the base plate"
 line = "earth"
@@ -955,8 +1003,13 @@ wires = [["lug", "J5"]]
 name = "power box's signals"
 line = "power box's signals"
 ends = ["power box", "control board"]
-wires = [["out.8", "J5.1"], ["out.9", "J5.2"], ["out.10", "J5.3"], ["out.11", "J5.5"], ["out.11", "J5.6"]]
+wires = [["out.4", "J5.1"], ["out.5", "J5.2"], ["out.6", "J5.3"], ["out.7", "J5.5"], ["out.7", "J5.6"]]
 forks = "one terminal for both returns"
+[[cable]]
+name = "hot tool's contact"
+line = "hot tool's contact"
+ends = ["power box", "control board"]
+wires = [["out.10", "J11.1"], ["out.11", "J11.2"]]
 [[cable]]
 name = "Jetson's serial line"
 ends = ["Jetson", "control board"]
@@ -990,8 +1043,7 @@ name = "hub's 5 V"
 ends = ["hub's converter", "USB hub"]
 wires = [["out.1", "5 V.1"], ["out.2", "5 V.2"]]
 is = "the converter's own plug"
-# ---- cameras. Two may send on one line: the kit's four sockets are one, the hub's the other. For a policy the wrist's and one of the shoulder's send on
-# the kit, the other one's and the mast's on the hub; for a print one of the low ones on the kit, the other and the mast's on the hub
+# ---- cameras. Two may send on one line: the kit's four sockets are one, the hub's the other. The wrist's and the one in front send on the kit, the mast's on the hub
 [[cable]]
 name = "hub, to the Jetson"
 ends = ["USB hub", "Jetson"]
@@ -1003,14 +1055,34 @@ ends = ["Jetson", "plug behind the base, wrist camera"]
 wires = [["USB 2.1", "in.1"], ["USB 2.2", "in.2"], ["USB 2.3", "in.3"], ["USB 2.4", "in.4"]]
 is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
 [[cable]]
-name = "wrist camera's USB, to the forearm"
+name = "wrist camera's USB, to the shoulder"
 line = "wrist USB, to the forearm"
-ends = ["plug behind the base, wrist camera", "plug beside the forearm board"]
+ends = ["plug behind the base, wrist camera", "camera's plug, shoulder"]
 wires = [["on.2", "in.2"], ["on.3", "in.3"]]
 [[cable]]
-name = "wrist camera's 5 V, to the forearm"
+name = "wrist camera's USB, shoulder to elbow"
+line = "wrist USB, to the forearm"
+ends = ["camera's plug, shoulder", "camera's plug, elbow"]
+wires = [["on.2", "in.2"], ["on.3", "in.3"]]
+[[cable]]
+name = "wrist camera's USB, elbow to the forearm"
+line = "wrist USB, to the forearm"
+ends = ["camera's plug, elbow", "plug beside the forearm board"]
+wires = [["on.2", "in.2"], ["on.3", "in.3"]]
+[[cable]]
+name = "wrist camera's 5 V, to the shoulder"
 line = "wrist camera's 5 V, to the forearm"
-ends = ["plug behind the base, wrist camera", "plug beside the forearm board"]
+ends = ["plug behind the base, wrist camera", "camera's plug, shoulder"]
+wires = [["on.1", "in.1"], ["on.4", "in.4"]]
+[[cable]]
+name = "wrist camera's 5 V, shoulder to elbow"
+line = "wrist camera's 5 V, to the forearm"
+ends = ["camera's plug, shoulder", "camera's plug, elbow"]
+wires = [["on.1", "in.1"], ["on.4", "in.4"]]
+[[cable]]
+name = "wrist camera's 5 V, elbow to the forearm"
+line = "wrist camera's 5 V, to the forearm"
+ends = ["camera's plug, elbow", "plug beside the forearm board"]
 wires = [["on.1", "in.1"], ["on.4", "in.4"]]
 [[cable]]
 name = "wrist camera's USB"
@@ -1023,48 +1095,13 @@ line = "wrist camera's 5 V"
 ends = ["plug beside the forearm board", "wrist camera"]
 wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
 [[cable]]
-name = "shoulder camera's lead, open side"
-ends = ["Jetson", "plug behind the base, shoulder camera, open side"]
-wires = [["USB 3.1", "in.1"], ["USB 3.2", "in.2"], ["USB 3.3", "in.3"], ["USB 3.4", "in.4"]]
-is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
-[[cable]]
-name = "shoulder camera's USB, open side"
-line = "shoulder camera's USB, open side"
-ends = ["plug behind the base, shoulder camera, open side", "shoulder camera, open side"]
-wires = [["on.2", "USB.2"], ["on.3", "USB.3"]]
-[[cable]]
-name = "shoulder camera's 5 V, open side"
-line = "shoulder camera's 5 V, open side"
-ends = ["plug behind the base, shoulder camera, open side", "shoulder camera, open side"]
-wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
-[[cable]]
-name = "shoulder camera's lead, upper arm's side"
-ends = ["USB hub", "plug behind the base, shoulder camera, upper arm's side"]
-wires = [["USB 1.1", "in.1"], ["USB 1.2", "in.2"], ["USB 1.3", "in.3"], ["USB 1.4", "in.4"]]
-is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.6 m: it goes round to the hub's sockets"
-[[cable]]
-name = "shoulder camera's USB, upper arm's side"
-line = "shoulder camera's USB, upper arm's side"
-ends = ["plug behind the base, shoulder camera, upper arm's side", "shoulder camera, upper arm's side"]
-wires = [["on.2", "USB.2"], ["on.3", "USB.3"]]
-[[cable]]
-name = "shoulder camera's 5 V, upper arm's side"
-line = "shoulder camera's 5 V, upper arm's side"
-ends = ["plug behind the base, shoulder camera, upper arm's side", "shoulder camera, upper arm's side"]
-wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
-[[cable]]
-name = "base camera's USB, open side"
-ends = ["Jetson", "base camera, open side"]
-wires = [["USB 4.1", "USB.1"], ["USB 4.2", "USB.2"], ["USB 4.3", "USB.3"], ["USB 4.4", "USB.4"]]
-is = "the camera's own cable"
-[[cable]]
-name = "base camera's USB, upper arm's side"
-ends = ["USB hub", "base camera, upper arm's side"]
-wires = [["USB 2.1", "USB.1"], ["USB 2.2", "USB.2"], ["USB 2.3", "USB.3"], ["USB 2.4", "USB.4"]]
-is = "the camera's own cable"
-[[cable]]
 name = "mast's camera's USB"
 ends = ["USB hub", "mast's camera"]
+wires = [["USB 3.1", "USB.1"], ["USB 3.2", "USB.2"], ["USB 3.3", "USB.3"], ["USB 3.4", "USB.4"]]
+is = "the camera's own cable, ordered with 3 m of it; the camera comes with 1"
+[[cable]]
+name = "front camera's USB"
+ends = ["Jetson", "front camera"]
 wires = [["USB 3.1", "USB.1"], ["USB 3.2", "USB.2"], ["USB 3.3", "USB.3"], ["USB 3.4", "USB.4"]]
 is = "the camera's own cable, ordered with 3 m of it; the camera comes with 1"
 [[cable]]
@@ -1078,187 +1115,89 @@ line = "wrist camera's trigger"
 ends = ["forearm board", "wrist camera"]
 wires = [["J14.1", "trigger.1"], ["J14.2", "trigger.3"]]
 [[cable]]
-name = "shoulder camera's trigger, open side"
-ends = ["T board at J2", "shoulder camera, open side"]
-wires = [["J5.1", "trigger.1"], ["J5.2", "trigger.3"]]
-is = "2 x 28 AWG Teflon"
-forks = "one plug for both shoulder cameras: two wires in each of its contacts"
-[[cable]]
-name = "shoulder camera's trigger, upper arm's side"
-ends = ["T board at J2", "shoulder camera, upper arm's side"]
-wires = [["J5.1", "trigger.1"], ["J5.2", "trigger.3"]]
-is = "2 x 28 AWG Teflon"
-forks = "one plug for both shoulder cameras: two wires in each of its contacts"
-[[cable]]
-name = "base camera's trigger, open side"
-ends = ["control board", "base camera, open side"]
-wires = [["J4.1", "trigger.1"], ["J4.2", "trigger.3"]]
-is = "2 x 28 AWG Teflon"
-[[cable]]
-name = "base camera's trigger, upper arm's side"
-ends = ["control board", "base camera, upper arm's side"]
-wires = [["J4.3", "trigger.1"], ["J4.4", "trigger.3"]]
-is = "2 x 28 AWG Teflon"
-forks = "pin 4 takes the mast's zero as well: pin 5 has to stay empty"
-[[cable]]
 name = "mast's camera's trigger"
 ends = ["control board", "mast's camera"]
 wires = [["J4.6", "trigger.1"], ["J4.4", "trigger.3"]]
-is = "2 x 28 AWG Teflon"
-forks = "pin 4 takes the mast's zero as well: pin 5 has to stay empty"
-# ---- sensors, fans, lights
+is = "2 x 28 AWG Teflon, 3 m"
 [[cable]]
-name = "sensors, base"
-ends = ["sensors, base", "T board at J1"]
-wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
-is = "the sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint"
+name = "front camera's trigger"
+ends = ["control board", "front camera"]
+wires = [["J4.1", "trigger.1"], ["J4.2", "trigger.3"]]
+is = "2 x 28 AWG Teflon, 2 m"
+# ---- sensors. Those of a board share one plug with its mark's, and at a T board with the resistor that says which joint it is
+[[cable]]
+name = "sensor, base"
+ends = ["sensor, base", "T board at J1"]
+wires = [["second.1", "J12.3"], ["second.2", "J12.4"]]
+is = "the sensor's own wires. It is glued to the base top, beside the joint"
 [[cable]]
 name = "sensors, shoulder"
 ends = ["sensors, shoulder", "T board at J2"]
-wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
+wires = [["first.1", "J12.1"], ["first.2", "J12.2"], ["second.1", "J12.3"], ["second.2", "J12.4"]]
 is = "the sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint"
-[[cable]]
-name = "fan's plug, shoulder, from the board"
-ends = ["fan's plug, shoulder", "T board at J2"]
-wires = [["in.1", "J4.5"], ["in.2", "J4.6"]]
-is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the shoulder's sensors"
-[[cable]]
-name = "fan, shoulder"
-ends = ["fan, shoulder", "fan's plug, shoulder"]
-wires = [["wires.1", "on.1"], ["wires.2", "on.2"]]
-is = "the fan's own wires"
 [[cable]]
 name = "sensors, upper arm"
 ends = ["sensors, upper arm", "T board at J3"]
-wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
+wires = [["first.1", "J12.1"], ["first.2", "J12.2"], ["second.1", "J12.3"], ["second.2", "J12.4"]]
 is = "the sensors' own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end"
-[[cable]]
-name = "fan's plug, upper arm, from the board"
-ends = ["fan's plug, upper arm", "T board at J3"]
-wires = [["in.1", "J4.5"], ["in.2", "J4.6"]]
-is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the upper arm's sensors"
-[[cable]]
-name = "fan, upper arm"
-ends = ["fan, upper arm", "fan's plug, upper arm"]
-wires = [["wires.1", "on.1"], ["wires.2", "on.2"]]
-is = "the fan's own wires"
 [[cable]]
 name = "sensors, forearm"
 ends = ["sensors, forearm", "forearm board"]
 wires = [["first.1", "J12.1"], ["first.2", "J12.2"], ["second.1", "J12.3"], ["second.2", "J12.4"]]
 is = "the sensors' own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end"
 [[cable]]
-name = "fan's plug, forearm, from the board"
-ends = ["fan's plug, forearm", "forearm board"]
-wires = [["in.1", "J12.5"], ["in.2", "J12.6"]]
-is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the forearm's sensors"
+name = "mark's sensor, J1"
+ends = ["mark's sensor, J1", "T board at J1"]
+wires = [["legs.1", "J12.5"], ["legs.3", "J12.6"], ["legs.2", "J12.7"]]
+is = "3 x 28 AWG Teflon, twisted, soldered to the sensor's legs"
+colours = ["red", "purple", "black"]
 [[cable]]
-name = "fan, forearm"
-ends = ["fan, forearm", "fan's plug, forearm"]
-wires = [["wires.1", "on.1"], ["wires.2", "on.2"]]
-is = "the fan's own wires"
+name = "mark's sensor, J2"
+ends = ["mark's sensor, J2", "T board at J2"]
+wires = [["legs.1", "J12.5"], ["legs.3", "J12.6"], ["legs.2", "J12.7"]]
+is = "3 x 28 AWG Teflon, twisted, soldered to the sensor's legs"
+colours = ["red", "purple", "black"]
 [[cable]]
-name = "lights, base, to the first"
-ends = ["T board at J1", "light 1, base"]
-wires = [["J3.1", "J1.1"], ["J3.2", "J1.2"], ["J3.3", "J1.3"], ["J3.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, base, 1 to 2"
-ends = ["light 1, base", "light 2, base"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, base, 2 to 3"
-ends = ["light 2, base", "light 3, base"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, base, 3 to 4"
-ends = ["light 3, base", "light 4, base"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, shoulder, to the first"
-ends = ["T board at J2", "light 1, shoulder"]
-wires = [["J3.1", "J1.1"], ["J3.2", "J1.2"], ["J3.3", "J1.3"], ["J3.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, shoulder, 1 to 2"
-ends = ["light 1, shoulder", "light 2, shoulder"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, shoulder, 2 to 3"
-ends = ["light 2, shoulder", "light 3, shoulder"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, shoulder, 3 to 4"
-ends = ["light 3, shoulder", "light 4, shoulder"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, upper arm, to the first"
-ends = ["T board at J3", "light 1, upper arm"]
-wires = [["J3.1", "J1.1"], ["J3.2", "J1.2"], ["J3.3", "J1.3"], ["J3.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, upper arm, 1 to 2"
-ends = ["light 1, upper arm", "light 2, upper arm"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, upper arm, 2 to 3"
-ends = ["light 2, upper arm", "light 3, upper arm"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, upper arm, 3 to 4"
-ends = ["light 3, upper arm", "light 4, upper arm"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, forearm, to the first"
-ends = ["forearm board", "light 1, forearm"]
-wires = [["J13.1", "J1.1"], ["J13.2", "J1.2"], ["J13.3", "J1.3"], ["J13.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, forearm, 1 to 2"
-ends = ["light 1, forearm", "light 2, forearm"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, forearm, 2 to 3"
-ends = ["light 2, forearm", "light 3, forearm"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
-[[cable]]
-name = "lights, forearm, 3 to 4"
-ends = ["light 3, forearm", "light 4, forearm"]
-wires = [["J2.1", "J1.1"], ["J2.2", "J1.2"], ["J2.3", "J1.3"], ["J2.4", "J1.4"]]
-is = "ready-made, JST SH at both ends"
+name = "mark's sensor, J3"
+ends = ["mark's sensor, J3", "T board at J3"]
+wires = [["legs.1", "J12.5"], ["legs.3", "J12.6"], ["legs.2", "J12.7"]]
+is = "3 x 28 AWG Teflon, twisted, soldered to the sensor's legs"
+colours = ["red", "purple", "black"]
 # ---- the gripper
+[[cable]]
+name = "gripper's 48 V, to its supply"
+ends = ["gripper, pad board", "gripper, supply board"]
+wires = [["J1", "J1"], ["J3", "J2"]]
+is = "2 x 20 AWG, 110 mm"
+[[cable]]
+name = "gripper motor's 24 V"
+ends = ["gripper, supply board", "gripper's motor"]
+wires = [["J3", "in.2"], ["J4", "in.1"]]
+is = "the motor's own two thick wires, cut to 80 mm"
+colours = ["red", "black"]
 [[cable]]
 name = "gripper motor's cable"
 ends = ["gripper, pad board", "gripper's motor"]
-wires = [["J6", "in.3"], ["J7", "in.4"]]           # its power, in.1 and in.2, comes from the converter in the gripper: never from the pad board, which has 48 V. The motor stands 28
-is = "the motor's own: 2 x 18 AWG and 2 thin ones"
+wires = [["J6", "in.3"], ["J7", "in.4"]]
+is = "the motor's own two thin wires, its CAN. Never its thick ones: the pad board has 48 V, and the motor stands 28"
 [[cable]]
 name = "gripper board's cable"
 ends = ["gripper, pad board", "gripper, board"]
 wires = [["J13", "J1.1"], ["J14", "J1.2"], ["J11", "J1.3"], ["J12", "J1.4"]]
 is = "4 x 28 AWG Teflon"
+colours = ["blue", "white", "yellow", "green"]
 [[cable]]
 name = "gripper's earth"
 ends = ["gripper, pad board", "gripper, earth lug"]
 wires = [["J5", "lug"]]
 is = "20 AWG"
-# ---- the hotend
+# ---- the hot tool
 [[cable]]
-name = "hotend board's cable"
+name = "hot tool's CAN"
 ends = ["hotend, pad board", "hotend, board"]
-wires = [["J1", "J1.1"], ["J2", "J1.4"], ["J3", "J1.2"], ["J4", "J1.5"], ["J6", "J1.3"], ["J7", "J1.6"]]
-is = "4 x 20 AWG and 2 x 28 AWG Teflon"
+wires = [["J6", "J5.1"], ["J7", "J5.2"], ["J8", "J5.3"]]
+is = "3 x 28 AWG Teflon"
+colours = ["yellow", "green", "white"]
 [[cable]]
 name = "hotend's heater"
 ends = ["hotend, board", "hotend's heater"]
@@ -1291,10 +1230,16 @@ wires = [["J5", "lug"]]
 is = "20 AWG"
 # ---- the touch probe
 [[cable]]
+name = "touch probe's plug, from the pad board"
+ends = ["touch probe, pad board", "touch probe's plug"]
+wires = [["JP2.1", "in.1"], ["JP2.2", "in.2"]]
+is = "2 x 28 AWG Teflon, 60 mm from the plate's slot, for the tallest foot"
+colours = ["black", "grey"]
+[[cable]]
 name = "touch probe's contact"
-ends = ["touch probe, pad board", "touch probe"]
-wires = [["JP2.1", "contact.1"], ["JP2.2", "contact.2"]]
-is = "the probe's own cable, two cores, cut to 0.15 m"
+ends = ["touch probe's plug", "touch probe"]
+wires = [["on.1", "contact.1"], ["on.2", "contact.2"]]
+is = "the probe's own cable, two cores"
 [[cable]]
 name = "touch probe's earth"
 ends = ["touch probe, pad board", "touch probe, earth lug"]
@@ -1302,17 +1247,12 @@ wires = [["J5", "lug"]]
 is = "20 AWG"
 
 # ---- the bench lead: each joint's first power, then the shoulder's and the wrist's, before the arm's own wires are on. From the box as the arm, so
-# that the emergency stop holds here too, and never both at once: there is one 48 V socket. Four cables tied together, 2 m; the safety line only once the joint's right socket is found
+# that the emergency stop holds here too, and never both at once: there is one 48 V socket. Three cables tied together, 2 m
 [[cable]]
 name = "bench lead, 48 V"
 ends = ["power box, for the bench lead", "joint on the bench lead"]
-wires = [["48 V.1", "power 1.1"], ["48 V.2", "power 1.2"]]
-is = "2 x 16 AWG, 2 m, with an XT60 for the box and an XT30 for the joint. For J5 and J6 it goes into J6's second power socket, as J4 passes no 48 V on to them; the two lugs of J5's pair are live then, each taped by itself"
-[[cable]]
-name = "bench lead, safety line"
-ends = ["power box, for the bench lead", "joint on the bench lead"]
-wires = [["out.2", "safety 1.1"], ["out.3", "safety 1.2"], ["out.4", "safety 1.3"], ["out.5", "safety 1.4"]]
-is = "4 x 28 AWG Teflon, 2 m"
+wires = [["48 V.1", "power 1.2"], ["48 V.2", "power 1.1"]]
+is = "2 x 16 AWG, 2 m, with an XT60 for the box and an XT30 for the joint. At J4, J5 and J6 it goes into the joint's second power socket"
 [[cable]]
 name = "bench lead, CAN"
 ends = ["control board, the arm off it", "joint on the bench lead"]
@@ -1321,87 +1261,94 @@ is = "2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For the quest
 [[cable]]
 name = "bench lead, earth"
 ends = ["power box, for the bench lead", "joint on the bench lead"]
-wires = [["out.1", "lug"]]
+wires = [["out", "lug"]]
 is = "20 AWG, 2 m, a ring lug under a screw in the joint's bare metal"
-[[cable]]
-name = "bench lead, CAN reference"
-ends = ["joint on the bench lead", "joint on the bench lead"]
-wires = [["CAN 1.3", "lug"]]
-is = "28 AWG Teflon, under the same lug"
-signal = "CAN reference"
 # ---- the service lead: while the arm is built, single joints are turned with EYOU's own program, as our control board sets up all six or none
 [[cable]]
 name = "service lead"
 ends = ["joint on the service lead", "serial adapter"]
 wires = [["service.1", "pins.1"], ["service.2", "pins.2"], ["service.3", "pins.3"]]
 is = "3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to GND (user manual, page 78). In and out only with the 48 V off, and always with the USB isolator between adapter and computer"
-# ---- the bench supply's two leads: for the first try of a board that takes its supply by ring lugs. The control board has its own supply cable for that, the gripper's board a test plug
+# ---- the bench supply's lead: for the first try of a board that takes its 48 V by an XT30. The control board has its own supply cable for that, the gripper's board a test plug
 [[cable]]
-name = "bench supply's lead, M3 lugs"
-ends = ["bench supply", "T board on the bench"]
-wires = [["posts.1", "J6"], ["posts.2", "J11"]]
-is = "2 x 16 AWG, 0.5 m. For the three T boards, one after the other"
-forks = "only one of the bench supply's two leads is on it at a time"
-[[cable]]
-name = "bench supply's lead, M4 lugs"
-ends = ["bench supply", "forearm board on the bench"]
-wires = [["posts.1", "J1"], ["posts.2", "J4"]]
-is = "2 x 16 AWG, 0.5 m. For the forearm board, whose trunk terminals are M4"
-forks = "only one of the bench supply's two leads is on it at a time"
+name = "bench supply's lead"
+ends = ["bench supply", "a board on the bench"]
+wires = [["posts.1", "J1.2"], ["posts.2", "J1.1"]]
+is = "2 x 16 AWG, 0.5 m, with an XT30. For the three T boards and the forearm board, one after the other"
 
 # What no wire goes to. why = what is in it instead, or why nothing is
 [[free]]
-at = ["J1", "J2", "J3", "J4", "J6"]
+at = ["J1", "J2", "J3", "J4", "J5", "J6"]
 places = ["power 2"]
 why = "an empty plug over its bare, live pins"
 [[free]]
-at = ["J3", "J6"]
+at = ["J1", "J2", "J3"]
 places = ["CAN 2"]
-why = "a plug with 120 Ω and a fuse of 0.125 A between pins 1 and 2: the line ends here"
+why = "an empty plug: the bus goes on at the T board"
+[[free]]
+at = "J6"
+places = ["CAN 2"]
+why = "a plug with 120 Ω and a fuse of 0.125 A between pins 1 and 2: CAN B ends here"
+[[free]]
+at = ["J1", "J2", "J3", "J4", "J5", "J6"]
+places = ["CAN 1.3"]
+why = "the joint's metal shell: its screws earth it. A wire comes to it only if the meter asks for one (docs/electrics.md)"
+[[free]]
+at = ["J4", "J5"]
+places = ["CAN 2.3"]
+why = "the same"
+[[free]]
+at = ["J1", "J2", "J3", "J4", "J5", "J6"]
+places = ["safety 1", "safety 2", "empty 1", "empty 2"]
+why = "an empty plug, before any wire comes near the joint"
 [[free]]
 at = "joint on the service lead"
 places = ["service.4"]
 why = "the joint's own 5 V: nothing takes it"
 [[free]]
-at = ["J6"]
-places = ["safety 2"]
-why = "an empty plug: the line ends here"
-[[free]]
-at = ["J1", "J2", "J3", "J4", "J5", "J6"]
-places = ["empty 1", "empty 2"]
-why = "an empty plug, before any wire comes near the joint"
-[[free]]
-at = ["J1", "J2"]
-places = ["CAN 2.3"]
-why = "the CAN reference is on the first socket; the two are joined inside"
-[[free]]
-at = ["J4", "J5"]
-places = ["CAN 2.3"]
-why = "the CAN reference is on the first socket; the two are joined inside"
-[[free]]
 at = ["T board at J1", "T board at J2", "T board at J3"]
-places = ["J1.4", "J1.5"]
+places = ["J12.8", "J12.9"]
 why = "the resistor in the plug that says which joint: 22 kΩ at J1, 68 at J2, 220 at J3"
 [[free]]
-at = ["T board at J1"]
-places = ["J4.5", "J4.6"]
-why = "no fan stands in the base, though its skin has a seat for one: these two of the plug stay empty"
+at = "T board at J1"
+places = ["J12.1", "J12.2"]
+why = "the base has one sensor only, the one on its metal"
 [[free]]
-at = ["T board at J1", "T board at J3"]
+at = ["T board at J2", "T board at J3"]
 places = ["J5"]
+why = "the clamp stands at the base only, and the plug is fitted there only"
+[[free]]
+at = "T board at J3"
+places = ["J6.1", "J6.2"]
+why = "a resistor of 120 Ω and a fuse of 0.125 A, in the plug that takes CAN B and C on: CAN A ends here"
+[[free]]
+at = ["T board at J1", "T board at J2", "T board at J3", "forearm board"]
+places = ["J13"]
+why = "for the lights and the shoulder's fan in the printed shells"
+[[free]]
+at = ["T board at J1", "T board at J2", "T board at J3"]
+places = ["J14"]
 why = "no camera stands on that link"
 [[free]]
 at = ["T board at J1", "T board at J2", "T board at J3", "forearm board", "gripper, board", "hotend, board"]
 places = ["USB"]
 why = "for the bench, with the 48 V off"
 [[free]]
-at = ["hotend, board"]
+at = "forearm board"
+places = ["J10.3"]
+why = "the forearm's metal, should the bench find that the wrist's joints want it"
+[[free]]
+at = "hotend, board"
 places = ["J4.5", "J4.6", "J4.7"]
 why = "for the switch in the extruder that feels the filament: the arm prints without it"
 [[free]]
 at = "control board"
 places = ["J3"]
-why = "lights of its own, if any are wanted: the base's hang on the T board at J1"
+why = "lights of its own, if any are wanted"
+[[free]]
+at = "control board"
+places = ["J4.3"]
+why = "for one more camera on the bench: it sends with the one in front"
 [[free]]
 at = "control board"
 places = ["J5.4"]
@@ -1411,19 +1358,7 @@ at = "control board"
 places = ["J9", "J10", "first processor's USB"]
 why = "for the bench: debug probe and first firmware"
 [[free]]
-at = "T board at J1"
-places = ["J12"]
-why = "for the debug probe, with the skin off"
-[[free]]
-at = "T board at J2"
-places = ["J12"]
-why = "for the debug probe, with the skin off"
-[[free]]
-at = "T board at J3"
-places = ["J12"]
-why = "for the debug probe, with the skin off"
-[[free]]
-at = "forearm board"
+at = ["T board at J1", "T board at J2", "T board at J3", "forearm board"]
 places = ["J15"]
 why = "for the debug probe, with the skin off"
 [[free]]
@@ -1437,27 +1372,27 @@ why = "the two free contacts of the mount"
 [[free]]
 at = "gripper, pad board"
 places = ["J2", "J4"]
-why = "the motor's own cable has one wire each way"
+why = "one wire each way is enough"
 [[free]]
 at = "hotend, pad board"
-places = ["J11", "J12", "J13", "J14"]
-why = "for a tool's board on thin wires: this one has thick ones"
+places = ["J1", "J2", "J3", "J4", "J11", "J12", "J13", "J14"]
+why = "no power comes to this tool through the mount"
 [[free]]
 at = "touch probe, pad board"
 places = ["J1", "J2", "J3", "J4", "J6", "J7", "J11", "J12", "J13", "J14"]
-why = "a contact needs neither 24 V nor CAN"
+why = "a contact needs neither power nor CAN"
+[[free]]
+at = ["gripper, pad board", "touch probe, pad board"]
+places = ["J8"]
+why = "for a tool that isolates its CAN by itself"
 [[free]]
 at = ["gripper, pad board", "hotend, pad board", "touch probe, pad board"]
-places = ["J8", "J9", "J10"]
-why = "Z is for a tool that isolates its CAN by itself; 1 and 2 are the mount's free contacts"
+places = ["J9", "J10"]
+why = "the mount's free contacts"
 [[free]]
 at = ["gripper, pad board", "hotend, pad board"]
 places = ["JP2"]
 why = "a bridge of solder, for a tool without a board"
-[[free]]
-at = ["light 4, base", "light 4, shoulder", "light 4, upper arm", "light 4, forearm"]
-places = ["J2"]
-why = "the last one's out"
 [[free]]
 at = "gripper's motor"
 places = ["on"]

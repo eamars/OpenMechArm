@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import math
-import re
 import sys
 import tomllib
 from functools import lru_cache
@@ -212,7 +211,7 @@ def shorted(earth, amps, fuse, d):
 
 def whole(text, say):
     """Is anything missing from the list itself?"""
-    fed, talked, ties = [], {"CAN": [], "safety": []}, text.get("bond", [])
+    fed, talked, on_a_bus, ties = [], [], [], text.get("bond", [])
     sorts = text["signal"]
     for name, s in sorts.items():
         if s.get("colours") and s["drawn"] not in s["colours"] or [t["drawn"] for t in sorts.values()].count(s["drawn"]) > 1:
@@ -228,9 +227,8 @@ def whole(text, say):
         if at != list(range(at[0], at[0] + len(at))) if at else False:
             say(False, "missing", f"{name} skips a stretch: {', '.join(way)}")
         if "returns" in w:
-            want = 4 if name == "safety line" else 2
             for ok, what in ((w.get("fuse") in text["fuse"], "a fuse"), (w.get("plugs") or w.get("on_board"), "its plugs"),
-                             (w.get("count", want) == want, f"{want} wires"), ("steady" in w and "peak" in w, "its current")):
+                             (w.get("count", 2) == 2, "2 wires"), ("steady" in w and "peak" in w, "its current")):
                 if not ok:
                     say(False, "missing", f"{name} has not {what}")
         elif name.startswith("CAN"):
@@ -240,22 +238,27 @@ def whole(text, say):
             first, last = w.get("from", STARTS[way[0]]), f"{w['calls'][-1]}'s" if w.get("calls") else ENDS[way[-1]]        # never in the tool: it may be off
             if len(w.get("ends", [])) == 2 and not (first in w["ends"][0] and last in w["ends"][1]):
                 say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
-        elif not (w.get("earth") or w.get("weak") or "to_its_lug" in w or "USB" in name or "sleeve" in w.get("kind", "")):
+        elif w["signal"] == "CAN" and ("taps" in w or "continues" in w):          # a bus's own short cables, or its last part: the resistors stand at the bus
+            for ok, what in ((w["count"] == 2, "2 wires"), (w.get("turns"), "a twist"), (w.get("plugs"), "its plugs")):
+                if not ok:
+                    say(False, "missing", f"{name} has not {what}")
+        elif not (w.get("earth") or w.get("weak") or "USB" in name or "sleeve" in w.get("kind", "")):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
         if w.get("turns", TURNS) < TURNS or "USB" in name and w.get("kind") == "28 AWG Teflon" and "turns" not in w:
             say(False, "missing", f"{name}: {w.get('turns', 0):g} turns in 100 mm make no twisted pair; {TURNS} at least")
-        way = next(q for q in text["line"] if q["name"] == w["taps"]).get("through", []) if "taps" in w else way
-        for j in w.get("feeds", []) + w.get("calls", []):
-            if BACK[j] not in way:
+        if "taps" in w:                                     # what it hangs on has to come to the part of the arm that the joint's back is on
+            way = next(q for q in text["line"] if q["name"] == w["taps"]).get("through", [])
+        for j in w.get("into", []):
+            if (BACK | {"J4": "J3"} if "taps" in w or "from" in w else BACK)[j] not in (*way, "J3" if w.get("from") == "forearm board" else None):
                 say(False, "missing", f"{name} does not reach {j}")
-        fed += w.get("feeds", [])
-        for kind in talked:
-            talked[kind] += w.get("calls", []) if name.startswith(kind) else []
-    for what, served in (("power", fed), ("CAN", talked["CAN"]), ("the safety line", talked["safety"])):
+        fed += w.get("into", []) if w["signal"] == "48 V" else []
+        talked += w.get("into", []) if w["signal"] == "CAN" else []
+        on_a_bus += w.get("calls", [])
+    for what, served in (("power", fed), ("CAN", talked), ("a bus", on_a_bus)):
         wrong = [j for j in BACK if served.count(j) != 1]
         say(not wrong, "missing", f"{what}: " + (f"{', '.join(wrong)} not served once" if wrong else "reaches every joint once"))
     ways = {w["name"]: w.get("through", []) for w in text["line"]}
-    for name, need in (("48 V trunk", "J3"), ("24 V tool", "J6"), ("tool present", "J6"), ("CAN C", "J3"), ("CAN tool", "J6"), ("tool's zero for its CAN", "J6"),
+    for name, need in (("48 V trunk", "J3"), ("48 V to the tool", "J6"), ("tool present", "J6"), ("CAN C", "J3"), ("CAN tool", "J6"), ("tool's zero for its CAN", "J6"),
                        ("wrist USB, to the camera", "J6"), ("wrist camera's 5 V", "J6"), ("wrist camera's trigger", "J6"), ("earth", "J6")):
         if need not in ways.get(name, []):
             say(False, "missing", f"{name} does not reach the {ENDS[need]}")
@@ -315,24 +318,24 @@ def check(fitted=(), folder=HERE):
     for n in STRETCHES:
         hot(f"stretch {n}", lines(text, n, fitted), bundle(n, fitted, folder)[0])
     for w in text["line"]:
-        if "taps" in w:
+        if "fuse" in w and "through" not in w and not w.get("on_board"):
             hot(w["name"], [w], PACKED * math.sqrt(w["count"]) * kinds[w["kind"]]["outside"])
 
     line = {w["name"]: w for w in text["line"]}
     reach = {n: length(ways.get(n, [])) + (BENCH_TAIL if n == "bench" else 0) for n in STRETCHES}
-    trunk, wrist, tool, supply = line["48 V trunk"], line["48 V wrist"], line["24 V tool"], text["supply"]
+    trunk, wrist, tool, supply = line["48 V trunk"], line["48 V to J6"], line["48 V to the tool"], text["supply"]
     shifted = sum(trunk["peak"][n] * reach[n] for n in STRETCHES[:4]) * resists(kinds[trunk["kind"]])
     lost = 2 * shifted + 2 * wrist["peak"] * (reach["J4"] + reach["J5"]) * resists(kinds[wrist["kind"]]) + supply["diode"]
     left, (least, most) = supply["volts"] * (1 - supply["low"]) - lost, text["joint"]["volts"]
     say(left > least, "voltage", f"{left:.1f} V at the last joint at full load; EYOU wants {least} or more")
     say(shifted < 1.0, "voltage", f"the return line rises {shifted:.2f} V along the arm; CAN stands 2 V")
     drop = 2 * tool["peak"] * sum(reach[n] for n in ("J4", "J5", "J6")) * resists(kinds[tool["kind"]])
-    say(drop < .05 * 24, "voltage", f"{drop:.2f} V lost on the way to a 200 W tool")
+    say(left - drop > least - 1, "voltage", f"{drop:.2f} V lost from the forearm board to the tool at 120 W")
     clamp = text["brake_energy"]["clamp"]
     say(supply["volts"] * 1.1 < clamp < most and (supply["diode"] > 0 or clamp < supply["over_voltage"]), "braking",
         f"the arm's own power is burnt off at {clamp:g} V, below the joints' {most:g}" + (", and a diode keeps it off the supply" if supply["diode"] > 0 else ""))
 
-    for feed, stretches in ((trunk, STRETCHES[:4]), (wrist, STRETCHES[4:])):
+    for feed, stretches in ((trunk, STRETCHES[:4]), (wrist, STRETCHES[4:6]), (tool, STRETCHES[4:])):
         thin = min(bundle(n, fitted, folder)[0] for n in stretches)
         hottest = shorted(kinds[line["earth"]["kind"]], supply["into_short"], text["fuse"][feed["fuse"]]["amps"], thin)
         say(hottest < SKINS, "a short to the metal", f"{feed['name']}: the earth wire reaches {hottest:.0f} °C until the {feed['fuse']} fuse blows")
@@ -391,24 +394,26 @@ def check(fitted=(), folder=HERE):
 
 
 def place_of(w, at, stretch, names, leaving):
-    """Where a wire ends on the drawn arm, or None: a joint's socket, by its plug (the wires go on from the second one); one of our boards; an earth lug, on the metal between two joints."""
+    """Where a wire ends on the drawn arm, or None: a joint's socket, by its plug (the wires go on from the second one); one of our boards or a plug beside it, where the wire comes in or where it
+    goes on; an earth lug, on the metal between two joints."""
     if w.get("earth"):
         found = [s for n, s in names.items() if n.startswith("earth lug, ") and s["on"] == stretch]
     else:
-        n = w.get("boards", {}).get(at) or f"{at} plug, {w.get('socket')}" + (" 2" if leaving else "")
+        n = w.get("parts", {}).get(at) or f"{at} plug, {w.get('socket')}" + (" 2" if leaving else "")
+        n = n if isinstance(n, str) else n[leaving]
         found = [names[n]] if n in names else []
     return np.array(found[0]["at"] if "at" in found[0] else np.mean(found[0]["ends"], axis=0), float) if found else None
 
 
 def cuts(w):
     """A line's pieces: [(from, its first stretch, to, its last)]"""
-    out, start, way, calls = [], None, w.get("through", []), w.get("calls", w.get("feeds", []))
+    out, start, way, ends = [], None, w.get("through", []), {*w.get("into", []), *w.get("parts", {})}
     for n in way:
         start = start or (STARTS[n] if out else w.get("from", STARTS[n]), n)
-        if n == "J4" and "J4" in calls:                                         # it calls at J4's back on its way
+        if n == "J4" and "J4" in ends:                                          # it calls at J4's back on its way
             out.append((*start, "J4", n))
             start = "J4", n
-        if n == "J3" and "J4" not in calls or not w.get("whole") and (not calls or ENDS[n] in calls) or n == way[-1]:
+        if ENDS[n] in ends or w.get("earth") or n == way[-1]:
             out.append((*start, ENDS[n], n))
             start = None
     return out
@@ -486,14 +491,13 @@ def pieces(w, text, items):
     if "over" in w:                                         # it ends before the clamp behind the base, from where on the wires are drawn
         return [(w["from"], w["to"], BENCH_TAIL)]
     if "taps" in w:
-        ends = [(w.get("from", f"T at {j}"), j) for j in w["feeds"]]
-    elif "to_its_lug" in w:
-        plugs, lugs = ({s["on"]: s["name"] for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
-        ends = [(n[:2], lugs[on]) for on, n in plugs.items()]
+        ends = [(w.get("from", f"T at {j}"), j) for j in w["into"]]
+    elif "parted_at" in w:
+        ends = [(w["from"], w["parted_at"]), (w["parted_at"], w["to"])]
     else:
         ends = [(a, b) for a, _, b, _ in cuts(w)] or [(w["from"], None)]
         ends[-1] = ends[-1][0], w.get("to", ends[-1][1])
-    mm = laid().get(w["name"], [])
+    mm = w.get("long") or laid().get(w["name"], [])
     return [(a, b, mm[i] if i < len(mm) else 0) for i, (a, b) in enumerate(ends)]
 
 

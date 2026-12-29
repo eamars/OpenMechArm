@@ -1,6 +1,6 @@
 # The arm's cables, as they lie
 
-Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `shoulder-bracket-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it (`base-skin`, `shoulder-bracket-skin`, `upper-arm-skin`, `forearm-skin`); each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
+Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it; each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
 
 | File | What |
 |---|---|
@@ -11,8 +11,8 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 | `files.json` | which wires each STEP file was made of |
 | `holds.py` | the holds beside the joints' bores: which wires go through which, and each wire's place in those where they lie in a row |
 | `turn.py` | what comes near a wire while a joint turns; part of `check.py` |
-| `spare.toml` | the length to spare that is laid as a bow beside a plug: how much, and where; and the ends without one |
-| `spare.py` | chooses these places, for wires that lie without any bow |
+| `spare.toml` | the length to spare that is asked beside a plug, and the one plug that must never get any |
+| `spare.py` | whether the wires have it as they lie; part of `check.py` |
 | `reach.py` | whether each wire of the skin can be plugged in while its piece is held beside the arm; part of `check.py` |
 | `check.py` | checks the laid cables against the arm as it is drawn today. Two and a half minutes, one when nothing on the arm has changed since the last time |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
@@ -34,8 +34,8 @@ Each section's file turns with its section, as in a film of the arm. The wires a
 
 `check.py` turns each joint through its whole travel, the wires stiff as they lie: past those before the joint goes all that is behind it, and the other way round, with metal, skin, boards, bought parts, every tool and the other wires. 0.5 mm have to be left, as [`CAD/travel.py`](../../CAD/travel.py) asks of everything else; to the printed skin 1.5 mm, the skin's own rule. One joint turns at a time.
 
-- **Nearest is the wrist's printed shell:** it passes one of J5's 48 V wires at 3.0 mm, with J5 turned by 107°.
-- **With several joints turned at once** the simulator looks. `draw.py` writes every stretch of wire that something can touch from outside into `open.json`, and [`sim/model.py`](../../sim/model.py) puts these into its arm: so each planned motion keeps off them as it keeps off metal. What lies inside is reached only through skin or metal, which the simulator has. The drawn ways alone would not do: at the outer cameras and behind the base the laid wires stand up to 19 mm out of them.
+- **Nearest is the trunk:** the stop ring at J1 passes it at 1.3 mm, with J1 turned by 83°.
+- **With several joints turned at once** the simulator looks. `draw.py` writes every stretch of wire that something can touch from outside into `open.json`, and [`sim/model.py`](../../sim/model.py) puts these into its arm: so each planned motion keeps off them as it keeps off metal. What lies inside is reached only through skin or metal, which the simulator has. The drawn ways alone would not do, as the laid wires stand out of them where they are slack.
 - **On the arm the wires give a little** between the two holds of a joint. In a film they do not: they keep the shape they have with each joint in the middle of its travel.
 
 ## How a cable is laid
@@ -46,13 +46,13 @@ It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are onl
 
 **Every hold has two ties, and every wire lies under both.** Where a hold has no groove left for all of them, on wrist bracket 1, they lie in a row side by side, some in two layers, in the order that `holds.py` gives. A wire beside a tie fails the check. **A camera's data and its 5 V share a sleeve** through each joint, so they lie together there and come out of it side by side; more than 1.6 mm between them fails, but for the 8 mm at each end where the sleeve is over.
 
-**A joint's 48 V plug has no latch,** so a tie close behind it holds its wires (J1, J3, J5 and J6; at J2 and J4 they end within 30 mm under a board's screws). Each of its wires passes that tie within 40 mm of wire from the plug, and at most 2 mm beside the tie as it is drawn, since the tie pulls it in. More fails the check.
+**A joint's 48 V plug is held by a tie as well.** It has a window for a nub, and its maker does not say how hard that holds. Where such a tie is drawn, each of the plug's wires passes it within 40 mm of wire from the plug and at most 2 mm beside it, since the tie pulls it in. More fails the check.
 
-**30 mm to spare at each plug and lug,** as a small bow between it and its first tie, at a plug with such a tie behind it between that tie and the next: enough to cut off a bad end and to put on a new one. A bow lies where nothing passes it when a joint turns, and never in a length that twists with its joint, where it would wear. When the wire is laid it has to be there still: at least 21 mm more, up to the first tie, than the shortest way the wire has there without its bow (`was` in `spare.toml`). 18 ends have none; `spare.toml` names them, and such a wire is replaced, not repaired. One of them must never get any: J6's 48 V plug also fits the gripper motor's socket, and only its short wire keeps it away. The check fails if that wire reaches more than 60 mm past its last tie.
+**100 mm of 48 V wire between the last tie and the plug,** wherever the trunk ends beside J1, J2 or J3. These plugs are soldered on at the arm: that leaves room for two hands and an iron, and for another try after a bad one. The wire lies there in a loop beside the board, which is part of its drawn way. Less fails the check. A thin wire, and all of the wrist's, are made again at the bench as a whole. **One plug must never get any:** J6's for the 48 V also fits the gripper motor's socket, and only its short wire keeps it away. The check fails if that wire reaches more than 60 mm past its last tie.
 
-**A piece of the skin is plugged in before it is screwed on.** Whoever holds it beside the arm, as far off as its step in the [assembly manual](../../docs/manual/the-skin.md) says, has to get its plug into the board. So the cable from the board to the first light of each piece is 36 to 56 mm longer than the way it lies, and the rest lies as a bow inside the skin, beside the board's plug. The wires to the fans reach too: at the upper arm as they lie, at the shoulder and the forearm with a small bow. The check fails for one that would not reach.
+**A piece of the skin is plugged in before it is screwed on.** Whoever holds it beside the arm, as far off as its step in the [assembly manual](../../docs/manual/the-skin.md) says, has to get its plug into the board. The check fails for a cable that would not reach.
 
-**No wire runs on the outside of the printed skin.** The check looks at every laid wire that has a printed wall within 15 mm, every 8 mm along it, and asks from how many directions that place can be seen past skin and metal. Up to 40 % passes: the strand in the base, whose skin is open at the rear, comes to 35, a wire on the outer side of a wall to 45 and more. Wires that lead to the outer cameras and to the power box are left out. What hangs on the wires in the skin, sensors, plugs and light pieces, [the skin's own check](../../CAD/skin/) looks at in the same way.
+**No wire runs on the outside of the printed skin.** The check looks at every laid wire that has a printed wall within 15 mm, every 8 mm along it, and asks from how many directions that place can be seen past skin and metal. Up to 40 % passes. Wires that lead to the power box are left out. **Until the new skin is drawn round these cables, laying and check leave the skin out** (`SKIN` in `lay.py`), and `check.py` says so.
 
 ## How tightly it may bend
 
@@ -64,15 +64,7 @@ The figures are the radius of the wire's middle line in times its own thickness.
 | Teflon, 28 AWG | 10 (Alpha Wire 5852) | 3 |
 | A camera's own USB cable | 5 (Lynxeo, USB 2.0 of 3.5 mm, laid for good) | 5 |
 
-**Only the cameras' own USB cables are held to a maker's figure.** The silicone and Teflon wires are held to the least alone: 3 times is the limit below which no harness may go, not good practice. `lay.py` aims for the maker's figure and gives way where there is no room, most of all in the bows beside the plugs; `check.py` prints how much of each wire lies tighter than its maker asks. It is over a quarter of the silicone wire's length.
-
-**Where a looser bend can be made by hand.** Of the 43.8 m that are laid, 4.8 m lie tighter than their maker asks, three quarters of it within 80 mm of a wire's end, where the bows are.
-
-| What stands beside the bend | Length | Looser by hand? |
-|---|---|---|
-| Nothing | 1.1 m | Yes: most of it is in the bows, and a hand may lay them wider |
-| Other wires | 1.4 m | Most of it, where the others are laid a few mm aside. About a third turns within 20 mm of its plug |
-| A wall: metal, a board, a hold or the skin | 2.4 m | Hardly: the 48 V wires round the T boards in the base and at the shoulder, the converter's 48 V under the two boards, the wires into the contact block |
+**Only the cameras' own USB cables are held to a maker's figure.** The silicone and Teflon wires are held to the least alone: 3 times is the limit below which no harness may go, not good practice. `lay.py` aims for the maker's figure and gives way where there is no room, most of all in the bows beside the plugs; `check.py` prints how much of each wire lies tighter than its maker asks. It is a fifth of the silicone wire's length.
 
 **Where a wire turns with a joint,** between that joint's two holds, the check also reckons how many full swings its finest strands last with the bends it has there: 5,000 at least, by the sum in `arm/wiring.py`, which is good to a factor of ten.
 
@@ -80,5 +72,5 @@ The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness
 
 ## What is not here
 
-- **Cables without a drawn way:** those of the tools, five short ones round the Jetson and its hub, and the leads to the bench.
+- **Cables without a drawn way:** those of the tools, those round the Jetson and its hub, the leads of the two cameras that stand on the bench, and the leads to the bench.
 - **Lugs and crimps are not drawn,** and a twisted pair is one round.

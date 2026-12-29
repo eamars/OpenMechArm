@@ -29,8 +29,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE))
 KINDS = {"JST_GH_": "GH 1.25", "JST_SH_": "SH 1.0", "JST_ZH_": "ZH 1.5", "JST_XH_": "XH 2.5", "Molex_Mini-Fit_Jr_": "Mini-Fit 4.2", "Molex_Micro-Fit_": "Micro-Fit 3.0",
-         "Terminal_M3": "lug M3", "Terminal_M4": "lug M4", "Wire_": "soldered", "SolderWire-": "soldered", "SolderJumper": "soldered"}       # KiCad's name for each kind
-JOINT = {"power": ("power", "joint's power"), "cap": ("power", "joint's power"), "CAN": ("CAN", "joint's CAN"), "safety": ("safety", "joint's safety line"),
+         "Terminal_M3": "lug M3", "Terminal_M4": "lug M4", "Wire_": "soldered", "AMASS_XT30APW-M": "XT30", "AMASS_XT30AW-M": "XT30", "AMASS_XT30PW-F": "XT30, sockets on the board", "AMASS_XT30UPB30-F": "XT30, sockets on the board", "AMASS_MR30PW-M": "MR30",
+         "SolderWire-": "soldered", "SolderJumper": "soldered"}       # KiCad's name for each kind
+JOINT = {"power": ("power", "joint's power"), "cap": ("power", "joint's power"), "CAN": ("CAN", "joint's CAN"), "safety": ("safety", "joint's safe-stop socket"),
          "empty": ("empty", None)}                     # joints.toml's name for a socket -> ours, and its sort
 
 
@@ -178,9 +179,9 @@ def alike(text, there):
     def either(c, i, j):
         for side, thing in enumerate(c["ends"]):
             p, q = (pin(there, thing, c["wires"][k][side]) for k in (i, j))
-            if not isinstance(p, str) and not isinstance(q, str) and p[0] == q[0]:
+            if not isinstance(p, str) and not isinstance(q, str) and there[thing][p[0]][0] == there[thing][q[0]][0]:
                 s = next(s for s in text["socket"] if s["name"] == there[thing][p[0]][0])
-                if sorted((p[1], q[1])) in s.get("either", []):
+                if s.get("either") == "all" or p[0] == q[0] and sorted((p[1], q[1])) in s.get("either", []):
                     return True
         return False
 
@@ -392,15 +393,15 @@ def colour_table():
     print(f"{'signal':<16}{'drawn in':<10}{'its wires':<30}")
     for name, s in wires["signal"].items():
         print(f"{name:<16}{s['drawn']:<10}{', '.join(s.get('colours', [])) or '-':<30}")
-    print(f"\n{'cable':<44}{'signal':<16}{'drawn in':<10}{'its wires':<38}{'from':<62}to")
+    print(f"\n{'cable':<48}{'signal':<16}{'drawn in':<10}{'its wires':<38}{'from':<62}to")
     for c in text["cable"]:
         sort, drawn, each = look[c["name"]]
         ends = [[reads(text, there, thing, w[side]) for w in c["wires"]] for side, thing in enumerate(c["ends"])]
         said = [thing + "".join(f', "{plug}"' for plug in dict.fromkeys(p for p, _ in end) if plug) for thing, end in zip(c["ends"], ends)]
-        print(f"{c['name']:<44}{sort:<16}{drawn:<10}{', '.join(dict.fromkeys(filter(None, each))) or '-':<38}{said[0]:<62}{said[1]}")
+        print(f"{c['name']:<48}{sort:<16}{drawn:<10}{', '.join(dict.fromkeys(filter(None, each))) or '-':<38}{said[0]:<62}{said[1]}")
         if any(not plug for end in ends for plug, _ in end):
             for colour, (_, a), (_, b) in zip(each, *ends):
-                print(f"{'':<70}{colour or '-':<38}{a:<62}{b}")
+                print(f"{'':<74}{colour or '-':<38}{a:<62}{b}")
 
 
 def table():

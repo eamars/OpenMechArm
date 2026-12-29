@@ -48,9 +48,9 @@ from workers import side_by_side  # noqa: E402
 
 BOARDS = ("T board, base", "T board, shoulder", "T board, elbow", "control board", "forearm board")
 JOINTS, WIRES = ("J1", "J2", "J3", "J4", "J5", "J6"), "in the wires"
-LOOSELY = ("fan's plug, ", "camera plugs, ", "plug beside the forearm board")            # and the cameras' own, whose names end so: ", USB plug"
+LOOSELY = ("fan's plug, ", "camera plugs, ", "camera's plug, ", "plug beside the forearm board", "plug behind J6")            # and the cameras' own, whose names end so: ", USB plug"
 #        how far it sits in its socket, how far it then stands out, how far its wires go on before they bend; its height; its width beyond the outer pins' middles
-PLUG = {"GH": (4.5, 2.8, 5.0, 4.0, 4.5, 1.25), "SH": (3.5, 2.5, 4.0, 2.7, 3.0, 1.0), "Mini-Fit": (10.0, 12.0, 8.0, 9.4, 5.4, 4.2)}
+PLUG = {"GH": (4.5, 2.8, 5.0, 4.0, 4.5, 1.25), "SH": (3.5, 2.5, 4.0, 2.7, 3.0, 1.0), "XT30": (11.0, 13.0, 5.0, 5.6, 5.2, 5.0), "XT30 pins": (11.0, 6.8, 5.0, 5.6, 5.2, 5.0)}
 USB = (12.4, 6.5, 6.5, 25.0, 12.0, 14.0)            # mm: a plug's width and thickness, how far it goes in, its grip, its cable's bend, and the length of an angled one
 FINGERS = ((22.0, 0.0, 45.0), (75.0, 45.0, 110.0))   # mm: how thick, from and to where behind the plug
 FLAT = ((18.0, 0.0, 70.0), (40.0, 70.0, 150.0))
@@ -63,7 +63,7 @@ unit = lambda v: np.array(v, float) / np.linalg.norm(v)
 
 @lru_cache
 def sockets(board):
-    """[(its number, what it is for, "GH", "SH", "Mini-Fit", "M3", "M4" or "USB", its pins, the middle of its mouth or of its screw, the way out, square off the board)]"""
+    """[(its number, what it is for, "GH", "SH", "XT30", "XT30 pins" where the plug has the bare pins, "M3", "M4" or "USB", its pins, the middle of its mouth or of its screw, the way out, square off the board)]"""
     if board in JOINTS:
         return [(n, "", "joint", 0, s["at"] + s["out"] * s["size"][2] / 2, s["out"], s["axes"][:, 0]) for n, s in harness.outlines().items() if n.startswith(f"{board} plug, ") and not n.endswith(", cap") and ", empty" not in n]
     if board == WIRES:
@@ -85,12 +85,13 @@ def sockets(board):
         if "RP2350" in full:
             out.append((f"USB of {ref}", "its processor", "USB", 0, there(0, -12.8, 7.68 if "on_two_strips" in body else 6.49 if "in_low_socket" in full else 5.14 if "on_pins" in full else 2.6), -way, up))
         elif "Vertical" in full:
-            out.append((ref, what, "SH", pins, there(0, 0, 4.4), up, way))
+            out.append((ref, what, "GH", pins, there(0, 0, 4.2), up, way) if "_GH_" in full else (ref, what, "SH", pins, there(0, 0, 4.4), up, way))
         elif "JST" in full:
             out.append((ref, what, "GH" if "_GH_" in full else "SH", pins, there(0, max(v for _, v in edge), 2.15 if "_GH_" in full else 1.5), way, up))
-        elif "Mini-Fit" in full:
-            us, vs = zip(*edge)
-            out.append((ref, what, "Mini-Fit", pins, there((min(us) + max(us)) / 2, min(vs), 5.0), -way, up))
+        elif "XT30UPB" in full or "XT30AW" in full:
+            out.append((ref, what, "XT30 pins" if "-F" in full else "XT30", pins, there(0, 0, 9.4 if "-F" in full else 10.7), up, way))
+        elif "XT30" in full:
+            out.append((ref, what, "XT30 pins" if "PW-F" in full else "XT30", pins, there(0, min(v for _, v in edge), 3.55), -way, up))
         elif "Terminal" in full:
             out.append((ref, what, full[-2:], 1, there(0, 0, 6.0), up, way))
     return sorted(out, key=lambda s: (s[2] == "USB", int(re.search(r"\d+", s[0])[0])))
@@ -144,7 +145,7 @@ def ways(socket):
         back = lambda far: [rods(at + way * far, d, FINGERS) for d in directions(way, up)]
         return [("fingers", [straight], back(deep + grip / 2)), ("fingers, an angled plug", angled, [rods(at + way * (deep + short / 2) + up * 14, d, FINGERS) for d in directions(way, up)])]
     deep, stands, on, high, more, pitch = PLUG[kind]
-    wide = more + pitch * ((pins // 2 if kind == "Mini-Fit" else pins) - 1)
+    wide = more + pitch * (pins - 1)
     goes = solids.block(at + way * (deep + stands + on + .2) / 2, np.column_stack([side, up, way]), [wide, high, deep + stands + on])
     return [(how, [goes], [rods(at + way * stands, d, tool) for d in directions(way, up)]) for how, tool in (("fingers", FINGERS), ("flat hand", FLAT), ("pliers", PLIERS))]
 
@@ -233,7 +234,7 @@ def trial(which):
             elif kind == "USB":
                 asked = [USB[0], USB[1], sum(USB[2:5])]
             else:
-                asked = [PLUG[kind][4] + PLUG[kind][5] * ((pins // 2 if kind == "Mini-Fit" else pins) - 1), PLUG[kind][3], sum(PLUG[kind][:3])]
+                asked = [PLUG[kind][4] + PLUG[kind][5] * (pins - 1), PLUG[kind][3], sum(PLUG[kind][:3])]
             if max(abs(b - a - n) for (a, b), n in zip((wide, high, long), asked)) > .05 or max(abs(sum(wide)), abs(sum(high))) > .05 or not 0 <= long[0] < .2:
                 wrong.append(f"{board}, {ref}: its outline is not as it was asked")
     return wrong

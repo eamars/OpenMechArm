@@ -3,8 +3,9 @@
 # are held: arm/bought.toml. Why it is built this way: docs/electrics.md.
 #
 # Stretches, each from one joint's back to the next: "bench" ends at J1's back; "J1" .. "J6" pass the bore of that joint.
-# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the contact block of the tool mount. Every line is broken at that board or in
-# J4's sockets beside it, so the wrist's wires, which wear first, come out and go in by themselves.
+# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the contact block of the tool mount.
+# Every line through J1, J2 or J3 ends on both sides of that joint: the 48 V and CAN at our boards, a camera's at a small plug beside them. The wrist from the forearm board on is one
+# piece, with its CAN and 48 V in the joints' own sockets; the wires of the contact block come off at a plug of their own behind J6.
 #
 # Two sides that nowhere touch (docs/developments_plans/ADR-001-hardware_stack): the arm with its boards, and the control side with the Jetson, the
 # control board's processor and all cameras. A line without a side is the arm's.
@@ -14,7 +15,7 @@
 
 spare = 25.0                # mm more at each end whose place on the arm is drawn: straight out of the plug, stripping, and one more try
 tails = 50.0                # and at an end whose place is not: the bench, the forearm board, the contact block, a camera, the lever terminals
-# Which places: `socket` = the joints' plugs of this sort, on from the second one; `boards` = our boards at the joints; an earth lug on each part.
+# Which places: `socket` = the joints' plugs of this sort, on from the second one; `parts` = where it is parted beside a joint; an earth lug on each part.
 # A line that goes on past its last stretch, or passes no joint at all, says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
 
 # ---- how tightly a wire may bend where it is laid for good and does not move, by its skin: the radius of its middle line in times its own thickness. `asks` is what a maker of such
@@ -63,30 +64,23 @@ wall = 0.5                  # (judged)
 #   colours = its wires, in the order of their pins in arm/cables.toml. A line of the sort whose wires differ says so itself
 #   drawn   = the colour in which the assembly manual draws the whole line: always one of its real wires, and never another sort's
 #   carries = what tells the sort by the pins of a cable (names from arm/cables.toml)
-# Colour is never the only sign: every line keeps its name. Blue and white for 24 V, so that nobody takes them for the 48 V beside them, which are as thick
+# Colour is never the only sign: every line keeps its name. Red and black are the 48 V that are always live; blue and white what feeds a tool, 48 V through the mount or 24 V along the tube
 [signal."48 V"]
 colours = ["red", "black"]
 drawn = "red"
 carries = ["48 V"]
-[signal."24 V"]
+[signal."tool's power"]
 colours = ["blue", "white"]
 drawn = "blue"
-carries = ["24 V", "24 V, for a tool's board", "24 V, for the hotend", "gripper motor's 24 V"]
+carries = ["tool's 48 V", "tool's 48 V, for its board", "24 V", "24 V, for the hotend", "gripper motor's 24 V"]
 [signal.earth]              # the one thick green wire; CAN's green one is thin, and twisted with a yellow one
 colours = ["green"]
 drawn = "green"
 carries = ["earth"]
-[signal.CAN]                # high, low
+[signal.CAN]                # high, low. High is yellow in all; the low one tells the line, as A, B and C share a plug at each T board: A and the tool's green, B blue, C white
 colours = ["yellow", "green"]
 drawn = "yellow"
 carries = ["CAN high", "CAN low"]
-[signal."CAN reference"]    # out of a joint's CAN plug to the earth lug
-colours = ["black"]
-drawn = "black"
-[signal."safety line"]      # channel 1 and its return, channel 2 and its return
-colours = ["white", "grey", "blue", "purple"]
-drawn = "purple"
-carries = ["safety line, plus"]
 [signal.USB]                # its data pair and its 5 V, which share every plug. As in the camera's own cable, but orange where that one has green
 colours = ["white", "orange"]
 drawn = "orange"
@@ -95,32 +89,32 @@ carries = ["USB data", "camera's 5 V"]
 colours = ["brown", "grey"]
 drawn = "brown"
 carries = ["trigger", "trigger's return"]
+[signal.mark]               # the magnetic sensor at J1, J2 and J3: 3.3 V, its signal, zero
+colours = ["red", "purple", "black"]
+drawn = "purple"
+carries = ["mark's signal"]
 [signal.other]              # none of these: it goes by its name alone
 drawn = "grey"
 
-# ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
 [kind."sleeve"]             # a thin Teflon tube, at least 2.2 inside and at most 2.7 outside, over four thin wires: a second skin. Its outside here is what it
 copper = 0.01               # adds to theirs
 outside = 2.1
 strand = 0.08
 skin = "teflon"
 
+# ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
 [fuse.main]                 # a 58 V type at the supply's plus
 amps = 10.0
 volts = 48.0
-[fuse.wrist]                # on the forearm board
-amps = 7.5
-carries = 5.1               # for good, all lines behind it together: J4's own pair, and J5's with J6
+[fuse.wrist]                # on the forearm board, one each for J4, J5 and J6
+amps = 5.0
 volts = 48.0
 [fuse.tool]                 # on the forearm board; its switch lets go first
-amps = 10.0
-switch = 11.0               # it holds 9.6 at least, 12.4 at most, and lets go after 9 to 30 ms
-volts = 24.0
-[fuse.converter]            # on the forearm board
-amps = 7.5
+amps = 5.0
+switch = 4.6                # it holds 4.0 at least, 5.2 at most, and lets go after 17 ms at the latest
 volts = 48.0
-[fuse."safety line"]        # one in each safety wire, in the power box
-amps = 0.5
+[fuse."hot tool"]           # in the power box, behind its own 24 V supply
+amps = 7.5
 volts = 24.0
 [fuse.camera]               # the limit of the Jetson's USB port (assumed)
 amps = 1.0
@@ -132,7 +126,7 @@ low = 0.01                  # its output is this much low at worst
 into_short = [16.5, 19.6]   # A: 105 to 125 % of 15.7 A, for as long as the short lasts
 over_voltage = 56.6         # it may shut down when the line is lifted above this, until switched off and on
 diode = 0.25                # V lost at most in the diode behind the supply (Mean Well DRDN20-48), so that the arm's braking cannot lift the supply's own output
-[brake_energy]              # the braking module, on the arm's side of the stop contactor
+[brake_energy]              # the braking module, on the arm's side of the stop contactors
 clamp = 54.0                # V: it burns off what lifts the line above this (docs/safety.md, sim/supply.py)
 [joint]
 volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm
@@ -140,10 +134,7 @@ volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm
 # ---- what is tied to what. Earth is joined in one place only
 [[bond]]
 at = "power box"
-joins = ["earth", "48 V return", "safety line return"]
-[[bond]]
-at = "forearm board"        # the converter separates its two sides
-joins = ["48 V return", "24 V return"]
+joins = ["earth", "48 V return", "24 V return"]
 [apart]                     # the control side's zero: tied to nothing above
 returns = ["control side's return"]
 
@@ -151,47 +142,59 @@ returns = ["control side's return"]
 [plug]
 "XT30" = 15.0               # joints' power
 "XT60" = 20.0               # in the power box, before the trunk: 30 A by its maker (Amass), 20 with wires of 16 AWG as here
+"MR30" = 15.0               # the hot tool's 24 V (Amass)
 "tool contacts, two side by side" = 12.0     # two spring pins for one wire. Such pins are listed at 9 A each (Mill-Max); not counted twice, as two never share evenly
-"GH 1.25" = 1.0             # CAN, safety line (JST)
+"GH 1.25" = 1.0             # CAN, the tool's signals (JST)
 "ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
 "tool contact" = 1.0        # one small spring pin
-"Micro-Fit 3.0" = 2.0        # the cameras' plugs behind the base and beside the forearm board, for wires this thin (judged)
-"ring lug M3" = 15.0        # all other 48 V on the T boards and the forearm board, under M3 x 6 (judged, for 16 AWG)
-"ring lug M4" = 15.0        # the trunk on the forearm board, under M4 x 6 (the same wire)
-"Mini-Fit 4.2, two side by side" = 12.0      # all 24 V on the forearm board, latching: 9 A a pin (the maker's listing), not counted twice. One wire forks into both
-"lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
+"Micro-Fit 3.0" = 2.0       # a camera's plugs, for wires this thin (judged)
+"Micro-Fit 3.0, 20 AWG" = 5.0                # the plug behind J6, for the tool's 48 V: 8.5 A a contact by its maker (Molex 43030, for 20 to 24 AWG), counted less as six lie side by side
 
-# ---- into the clamp. A wire that starts beside a joint, at its second plug, at our board or at an earth lug there, starts past the clamp behind the bore. It has to go back, round,
+# ---- into the clamp. A wire that starts beside a joint, at our board, at a plug or at an earth lug there, starts past the clamp behind the bore. It has to go back, round,
 # and in with the others from the clamp's far side, or nothing grips it and it breaks early. Here stands, joint by joint, by which way drawn in arm/bought.toml each line does that.
 # arm/wiring.py fails for a line without one, and for a way that joins the bundle too late
 [enters.J1]
-"wires, 48 V on from the base's T board, plus" = ["48 V trunk"]
-"wires, 48 V on from the base's T board, minus" = ["48 V trunk"]
-"wires, CAN C on from the base's T board" = ["CAN C"]
+"wires, 48 V on from the base's T board" = ["48 V trunk"]
+"wires, CAN on from the base's T board" = ["CAN A", "CAN B", "CAN C"]
 [enters.J2]
-"wires, on from J2's second plugs" = ["CAN A", "safety line"]
+"wires, 48 V on from the shoulder's T board" = ["48 V trunk"]
+"wires, CAN on from the shoulder's T board" = ["CAN A", "CAN B", "CAN C"]
+"wires, on from the camera's plug at the shoulder" = ["wrist USB, to the forearm", "wrist camera's 5 V, to the forearm"]
 [enters.J3]
-"wires, on from J3's second plug" = ["safety line"]
+"wires, 48 V on from the elbow's T board" = ["48 V trunk"]
+"wires, CAN on from the elbow's T board" = ["CAN B", "CAN C"]
+"wires, on from the camera's plug at the elbow" = ["wrist USB, to the forearm", "wrist camera's 5 V, to the forearm"]
 [enters.J4]
-"wires, 48 V to J5, from its lugs" = ["48 V wrist"]
-"wires, on from J4's second plugs" = ["CAN B", "safety line"]
+"wires, 48 V to J5 from the forearm board" = ["48 V to J5"]
+"wires, 48 V to J6 from the forearm board" = ["48 V to J6"]
+"wires, tool's 48 V from the forearm board" = ["48 V to the tool"]
+"wires, tool's signals from the forearm board" = ["tool present", "CAN tool", "tool's zero for its CAN"]
+"wires, on from the plug beside the forearm board" = ["wrist USB, to the camera", "wrist camera's 5 V"]
+"wires, trigger from the forearm board" = ["wrist camera's trigger"]
+"wires, on from J4's second plug" = ["wrist's CAN"]
 "wires, earth on from the forearm's lug" = ["earth"]
 [enters.J5]
-"wires, power on from J5" = ["48 V wrist"]
-"wires, on from J5's second plugs" = ["CAN B", "safety line"]
+"wires, on from J5's second plug" = ["wrist's CAN"]
 [enters.J6]
+"wires, on from the plug behind J6" = ["48 V to the tool", "tool present", "CAN tool", "tool's zero for its CAN"]
 "wires, earth on from wrist bracket 2's lug" = ["earth"]
 # and the same for a wire that comes out of the bore: it leaves the bundle only behind the second hold. A line whose end lies there anyway needs no way here
 [leaves.J4]
-"wires, power to J5" = ["48 V wrist"]
+"wires, power to J5" = ["48 V to J5"]
+"wires, CAN to J5" = ["wrist's CAN"]
 [leaves.J5]
-"wires, power to J6" = ["48 V wrist"]
+"wires, power to J6" = ["48 V to J6"]
+"wires, CAN to J6" = ["wrist's CAN"]
+"wires, to the plug behind J6" = ["48 V to the tool", "tool present", "CAN tool", "tool's zero for its CAN"]
 "wires, earth to wrist bracket 2's lug" = ["earth"]
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
 #   fitted = only with this option, unless = not with it ("cable with a screen": the cameras' way back)
 #   signal = its sort, colours = its wires', where they are not that sort's
-#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  between_holds = a piece for each joint, from hold to hold;  weak = a signal by itself, neither power nor bus
+#   parts = beside which joints it ends and begins again, and where: one place, or where it comes in and where it goes on (names in arm/bought.toml)
+#   into = the joints in whose sockets its wires end;  calls = the joints a bus talks to;  between_holds = a piece for each joint, from hold to hold;  weak = a signal by itself, neither power nor bus
+#   taps = the line it hangs on: short cables, in no bore;  continues = the bus of which it is a part
+#   long = mm of each of its pieces, where they are not laid with the arm's cables (Hardware/cables)
 [[line]]
 name = "48 V trunk"
 kind = "16 AWG soft"
@@ -199,126 +202,182 @@ signal = "48 V"
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 fuse = "main"
-steady = 5.6                # holding still, and a tool at 200 W
-peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/electrics.md)
-boards = { J1 = "T board, base, room for its lugs", J2 = "T board, shoulder, room for its lugs", J3 = "T board, elbow, room for its lugs" }
+steady = 3.3                # holding still, and a tool at 120 W
+peak = { bench = 6.4, J1 = 5.9, J2 = 3.6, J3 = 2.9 }        # simulated, a second or less (docs/electrics.md)
 returns = "48 V return"
-plugs = ["XT60", "lever terminal", "ring lug M3", "ring lug M4"]
+plugs = ["XT60", "XT30"]
+[line.parts]
+J1 = ["T board, base, room for its plugs, bottom, 48 V", "T board, base, room for its plugs, top, 48 V"]
+J2 = ["T board, shoulder, room for its plugs, bottom, 48 V", "T board, shoulder, room for its plugs, top, 48 V"]
+J3 = ["T board, elbow, room for its plugs, bottom, 48 V", "T board, elbow, room for its plugs, top, 48 V"]
 [[line]]
 name = "taps to J1, J2, J3"
 kind = "16 AWG soft"
 signal = "48 V"
 count = 2
 taps = "48 V trunk"         # runs beside the bundle, in no bore: "wires, tap to ..." in bought.toml
-feeds = ["J1", "J2", "J3"]
+into = ["J1", "J2", "J3"]
 returns = "48 V return"
 fuse = "main"
 steady = 5.0                # the joint's rated current (EYOU)
 peak = 7.5
-plugs = ["lever terminal", "XT30"]
+plugs = ["XT30"]
 [[line]]
-name = "converter's feed"
-on_board = true
-signal = "48 V"
-fuse = "converter"
-returns = "48 V return"
-steady = 5.1                # 200 W through a 91 % converter at 43 V
-peak = 5.1
-[[line]]
-name = "tap to J4"          # a pair of its own from the forearm board: what went on from J4's second plug could not get into the clamp behind J4's bore
-kind = "18 AWG soft"
+name = "tap to J4"
+kind = "20 AWG soft"
 signal = "48 V"
 count = 2
-taps = "48 V wrist"
+taps = "48 V trunk"
 from = "forearm board"
-feeds = ["J4"]
+into = ["J4"]
 returns = "48 V return"
 fuse = "wrist"
 steady = 1.7                # a PHU14's rated current (EYOU's manual, table 4-1)
 peak = 1.7                  # our own limits ask for less: 2.8 A for all three joints at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
-plugs = ["ring lug M3", "XT30"]
+plugs = ["XT30"]
 [[line]]
-name = "48 V wrist"         # whole through J4, in at one socket of J5 and on to J6 from the other
-kind = "18 AWG soft"
+name = "48 V to J5"
+kind = "20 AWG soft"
 signal = "48 V"
 count = 2
-through = ["J4", "J5"]
-feeds = ["J5", "J6"]
+through = ["J4"]
+into = ["J5"]
 socket = "power"
 returns = "48 V return"
 fuse = "wrist"
-steady = 3.4
-peak = 3.4
-plugs = ["ring lug M3", "XT30"]
+steady = 1.7
+peak = 1.7
+plugs = ["XT30"]
 [[line]]
-name = "24 V tool"
-kind = "18 AWG soft"
-signal = "24 V"
+name = "48 V to J6"         # a pair of its own past J5: each joint of the wrist has its fuse, and none hangs on another's sockets
+kind = "20 AWG soft"
+signal = "48 V"
+count = 2
+through = ["J4", "J5"]
+into = ["J6"]
+socket = "power"
+returns = "48 V return"
+fuse = "wrist"
+steady = 1.7
+peak = 1.7
+plugs = ["XT30"]
+[[line]]
+name = "48 V to the tool"   # off until the ring is shut and the tool has said which it is
+kind = "20 AWG soft"
+signal = "tool's power"
 count = 2
 through = ["J4", "J5", "J6"]
-whole = true
-returns = "24 V return"
+parts = { J6 = "plug behind J6" }
+returns = "48 V return"
 fuse = "tool"
-steady = 6.7                # 160 W for good
-peak = 8.3                  # 200 W while warming up
-plugs = ["Mini-Fit 4.2, two side by side", "tool contacts, two side by side"]
+steady = 2.5                # 120 W
+peak = 2.8                  # the same at 43 V
+plugs = ["XT30", "Micro-Fit 3.0, 20 AWG", "tool contacts, two side by side"]
 [[line]]
-name = "tool present"        # to a resistor in the tool that names it, over the switch at the lock ring; back by the 24 V return. The forearm board gives 24 V only
+name = "hot tool's 24 V"    # from the power box to the camera's mast, and from a plug there along the filament's tube: never through the arm
+kind = "18 AWG soft"
+signal = "tool's power"
+count = 2
+from = "power box"
+to = "hotend, board"
+parted_at = "plug at the mast"
+long = [1000, 1800]
+returns = "24 V return"
+fuse = "hot tool"
+steady = 5.0                # a print at the most the Rapido melts, with the extruder's motor and both fans
+peak = 7.3                  # its heater on full, about a minute
+plugs = ["MR30"]
+[[line]]
+name = "tool present"        # to a resistor in the tool that names it, over the switch at the lock ring; back by the tool's 48 V return. The forearm board gives the tool its power only
                             # while it reads such a resistor (docs/electrics.md)
 kind = "28 AWG Teflon"
 signal = "other"
 colours = ["grey"]
 count = 1
 through = ["J4", "J5", "J6"]
-whole = true
+parts = { J6 = "plug behind J6" }
 weak = true
-plugs = ["tool contact"]
+plugs = ["GH 1.25", "Micro-Fit 3.0", "tool contact"]
 [[line]]
-name = "CAN A"              # J1 to J3, in one socket and out of the next
+name = "CAN A"              # J1 to J3: from T board to T board, and from each by a short cable into the joint
 kind = "28 AWG Teflon"
 signal = "CAN"
 count = 2
 through = ["bench", "J1", "J2"]
 calls = ["J1", "J2", "J3"]
-socket = "CAN"
 turns = 6                   # twisted, in every 100 mm of its length, as every pair here: 5 to 7 anywhere, and the two wires touch all along
 from = "control board"      # behind the arm on the base plate
-ends = ["120 Ω on the control board", "a plug with 120 Ω and a fuse in J3's free CAN socket"]
+ends = ["120 Ω on the control board", "120 Ω with a fuse, in the plug \"CAN on\" at J3's T board"]
 plugs = ["GH 1.25"]
+[line.parts]                # CAN A, B and C share one plug at each T board
+J1 = ["T board, base, room for its plugs, bottom, thin, upwards", "T board, base, room for its plugs, top, thin, upwards"]
+J2 = ["T board, shoulder, room for its plugs, bottom, thin, upwards", "T board, shoulder, room for its plugs, top, thin, upwards"]
+J3 = ["T board, elbow, room for its plugs, bottom, thin, upwards", "T board, elbow, room for its plugs, top, thin, upwards"]
 [[line]]
-name = "CAN B"              # J4 to J6; passes the big joints by
+name = "J1 to J3's CAN"     # each from its T board into the joint
 kind = "28 AWG Teflon"
 signal = "CAN"
 count = 2
-through = ["bench", "J1", "J2", "J3", "J4", "J5"]
+taps = "CAN A"
+into = ["J1", "J2", "J3"]
+turns = 6
+along = ["wires, CAN to J1", "wires, CAN to J2", "wires, CAN to J3"]
+plugs = ["GH 1.25"]
+[[line]]
+name = "CAN B"              # J4 to J6: through the T boards to the forearm board, whose copper passes it on to the wrist
+kind = "28 AWG Teflon"
+signal = "CAN"
+colours = ["yellow", "blue"]
+count = 2
+through = ["bench", "J1", "J2", "J3"]
 calls = ["J4", "J5", "J6"]
-socket = "CAN"
 turns = 6
 from = "control board"
 ends = ["120 Ω on the control board", "a plug with 120 Ω and a fuse in J6's free CAN socket"]
 plugs = ["GH 1.25"]
+[line.parts]
+J1 = ["T board, base, room for its plugs, bottom, thin, upwards", "T board, base, room for its plugs, top, thin, upwards"]
+J2 = ["T board, shoulder, room for its plugs, bottom, thin, upwards", "T board, shoulder, room for its plugs, top, thin, upwards"]
+J3 = ["T board, elbow, room for its plugs, bottom, thin, upwards", "T board, elbow, room for its plugs, top, thin, upwards"]
 [[line]]
-name = "CAN C"              # our own boards: in and out at each T board by a latching plug, and it ends at the forearm board
+name = "wrist's CAN"        # in one socket of a joint and out of the next
+continues = "CAN B"
 kind = "28 AWG Teflon"
 signal = "CAN"
+colours = ["yellow", "blue"]
+count = 2
+through = ["J4", "J5"]
+into = ["J4", "J5", "J6"]
+socket = "CAN"
+turns = 6
+from = "forearm board"
+plugs = ["GH 1.25"]
+[[line]]
+name = "CAN C"              # our own boards; it ends at the forearm board
+kind = "28 AWG Teflon"
+signal = "CAN"
+colours = ["yellow", "white"]
 count = 2
 through = ["bench", "J1", "J2", "J3"]
-boards = { J1 = "T board, base, room for its plugs", J2 = "T board, shoulder, room for its plugs", J3 = "T board, elbow, room for its plugs" }
 turns = 6
 from = "control board"
 ends = ["120 Ω on the control board", "120 Ω on the forearm board"]
 plugs = ["GH 1.25"]
+[line.parts]
+J1 = ["T board, base, room for its plugs, bottom, thin, upwards", "T board, base, room for its plugs, top, thin, upwards"]
+J2 = ["T board, shoulder, room for its plugs, bottom, thin, upwards", "T board, shoulder, room for its plugs, top, thin, upwards"]
+J3 = ["T board, elbow, room for its plugs, bottom, thin, upwards", "T board, elbow, room for its plugs, top, thin, upwards"]
 [[line]]
 name = "CAN tool"           # the tool's own line: isolated on the forearm board, which passes messages on
 kind = "28 AWG Teflon"
 signal = "CAN"
 count = 2
 through = ["J4", "J5", "J6"]
-whole = true
+parts = { J6 = "plug behind J6" }
 turns = 6
 from = "forearm board"
 ends = ["120 Ω on the forearm board", "120 Ω on the contact block, the arm's side of the tool mount"]
-plugs = ["GH 1.25", "tool contact"]
+plugs = ["GH 1.25", "Micro-Fit 3.0", "tool contact"]
 [[line]]
 name = "tool's zero for its CAN"     # the zero volts of the isolated part on the forearm board, through one of the mount's three free contacts
 kind = "28 AWG Teflon"
@@ -326,22 +385,9 @@ signal = "CAN"
 colours = ["white"]
 count = 1
 through = ["J4", "J5", "J6"]
-whole = true
+parts = { J6 = "plug behind J6" }
 weak = true
-plugs = ["GH 1.25", "tool contact"]
-[[line]]
-name = "safety line"        # two channels with their returns, joint to joint (EYOU STO1+, STO1-, STO2+, STO2-)
-kind = "28 AWG Teflon"
-signal = "safety line"
-count = 4
-through = ["bench", "J1", "J2", "J3", "J4", "J5"]
-calls = ["J1", "J2", "J3", "J4", "J5", "J6"]
-socket = "safety"
-returns = "safety line return"
-fuse = "safety line"
-steady = 0.12               # 10 mA for each of twelve inputs (assumed)
-peak = 0.12
-plugs = ["GH 1.25"]
+plugs = ["GH 1.25", "Micro-Fit 3.0", "tool contact"]
 [[line]]
 name = "power box's signals"      # passes no joint: over the trunk to the control board. Thin wires too, as the contacts of its plug take nothing thicker than 26 AWG
 kind = "28 AWG Teflon"
@@ -354,6 +400,17 @@ to = "control board"
 along = ["wires, power box's signals to the control board"]
 plugs = ["GH 1.25"]
 [[line]]
+name = "hot tool's contact"       # the control board's word that the hot tool may have its 24 V: it closes the coil of a relay in the box. Beside the box's signals
+kind = "28 AWG Teflon"
+signal = "other"
+colours = ["purple", "white"]
+count = 2
+weak = true
+from = "power box"
+to = "control board"
+along = ["wires, hot tool's contact to the control board"]
+plugs = ["GH 1.25"]
+[[line]]
 name = "sleeve from the power box to the base"      # one, over every line that begins in the box: the bench is where things fall on them and are pulled. It ends at the base plate's
                             # edge, before the clamp, which grips the wires bare and takes every pull, also for the plug at the control board
 kind = "woven sleeve"
@@ -361,17 +418,9 @@ signal = "other"
 count = 1
 sheathed = true
 over = "power box"          # every line that begins there
-gland = [4.0, 8.0]          # mm that the gland in the box's wall grips (M16): one for all of them, with the sleeve
+gland = [6.0, 12.0]         # mm that the gland in the box's wall grips (M20): one for all of them, with the sleeve
 from = "power box"
 to = "wire clamp, trunk past the control board"
-[[line]]
-name = "sleeve over the safety line"   # the 48 V moves beside it where a joint turns, and only there: a piece for each joint, between its two holds. In the holds the wires lie
-kind = "sleeve"                        # bare, so that the holds grip them and not a sleeve in which they could turn on
-signal = "safety line"
-count = 1
-through = ["J1", "J2", "J3", "J4", "J5"]
-between_holds = true
-sheathed = true
 [[line]]
 name = "earth"              # one wire, with a lug on every link; on the tool flange the contact block's two screwed ears instead. Carries only a fault
 kind = "20 AWG soft"
@@ -380,23 +429,15 @@ count = 1
 through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
 earth = true
 [[line]]
-name = "each joint's CAN reference"          # pin 3 of its CAN plug to the lug on its link. Too thin for a short: the shell itself is
-                                              # earthed through the threads of the screws that hold the joint. Along the earth wire
-kind = "28 AWG Teflon"
-signal = "CAN reference"
-count = 1
-to_its_lug = true           # from the CAN plug to the earth lug on the same part of the arm
-plugs = ["GH 1.25"]
-[[line]]
 name = "wrist USB, to the forearm"      # the twisted pair alone. It starts at a plug behind the base, where the end of the camera's own
-                                        # cable comes from the Jetson, and ends in a plug beside the forearm board, never on it
+                                        # cable comes from the Jetson, has a plug on each side of J2, and ends in one beside the forearm board, never on it
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
 signal = "USB"
 count = 2
 through = ["bench", "J1", "J2", "J3"]
-whole = true
+parts = { J2 = "camera's plug, shoulder", J3 = "camera's plug, elbow" }
 turns = 6
 from = "plug behind the base"
 [[line]]
@@ -408,7 +449,7 @@ signal = "USB"
 colours = ["red", "black"]
 count = 2
 through = ["bench", "J1", "J2", "J3"]
-whole = true
+parts = { J2 = "camera's plug, shoulder", J3 = "camera's plug, elbow" }
 returns = "control side's return"
 fuse = "camera"
 steady = 0.2
@@ -434,7 +475,6 @@ kind = "USB cable"
 signal = "USB"
 count = 1
 through = ["bench", "J1", "J2", "J3"]
-whole = true
 sheathed = true
 from = "Jetson"
 [[line]]
@@ -444,7 +484,6 @@ kind = "28 AWG Teflon"
 signal = "USB"
 count = 2
 through = ["J4", "J5", "J6"]
-whole = true
 turns = 6
 from = "plug at the forearm"
 to = "wrist camera"
@@ -458,7 +497,6 @@ signal = "USB"
 colours = ["red", "black"]
 count = 2
 through = ["J4", "J5", "J6"]
-whole = true
 returns = "control side's return"
 fuse = "camera"
 steady = 0.2                # Arducam B0385, its sheet: 200 mA at most
@@ -484,97 +522,12 @@ kind = "28 AWG Teflon"
 signal = "trigger"
 count = 2
 through = ["J4", "J5", "J6"]
-whole = true
 turns = 6
 weak = true
 plugs = ["GH 1.25"]
 to = "wrist camera"
 along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
          "wires, flat in the tool flange's slot, to the camera", "wires, to the wrist camera's trigger"]
-[[line]]
-name = "shoulder camera's USB, open side"    # they leave the bundle on the shoulder bracket, past J1's bore, and go along the yoke and up its posts
-unless = "cable with a screen"
-side = "control"
-kind = "28 AWG Teflon"
-signal = "USB"
-count = 2
-through = ["bench", "J1"]
-whole = true
-turns = 6
-from = "plug behind the base"
-to = "shoulder camera, open side"
-along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
-[[line]]
-name = "shoulder camera's USB, upper arm's side"
-unless = "cable with a screen"
-side = "control"
-kind = "28 AWG Teflon"
-signal = "USB"
-count = 2
-through = ["bench", "J1"]
-whole = true
-turns = 6
-from = "plug behind the base"
-to = "shoulder camera, upper arm's side"
-along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
-[[line]]
-name = "shoulder camera's 5 V, open side"
-unless = "cable with a screen"
-side = "control"
-kind = "28 AWG Teflon"
-signal = "USB"
-colours = ["red", "black"]
-count = 2
-through = ["bench", "J1"]
-whole = true
-returns = "control side's return"
-fuse = "camera"
-steady = 0.2
-peak = 0.2
-from = "plug behind the base"
-plugs = ["Micro-Fit 3.0", "ZH 1.5"]
-to = "shoulder camera, open side"
-along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
-[[line]]
-name = "shoulder camera's 5 V, upper arm's side"
-unless = "cable with a screen"
-side = "control"
-kind = "28 AWG Teflon"
-signal = "USB"
-colours = ["red", "black"]
-count = 2
-through = ["bench", "J1"]
-whole = true
-returns = "control side's return"
-fuse = "camera"
-steady = 0.2
-peak = 0.2
-from = "plug behind the base"
-plugs = ["Micro-Fit 3.0", "ZH 1.5"]
-to = "shoulder camera, upper arm's side"
-along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
-[[line]]
-name = "shoulder cameras' USB, sleeves"     # one for each camera, in the same way
-unless = "cable with a screen"
-side = "control"
-kind = "sleeve"
-signal = "USB"
-count = 2
-through = ["J1"]
-between_holds = true
-sheathed = true
-[[line]]
-name = "shoulder cameras' USB, in cables with a screen"      # the same way back
-fitted = "cable with a screen"
-side = "control"
-kind = "USB cable"
-signal = "USB"
-count = 2
-through = ["bench", "J1"]
-whole = true
-sheathed = true
-from = "Jetson"
-
 # ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
 # this much slack between the two holds of each bore, mm
 [laid]

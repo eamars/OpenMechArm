@@ -11,7 +11,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Its own supply, 8 pins: 1 and 2 zero, 7 and 8 plus, the rest empty | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
 | Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug down on a foam pad 5 mm thick, so that no common cable takes its place unnoticed | control |
 | Jetson, to the first processor, 5 pins | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
-| Triggers, 6 pins | 1 a low camera, 2 its zero, 3 the other low camera, 4 its zero, 5 empty, 6 the mast's camera, whose zero is joined to pin 4's wire. Pin 5 stays empty. In a T board's socket for the CAN lines, which has 6 pins too, two of those lines fail and the two sides are joined, which the watch says; nothing burns. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
+| Triggers, 6 pins | 1 the front camera, 2 its zero, 3 free, 4 the mast's camera's zero, 5 empty, 6 the mast's camera. Pin 5 stays empty. In a T board's socket for the CAN lines, which has 6 pins too, two of those lines fail and the two sides are joined, which the watch says; nothing burns. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights, 4 pins, a smaller plug (JST SH) | 5 V, zero, clock, data | control |
 | Debug probe, two plugs | clock, zero, data: one plug for the first processor, one for the watch | control |
 | Power box, 7 pins | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
@@ -81,7 +81,7 @@ All 20 at the module's edges are used, so there is none left for a wish. The wat
 | GP9 | the converter gives its 5 V: low |
 | GP10 to GP13 | the four signals from the power box: low is "go" |
 | GP26, GP27 | lights: clock, data (SPI1) |
-| GP28, GP29 | trigger for the two low cameras; for the mast's |
+| GP28, GP29 | trigger for the front camera; for the mast's |
 
 Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin can do CAN.
 

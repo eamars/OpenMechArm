@@ -11,13 +11,12 @@ import harness as H, solids, wiring  # noqa: E402
 SPREAD = 2.2                            # mm from the middle of a hold to its two ties, where CAD/carriers/try_carriers.py does not list them: the T board's carrier
 OUT = 5.0                               # mm that a wire which turns round behind a hold goes on past the far tie
 PAST = {"wire clamp, J5's back": (0.0, 7.4, 3.0)}      # holds with no room for the cables that end at their joint: so many mm from the middle of the groove these are laid past it
-OWN = {("J1", "shoulder camera's"): ("wire saddle, shoulder bracket, tail", "foot of the shoulder's T board carrier", [(3.6, -45.0, 143.4), (3.6, -48.0, 143.4)])}
-# cables for which a hold has no room get a tie of their own behind the joint: {(joint, how they are named): (that hold, what the tie goes round, where they lie at the tie's two edges)}
 # where the wires lie in a row side by side, not in a groove: which way the row goes, which way is up from what they lie on, how far its floor is from the middle that grips() gives, how wide and high it may be, how far on it lies so, and the row's places from one side to the other:
 # in each the ropes (cable, the how-many-eth of it) from the floor up
 ROW = {"wire strap, wrist bracket 1, ties": dict(across=(0, 0, 1), up=(1, 0, 0), floor=-1.15, wide=17.6, high=3.8, lies=30.0, places=[
-    [("48 V, to J5", 0)], [("24 V, to the tool", 0)], [("wrist camera's 5 V", 0), ("wrist camera's USB", 0)], [("CAN, to the tool", 0), ("tool present", 0)], [("24 V, to the tool", 1)],
-    [("CAN B, J4 to J5", 0), ("wrist camera's trigger", 0)], [("safety line, J4 to J5", 0), ("zero of the tool's CAN", 0)], [("earth, to the wrist bracket 1", 0)], [("48 V, to J5", 1)]])}
+    [("48 V, to J5", 0)], [("48 V, to J5", 1)], [("tool's 48 V, to the plug behind J6", 0)], [("tool's 48 V, to the plug behind J6", 1)], [("wrist camera's 5 V", 0), ("wrist camera's USB", 0)],
+    [("tool's CAN, to the plug behind J6", 0), ("wrist camera's trigger", 0)], [("CAN B, J4 to J5", 0), ("zero of the tool's CAN, to the plug behind J6", 0)], [("earth, to the wrist bracket 1", 0), ("tool present, to the plug behind J6", 0)],
+    [("48 V, to J6", 0)], [("48 V, to J6", 1)]])}
 unit = lambda v: v / max(np.linalg.norm(v), 1e-12)
 
 
@@ -74,8 +73,7 @@ def in_rows(thick):
 def of(joint, cable, places={}):
     """The holds of this joint that this cable goes through, each with the rope's own place in it."""
     shift = {n: a * np.array(ROW[n]["across"], float) + u * np.array(ROW[n]["up"], float) for n, (a, u) in places.items()}
-    own = {hold: (on, [np.array(q) for q in at]) for (j, k), (hold, on, at) in OWN.items() if j == joint and cable.startswith(k)}
-    return [own.get(n) or (n, [q + shift.get(n, 0) for q in g]) for n, g in grips()[joint]]
+    return [(n, [q + shift.get(n, 0) for q in g]) for n, g in grips()[joint]]
 
 
 def passed(links):
