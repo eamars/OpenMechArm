@@ -47,7 +47,7 @@ In the tool face's frame, as on [the camera's page](README.md#for-the-scan-of-pl
 
 ## What electronics and mechanical should know
 
-- **The head's own board has to move.** On the flange's side at 36°, where the camera's page has it, the hotend's holder touches it when that tool is taken. From 65 to 85° round and 64 mm out it is 20 mm clear of every holder and 4 mm clear of the tools. The table counts it there.
+- **The head's own board stands at 85° round,** 64 mm out and from 0 to 23 mm in front of the tool face, as [the camera's page](README.md) now has it. With the head at place 1 it is there 8 mm clear of the head, 6 of the tools and 20 of every holder; at places 2 and 3 the head is further away still. At 36°, where it was planned first, the hotend's holder touches it when that tool is taken, and below 82° it comes too close to the head or its stalk at place 1. The table was counted with the board 6 mm nearer to the work, at 85, 77 and 80° for the three places.
 - **The lens of 120° stays the right one, at B aimed anew as well.** One of 80° would cover the angle there, but by electronics' sum it is sharp only from 72 to 89 mm with its focus at 80, and the work lies from 73 to 119 mm away. The 120° lens is sharp from 60 to 120.
 - **The stalk** is a straight bar of 4 mm from the ear to the head's back, assumed for this count. A real one is thicker.
 
