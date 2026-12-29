@@ -12,7 +12,7 @@ A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawin
 
 | | |
 | --- | --- |
-| Place | two under the touch probe's holder plate, on the base plate; two on the camera yoke, under the shoulder cameras' heads |
+| Place | under the touch probe's holder plate, on the base plate |
 | Pieces | 2 |
 | Material | 6061 |
 | Cut from | round bar Ø20: the outside may stay as the bar is supplied |

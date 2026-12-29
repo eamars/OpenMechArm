@@ -159,23 +159,11 @@
    "<img src=\"camera-bracket-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Camera bracket](camera-bracket.md)",
    "on the tool flange's ear, two M3 x 10",
-   "47.7 mm",
+   "54.7 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "8923490c171598c70f5f5cf112ceb9fd"
- },
- "camera-head": {
-  "name": "camera head",
-  "row": [
-   "<img src=\"camera-head-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
-   "[Camera head](camera-head.md)",
-   "on the camera yoke's two posts, an M8 x 25 each",
-   "90.8 mm",
-   "none",
-   "passes, with notes"
-  ],
-  "of": "fe9d048e25c709d00359cd8668f31ca8"
+  "of": "0b1fac4cb19b8a337ae518f767651419"
  },
  "camera-head-mast": {
   "name": "camera head mast",
@@ -183,47 +171,35 @@
    "<img src=\"camera-head-mast-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Camera head mast](camera-head-mast.md)",
    "on the mast, an M8 x 25",
-   "80.9 mm",
+   "62.4 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "34058f3c31d10576586b6c38c71d4c6b"
+  "of": "61e91eec72514fc59a4035d258baf8d8"
  },
- "camera-post-open-side": {
-  "name": "camera post open side",
+ "camera-plug-post": {
+  "name": "camera plug post",
   "row": [
-   "<img src=\"camera-post-open-side-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
-   "[Camera post open side](camera-post-open-side.md)",
-   "base plate's side edge, two M3 x 10",
-   "90.8 mm",
+   "<img src=\"camera-plug-post-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Camera plug post](camera-plug-post.md)",
+   "shoulder bracket's rear edge, one M3 x 10",
+   "9 mm",
    "none",
-   "passes"
+   "passes, with notes"
   ],
-  "of": "f85672e681f087b69d76b5e004f16591"
+  "of": "ed7400e9410f4accd8b192fea5a78d3e"
  },
- "camera-post-upper-arm-side": {
-  "name": "camera post upper arm side",
+ "camera-post-front": {
+  "name": "camera post front",
   "row": [
-   "<img src=\"camera-post-upper-arm-side-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
-   "[Camera post upper arm side](camera-post-upper-arm-side.md)",
-   "base plate's side edge, two M3 x 10",
-   "90.8 mm",
+   "<img src=\"camera-post-front-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Camera post front](camera-post-front.md)",
+   "bench top, four wood screws 5 x 25",
+   "218 mm",
    "none",
-   "passes"
+   "fails"
   ],
-  "of": "da5132e19037c9da71a38ce76beeb4d5"
- },
- "camera-yoke": {
-  "name": "camera yoke",
-  "row": [
-   "<img src=\"camera-yoke-part.png\" alt=\"part\" width=\"140\">",
-   "[Camera yoke](camera-yoke.md)",
-   "on the shoulder bracket, three M3; carries two cameras on two posts",
-   "420 x 97.5 x 16 mm",
-   "1",
-   "20 min"
-  ],
-  "of": "59c19fb45c3d5d7e7fee6ae628ea3a4e"
+  "of": "e90a54e28ddebe2b5b4981f419986477"
  },
  "forearm": {
   "name": "forearm",
@@ -390,7 +366,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "14940159a44dec05cc9cda6d7a97de41"
+  "of": "b229908cd7f0b7ff2a1a1b176c32272e"
  },
  "probe-foot": {
   "name": "probe foot",
@@ -409,11 +385,11 @@
   "row": [
    "<img src=\"probe-post-part.png\" alt=\"part\" width=\"140\">",
    "[Probe post](probe-post.md)",
-   "two under the touch probe's holder plate, on the base plate; two on the camera yoke, under the shoulder cameras' heads",
+   "under the touch probe's holder plate, on the base plate",
    "round bar Ø20: the outside may stay as the bar is supplied",
    "3"
   ],
-  "of": "f94eb3a5925b5b581ef5ddbd844d9ed8"
+  "of": "4f911be9af4ecd02548e61de85e791df"
  },
  "shoulder-bracket": {
   "name": "shoulder bracket",
@@ -468,12 +444,12 @@
   "row": [
    "<img src=\"skin-base-front-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, base: front](skin-base-front.md)",
-   "on the base plate, four M3 x 10; carries four light pieces",
+   "on the base plate, three M3 x 10; carries two light boards",
    "116.4 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "0ab331605ae98ed81bd5caf1d1ec20d7"
+  "of": "39671b096917f917d0389328a399e204"
  },
  "skin-forearm-back": {
   "name": "skin, forearm, back",
@@ -552,12 +528,12 @@
   "row": [
    "<img src=\"skin-shoulder-body-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, shoulder](skin-shoulder-body.md)",
-   "on the shoulder bracket's upright, three M3 x 10 from behind; carries four light pieces and the fan",
-   "112 mm",
+   "on the shoulder bracket's upright, three M3 x 10 from behind; carries two light boards and the fan",
+   "115 mm",
    "none",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "d3fb14203a024ae136d13eede4908186"
+  "of": "c4f81a4cabe7cdebab5d5c5979215ebc"
  },
  "skin-upper-arm-band-elbow-end": {
   "name": "skin, upper arm, band, elbow end",
@@ -588,12 +564,12 @@
   "row": [
    "<img src=\"skin-upper-arm-body-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, upper arm: body](skin-upper-arm-body.md)",
-   "along the upper arm's outer side, four M3 x 10 into the frame; carries four light pieces",
+   "along the upper arm's outer side, four M3 x 10 into the frame; carries two light boards",
    "204 mm",
-   "173 mm²",
+   "174 mm²",
    "passes, with notes"
   ],
-  "of": "1a57079fe1b12fbb34b8a716985bfd9e"
+  "of": "c9dc1572627c42b35acfd4e8d9190712"
  },
  "skin-upper-arm-cap": {
   "name": "skin, upper arm, cap",
@@ -641,7 +617,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "f29c02562b5212c4fea0ba084dbefcf0"
+  "of": "294cbc6d611540f6f626e36f8f57c6df"
  },
  "skin-wrist-1-body": {
   "name": "skin, wrist 1, body",
@@ -685,11 +661,11 @@
    "<img src=\"skin-wrist-2-shell-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, wrist: shell of the second half](skin-wrist-2-shell.md)",
    "on wrist bracket 2, two M3 x 10",
-   "85.4 mm",
+   "88.4 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "4374aa883b5769cb3ef4a868a6c05afb"
+  "of": "d08f549bf018fb5e1b00e7c759298b55"
  },
  "switch-bridge": {
   "name": "switch bridge",

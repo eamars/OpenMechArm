@@ -15,8 +15,8 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | on the tool flange's ear, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 57.3 x 47.7 x 20.4 mm |
-| Height | 47.69 mm, 238 layers of 0.2 mm |
+| Size | 54.7 x 53.8 x 20 mm |
+| Height | 54.67 mm, 273 layers of 0.2 mm |
 | On the bed | 3.5 cm² |
 | Weighs | about 11 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
@@ -37,4 +37,4 @@ Prints. Look at these on purpose:
 - 13 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (10 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

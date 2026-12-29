@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/carriers/plug-plate.step)
 
-**Plate for the cameras' three plug pairs.**
+**Plate for the wrist camera's plug pair.**
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -23,7 +23,7 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 ## How it lies, and what needs support
 
-Printed lying, no support. Six cable ties go through its slots before it is screwed on. Room for pairs up to 30 x 11 x 9 mm.
+Printed lying, no support. Two cable ties go through its slots before it is screwed on. Room for three pairs up to 30 x 11 x 9 mm: two places stay empty.
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
