@@ -3,10 +3,11 @@
 Run:  python CAD/assembly/whole_arm.py                          about a minute and a half. Writes out/whole-arm.step, which git does not keep, and reads it back
       python CAD/assembly/whole_arm.py without screws cables    leaves out groups, for a smaller file
 
-It holds what the arm's model in Fusion holds: EYOU's joints, our own metal and skin, everything bought, every screw, our own boards and the cables as they lie, each in its place in the
-arm's zero pose and under its own name. The tree has the model's groups (CAD/stamp.py, KINDS), so that all skins or all cables are hidden with one click. What an arm as designed does not
-have on it, an option or what an option takes the place of, is left out. What stands beside the arm on the bench is not in it either.
+It holds EYOU's joints, our own metal and skin, everything bought, every screw, our own boards and the cables as they lie, each in its place in the arm's zero pose and under its own name;
+and the three tools, each in its holder with its own tool plate, so that the arm's flange is bare. What is bought for the tools is drawn as outlines. The tree has groups (CAD/stamp.py, KINDS),
+so that all skins or all cables are hidden with one click. Of what stands on the bench only the two tools' holders are in it.
 """
+import re
 import sys
 import tempfile
 import time
@@ -14,8 +15,9 @@ import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "bought"), str(HERE.parent)]
+sys.path[:0] = [str(HERE), str(HERE.parent / "bought"), str(HERE.parent / "gripper"), str(HERE.parent)]
 import write_model  # noqa: E402  (sets the path to the rest)
+import try_gripper  # noqa: E402
 
 import numpy as np  # noqa: E402
 from OCP.IFSelect import IFSelect_RetDone  # noqa: E402
@@ -33,13 +35,20 @@ from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_DocumentToo
 from OCP.collections import Sequence_TDF_Label  # noqa: E402
 
 import placing  # noqa: E402
+import room  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
+import tool_change  # noqa: E402
+import write_steps  # noqa: E402
 
 OUT = solids.REPO / "out" / "whole-arm.step"
 VENDOR = solids.REPO / "Hardware" / "vendor" / "models"
 JOINTS = "joints"
-SHADES = {write_model.METAL: (.78, .79, .81), write_model.SCREW: (.13, .13, .14), "White": (.94, .94, .93), "Black": (.10, .10, .11)}      # how our own parts are painted (write_model.py)
+ON_THE_ARM = tuple(o for o in stamp.FITTED if o != "tool plate")            # every tool plate is with its tool
+STEEL, PRINT = "steel", "grey print"
+SHADES = {write_model.METAL: (.78, .79, .81), write_model.SCREW: (.13, .13, .14), "White": (.94, .94, .93), "Black": (.10, .10, .11),       # how our own parts are painted (write_model.py)
+          STEEL: (.62, .63, .66), PRINT: (.32, .32, .35)}
+GRIPPER = {"tool plate": write_model.METAL, "motor": "Black", "body": PRINT, "pinion": PRINT, "jaw": PRINT, "rubber": "Black", "rail": STEEL, "carriage": STEEL, "spring": STEEL}     # its parts' first words
 
 
 def _document():
@@ -95,6 +104,49 @@ def _place(j):
     return np.column_stack([turn, j["face"] - turn @ np.array(j["spec"]["model_output_face"])])
 
 
+def tools():
+    """The three tools as they wait, and the holders on the bench: file -> ([(part, its solids, how it is painted or None)], [one of our own boards or prints: (name, which, its place, its axes)],
+    where the tool's plugs lie, and how they are moved there from the arm's zero pose)."""
+    frames, bare, out = solids.bought_items.all_frames(), {s["name"] for s, _ in solids.bought(("boards",))}, {}
+    home, holders = np.eye(4), list(room.holders())
+    home[:3, 3], home[:3, :3] = frames["tool face"]
+    for tool in tool_change.TOOLS[1:]:
+        waits = tool_change.waiting(tool_change.TOOLS.index(tool))
+        there = waits @ np.linalg.inv(home)
+        if tool == "touch probe":
+            things = [(n, [s], look) for n, s, look in write_model.touch_probe()]
+        else:                                               # the probe's holder is on the base plate, with the arm's metal
+            things = [(n, [s], write_model.SCREW if ", screw" in n else write_model.METAL) for n, s in holders if n.startswith(f"holder of the {tool}, ")]
+        if tool == "hotend":
+            things.append(("hotend, tool plate", [solids.placed(solids.tool_parts()["tool plate"], there)], write_model.METAL))
+        if tool == "gripper":
+            itself = waits @ solids.bought_items.on_tool_face(tool)
+            for n, s in try_gripper.pieces(0.0).items():
+                if n not in ("board", "pad board", "supply"):           # those as drawn, below
+                    look = write_model.SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word) and n != "motor plug"), None)
+                    things.append((f"gripper, {n}", [solids.placed(s, itself)], look))
+        boards = []
+        for s, pieces in solids.bought(("boards", tool)):
+            n = s["name"]
+            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or n == "tool plate" or n.startswith("tool plate, lobe"):
+                continue
+            if "board" in s:
+                if s.get("shown"):
+                    which, at, axes = s["board"]
+                    boards.append((s.get("printed", n), which, there[:3, :3] @ at + there[:3, 3], there[:3, :3] @ axes))
+            elif tool == "hotend" or not n.startswith(tool) or ", wires" in n or n == "touch probe, plug":          # the rest of the probe and the gripper is drawn
+                things.append((n, [solids.placed(p, there) for p in pieces], None))
+        out[f"tool, {tool} in its holder"] = things, boards, stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step", there[:3]
+    return out
+
+
+def stand_ins(held):
+    """What does not belong on this arm of what its files hold, (file, thing): the box that kept a plug's place, where the cables' files have the plug itself, and what is plugged into a camera on the bench."""
+    files = {f for f in held if re.match(r"cables, .* plugs\b", f)}
+    plugs = {re.sub(r", (sockets|pins)' half$", "", n) for f in files for n in held[f]}
+    return {(f, n) for f, names in held.items() for n in names if (n.startswith(write_steps.BENCH) if f in files else n in plugs)}
+
+
 def gather(doc, tool, without=()):
     """The arm in this document: what is in it, {group: {file or joint: the names in it}}."""
     colours, whole, groups, held = XCAFDoc_DocumentTool.ColorTool_s(doc.Main()), _named(tool.NewShape(), "OpenMechArm"), {}, {}
@@ -114,11 +166,20 @@ def gather(doc, tool, without=()):
 
     with tempfile.TemporaryDirectory() as folder:
         ours = write_model.written(Path(folder))
+        waiting = tools()
+        for n, (things, boards, _, _) in waiting.items():
+            write_steps.write(Path(folder) / f"{n}.step", n, [(part, solid) for part, solid, _ in things], boards)
+            ours[n] = {"looks": {part: look for part, _, look in things if look}}
         files = {n: p for n, (p, _) in stamp.in_the_model().items()} | {n: Path(folder) / f"{n}.step" for n in ours if n != write_model.HOLDER}
         order = [kind for _, kind in stamp.KINDS]
         files = {n: files[n] for n in sorted(files, key=lambda n: (order.index(stamp.kind(n)), n)) if stamp.kind(n)[0] not in without}
         tops = {n: _read(doc, tool, p) for n, p in files.items()}
-    off, things = stamp.not_shown({n: [_name(place) for place, _ in _parts(top)] for n, top in tops.items()})
+    names = {n: [_name(place) for place, _ in _parts(top)] for n, top in tops.items()}
+    off, things = stamp.not_shown(names, ON_THE_ARM)
+    things |= stand_ins(names)
+    for n, (_, _, plugs, there) in waiting.items():
+        if n in tops and plugs.exists():
+            _named(tool.AddComponent(tops[n], _named(_read(doc, tool, plugs), "plugs"), TopLoc_Location(solids.move(there))), "plugs")
     for n, top in tops.items():
         if n in off:
             continue
@@ -126,7 +187,7 @@ def gather(doc, tool, without=()):
             part = _name(place)
             if (n, part) in things:
                 tool.RemoveComponent(place)
-            elif n in ours:
+            elif part in ours.get(n, {"looks": ()})["looks"]:
                 paint(what, SHADES[ours[n]["looks"][part] if part not in stamp.BLACKENED else write_model.SCREW])
             elif part.startswith("screws, ") or "shoulder screw" in part:
                 paint(what, SHADES[write_model.SCREW])
@@ -143,9 +204,9 @@ def gather(doc, tool, without=()):
             _named(tool.AddComponent(one, models[file], TopLoc_Location(solids.move(_place(j)))), sheet["fusion_model"])
             _named(tool.AddComponent(group((JOINTS,)), one, TopLoc_Location()), j["name"])
             held.setdefault((JOINTS,), {})[j["name"]] = [sheet["fusion_model"]]
-    for x in _free(tool):           # what an option not fitted brought
-        if not x.IsEqual(whole):
-            tool.RemoveShape(x)
+    while rest := [x for x in _free(tool) if not x.IsEqual(whole)]:       # what an option not fitted brought: with an assembly gone, its parts stand free
+        if not any([tool.RemoveShape(x) for x in rest]):
+            raise ValueError(f"cannot take out {[_name(x) for x in rest]}")
     tool.UpdateAssemblies()
     return held
 
