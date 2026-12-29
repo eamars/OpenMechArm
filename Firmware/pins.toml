@@ -124,7 +124,7 @@ pins = [
     { gp = 13, called = "BOX_4", in = "power box, signal 4: low is go", by = "pin", way = "LTV-217 4>1 -> power box 4", rests = "high", later = true },
     { gp = 26, out = "lights: clock", by = "SPI1 clock", way = "74LVC2T45DC 2>7 -> lights 3", later = true },
     { gp = 27, out = "lights: data", by = "SPI1 TX", way = "74LVC2T45DC 3>6 -> lights 4", later = true },
-    { gp = 28, out = "trigger of the two low cameras: low for the pulse", by = "pin", way = ["AO3422 1>3 -> triggers 1", "AO3422 1>3 -> triggers 3"], rests = "high", later = true },
+    { gp = 28, out = "trigger of the front camera: low for the pulse. The plug's pin 3 is free", by = "pin", way = ["AO3422 1>3 -> triggers 1", "AO3422 1>3 -> triggers 3"], rests = "high", later = true },
     { gp = 29, out = "trigger of the mast's camera: low for the pulse", by = "pin", way = "AO3422 1>3 -> triggers 6", rests = "high", later = true },
 ]
 

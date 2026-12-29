@@ -315,10 +315,11 @@ def main() -> int:
     worst = own_busy(text, [b["kind"] for b in text["board"] if b["kind"] != "tool"]) + babble(text)
     say(worst <= BUSY, f"{text['own']['line']}: {worst * 100:.0f} % with a tool that says whatever it can")
     # last, as it needs the arm's cables laid (Hardware/cables)
+    # by eye the two are told apart at an eighth of a turn from the top, 45 degrees: 25 to either side of that are for a stripe painted a little off
     parts, stripe = rings(text), text["own_data"]["stripe"]
-    say(set(parts) == set(text["own_data"]["no_stop"]) and all(part * stripe < 20 and part * (360 - stripe) > 90 for part in parts.values()),
+    say(set(parts) == set(text["own_data"]["no_stop"]) and all(part * stripe < 20 and part * (360 - stripe) > 70 for part in parts.values()),
         f"a whole turn of {' and one of '.join(parts)} turns the ring on the earth wire behind it by {' and '.join(f'{360 * part:.0f}' for part in parts.values())} degrees. Up to {stripe} degrees from the joint's 0 "
-        f"its stripe is {max(parts.values()) * stripe:.0f} from the top at most when all is well, and {min(parts.values()) * (360 - stripe):.0f} at the least when the wires are twisted by a turn")
+        f"its stripe is {max(parts.values()) * stripe:.0f} from the top at most when all is well, and {min(parts.values()) * (360 - stripe):.0f} at the least when the wires are twisted by a turn. A person takes it for right up to 45")
     print("Verdict:", "FAIL" if bad else "pass")
     return 1 if bad else 0
 
