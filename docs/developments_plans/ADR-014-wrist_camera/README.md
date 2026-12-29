@@ -1,8 +1,8 @@
 # ADR-014: a smaller camera at the wrist
 
-**Status:** open. Studied on 2026-12-30 by electronics. Nothing in the design is changed by this page.
+**Status:** decided by the owner on 2026-12-30: "Yes, take it". The small head without a trigger, candidate 1, at place 1 of [`places.md`](places.md): today's lens place, aimed at the middle of the work. On the trigger the owner asked first: "If the stream of video is constant then I guess we should be able to synchronize the frame with relatively good confidence?" It is so, by section 4. Studied that day by electronics; the places counted by software. Nothing in the design is changed by this page itself.
 
-**What closes it:** software's scan of places, which counts for each what it takes from the arm's free motion and what it sees, and then the owner's yes or no. What the scan is fed with stands at the end of this page. With a yes the camera, its bracket, its wires and the parts list change together, as one piece.
+**What closes it:** the camera stands in its place in the arm's data, on its stalk, with its wires, its line in the parts list, and the trigger's pair gone from J4 to J6.
 
 **What started it (owner, 2026-12-30):** "Currently the camera on the toolhead is huge, and I see it potentially getting too closed to other objects during the operation. I don't want that to be knocked down by accident, so I want you to to dispatch a research task to the coordinator to look into a smaller package and not that expensive option. And yes, the viewing angle is matter, and I don't want it to be obstructed by the toolhead too much. One potential area to look into is the toolhead camera from some of the voron printers, combined with small package and high temperature tolerance." And, the same day: "For camera, the position should also be accounted as the package and position both contributes to the potential obstruction to the arm position and its free space of motion."
 
