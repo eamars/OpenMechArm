@@ -5,7 +5,7 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 
 The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
 
-**Two parts of this page still show the arm as it was before its wiring was drawn anew:** "Wires", and which plug is reached how. Until they are renewed, [the agreed wiring](developments_plans/ADR-013-v2/wiring.md) holds where it differs.
+**Two parts of this page still show the arm as it was:** "Cameras" has six of them, where [three](developments_plans/ADR-013-v2/README.md) are decided and only the wrist's has wires in the arm; and which piece of the skin comes off for a plug follows with the new skin.
 
 ![Power and data from the bench to the tool](pictures/power.svg)
 
@@ -20,7 +20,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so the trunk stands 13.5 A |
 | Clamp at the arm's foot | burns what a hard stop sends back, above 56.2 to 57.4 V | the box's braking module does it from 54 V on. The clamp is there for a dead module or an unplugged trunk ([its page](../Hardware/boards/clamp/README.md)) |
 | Tool power at the mount | 48 V, 120 W at most, on only while a tool is locked and has said which it is | no converter sits in the arm. The gripper [makes the 24 V](../Hardware/boards/gripper-supply/README.md) of its motor itself |
-| Hot tool's power | 24 V from the power box, two wires of 18 AWG along the filament's tube, 2.8 m | the Rapido takes 143 W, 6 A, for about a minute. That goes round the arm and not through six joints. In its holder the tool has no power |
+| Hot tool's power | 24 V from the power box, two wires of 18 AWG along the filament's tube, 2.8 m | the Rapido takes 143 W, 6 A, for about a minute. That goes round the arm and not through six joints |
 | 24 V in the power box | two supplies, one for the stop circuit alone and one for the hot tool, behind the same main switch and UPS | a short in the hot tool's long wire then takes nothing from the stop contactors, which would drop the arm. A contact in that wire lets go in every stop, and when the control board's watch no longer permits it |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | the arm's are joined in one place, in the power box, the hot tool's with them; the control side's zero is tied to none of them; on each board the 5 V return is tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
@@ -34,13 +34,13 @@ The computer, the set of boards, the cameras and where control and power are kep
 
 **It is the joint's metal shell,** by EYOU's user manual: "Metal Shell Ground" (page 43), a "low-impedance" way out for interference and static (page 77). So from pin 3 to bare metal it has to beep. What to do when it does not, no paper of theirs says.
 
-**The arm does not need it for CAN.** The lines have their zero on the 48 V return: the control board gets it with the power box's signals, each joint with its 48 V. That a joint's CAN part hangs on that return inside is what we assume; no paper says it. The thin wire from pin 3 to the earth lug only gives the shell a second way to earth, beside the screws that hold the joint.
+**The arm does not need it for CAN.** The lines have their zero on the 48 V return: the control board gets it with the power box's signals, each joint with its 48 V. That a joint's CAN part hangs on that return inside is what we assume; no paper says it. So no wire goes to pin 3: the screws that hold the joint earth its shell.
 
 | Pin 3 to bare metal | Pin 3, or the metal, to the power's minus | What to do |
 |---|---|---|
-| beeps | silent | as planned, with the thin wire |
-| silent | silent | Again, on the other CAN socket and on another spot, scraped bare: anodised metal does not conduct. Still silent, and the other joints are the same: build it in, with the thin wire, and write it down. Only this one is silent: put it aside and ask EYOU, as something inside it is not as in the others |
-| either | beeps | no thin wire at any joint: a broken trunk would send its current through it |
+| beeps | silent | as planned, pin 3 stays empty |
+| silent | silent | Again, on the other CAN socket and on another spot, scraped bare: anodised metal does not conduct. Still silent, and the other joints are the same: build it in with a thin wire from pin 3 to the nearest earth lug, and write it down. Only this one is silent: put it aside and ask EYOU, as something inside it is not as in the others |
+| either | beeps | never a wire to pin 3, at any joint: a broken trunk would send its current through it |
 
 Between pin 3 and the power's **plus** it never beeps. If it does, that joint gets no power and EYOU is asked.
 
@@ -123,51 +123,50 @@ Then on volts, in this order:
 ## Wires
 
 - **Every wire has strands of 0.08 mm:** thick ones in soft silicone, thin ones in Teflon, 0.1 mm² (27 AWG, 0.71 mm outside; drawn and counted a little thicker). Common Teflon wire has coarse strands, which break about five times sooner when twisted: seven of 0.12 mm in the thin size.
-- **Each sort of signal has its colour,** the same in the hand and in the assembly manual, which draws a cable in one of its real wires' colours: 48 V red, 24 V blue, earth green, CAN yellow, a joint's CAN reference black, the safety line purple, USB orange, a camera's trigger brown, all else grey. `python arm/cables.py colours` prints them, with the other wires of each pair and every cable's sort. A sort is what goes into the same plugs, so a camera's 5 V counts as USB. The 24 V pair is blue and white because it runs beside a red and black pair with 48 V, just as thick. Colour is never the only sign: each cable keeps its name, and the meter decides.
+- **Each sort of signal has its colour,** the same in the hand and in the assembly manual, which draws a cable in one of its real wires' colours, the first one here. `python arm/cables.py colours` prints every cable's. Colour is never the only sign: each cable keeps its name, and the meter decides.
+
+  | Sort | Its wires |
+  |---|---|
+  | 48 V, always live | red, black |
+  | The tool's own supply, switched: its 48 V, and the hot tool's 24 V | blue, white |
+  | Earth | green, thick |
+  | CAN | yellow, and green for CAN A and the tool's line, blue for B, white for C |
+  | A camera's USB | orange, white; its 5 V red, black |
+  | A camera's trigger | brown, grey |
+  | A zero mark's sensor | purple, red, black |
+  | All else | drawn grey |
+- **Every line ends on both sides of J1, J2 and J3,** so a broken piece is replaced alone. From the forearm board on the wrist is one module, with one plug more behind J6. **No plug goes through a bore:** the 48 V go through bare and get their XT30 behind it; thin wires go through with their contacts on, and the housing is clicked on behind.
 - **Straight through each bore, bent only just outside, held on both sides,** laid with the joint in the middle of its travel, with 2 mm of slack.
 - **Every hold has two ties, and every wire lies under both.** Where a hold is full, the wires lie in a row in a fixed order, which the assembly manual shows. The check fails for a wire that passes beside a tie.
-- **30 mm to spare at each plug and lug,** in a small bow between it and the first tie, and at a joint's 48 V plug beyond the tie that holds it in: enough to cut off a bad end and put on a new one without a new wire. The bow is drawn where it lies, and the lengths in the parts list and in the manual have it in them. It never lies in a length that twists with a joint, where it would wear. Where wires crowd it may come out at 21 mm; the check fails below that.
-- **18 plugs and lugs have none.** At most of them there is no room. At the contact block a bow would twist with J6. When one of these ends fails, the wire is replaced, not repaired; the parts list has enough wire for one new piece of each:
-
-  | Cable | No length to spare at |
-  |---|---|
-  | 48 V, J1's to J2's T board | the T board at J1 |
-  | 48 V tap to J1 | J1's plug, T board |
-  | 48 V tap to J2 | J2's plug, T board |
-  | 48 V tap to J3 | J3's plug |
-  | 48 V to J4 | J4's plug, forearm board |
-  | 48 V, J5 to J6 | **J6's plug, and it must never get any:** it also fits the gripper motor's socket, which 48 V kill, and only its short wire keeps it away |
-  | 48 V to the converter | converter's board, forearm board |
-  | Tool's 24 V, its CAN, that line's zero, "tool present" | contact block |
-  | Earth to the tool flange | contact block |
-  | Lock ring's switch | contact block, switch |
-
+- **100 mm of 48 V wire between the last tie and the plug,** wherever the trunk ends beside J1, J2 or J3: these plugs are soldered on at the arm, so there is room for two hands and an iron, and for another try. The check fails below that. The lengths in the parts list and in the manual have it in them.
+- **All other wires are made at the bench,** and a bad one is made again there as a whole; the parts list has wire enough for one new piece of each.
+- **J6's 48 V plug must never get any to spare:** it also fits the gripper motor's socket, which 48 V kill, and only its short wire keeps it away. The check fails if that wire reaches more than 60 mm past its last tie.
 - **What hangs on the skin is plugged in while its piece is held beside the arm.** The first light's cable of each piece and the fan's wire are long enough for that, and the check fails if one is not.
 - **Bends:** the drawn way of a bundle turns with 6 to 8 mm radius where it lies flat over a bore's mouth, 10 mm elsewhere. How tightly each kind of wire may bend as it lies: [`Hardware/cables/`](../Hardware/cables/README.md#how-tightly-it-may-bend).
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
-- **The cameras' USB runs without a screen from the base on,** as twisted pairs of the same thin wires, each with its 5 V (decided for the owner, 2026-12-26). The signal arrives about as strong as through a cable, by sum, and no special cable has to be found. Noise that hits both wires alike is the risk, and only the bench shows it ([why, with figures](developments_plans/ADR-001-hardware_stack/README.md#3-the-wrist-cameras-way)).
+- **The wrist camera's USB runs without a screen from the base on,** as a twisted pair of the same thin wires beside its 5 V (decided for the owner, 2026-12-26). By sum 180 to 200 mV of 250 arrive with good parts, 150 are asked, and no special cable has to be found. Noise that hits both wires alike is the risk, and only the bench shows it ([why, with figures](developments_plans/ADR-001-hardware_stack/README.md#3-the-wrist-cameras-way)).
 - **The way back is a cable with a wound screen,** 2.1 mm across at most: a wider one does not last its 5,000 swings at J1 by sum, and a braid cannot give way when the cable twists. The bores keep its room, and `python arm/wiring.py` checks that.
-- **Every pair is twisted alike, the cameras' and the CAN lines': 6 turns in 100 mm, 5 to 7 anywhere.** That keeps the line even: the two wires touch all along and do not open in the tight bends. A pair that is snug in one place and loose in the next throws part of the signal back. By sum 180 mV then arrive at the wrist camera instead of 250, and with poor parts too little.
+- **Every pair is twisted alike, the camera's and the CAN lines': 6 turns in 100 mm, 5 to 7 anywhere.** That keeps the line even: the two wires touch all along and do not open in the tight bends. A pair that is snug in one place and loose in the next throws part of the signal back, and with poor parts too little arrives.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 **Does a joint's turning twist its wires too much?** No, by sum, at none of the six. J4 comes nearest, in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
 
 | Joint | Free length | Twist at the end of travel | Full swings, 5,000 asked | Hardest everyday job, how often | Print with something in the way, how often | Verdict |
 |---|---|---|---|---|---|---|
-| J1 | 126 mm | 1,234° per metre | 7,900 | over 100,000 | over 100,000 | enough |
-| J2 | 146 mm | 630° | 32,900 | over 100,000 | 40,000 | enough |
-| J3 | 120 mm | 1,256° | 10,300 | over 100,000 | 65,600 | enough |
-| J4 | 149 mm | 1,138° | 11,700 | 20,700 | 64 | enough |
-| J5 | 116 mm | 924° | 8,900 | 39,900 | 1,330 | enough |
-| J6 | 113 mm | 1,502° | 7,100 | 24,500 | 1,500 | enough |
+| J1 | 153 mm | 1,016° per metre | 7,400 | over 100,000 | 96,400 | enough |
+| J2 | 146 mm | 630° | 32,900 | over 100,000 | 2,230 | enough |
+| J3 | 120 mm | 1,250° | 10,300 | over 100,000 | 65,600 | enough |
+| J4 | 120 mm | 1,417° | 8,600 | 14,000 | 46 | enough |
+| J5 | 129 mm | 829° | 9,900 | 85,000 | 1,640 | enough |
+| J6 | 113 mm | 1,504° | 8,600 | 10,700 | 2,040 | enough |
 
-- **Why J4:** such a print turns it a whole turn back 234 times in three hours. Its 64 prints are 200 hours of nothing else. Should such prints become a regular job, a slip ring is looked at again ([ADR-004](developments_plans/ADR-004-slip_rings/README.md)).
-- **A bend that turns wears wires more than the twist does,** and its end farthest from the hold turns most. So J4's are tied right behind their 6 mm bend, three times, to a tongue on wrist bracket 1, where the ties can be seen and made again. With the first tie loose the second still gives 8,700 full swings.
-- **No wire goes past a hold.** What goes on from a joint's second plug, from a T board or from an earth lug starts past the clamp behind the bore. It goes back beside the clamp, round, and in with the others from the far side; held only at its plug, J4's 48 V would last 3,300 to 3,900 full swings. Each such way is drawn and named in the wire list, and `python arm/wiring.py` fails for a wire without one.
-- **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the safety line's and the cameras'. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 15 of the hardest prints instead of 140, by sum. Gripped they last longer than the thick wires at every joint, 14,000 full swings or more.
-- **At J6 the cable tie on the contact block holds the wrist camera's six wires too.** They bend out of the bore right in front of it. Without that tie the bend would turn: they would last some 300 full swings instead of 14,000. The two 24 V wires lie outermost under the tie and the camera's in the hollow between them.
-- **J6 has the least to spare.** The table reckons with the drawn runs. With the wires as they lie, loops and all, the first to break there, the wrist camera's trigger, lasts about 5,300 full swings ([`Hardware/cables/check.py`](../Hardware/cables/README.md)), where 5,000 are asked. The bends before and behind J6's bore roll with the joint and wear it most. More holds do not help enough. One more, behind the bend in front of the bore, also shortens the length that turns: tried on one laying, it gave 5,800 in place of 6,200. A hold on J6's axis at both ends gives about 8,500. That is less than the sum can tell apart, so there is no such hold, and the twist test decides.
+- **Why J4:** such a print turns it a whole turn back 234 times in three hours. Its 46 prints are some 145 hours of nothing else. Should such prints become a regular job, a slip ring is looked at again ([ADR-004](developments_plans/ADR-004-slip_rings/README.md)).
+- **A bend that turns wears wires more than the twist does,** and its end farthest from the hold turns most. So J4's are tied right behind their 6 mm bend, three times, to a tongue on wrist bracket 1, where the ties can be seen and made again.
+- **No wire goes past a hold.** What goes on from a joint's second plug, from a T board, from the camera's plug or from an earth lug starts past the clamp behind the bore. It goes back beside the clamp, round, and in with the others from the far side; held only at its plug it would wear early. Each such way is drawn and named in the wire list, and `python arm/wiring.py` fails for a wire without one.
+- **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the wrist camera's four. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 15 of the hardest prints instead of 140, by sum. Gripped they last longer than the thick wires at every joint, 14,000 full swings or more.
+- **At J6 the cable tie on the contact block holds the wrist camera's six wires too.** They bend out of the bore right in front of it. Without that tie the bend would turn: they would last some 300 full swings instead of 14,000. The tool's two 48 V wires lie outermost under the tie and the camera's in the hollow between them.
+- **J6 has the least to spare.** The table reckons with the drawn runs. With the wires as they lie, loops and all, the first to break there, the tool's 48 V on to the contact block, lasts about 5,200 full swings ([`Hardware/cables/check.py`](../Hardware/cables/README.md)), where 5,000 are asked. The bends before and behind J6's bore roll with the joint and wear it most. More holds do not help enough: by the sum the gain is less than it can tell apart. So there is no further hold, and the twist test decides.
 - **Beyond the holds nothing rubs:** the front hold of each joint and the back hold of the next sit on the same link, and `python arm/wiring.py` fails if they do not.
 
 ## Data
@@ -280,55 +279,35 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 - **The Jetson's tray** is no board of ours, but it is screwed to the base plate as well: two threads M3 in its rear corner on the upper arm's side, x = -141, y = 106 and 142, with an M3 x 10 from above in each. The plate has them anyway, so the tray moves no hole.
 - `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.
 
-**Can every plug be reached with the arm together?** Yes, every plug and every 48 V screw on the five boards in the arm, once the skin over it is off. No other board and no part of the frame has to go first. Searched on the drawn arm with `python Hardware/boards/plugs.py`; no hand has tried it.
+**Can every plug be reached with the arm together?** Yes, every plug on the five boards in the arm, once the shell over that board is off and with all other plugs in. No other board and no part of the frame has to go first. Searched on the drawn arm with `python Hardware/boards/plugs.py`; no hand has tried it.
 
-| Board | What | Off first | Reached with |
-|---|---|---|---|
-| T board, base | CAN in, CAN on, sensors and fan, camera's trigger | the base's skin: corner, back, front piece, 8 screws; the lights' plug comes along | fingers |
-| | lights | the same | slim pliers |
-| | the six 48 V lugs, M3 | the same | a 2.5 mm hex key with its **short** end in the screw, from the front: J1 is 23 mm above them. It turns 75 to 90° at a time and needs 60. The temperature sensor that hangs there on its wires is held aside |
-| | debug | the same | slim pliers |
-| | USB | cannot be used | |
-| T board, shoulder | CAN in, CAN on, lights, sensors and fan, camera's trigger | the shoulder's shell, 3 screws; the fan's and the lights' plugs | slim pliers |
-| | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
-| | debug | the same | slim pliers |
-| | USB | cannot be used | |
-| T board, elbow | CAN in, CAN on, lights, sensors and fan, camera's trigger | the body of the upper arm's skin, 4 screws; the fan's and the lights' plugs | fingers |
-| | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
-| | debug | the same | slim pliers |
-| | USB | cannot be used | |
-| Forearm board | both 24 V plugs, CAN, tool's line, sensors and fan, lights, camera's trigger | the deep shell of the forearm's skin, 4 screws; the fan's and the lights' plugs | fingers |
-| | 48 V lugs, two M4 and four M3 | the same | long hex keys, 3 and 2.5 mm |
-| | debug | the same | fingers |
-| | USB | cannot be used | |
-| Control board | supply, Jetson's serial line, lights, triggers | nothing, from behind | fingers |
-| | power box, CAN A, CAN B, CAN C | nothing, if the base joint stands at 90°; turned there before the power goes off, as its brake holds it after. Else the base's skin, 8 screws | slim long pliers. **Tight:** free from 2 of 79 directions |
-| | debug, first processor | nothing | fingers |
-| | debug, watch | nothing | slim pliers |
-| | USB, first processor | nothing | fingers |
-| | USB, watch | nothing. Its module stands 2.5 mm higher than the other, so that a common plug passes over the supply's socket | fingers |
-| Gripper's board | its one plug | nothing | fingers |
-| | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
-| Hotend's board | supply, heater, motor, fans and sensor | nothing, with the tool on the arm or off it | fingers |
-| | USB | nothing | fingers |
+| Board | Reached with fingers | Wants the slim pliers |
+|---|---|---|
+| T board, all three places | all but one: the 48 V, CAN in and on, sensors, shell, trigger | the joint's CAN at the base; the debug plug |
+| Forearm board | the four 48 V plugs, the wrist's and the tool's lines, the trigger; the shell's with a flat hand | CAN in, sensors, debug |
+| Clamp | its trial | |
+| Control board, nothing off | all; the power box's, CAN B and the watch's debug plug with a flat hand | |
+| Gripper's board | its one plug, nothing off | |
+| Hotend's board | all, with the tool on the arm or off it | |
 
-- **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it goes onto the board, and later ones come over CAN. On the T boards and the forearm board the module comes out of its [sockets](../Hardware/boards/t-board/README.md#the-module-in-its-sockets), and its USB socket is free in the hand: only the skin over the board comes off for it.
+- **USB on the T boards and the forearm board** is not used in the arm: the module comes out of its [sockets](../Hardware/boards/t-board/README.md#the-module-in-its-sockets), and its USB socket is free in the hand. On the gripper's board the tool and the board come off first, on the control board and the hotend's nothing.
 
 **And the plugs that sit in no board.** The joints' own are reached once the skin over that joint is off:
 
 | Plugs | Off first | Reached with |
 |---|---|---|
-| Base joint (J1), CAN and safety | the base's skin, 8 screws | two fingers of a flat hand, in the 30 mm between joint and base plate |
+| Base joint (J1), CAN and the empty ones | the base's skin, 8 screws | two fingers of a flat hand, in the 30 mm between joint and base plate |
 | Base joint, 48 V | the same | slim long pliers, from the front. **The tightest of all:** 3 mm at the tip, 7 at 60 mm; thicker ones meet the wire clamp |
 | Shoulder joint (J2), all | the shoulder's shell, 3 screws | fingers |
 | Elbow joint (J3), all | the drum of the upper arm's skin, 4 screws | fingers |
 | J4, all | the deep shell of the forearm's skin, 4 screws | fingers |
 | J5, all | the cap over it, 4 screws | fingers |
 | J6, all | the shell over it, 2 screws | fingers |
-| Fans' small plugs, one each at shoulder, upper arm and forearm | the shell the fan sits in; the plug is parted as the shell comes away | fingers |
-| Wrist camera's plug beside the forearm board | the deep shell of the forearm's skin, 4 screws | slim pliers |
-| Three camera plugs behind the base | nothing | fingers; two of them with a flat hand |
-| All six cameras' own USB plugs | nothing | fingers |
+| The fan's small plug at the shoulder | the shell the fan sits in; the plug is parted as the shell comes away | fingers |
+| Wrist camera's plugs at the shoulder, at the elbow and beside the forearm board | the shell over that joint or board | fingers |
+| Plug behind J6, with all the tool's wires but the earth | the wrist's shell over it | fingers |
+| Wrist camera's plug behind the base | nothing | fingers |
+| The cameras' own USB plugs | nothing | fingers |
 
 - **The joints' small plugs sit flush with the joint's back,** so nothing stands out to take hold of. They are drawn out by their wires, all of one plug at once, held 12 mm behind it. The caps and the empty plugs stay in.
 - **A tie holds some of these plugs or their wires.** It is cut first, and a new one goes on after.
@@ -356,6 +335,6 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 
 - **The Jetson's pins** stand bare, with 5 V beside our signals. Its plug is a housing over all 40, with contacts in 1, 6, 8 and 10 only: one row off, bare pins stick out where everyone sees them. A small housing would hide the mistake.
 - **The hub's 5 V input** must not be a round 5.5 mm one: the Jetson's own plug would fit, with 19 V.
-- **USB sockets are all alike.** No more than two cameras may send on one line, and the kit's four sockets are one line, the hub's the other. On the kit: the wrist camera, the shoulder's on the open side, the low one on the open side, the control board's watch. On the hub: the other shoulder camera, the other low one, the mast's, the UPS. Each plug and its socket carry the same mark.
+- **USB sockets are all alike.** No more than two cameras may send on one line, and the kit's four sockets are one line, the hub's the other. On the kit: the wrist camera, the low one in front, the control board's watch. On the hub: the mast's, the UPS. Each plug and its socket carry the same mark.
 
-**What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs are of that kind, so each gets a holder or a clamp close by.
+**What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs have a nub that snaps in, but their maker does not say how hard it holds, so each gets a tie or a clamp close by.

@@ -141,7 +141,7 @@ Six things the studies did not say, or that I had said wrongly.
 
 - **Two plugs in place of one:** the tube's 24 V by the MR30, CAN and its zero from the mount by a GH of 3. Both zeros meet on this board.
 - **Lost: "the forearm board can take the 24 V away",** one of its three guards against a heater that stays on. In its place comes the contact in the box. `heater.py` and the page's list say so.
-- **In its holder the tool has no power,** so its fan stands still there. The rule that it comes off only under 50 °C stays.
+- **In its holder the hot tool still has its 24 V** while the watch permits them, but no CAN: its own board alone keeps the heater off there. The rule that it comes off only under 50 °C stays.
 
 ### Gripper
 
@@ -191,7 +191,7 @@ Names as in `arm/cables.toml`.
 | a new one in the clamp's folder | on and off, its trial, stuck on, a stop's 43 J |
 | `Hardware/boards/first_try.py`, `plugs.py`, `drawing/small_pages.py` | the converter's board goes, the clamp's comes; the base's sensor is named in `plugs.py` |
 | `Hardware/cables/lay.py`, `holds.py`, `spare.toml` | the converter is named in `lay.py` and in `spare.toml`, the tool's pair in `holds.py`. Then laid, drawn and checked anew |
-| `Hardware/cables/check.py`, a line more | the ring with the stripe on the green earth wire behind J4 and J6 has to turn by at least 0.28 of the joint's turn, so that a whole turn shows. As laid in v1: 0.36 and 0.29. J6's tie, 30 mm behind the joint, comes no nearer. Software's sum |
+| `Hardware/cables/check.py`, a line more | the ring with the stripe on the green earth wire behind J4 and J6 has to turn by at least 0.222 of the joint's turn, so that a whole turn shows. As laid: 0.23 and 0.33. J6's tie, 30 mm behind the joint, comes no nearer. Software's sum |
 | `arm/wiring.py` | asks for the line "24 V tool" by name, and for the safety line [open] |
 | `arm/cables.toml`, what a wire carries, and `python arm/cables.py plugs` | 48 V on the plugs of the tool, of the gripper's board and of the pad board: which socket would they harm? The gripper board's plug has the 4 pins of a joint's safety plug |
 | `sim/supply.py` | the second clamp in the hard stops; the converter's 220 µF leave the sum of how long the arm runs on after a stop. Mechanical's |
