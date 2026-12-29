@@ -1,11 +1,10 @@
 # OpenMechArm: the one description of the arm.
 #
-# The sizing check (arm/sizing.py), the Fusion skeleton (CAD/skeleton/skeleton_fusion.py) and the
-# Fusion assembly (CAD/assembly/assembly_fusion.py) and the simulator (sim/model.py) read this file. Change a number here, not in a tool.
+# The sizing check (arm/sizing.py), the drawing scripts and checks in CAD/ and the simulator (sim/model.py) read this file. Change a number here, not in a tool.
 #
 # Joint positions come from the wrist layout, the cable path through it and the joints' measured shapes
-# (docs/mechanics.md, arm/joints.toml). The parts we make are drawn in Fusion, and every tool takes their shapes
-# and weights from there.
+# (docs/mechanics.md, arm/joints.toml). The parts we make are drawn by the scripts in CAD/, and every tool takes their shapes
+# and weights from the STEP files these write.
 #
 # Frame and pose:
 #   - mm and kg. Origin on the bench, under J1. Z is up.
@@ -128,7 +127,7 @@ up = [0.0, 0.0, 1.0]
 # Parts we make. Their shape and weight are not here: they are taken from the CAD's own files, for the simulator and for the sums
 # alike (CAD/meshes.py), so that there is nothing to keep in step by hand.
 #   moves_with = the last joint whose turning moves the part ("bench" for parts that never move)
-#   step       = its file in CAD/, as exported from Fusion. The four posts are one file, copied to their places
+#   step       = its file in CAD/. The four posts are one file, copied to their places
 [[part]]
 name = "base plate"
 moves_with = "bench"

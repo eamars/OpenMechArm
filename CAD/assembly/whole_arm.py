@@ -1,6 +1,6 @@
 """The whole arm as one STEP file, to be opened in Fusion or any other CAD program for a look: no Fusion is needed to write it.
 
-Run:  python CAD/assembly/whole_arm.py                          about a minute and a half. Writes out/whole-arm.step, which git does not keep, and reads it back
+Run:  python CAD/assembly/whole_arm.py                          about a minute and a half. Writes out/whole-arm.step, which git does not keep, reads it back, and says what cuts into EYOU's joints
       python CAD/assembly/whole_arm.py without screws cables    leaves out groups, for a smaller file
 
 It holds EYOU's joints, our own metal and skin, everything bought, every screw, our own boards and the cables as they lie, each in its place in the arm's zero pose and under its own name;
@@ -15,11 +15,12 @@ import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "bought"), str(HERE.parent / "gripper"), str(HERE.parent)]
-import write_model  # noqa: E402  (sets the path to the rest)
-import try_gripper  # noqa: E402
-
+sys.path[:0] = [str(HERE.parent / p) for p in ("bought", "skin", "trials", "gripper")] + [str(HERE.parent)]
 import numpy as np  # noqa: E402
+from OCP.Bnd import Bnd_Box  # noqa: E402
+from OCP.BRepBndLib import BRepBndLib  # noqa: E402
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape  # noqa: E402
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere  # noqa: E402
 from OCP.IFSelect import IFSelect_RetDone  # noqa: E402
 from OCP.Interface import Interface_Static  # noqa: E402
 from OCP.Message import Message  # noqa: E402
@@ -30,27 +31,30 @@ from OCP.TCollection import TCollection_ExtendedString  # noqa: E402
 from OCP.TDataStd import TDataStd_Name  # noqa: E402
 from OCP.TDF import TDF_Label  # noqa: E402
 from OCP.TDocStd import TDocStd_Document  # noqa: E402
+from OCP.TopAbs import TopAbs_SHELL, TopAbs_SOLID  # noqa: E402
+from OCP.TopExp import TopExp_Explorer  # noqa: E402
 from OCP.TopLoc import TopLoc_Location  # noqa: E402
 from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_DocumentTool, XCAFDoc_ShapeTool  # noqa: E402
 from OCP.collections import Sequence_TDF_Label  # noqa: E402
 
+import outside  # noqa: E402  (before the gripper's script, which needs what it puts in Fusion's place)
 import placing  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
 import tool_change  # noqa: E402
+import try_gripper  # noqa: E402
 import write_steps  # noqa: E402
 
 OUT = solids.REPO / "out" / "whole-arm.step"
 VENDOR = solids.REPO / "Hardware" / "vendor" / "models"
-JOINTS = "joints"
+JOINTS, TRIED = "joints", ("metal", "boards", "cameras")            # and what is held against them
 ON_THE_ARM = tuple(o for o in stamp.FITTED if o != "tool plate")            # every tool plate is with its tool
-STEEL, PRINT = "steel", "grey print"
-SHADES = {write_model.METAL: (.78, .79, .81), write_model.SCREW: (.13, .13, .14), "White": (.94, .94, .93), "Black": (.10, .10, .11),       # how our own parts are painted (write_model.py)
+SECTIONS = {on: section for section, ons in write_steps.ALWAYS.items() for on in ons}
+METAL, SCREW, STEEL, PRINT = "milled aluminium", "black screw", "steel", "grey print"
+SHADES = {METAL: (.78, .79, .81), SCREW: (.13, .13, .14), "White": (.94, .94, .93), "Black": (.10, .10, .11),
           STEEL: (.62, .63, .66), PRINT: (.32, .32, .35)}
-GRIPPER = {"tool plate": write_model.METAL, "motor": "Black", "body": PRINT, "pinion": PRINT, "jaw": PRINT, "rubber": "Black", "rail": STEEL, "carriage": STEEL, "spring": STEEL}     # its parts' first words
-
-
+GRIPPER = {"tool plate": METAL, "motor": "Black", "body": PRINT, "pinion": PRINT, "jaw": PRINT, "rubber": "Black", "rail": STEEL, "carriage": STEEL, "spring": STEEL}     # its parts' first words
 BOXES = ("extruder", "nozzle", "filament path", "hotend, heatsink fan", "hotend, heater", "hotend, cooling fan", "hotend, wires, to ")      # of the hot tool: stand-ins, and what leads to them
 
 
@@ -101,10 +105,33 @@ def _read(doc, tool, path):
 
 
 def _place(j):
-    """Where a joint's model goes: its axis and output face onto the joint's, as assembly_fusion.py lays it."""
+    """Where a joint's model goes: its axis and output face onto the joint's, as arm/joints.toml says them."""
     theirs, ours = (np.column_stack(f) for f in (placing.frame(j["spec"]["model_axis"]), placing.stand(j)))
     turn = ours @ theirs.T
     return np.column_stack([turn, j["face"] - turn @ np.array(j["spec"]["model_output_face"])])
+
+
+def touch_probe():
+    """The touch probe on its tool plate, as it waits in its holder: [(part, its solid, how it is painted)]."""
+    waits, home, drawn = tool_change.waiting(tool_change.TOOLS.index("touch probe")), np.eye(4), solids.tool_parts()
+    home[:3, 3], home[:3, :3] = solids.bought_items.all_frames()["tool face"]
+    itself, (middle, ball) = outside.of.probe()
+    heads = [solids.cylinder(a, b, 5.5) for a, b in outside.of.heads()]
+    return [("touch probe, tool plate", solids.placed(drawn["tool plate"], waits @ np.linalg.inv(home)), METAL)] + [(f"touch probe{n}", solids.placed(s, waits), look) for n, s, look in (
+        (", foot", drawn["probe foot"], METAL), ("", itself.shape(), "Black"), (", ball", BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), METAL),
+        *((f", screw {i}", h, SCREW) for i, h in enumerate(heads, 1)))]
+
+
+def ours():
+    """Our own metal and the printed skin, each part in its place, one file for the metal of each section and one for its skin: file -> [(part, its solid, how it is painted)]."""
+    out = {}
+    rides = {p["name"]: p["moves_with"] for p in tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
+    for name, shape in solids.parts().items():
+        out.setdefault(f"metal, {SECTIONS[rides[name]]}", []).append((name, shape, METAL))
+    out[f"metal, {SECTIONS['bench']}"] += [(name, shape, SCREW if ", screw" in name else METAL) for name, shape in room.holders() if name.startswith("holder of the touch probe")]
+    for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
+        out.setdefault(f"skin, {SECTIONS[p['on']]}", []).append((p["name"], solids.step(solids.CAD / f"{p['step']}.step"), p["colour"].capitalize()))
+    return out
 
 
 def tools():
@@ -117,16 +144,16 @@ def tools():
         waits = tool_change.waiting(tool_change.TOOLS.index(tool))
         there = waits @ np.linalg.inv(home)
         if tool == "touch probe":
-            things = [(n, [s], look) for n, s, look in write_model.touch_probe()]
+            things = [(n, [s], look) for n, s, look in touch_probe()]
         else:                                               # the probe's holder is on the base plate, with the arm's metal
-            things = [(n, [s], write_model.SCREW if ", screw" in n else write_model.METAL) for n, s in holders if n.startswith(f"holder of the {tool}, ")]
+            things = [(n, [s], SCREW if ", screw" in n else METAL) for n, s in holders if n.startswith(f"holder of the {tool}, ")]
         if tool == "hotend":
-            things.append(("hotend, tool plate", [solids.placed(solids.tool_parts()["tool plate"], there)], write_model.METAL))
+            things.append(("hotend, tool plate", [solids.placed(solids.tool_parts()["tool plate"], there)], METAL))
         if tool == "gripper":
             itself = waits @ solids.bought_items.on_tool_face(tool)
             for n, s in try_gripper.pieces(0.0).items():
                 if n not in ("board", "pad board", "supply"):           # those as drawn, below
-                    look = write_model.SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word) and n != "motor plug"), None)
+                    look = SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word) and n != "motor plug"), None)
                     things.append((f"gripper, {n}", [solids.placed(s, itself)], look))
         boards, plugs = [], stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step"
         for s, pieces in solids.bought(("boards", tool)):
@@ -167,19 +194,22 @@ def gather(doc, tool, without=()):
             for how in (XCAFDoc_ColorGen, XCAFDoc_ColorSurf):
                 colours.SetColor(x, Quantity_Color(*shade, Quantity_TOC_sRGB), how)
 
+    waiting = tools()
+    things = {n: ([(part, solids.pieces(s), look) for part, s, look in parts], ()) for n, parts in ours().items()} | {n: t[:2] for n, t in waiting.items()} | {
+        n: ([(part, pieces, None) for part, pieces in shapes], boards) for n, (shapes, boards) in write_steps.files().items()}
+    cables = {f"cables, {p.stem.replace('-', ' ')}": p for p in stamp.CABLES.glob("*.step")}
+    order, tops = [kind for _, kind in stamp.KINDS], {}
     with tempfile.TemporaryDirectory() as folder:
-        ours = write_model.written(Path(folder))
-        waiting = tools()
-        for n, (things, boards, _, _) in waiting.items():
-            write_steps.write(Path(folder) / f"{n}.step", n, [(part, solid) for part, solid, _ in things], boards)
-            ours[n] = {"looks": {part: look for part, _, look in things if look}}
-        files = {n: p for n, (p, _) in stamp.in_the_model().items()} | {n: Path(folder) / f"{n}.step" for n in ours if n != write_model.HOLDER}
-        order = [kind for _, kind in stamp.KINDS]
-        files = {n: files[n] for n in sorted(files, key=lambda n: (order.index(stamp.kind(n)), n)) if stamp.kind(n)[0] not in without}
-        tops = {n: _read(doc, tool, p) for n, p in files.items()}
+        for n in sorted(things.keys() | cables.keys(), key=lambda n: (order.index(stamp.kind(n)), n)):
+            if stamp.kind(n)[0] in without:
+                continue
+            if n in things:
+                write_steps.write(Path(folder) / f"{n}.step", n, [t[:2] for t in things[n][0]], things[n][1])
+            tops[n] = _read(doc, tool, cables.get(n) or Path(folder) / f"{n}.step")
+    looks = {(n, part): look for n, (parts, _) in things.items() for part, _, look in parts if look}
     names = {n: [_name(place) for place, _ in _parts(top)] for n, top in tops.items()}
-    off, things = stamp.not_shown(names, ON_THE_ARM)
-    things |= stand_ins(names)
+    off, out = stamp.not_shown(names, ON_THE_ARM)
+    out |= stand_ins(names)
     for n, (_, _, plugs, there) in waiting.items():
         if n in tops and plugs.exists():
             _named(tool.AddComponent(tops[n], _named(_read(doc, tool, plugs), "plugs"), TopLoc_Location(solids.move(there))), "plugs")
@@ -188,12 +218,12 @@ def gather(doc, tool, without=()):
             continue
         for place, what in _parts(top):
             part = _name(place)
-            if (n, part) in things:
+            if (n, part) in out:
                 tool.RemoveComponent(place)
-            elif part in ours.get(n, {"looks": ()})["looks"]:
-                paint(what, SHADES[ours[n]["looks"][part] if part not in stamp.BLACKENED else write_model.SCREW])
+            elif (n, part) in looks:
+                paint(what, SHADES[looks[n, part] if part not in stamp.BLACKENED else SCREW])
             elif part.startswith("screws, ") or "shoulder screw" in part:
-                paint(what, SHADES[write_model.SCREW])
+                paint(what, SHADES[SCREW])
         kind = stamp.kind(n)
         _named(tool.AddComponent(group(kind), _named(top, n), TopLoc_Location()), n)
         held.setdefault(kind, {})[n] = sorted(_name(place) for place, _ in _parts(top))
@@ -212,6 +242,44 @@ def gather(doc, tool, without=()):
             raise ValueError(f"cannot take out {[_name(x) for x in rest]}")
     tool.UpdateAssemblies()
     return held
+
+
+def meets(tool):
+    """Where our metal, the boards and the camera at the wrist cut into EYOU's own joint models: CAD/room.py knows the joints only as plain cylinders. Their boards and sockets are only surfaces: for those, whether they meet at all."""
+    groups = {_name(p): what for p, what in _parts(_free(tool)[0])}
+
+    def shapes(label, place):
+        if XCAFDoc_ShapeTool.IsAssembly_s(label):
+            for p, what in _parts(label):
+                yield from shapes(what, place.Multiplied(XCAFDoc_ShapeTool.GetLocation_s(p)))
+        else:
+            yield XCAFDoc_ShapeTool.GetShape_s(label).Moved(place)
+
+    def surfaces(shape):
+        found = TopExp_Explorer(shape, TopAbs_SHELL, TopAbs_SOLID)
+        while found.More():
+            yield found.Current()
+            found.Next()
+
+    def box(shape):
+        b = Bnd_Box()
+        BRepBndLib.Add_s(shape, b)
+        return np.array([b.CornerMin().Coord(), b.CornerMax().Coord()])
+
+    def each(group, cut):
+        for p, what in _parts(groups[group]):
+            for p, what in [(p, what)] if group == JOINTS else _parts(what):
+                yield _name(p), [(x, box(x)) for shape in shapes(what, XCAFDoc_ShapeTool.GetLocation_s(p)) for x in cut(shape)]
+
+    whole, thin = dict(each(JOINTS, solids.pieces)), dict(each(JOINTS, surfaces))
+    apart = lambda a, b: (a[0] > b[1]).any() or (b[0] > a[1]).any()
+    for ours_, pieces in (t for g in TRIED for t in each(g, solids.pieces)):
+        for joint in whole:
+            both = sum(v for a, at in pieces for b, there in whole[joint] if not apart(at, there) and (v := solids.common(a, b)) > 10)            # less is one resting on the other
+            if both:
+                yield f"{ours_} meets {joint}, {both:.0f} mm³"
+            if any(not apart(at, there) and BRepExtrema_DistShapeShape(a, b).Value() < 1e-5 for a, at in pieces for b, there in thin[joint]):
+                yield f"{ours_} meets a board or socket of {joint}"
 
 
 def tree(path):
@@ -249,15 +317,18 @@ def main() -> int:
     for kind, files in held.items():
         print(f"{' / '.join(kind):32} {sum(map(len, files.values())):4} things in {len(files)}")
     print(f"{OUT.relative_to(solids.REPO).as_posix()}: {OUT.stat().st_size / 1e6:.0f} MB, {time.time() - began:.0f} s")
-    back = tree(OUT)
+    wrong, back = [], tree(OUT)
+    if not {JOINTS, *TRIED} & set(without):
+        wrong = list(meets(tool))
+        print("\n".join(wrong) or "Nothing cuts into EYOU's joints.")
     if back != held:
         for kind in held.keys() | back.keys():
             a, b = held.get(kind, {}), back.get(kind, {})
             print(f"{' / '.join(kind)}: not as put in: {[n for n in a.keys() | b.keys() if a.get(n) != b.get(n)]}")
         print("Verdict: fail, the file read back is not what was put in")
         return 1
-    print("Verdict: pass, read back it has the same groups, parts and names")
-    return 0
+    print("Verdict: " + ("fail, see above" if wrong else "pass, read back it has the same groups, parts and names"))
+    return int(bool(wrong))
 
 
 if __name__ == "__main__":

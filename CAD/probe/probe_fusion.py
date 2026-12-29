@@ -1,8 +1,7 @@
 """The touch probe as a tool: a bought probe, and the foot that holds it on a tool plate. The foot is a family: one shape for every row of probes.toml, milled for the probe that stays,
 printed while one is tried.
 
-Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes the fitted probe's foot as a STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
-arm's model in Fusion. For another probe, or a foot to print:
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes the fitted probe's foot as a STEP file beside its script. For another probe, or a foot to print:
 
     python CAD/probe/try_probes.py write MT25-2-PLus            its milled foot, into out/probe
     python CAD/probe/try_probes.py write MT25-2-PLus printed    the same foot, for the printer

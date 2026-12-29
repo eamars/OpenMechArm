@@ -1,7 +1,6 @@
 """The wrist's parts and the quick mount for tools, drawn around EYOU's real joint models.
 
-Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
-arm's model in Fusion.
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script.
 
 The parts (docs/mechanics.md):
   wrist bracket 1  an L on J4's output; its second leg holds J5

@@ -1,7 +1,6 @@
 """The sizes of the parts we make: the one place they are written.
 
-The drawing scripts (CAD/*/*_fusion.py, inside Fusion) draw the parts from these; loads.py checks
-them (outside Fusion). Millimetres. docs/mechanics.md says why the parts are as they are.
+The drawing scripts (CAD/*/*_fusion.py) draw the parts from these; loads.py checks them. Millimetres. docs/mechanics.md says why the parts are as they are.
 """
 
 # ================================================================ holes the parts share

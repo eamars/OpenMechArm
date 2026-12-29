@@ -1,8 +1,7 @@
 """The printed skin, drawn round the metal: the base's, the shoulder's, the upper arm's,
 the forearm's and the wrist's.
 
-Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
-arm's model in Fusion.
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script.
 
 The look follows the owner's reference picture: closed bodies with a few large flat faces, round at the joints, one dark groove where
 two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). How it is held, split, printed and cooled: docs/skin.md.

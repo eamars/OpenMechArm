@@ -1,7 +1,6 @@
 """A tool's holder on the bench: the plate a tool waits in, its two posts and its foot. Every tool has the same.
 
-Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
-arm's model in Fusion.
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script.
 
 python sim/apps/tool_change.py runs the arm with them.
 

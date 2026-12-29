@@ -1,7 +1,6 @@
 """The base, drawn around EYOU's real base joint model.
 
-Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
-arm's model in Fusion.
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script.
 
 The parts (docs/mechanics.md):
   base plate    lies on the bench and is bolted through it

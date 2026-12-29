@@ -12,7 +12,7 @@ the sunk head of a printed holder UNDER_HEAD of plastic is taken, under an earth
 A tool's holder has the same screws each time (CAD/rack/rack_fusion.py), and one stands on the bench for every tool of sim/apps/tool_change.toml. The touch
 probe's stands on the base plate.
 The printed skin's are counted on its pieces (skin/pieces.toml, skin/seats.toml) and held against the drawing by skin/try_skin.py.
-write_steps.py draws every screw of the arm from here, but not the skin's. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
+CAD/bought/write_steps.py takes every screw of the arm from here for the whole arm's STEP file, but not the skin's. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
 """
 
 from __future__ import annotations

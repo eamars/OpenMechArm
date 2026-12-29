@@ -22,10 +22,6 @@ importlib.reload(looks)
 
 REPO = Path(__file__).resolve().parents[1]
 MM = 0.1                    # Fusion's API works in cm
-ASSEMBLY_NAME = "OpenMechArm assembly"
-ATTR_GROUP = "OpenMechArm"
-ATTR_JOINT = "joint"
-ATTR_PART = "part"
 DENSITY = 2.70e-6           # kg per mm³, aluminium 6061
 STEEL = {"lock ring": 7.85e-6}      # the parts that are not
 
@@ -318,29 +314,12 @@ def joints():
     return {j["name"]: dict(j, spec=catalogue[j["model"]]) for j in arm["joint"]}
 
 
-def design():
-    app = adsk.core.Application.get()
-    doc = app.activeDocument
-    if not doc.name.startswith(ASSEMBLY_NAME):
-        raise RuntimeError(f"the active document is {doc.name!r}; open and activate {ASSEMBLY_NAME!r} first")
-    return adsk.fusion.Design.cast(app.activeProduct)
-
-
 def own_design(name):
-    """The active design, if it is the one of this name: a tool or a holder has a design of its own beside the arm's assembly."""
+    """The active design, if it is the one of this name."""
     app = adsk.core.Application.get()
     if not app.activeDocument.name.startswith(name):
         raise RuntimeError(f"the active document is {app.activeDocument.name!r}; make or open {name!r} first")
     return adsk.fusion.Design.cast(app.activeProduct)
-
-
-def tagged(root, attr):
-    found = {}
-    for occ in root.occurrences:
-        a = occ.attributes.itemByName(ATTR_GROUP, attr)
-        if a:
-            found[a.value] = occ
-    return found
 
 
 def _bodies(occ):

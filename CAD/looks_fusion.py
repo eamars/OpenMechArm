@@ -1,4 +1,4 @@
-"""What things look like in the Fusion assembly. Apart from the scripts that draw them, so that a new colour does not
+"""What our parts look like where Fusion draws them, as for the films. Apart from the scripts that draw them, so that a new colour does not
 make a drawn part out of date (stamp.py)."""
 
 import adsk.core

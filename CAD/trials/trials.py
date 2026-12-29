@@ -1,11 +1,11 @@
-"""Try a change to the metal before drawing it in Fusion.
+"""Try a change to the metal, and draw it.
 
 Run:  python CAD/trials/trials.py cut                            the drawn parts, cut out of their blocks: clampings, minutes, tools, metal
       python CAD/trials/trials.py bend "wrist bracket 1" J4_LEG=14     a part (or "base") with other sizes than dims.py has, bent beside the
                                                                  drawn one: strength, weight, and what it does at the tool (two minutes, 20 GB)
       python CAD/trials/trials.py draw                           every part, every piece of the skin and what carries our boards drawn from the scripts as they are now, without Fusion: the STEP files
                                                                  that the checks and the simulator read (half a minute). A part that came out as
-                                                                 it was keeps its file. Fusion draws the same parts from the same scripts when it is next open
+                                                                 it was keeps its file
 
 What was learnt this way: docs/mechanics.md.
 """
@@ -170,7 +170,7 @@ def draw():
     if left.missing():
         raise SystemExit("\n".join(left.missing()))
     stamp.write(all_)
-    print(f"\nnew: {', '.join(new) or 'none'}; the other {len(all_) - len(new)} files came out as they were. Now run python CAD/bought/write_steps.py and python check.py")
+    print(f"\nnew: {', '.join(new) or 'none'}; the other {len(all_) - len(new)} files came out as they were. Now run python check.py")
 
 
 if __name__ == "__main__":

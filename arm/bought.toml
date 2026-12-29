@@ -1,7 +1,7 @@
 # Everything bought (and a few small printed holders) as plain shapes of the right size and weight.
 #
-# Read by arm/bought.py, and through it by the simulator, the sizing check, the CAD checks and Fusion
-# (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
+# Read by arm/bought.py, and through it by the simulator, the sizing check, the CAD checks and the whole arm's STEP file
+# (CAD/bought/, CAD/assembly/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
 #   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, "touch probe", "wired camera", Rapido (with hotend: that printhead in place of the Orbiter)

@@ -2,7 +2,7 @@
 
 The other checks read some sizes from dims.py and some from the STEP files. That is only sound while the two agree:
 a size changed without drawing and exporting again, or a STEP file changed by hand, would go unnoticed.
-Used by trials/trials.py, by bought/write_steps.py and by match.py. And it says which files the arm's model in Fusion is made of.
+Used by trials/trials.py, by gripper/try_gripper.py and by match.py. And it says how the whole arm's STEP file (assembly/whole_arm.py) is sorted.
 """
 
 import hashlib
@@ -18,7 +18,7 @@ CAD = Path(__file__).resolve().parent
 FILE = CAD / "drawn.json"
 CABLES = CAD.parent / "Hardware" / "cables"           # electronics'
 
-# The arm's model, in Fusion (bought/bought_fusion.py) and as one STEP file (assembly/whole_arm.py)
+# The whole arm's STEP file
 OPTIONS = ("tool plate", "wired camera", "boards")      # what has files of its own there and can be left off
 FITTED = OPTIONS            # the arm as it is designed
 SKINS = "skins"
@@ -77,7 +77,7 @@ def _sizes(texts):
 
 
 def sources(step):
-    """The fingerprint of everything a STEP file ("shoulder/upper-arm.step") is drawn from. All of bought/ share one."""
+    """The fingerprint of everything a STEP file ("shoulder/upper-arm.step") is drawn from. "bought/" is that of the screws, which have no file: meshes.py keeps the simulator's by it."""
     group = step.split("/")[0]
     if group == "bought":           # from the descriptions and our own boards, and the screws from the holes of the drawn parts
         arm = CAD.parent / "arm"
@@ -117,15 +117,8 @@ def stale():
             out.append(f"CAD/{step} was changed after it was exported")
         elif then["drawn from"] != now["drawn from"]:
             out.append(f"CAD/{step} is older than the sizes or the script it is drawn from: "
-                       + {"bought": "run python CAD/bought/write_steps.py", "gripper": "run python CAD/gripper/try_gripper.py write"}.get(step.split("/")[0], "run python CAD/trials/trials.py draw"))
+                       + {"gripper": "run python CAD/gripper/try_gripper.py write"}.get(step.split("/")[0], "run python CAD/trials/trials.py draw"))
     return out
-
-
-def in_the_model():
-    """The files of the arm's model in Fusion beside our own metal and skin: name -> (where it is, its mark). A cable file's mark is which wires it holds: written anew from the same wires it is no new one."""
-    known, laid = json.loads(FILE.read_text(encoding="utf-8")), json.loads((CABLES / "files.json").read_text(encoding="utf-8"))
-    return {f"cables, {p.stem.replace('-', ' ')}": (p, laid[p.stem][0]) for p in sorted(CABLES.glob("*.step"))} | {
-        p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted((CAD / "bought").glob("*.step"))}
 
 
 def kind(file):
