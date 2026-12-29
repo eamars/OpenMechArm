@@ -27,14 +27,13 @@ Printed standing on its foot with a brim, no support. The camera's four M2.5 x 8
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 65 mm² in 6 places, at most 2 mm from side to side.
+The printer bridges 55 mm² in 4 places, at most 2 mm from side to side.
 
 ## What the checker says
 
-Fails: it would not come out as drawn.
+Prints. Look at these on purpose:
 
 - Flat levels off the 0.2 mm layer grid (mm from bed): 188.7. The slicer moves each by up to 0.10 mm.
-- **Fault:** Slopes flatter than 45 degrees, which the slicer will support: 5 mm² at 171.6 mm height; 5 mm² at 171.6 mm height.
 - Vertical holes outside the hole table: 4 x Ø5.5. Each must be a fit on purpose (bearing, locator, boss).
 - 19 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (4 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.

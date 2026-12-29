@@ -197,9 +197,9 @@
    "bench top, four wood screws 5 x 25",
    "218 mm",
    "none",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "e90a54e28ddebe2b5b4981f419986477"
+  "of": "3639ceea710a8cc3c12e388d50ffd574"
  },
  "forearm": {
   "name": "forearm",

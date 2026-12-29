@@ -61,7 +61,7 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="mark-plug-J3-on-the-bed.png" alt="on the bed" width="140"> | [Mark plug J3](mark-plug-J3.md) | in the upper arm, from outside, one M3 x 10 | 34.1 mm | 61 mm² | passes, with notes |
 | <img src="camera-bracket-on-the-bed.png" alt="on the bed" width="140"> | [Camera bracket](camera-bracket.md) | on the tool flange's ear, two M3 x 10 | 54.7 mm | none | passes, with notes |
 | <img src="camera-head-mast-on-the-bed.png" alt="on the bed" width="140"> | [Camera head mast](camera-head-mast.md) | on the mast, an M8 x 25 | 62.4 mm | none | passes, with notes |
-| <img src="camera-post-front-on-the-bed.png" alt="on the bed" width="140"> | [Camera post front](camera-post-front.md) | bench top, four wood screws 5 x 25 | 218 mm | none | fails |
+| <img src="camera-post-front-on-the-bed.png" alt="on the bed" width="140"> | [Camera post front](camera-post-front.md) | bench top, four wood screws 5 x 25 | 218 mm | none | passes, with notes |
 | <img src="camera-plug-post-on-the-bed.png" alt="on the bed" width="140"> | [Camera plug post](camera-plug-post.md) | shoulder bracket's rear edge, one M3 x 10 | 9 mm | none | passes, with notes |
 | <img src="plug-plate-on-the-bed.png" alt="on the bed" width="140"> | [Plug plate](plug-plate.md) | rear corner of the base plate, two M3 x 10 | 4 mm | none | passes, with notes |
 | <img src="Jetson-tray-on-the-bed.png" alt="on the bed" width="140"> | [Jetson tray](Jetson-tray.md) | on the bench behind the base plate, two screws into the plate | 16 mm | 915 mm² | passes, with notes |
