@@ -41,7 +41,7 @@ from workers import side_by_side  # noqa: E402
 
 # what the wrist camera has to see, in the frame of bought.toml: between the gripper's fingers and in front of them; and the line just printed, 3 mm from
 # the nozzle's middle on the camera's side
-SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 0.0)])}
+SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, -1.65)])}
 VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "contact block", "cable tie, ",

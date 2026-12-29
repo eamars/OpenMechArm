@@ -51,13 +51,19 @@ TOOL = {"hotend"}       # from arm/bought.toml. Flat layers are tried with the w
 CAMERA = {"wired camera"}     # because it would meet the plate
 
 
+def drawn_nozzle():
+    """The nozzle of the printhead that is on the tool, in the tool face's frame: where it begins and its tip."""
+    origin, axes = bought.all_frames()["tool face"]
+    return (np.array(next(s for s in bought.shapes(TOOL) if s["name"] == "nozzle")["ends"]) - origin) @ axes
+
+
 def hotend(length=None):
     """The hotend as mounted, in the tool face's frame (x = up, z = out): the way its nozzle
     points, the nozzle's tip, the middle of its body, and the body's length along the nozzle."""
     length = HOTEND["length"] if length is None else length
     a = math.radians(HOTEND["angle"])
     along = np.array([math.sin(a), 0.0, math.cos(a)])
-    body, tip = min(HOTEND["body"][2], length - 15.0), np.array(HOTEND["tip"]) + along * (length - HOTEND["length"])
+    body, tip = min(HOTEND["body"][2], length - 15.0), drawn_nozzle()[1] + along * (length - HOTEND["length"])
     return along, tip, tip - along * (length - body / 2), body
 
 
@@ -70,12 +76,11 @@ def tool_pose(length=None):
 
 
 def check_tool():
-    """The nozzle's tip has to be where the drawn toolhead has it."""
-    origin, axes = bought.all_frames()["tool face"]
-    end = next(s for s in bought.shapes(TOOL) if s["name"] == "nozzle")["ends"][1]
-    drawn, here = axes.T @ (end - origin), hotend()[1]
-    if abs(drawn - here).max() > .05:
-        raise SystemExit(f"from the tool face, arm/bought.toml has the nozzle's tip at {drawn.round(1).tolist()} mm, printer.toml at {here.round(1).tolist()}")
+    """The nozzle has to point the way the drawn toolhead has it."""
+    begins, tip = drawn_nozzle()
+    drawn = (tip - begins) / np.linalg.norm(tip - begins)
+    if abs(drawn - hotend()[0]).max() > .001:
+        raise SystemExit(f"from the tool face, arm/bought.toml has the nozzle point along {drawn.round(3).tolist()}, printer.toml along {hotend()[0].round(3).tolist()}")
 
 
 def block_xml(length):

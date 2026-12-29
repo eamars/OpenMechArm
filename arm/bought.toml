@@ -84,7 +84,8 @@ origin = [0.0, 0.0, 0.0]
 x = [-1.0, 0.0, 0.0]
 z = [0.0, 0.0, 1.0]
 
-[frame.nozzle]              # its origin is the nozzle's tip, z = the way it points: 65 degrees off the tool's axis, towards its x. The arm reaches the whole printing plate, leaning
+[frame.nozzle]              # on the nozzle's axis, z = the way it points: 65 degrees off the tool's axis, towards its x. The Orbiter's tip is at z = -1.65, by its maker's model of the
+                            # v3.0, the Rapido's at 0. The arm reaches the whole printing plate, leaning
 in = "tool face"            # up to 30 degrees, with 62 to 72 (2026-12-25); at 90, not two thirds of the test rings
 origin = [41.54406, 0.0, 84.16649]
 x = [0.42262, 0.0, -0.90631]            # towards the wedge
@@ -2516,7 +2517,7 @@ cylinder = [[-37.55, 46.0, 60.0], [-40.55, 46.0, 60.0], 5.5]
 mass = 0.0008
 # The hotend tool (ADR-007): an Orbiter v3.5, extruder and hotend in one piece, on its printed plate, on the wedge that all printheads share. The head's outlines are those of
 # its maker's 3D model (of the v3.0; the v3.5 is 0.5 wider), its weight is the maker's, 175 g. The blower's size is the mock-up's: it is measured before its duct is printed.
-# The nozzle's tip is 42 mm beside the tool's axis, 0 aside
+# The nozzle's tip is 40 mm beside the tool's axis, 0 aside
 [[shape]]
 name = "hotend, wedge"      # printed; on the tool plate, by four M3
 on = "J6"
@@ -2768,7 +2769,7 @@ on = "J6"
 fitted = "hotend"
 not_with = "Rapido"
 frame = "nozzle"
-cylinder = [[0.0, 0.0, -7.0], [0.0, 0.0, -2.2], 14.0]
+cylinder = [[0.0, 0.0, -7.0], [0.0, 0.0, -3.85], 14.0]
 hot = 6.0
 mass = 0.004
 [[shape]]
@@ -2777,7 +2778,7 @@ on = "J6"
 fitted = "hotend"
 not_with = "Rapido"
 frame = "nozzle"
-cylinder = [[0.0, 0.0, -2.2], [0.0, 0.0, 0.0], 5.0]
+cylinder = [[0.0, 0.0, -3.85], [0.0, 0.0, -1.65], 5.0]
 hot = 6.0
 mass = 0.003
 [[shape]]

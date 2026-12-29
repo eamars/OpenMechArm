@@ -61,7 +61,7 @@ def main():
         return 2
     from workers import side_by_side
     bad = 0
-    with side_by_side(min(4, 2 * len(names))) as pool:
+    with side_by_side(min(4, 2 * len(names)), max_tasks_per_child=1) as pool:
         jobs = {n: [pool.submit(what, n) for what in (change, prints)] for n in names}
         for n, parts in jobs.items():
             parts = [p.result() for p in parts]

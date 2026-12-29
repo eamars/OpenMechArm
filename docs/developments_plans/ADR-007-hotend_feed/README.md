@@ -94,7 +94,7 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 - **They sit 18 mm further out along the slope than the wedge's middle.** That holds the flange off the hot plate. With the head straight over the middle, as first drawn, the wrist's camera stood 2.8 mm too low for a first layer. A nozzle that leans by 30 degrees on 10 mm of flat layers would have put the lock ring 11 mm into the plate. Now both go (`python sim/apps/printer.py`), and the pipe loses nothing: 29 of the 36 places tried with 15 mm, 28 with 20.
 - **All four of our own can be reached with the head on.** Held against the maker's model of the Orbiter, one of the upper two lies behind the heater's soft wires. They are held aside by 3 mm while the screw goes in.
 - **Round each hole at least 1.9 mm of plastic is left,** four full walls.
-- **The nozzle's tip then stands** 84 mm in front of the tool face and 42 beside the flange's axis. The first 11 mm fit through a holder's mouth.
+- **The nozzle's tip then stands** 83 mm in front of the tool face and 40 beside the flange's axis. The first 11 mm fit through a holder's mouth.
 
 #### The Orbiter's plate as it is drawn
 
@@ -116,7 +116,7 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
   Both were made for the first shape. "Now" is the first sum for the plate and wedge as they are, with the head further out. The limit is 1 W. The metal adds little of it, as every screw ends in plastic. With plastic that conducts a
   quarter better the most is 0.70. Not in it: the warm air of the bed and the heater all round the tool, which reaches the tool plate past the mount. The arm's own heat sum (`python sim/heat.py`) therefore takes 1 W, 2 at the unkind end.
 - **The nozzle gives 0.09 mm under a push of 10 N,** cold, and 0.36 warm after weeks, plate and wedge together, held only round their screws. That is twice what the rough shapes in the table above gave; a third of it is the price of the head further out. The arm itself gives 0.17. A nozzle that lays plastic pushes with a tenth or two of that.
-- **The nozzle's place is measured after every mounting,** with the tool warm. By the drawing its tip stands 84 mm in front of the tool face and 42 beside the flange's axis; no program takes it from there.
+- **The nozzle's place is measured after every mounting,** with the tool warm. By the drawing its tip stands 83 mm in front of the tool face and 40 beside the flange's axis; no program takes it from there. That is the v3.0's tip, by its maker's model; of the v3.5 there is none.
 - **Held against the maker's model of the v3.0:** the head's back lies flat on the plate, and the rest of it stays 0.6 mm off or more. The v3.5 is 0.5 mm wider.
 
 #### The board, the cooling fan and its duct
@@ -134,7 +134,7 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 [`Rapido-block.step`](../../../CAD/carriers/Rapido-block.step), by the same script: 45 x 40 x 35 mm, 23 g, printed standing on its upper face, without support.
 
-- **One plate serves both heads.** The Rapido hangs in a printed block that takes the Orbiter's place: the same four M3 x 10 from behind, here into four inserts. Wedge, plate, board, cooling fan and duct stay as they are, and the nozzle's tip stands at the same place. A plate of its own would have repeated both posts for nothing.
+- **One plate serves both heads.** The Rapido hangs in a printed block that takes the Orbiter's place: the same four M3 x 10 from behind, here into four inserts. Wedge, plate, board, cooling fan and duct stay as they are, and the nozzle's tip stands 1.65 mm further out. A plate of its own would have repeated both posts for nothing.
 - **The heatsink hangs from above by its own four M2.5 threads,** which its maker gives for that; four M2.5 x 8 go 3.2 mm into them. So a push on the nozzle goes into the heatsink and on into the block, as the owner wants it.
 - **A fan of 30 x 30 x 10 blows across the heatsink,** where the Orbiter has its motor, and the air leaves on the other side. Four M3 x 20 hold it. The block and its screws keep 6 mm from the heater's sock.
 - **The tube is held by a coupling of the usual kind,** PC4-M6, which cuts its thread into the top of the block. The tube goes on through it into the heatsink, as far as it goes. The coupling's size is assumed: 10 mm across its flats.
