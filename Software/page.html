@@ -291,7 +291,7 @@ function doubtful(doubts, off) {
   const dead = joint.doubt in LOST && joint.mark?.learnt && joint.mark.sensor === "broken" ? " The sensor of its magnet mark says nothing." : "";
   const elbow = arm.joints.J3.degrees, wrist = arm.joints.J5.degrees;        // another joint that has to be out of the way first
   const first = shoulder ? {joint: "J3", done: elbow > 60 && elbow < 120, todo: "Turn the elbow until the forearm points up", was: "Elbow up"}
-    : name === "J4" ? {joint: "J5", done: wrist > 35 && wrist < 55, todo: "Turn the wrist to about 45°, or it is in the pin’s way", was: "Wrist aside"} : {done: true};
+    : name === "J4" ? {joint: "J5", done: wrist > 20 && wrist < 36, todo: "Turn the wrist to about 30°, or it is in the pin’s way", was: "Wrist aside"} : {done: true};
   const pin = (shoulder || first.done) && off && !arm.tool_on && Math.abs(at) < NEAR;
   const still = off && arm.done && arm.asked_for.what === "take zero" && arm.asked_for.joint !== name;       // the pin of the one before is still in
   const items = [...(still ? [[`Take the zero pin out of the ${partOf(arm.asked_for.joint)}`]] : []), off && !pin ? ["Take the tool off"] : ["Tool taken off", 1], ...(first.joint ? [first.done || pin ? [first.was, 1] : [first.todo]] : []),

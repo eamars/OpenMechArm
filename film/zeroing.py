@@ -29,7 +29,7 @@ FONT = ImageFont.truetype("arial.ttf", 25)
 OUT, LONG = 46.0, fit.ZERO_PIN_LONG                 # mm: how far the pin still stands out of its hole, and how long it is
 # how the arm stands, degrees. From where the pin goes in: 1 = from beyond the part that turns, -1 = from the joint's own side. Then the close view: azimuth, elevation, how far
 POSES = {"J1": ({"J2": -90, "J3": 90}, -1, (-60, 10, 420)), "J2": ({"J3": 90}, 1, (-62, -22, 460)), "J3": ({}, -1, (-115, -8, 420)),
-         "J4": ({"J5": 45}, 1, (140, -18, 330)), "J5": ({}, 1, (-112, 6, 340)), "J6": ({}, 1, (215, 12, 330))}
+         "J4": ({"J5": fit.ASIDE["J4"]}, 1, (140, -18, 330)), "J5": ({}, 1, (-112, 6, 340)), "J6": ({}, 1, (215, 12, 330))}
 LEFT, RIGHT = (-62, -14, 1600), (62, -12, 1650)     # the whole arm from its own left, and from its right
 WHOLE = {"J1": (120, -12, 1500, (0.10, 0, 0.32)), "J2": (*LEFT, (0.25, 0, 0.32)), "J3": (*LEFT, (0.32, 0, 0.18)), "J4": (*LEFT, (0.32, 0, 0.18)), "J5": (*LEFT, (0.32, 0, 0.18)),
          "J6": (*RIGHT, (0.30, 0, 0.20))}

@@ -74,7 +74,7 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 ![J4: the wrist turned aside, the pin goes in from the front](pictures/zeroing/J4.png)
 
-**J4, the forearm's turn: from the front,** through the first wrist bracket into the forearm's end wall. **The page first asks for the wrist, J5:** its two buttons turn it to about 45°, as in the picture, or J6's body is in the pin's way. It need not go back: J5 is next, and goes to its own 0 then.
+**J4, the forearm's turn: from the front,** through the first wrist bracket into the forearm's end wall. **The page first asks for the wrist, J5:** its two buttons turn it to about 30°, as in the picture. Nearer to 0 J6's body is in the pin's way, and further round the wires behind J6 are. It need not go back: J5 is next, and goes to its own 0 then.
 
 ![J5: the pin goes in from the arm's left side, under J6's body](pictures/zeroing/J5.png)
 
