@@ -31,7 +31,7 @@ PROBE = 2                               # in t.TOOLS
 
 class Bench:
     def __init__(self, beside):
-        self.model, self.data = m, d = t.scene()
+        self.model, self.data = m, d = t.scene(skin="touched")
         self.names = names = [m.geom(g).name for g in range(m.ngeom)]
         end = t.TIP[PROBE].copy()
         end[0, 3] += beside
@@ -44,6 +44,9 @@ class Bench:
                 m.geom_pos[g] += d.xmat[m.geom_bodyid[g]].reshape(3, 3).T @ along * beside / 1000
         root = m.body_rootid[m.geom_bodyid]
         self.arm, self.tool = root == m.body("link1").id, root == m.body("touch probe").id
+        drawn = t.arm_model.load_model(fitted=t.arm_model.bought.AS_DRAWN, skin="touched")[0]
+        its = {drawn.geom(g).name for g in range(drawn.ngeom) if drawn.geom_bodyid[g] == 0}
+        self.base = np.array([root[g] == 0 and n in its and not n.startswith("base plate") for g, n in enumerate(names)])
         m.geom_margin[:] = 0.003
         self.stands(t.REST_DEG)
         mujoco.mj_collision(m, d)
@@ -86,14 +89,16 @@ class Bench:
         return True
 
     def free(self, joints):
-        """Nothing nearer than 3 mm that is not always so, but for the tip and its stylus at the plate."""
-        self.model.geom_margin[:] = 0.003
+        """Nothing nearer than 6 mm that is not always so, but for the tip and its stylus at the plate. The arm's links may pass their own base at 3: as drawn, the upper arm's skin turns 4.7 over its screws."""
+        self.model.geom_margin[:] = 0.003             # on either side
         t.place(self.model, self.data, np.degrees(joints), PROBE, 0.0)
         mujoco.mj_collision(self.model, self.data)
         for c in self.data.contact[:self.data.ncon]:
             a, b = c.geom1, c.geom2
             ours = self.arm[a] or self.tool[a], self.arm[b] or self.tool[b]
             if frozenset((a, b)) in self.always or all(ours) and c.dist > 0.0003 or not any(ours) or self.tool[a] and self.tool[b]:
+                continue
+            if c.dist > 0.003 and (self.base[a] and self.arm[b] or self.base[b] and self.arm[a]):
                 continue
             pair = self.names[a], self.names[b]
             if any(n.startswith("base plate") for n in pair) and any(n in ("touch probe, tip", "touch probe, stylus") for n in pair) and c.dist > 0:

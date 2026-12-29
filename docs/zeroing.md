@@ -74,7 +74,7 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 ![J4: the wrist turned aside, the pin goes in from the front](pictures/zeroing/J4.png)
 
-**J4, the forearm's turn: from the front,** through the first wrist bracket into the forearm's end wall. **The page first asks for the wrist, J5:** its two buttons turn it to about 30°, as in the picture. Nearer to 0 J6's body is in the pin's way, and further round the wires behind J6 are. It need not go back: J5 is next, and goes to its own 0 then.
+**J4, the forearm's turn: from the front,** through the first wrist bracket into the forearm's end wall. **The page first asks for the wrist, J5:** its two buttons turn it down to about 30°, as in the picture. There a hole in the wrist's printed shell lets the pin through, 4° to either side. Nearer to 0 J6's body is in the pin's way, and further round the wires behind J6 are. It need not go back: J5 is next, and goes to its own 0 then.
 
 ![J5: the pin goes in from the arm's left side, under J6's body](pictures/zeroing/J5.png)
 
@@ -232,7 +232,7 @@ A zero that was newly set, by its pin or by its magnet mark, is a **first zero:*
 | **What it is held against** | the arm's own first touches, not the drawing: the plate is loose against the base by more than the zeros are wrong. So a new arm feels the plate once, right after its six pins, and keeps that |
 | **Where it touches** | the plate's top, its front edge and its two sides. Chosen by a sum, for telling the joints apart best, and kept in `arm/touches.toml`; `python behind.py` says when the drawing has left them behind |
 | **How it goes** | the arm fetches the probe slowly, feeling for it, or begins with one that somebody has put on by hand. Each place is found at 10 mm/s and then felt three times at 2 mm/s. Then the probe goes back into its holder, and each newly set joint turns to its true 0 and takes that. About 5 minutes; up to 8 with a probe put on by hand |
-| **What it tells** | J1 to J5 to 0.02°, by the sum. J6 it cannot tell, as the tip stands on its axis: that joint is held against the two ends of the probe's lock ring, to some 0.15° |
+| **What it tells** | J1 to J5 to 0.03°, by the sum. J6 it cannot tell, as the tip stands on its axis: that joint is held against the two ends of the probe's lock ring, to some 0.15° |
 | **When nothing is taken** | a touch that misses by more than 0.1 mm: the plate has moved, or it is another probe. A joint that nobody has set and that stands more than 0.1° beside: its link may have slipped. A new zero more than 1° beside: its pin was not in all the way |
 | **What it needs** | a whole probe. With a broken one an arm with a first zero runs no job |
 

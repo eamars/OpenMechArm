@@ -80,7 +80,7 @@ def behind():
 def main() -> int:
     if "kept" not in sys.argv[1:]:
         (probe_touches.OUT / "touches-0.npy").unlink(missing_ok=True)
-    spots = fine_zero.Touches(how=searched)
+    spots = fine_zero.Touches(where=lambda place: place[:, 0] > 0, how=searched)         # not behind the base: the arm would have to swing right round for those
     text = HEAD
     row = lambda values, digits: "[" + ", ".join(f"{v + 0.0:.{digits}f}" for v in values) + "]"
     order = list(fine_zero.in_order(spots))

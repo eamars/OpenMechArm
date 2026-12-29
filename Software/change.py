@@ -60,7 +60,7 @@ class Room(planner.Scene):
         super().__init__(fitted=(*arm_model.bought.AS_DRAWN, *((tool,) if on else ())))      # its model has the weights
         kind = TOOLS.index(tool)
         self.on, self.ring = (kind, 0.0) if on else (0, -TURN)
-        self.room, self.there = tool_change.scene(skin="off", tools=(tool,) if tool == "gripper" else tool_change.PRINTING, plate=tool != "gripper")
+        self.room, self.there = tool_change.scene(skin="touched", tools=(tool,) if tool == "gripper" else tool_change.PRINTING, plate=tool != "gripper")
         self.room.geom_margin[:] = planner.NEAR / 1000
         of = self.room.body_rootid[self.room.geom_bodyid]
         self.arm, self.tool = of == self.room.body("link1").id, (of == self.room.body(tool).id) & on

@@ -127,8 +127,8 @@ class FineZero(Change):
         near = Motion(TOUCHES[k]["joints"], TOOLS.index(PROBE)).line(BACK * np.array(TOUCHES[k]["face"], float), 100.0).rows[-1]
         return near, _lifted(near)
 
-    def _goes_to(self, *stands):
-        """To one stand of the arm after the other. If something is in the way when all joints turn at once, one part of the arm goes before the others."""
+    def _goes_to(self, *stands, over_rest=True):
+        """To one stand of the arm after the other. If something is in the way when all joints turn at once, one part of the arm goes before the others; if then still, it goes over its rest pose."""
         why = ""
         for order in (((*WRIST, *BARS, *BASE),), *itertools.permutations((WRIST, BARS, BASE)), *itertools.permutations(((*WRIST, *BASE), BARS))):
             motion = Motion(self._stands(), TOOLS.index(PROBE))
@@ -143,7 +143,10 @@ class FineZero(Change):
                 yield from self._run(verdict.path)
                 return
             why = why or verdict.words
-        raise Stuck(f"finds no way {self.says}: {why}")
+        if not over_rest or np.abs(self._stands() - REST_DEG).max() < 1:
+            raise Stuck(f"finds no way {self.says}: {why}")
+        yield from self._goes_to(REST_DEG, over_rest=False)
+        yield from self._goes_to(*stands, over_rest=False)
 
     def _room(self):
         return self._rooms.get((PROBE, True)) or self._rooms.setdefault((PROBE, True), Room(PROBE, True))

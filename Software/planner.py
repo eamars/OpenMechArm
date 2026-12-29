@@ -108,7 +108,7 @@ class Scene:
     """The arm with what it carries and what stands round it."""
 
     def __init__(self, **model):
-        self.model, self.data = arm_model.load_model(**{"skin": "off", **model})
+        self.model, self.data = arm_model.load_model(**{"skin": "touched", **model})
         self.model.geom_margin[:] = NEAR / 1000
 
     def blocker(self, radians):
