@@ -4,7 +4,7 @@ Run:  python CAD/assembly/whole_arm.py                          about a minute a
       python CAD/assembly/whole_arm.py without screws cables    leaves out groups, for a smaller file
 
 It holds EYOU's joints, our own metal and skin, everything bought, every screw, our own boards and the cables as they lie, each in its place in the arm's zero pose and under its own name;
-and the three tools, each in its holder with its own tool plate, so that the arm's flange is bare. What is bought for the tools is drawn as outlines. The tree has groups (CAD/stamp.py, KINDS),
+and the three tools, each in its holder with its own tool plate, so that the arm's flange is bare. The hot tool is there without its printhead, heater and fans, of which there are only boxes for the simulator. The tree has groups (CAD/stamp.py, KINDS),
 so that all skins or all cables are hidden with one click. Of what stands on the bench only the two tools' holders are in it.
 """
 import re
@@ -49,6 +49,9 @@ STEEL, PRINT = "steel", "grey print"
 SHADES = {write_model.METAL: (.78, .79, .81), write_model.SCREW: (.13, .13, .14), "White": (.94, .94, .93), "Black": (.10, .10, .11),       # how our own parts are painted (write_model.py)
           STEEL: (.62, .63, .66), PRINT: (.32, .32, .35)}
 GRIPPER = {"tool plate": write_model.METAL, "motor": "Black", "body": PRINT, "pinion": PRINT, "jaw": PRINT, "rubber": "Black", "rail": STEEL, "carriage": STEEL, "spring": STEEL}     # its parts' first words
+
+
+BOXES = ("extruder", "nozzle", "filament path", "hotend, heatsink fan", "hotend, heater", "hotend, cooling fan", "hotend, wires, to ")      # of the hot tool: stand-ins, and what leads to them
 
 
 def _document():
@@ -125,18 +128,18 @@ def tools():
                 if n not in ("board", "pad board", "supply"):           # those as drawn, below
                     look = write_model.SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word) and n != "motor plug"), None)
                     things.append((f"gripper, {n}", [solids.placed(s, itself)], look))
-        boards = []
+        boards, plugs = [], stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step"
         for s, pieces in solids.bought(("boards", tool)):
             n = s["name"]
-            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or n == "tool plate" or n.startswith("tool plate, lobe"):
+            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or n == "tool plate" or n.startswith(("tool plate, lobe", *BOXES)):
                 continue
             if "board" in s:
                 if s.get("shown"):
                     which, at, axes = s["board"]
                     boards.append((s.get("printed", n), which, there[:3, :3] @ at + there[:3, 3], there[:3, :3] @ axes))
-            elif tool == "hotend" or not n.startswith(tool) or ", wires" in n or n == "touch probe, plug":          # the rest of the probe and the gripper is drawn
+            elif tool == "hotend" or not n.startswith(tool) or ", wires" in n or n == "touch probe, plug" and not plugs.exists():          # the rest of the probe and the gripper is drawn
                 things.append((n, [solids.placed(p, there) for p in pieces], None))
-        out[f"tool, {tool} in its holder"] = things, boards, stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step", there[:3]
+        out[f"tool, {tool} in its holder"] = things, boards, plugs, there[:3]
     return out
 
 
