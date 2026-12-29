@@ -224,6 +224,7 @@
 "control board's supply" = ["Cut its wires to 0.6 m for now, and make its plug's end first: with their other ends bare they bring the bench supply to the board at its first try. In the arm, once the Jetson stands there, they are laid along their way, cut to {mm} mm and soldered on", "The Jetson's supply cable has a branch for it, two bare wires between the brick's plug and the Jetson's. The brick on, the Jetson not yet plugged in: the meter on these two says which is plus. The brick off again", "The branch's plus goes into one end of the fuse holder. Onto the holder's other end three wires together: the two for pins 7 and 8, and the plus of the hub's small converter", "Onto the branch's minus three wires together as well: the two for pins 1 and 2, and the converter's minus", "Each of these places is soldered and gets its own shrink sleeve. The fuse of 2 A goes in last"]
 "hub's converter, its supply" = ["Its two wires are joined to the branch together with the control board's supply: how, is said there"]
 "mast's camera's trigger" = ["The camera's end stays bare: it is soldered on once the mast stands", "Its 6-pin plug at the control board also takes the front camera's trigger"]
+"front camera's trigger" = ["The camera's end stays bare: it is soldered on once the camera is on its post"]
 "CAN A, to J1" = ["CAN A, B and C each have a plug of their own at the control board and share one with 6 pins at the T board. Each high wire is yellow: which line a pair is, its other wire tells"]
 "CAN B, J3 to the forearm" = ["CAN A ends at the elbow, and what ends it sits in this plug at the T board: a resistor of 120 Ω and a fuse of 0.125 A, made as [the plug that ends a CAN line](#plug-that-ends-a-can-line), its two contacts in pins 1 and 2, whichever way round"]
 "touch probe's contact" = ["Either of the two wires may go to either half of the bridge 'B'", "The meter: between its two wires it beeps, and stops as soon as the stylus is pushed to any side"]
@@ -893,7 +894,8 @@ mind = ["Gripping the wires", "The pull test", "At its zero", "The ring on the e
 
 [[step]]
 apart = "wrist"
-do = "Behind J6 the last ends of the wrist. The tool's wires that came through J5 go into one half of the latching plug with 6 pins, the block's into the other, each wire into the pin that [the page on cables](cables.md) gives, and the two halves are joined. The green wire from J5 and the one from J6 come back beside the cradle, the first in a loop as long as the strand drawn above says for it. Each gets its lug, and both go under one M3 x 10 onto wrist bracket 2, one on the other in a V. Its screw goes into the thread that lies under the lug in the picture, right in line with the screw drawn there, in the bracket and not in J6. The two wires lie flat against the bracket and leave its small round hole beside them free: through that J4's zero pin is reached later. Now the meter, from the contact block's pins to the plugs behind J4: + and - to the two of the tool's power plug, H, L, Z and P to pins 1, 2, 3 and 5 of the plug with 5 pins, and E to the lug that goes to the forearm. Each beeps to its own and to no other"
+do = "Behind J6 the last ends of the wrist. The tool's wires that came through J5 go into one half of the latching plug with 6 pins, the block's into the other, each wire into the pin that [the page on cables](cables.md) gives, and the two halves are joined. The green wire from J5 and the one from J6 come back beside the cradle, the first in a loop as long as the strand drawn above says for it. Each gets its lug, and both go under one M3 x 10 onto wrist bracket 2, one on the other in a V. Its screw goes into the thread that lies under the lug in the picture, right in line with the screw drawn there, in the bracket and not in J6. The two wires lie flat against the bracket and leave its small round hole beside them free: through that J4's zero pin is reached later. Now the meter, from the contact block's pins to the plugs behind J4: + and - to the two of the tool's power plug, H, L, Z and P to pins 1, 2, 3 and 5 of the plug with 5 pins, and E to the lug that goes to the forearm. Each beeps to its own and to no other. Last a cable tie round the plug and the tool's wires that pass under it: round the block's half, as the other has the latch's lever, its head on top or on the side away from J6, as on J6's side the block's wires turn past it"
+uses = { "BRD-TIE" = 1 }
 plugs = ["plug behind J6", "earth lug, wrist bracket 2"]
 adds = ["plug behind J6", "cable tie, plug behind J6", "wires, to the plug behind J6", "wires, on from the plug behind J6", "earth lug, wrist bracket 2", "wires, earth to wrist bracket 2's lug", "wires, earth on from wrist bracket 2's lug"]
 way = { "plug behind J6" = [0, 0, 40], "earth lug, wrist bracket 2" = [0, 40, 0] }
@@ -937,11 +939,10 @@ links = ["J3"]
 uses = { "RES-120" = 1, "RES-120-FUSE" = 1 }
 mind = ["Measuring a cable", "Sleeves in a bore"]
 [[step]]
-do = "The hold on the forearm at the elbow's end, for all that comes out of the elbow. The list above has the wires in the order in which they go in: what lies nearest the groove's floor first, so that none has to be pushed in under another. The groove is open on the side away from the bar. J3 stands at its zero: the zero pin goes in once more, as a check, and comes out. Two ties, and the pull test"
+do = "The hold on the forearm at the elbow's end, for all that comes out of the elbow. The list above has the wires in the order in which they go in: what lies nearest the groove's floor first, so that none has to be pushed in under another. The groove is open on the side away from the bar. J3 stands at its zero: the zero pin goes in once more, as a check, and comes out. The clamp's two ties, and the pull test"
 adds = []
 see = [0.1, -1, 0.25]
 mind = ["Gripping the wires", "The pull test", "At its zero"]
-uses = { "BRD-TIE" = 2 }
 holds = { "In the hold at the elbow's end" = ["trunk, J3 to the forearm", "earth, to the forearm", "CAN B, J3 to the forearm", "CAN C, J3 to the forearm", ["wrist camera's USB, elbow to the forearm", "wrist camera's 5 V, elbow to the forearm"]] }
 groove = { "In the hold at the elbow's end" = ["wire clamp, forearm", [0, -1, 0]] }
 label = { "wire clamp, forearm, foot" = "the hold at the elbow's end" }
@@ -1036,11 +1037,11 @@ uses = { "TOL-INSERT" = 4 }
 tools = ["BLD-IRON", "BLD-KEYS"]
 see = [0.4, 1, 0.45]
 [[step]]
-do = "The elbow's T board onto its carrier, its parts outwards: two M3 x 10 into the plastic, as at the shoulder. Then its plugs. On the side towards the shoulder what comes from there, '48 V in' and 'CAN in', and the 10-pin plug, into whose housing the mark's sensor, the two temperature sensors and J3's resistor go now. On the side towards the elbow '48 V on', J3's tap, and 'CAN on', whose plug also holds the resistor and the fuse that end CAN A. On top J3's CAN. What the trunk's piece from the shoulder is longer lies beside the board in one flat loop, as drawn, and a cable tie holds both its legs, within 30 mm of the plug. Last the two halves of the wrist camera's plug, beside the board towards the shoulder"
+do = "The elbow's T board onto its carrier, its parts outwards: two M3 x 10 into the plastic, as at the shoulder. Then its plugs. On the side towards the shoulder what comes from there, '48 V in' and 'CAN in', and the 10-pin plug, into whose housing the mark's sensor, the two temperature sensors and J3's resistor go now. On the side towards the elbow '48 V on', J3's tap, and 'CAN on', whose plug also holds the resistor and the fuse that end CAN A. On top J3's CAN. What the trunk's piece from the shoulder is longer lies beside the board in one flat loop, as drawn, and a cable tie holds both its legs, within 30 mm of the plug. Last the two halves of the wrist camera's plug, beside the board towards the shoulder, on top of the trunk, and a cable tie round both: round the half on the elbow's side, as the other has the latch's lever"
 adds = ["T board, elbow", "camera's plug, elbow", "cable tie, camera's plug, elbow", "T board, elbow, pins", "T board, elbow, room for its plugs, bottom, 48 V", "T board, elbow, room for its plugs, bottom, thin", "T board, elbow, room for its plugs, bottom, thin, upwards", "T board, elbow, room for its plugs, right, thin", "T board, elbow, room for its plugs, right, thin, upwards", "T board, elbow, room for its plugs, top, 48 V", "T board, elbow, room for its plugs, top, thin, upwards", "wires, sensors, upper arm, first sensor", "wires, sensors, upper arm, second sensor", "wires, mark's sensor, J3", "wires, 48 V to the elbow's T board", "wires, CAN to the elbow's T board", "wires, 48 V on from the elbow's T board", "wires, CAN on from the elbow's T board", "wires, to the camera's plug at the elbow", "wires, on from the camera's plug at the elbow"]
 way = { "T board, elbow*" = [0, 60, 0], "camera's plug, elbow" = [0, 60, 0] }
 plugs = ["T board at J3", "camera's plug, elbow"]
-uses = { "BRD-TIE" = 1 }
+uses = { "BRD-TIE" = 2 }
 near = ["T board, elbow"]
 see = [0.15, 1, 0.2]
 mind = ["The T board's plugs", "Temperature sensors"]
@@ -1328,25 +1329,26 @@ aside = ["lock ring"]
 see = [0.75, -1, 0.55]
 page = "Tools, their holders and the mast"
 [[step]]
-do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: {holes: the camera's mast}. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the arm. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires, whose plug at the control board also takes the front camera's, go along the bench and up the mast with the USB cable, and are soldered on. Two cable ties round the profile hold both, each of two 100 mm ties joined end to end: one just below the head, so that nothing pulls at the camera, one above the foot. There lies, too, what the USB cable is longer than its way, about 0.25 m, in one round bow"
+do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: {holes: the camera's mast}. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the arm. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires go along the bench and up the mast with the USB cable, and are soldered on. Their plug at the control board also takes the front camera's two: these go in with them now, and stay coiled until the next step. Two cable ties round the profile hold both, each of two 100 mm ties joined end to end: one just below the head, so that nothing pulls at the camera, one above the foot. There lies, too, what the USB cable is longer than its way, about 0.25 m, in one round bow"
 adds = ["fixed camera*"]
 uses = { "BRD-TIE" = 4 }
 screws = ["mast to its foot", "mast's foot to the bench", "mast's camera head to the mast"]
 way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-17.6, -16.4, -32] }
 shows = { "bench strip, mast" = [0, 0, -60] }
-cables = ["mast's camera's USB", "mast's camera's trigger"]
+cables = ["mast's camera's USB", "mast's camera's trigger", "front camera's trigger"]
+coiled = ["front camera's trigger"]
 plugs = ["mast's camera"]
 see = [0.75, -1, 0.55]
 near = ["fixed camera*"]
 tools = ["BLD-DRILL", "BLD-VICE"]
 mind = ["Places on the bench"]
 [[step]]
-do = "In front of the arm: the front camera's post, printed, onto the bench top, its plate towards the arm, by four wood screws 5 x 25; a thin hole for each first, as deep as the screw goes. The camera onto the post's plate, held like the others, four M2.5 x 8, its USB plug up. The trigger's two wires are soldered on. Two cable ties round the post hold them and the USB cable, by hand and only until they hold"
+do = "In front of the arm: the front camera's post, printed, onto the bench top, its plate towards the arm, by four wood screws 5 x 25; a thin hole for each first, as deep as the screw goes. The camera onto the post's plate, held like the others, four M2.5 x 8, its USB plug up. The trigger's two wires, coiled since the last step, are soldered on. Two cable ties round the post hold them and the USB cable, by hand and only until they hold"
 note = "Then the places of both cameras on the bench are measured, and again whenever one or its mount has been off: nothing brings it back to the same place"
 adds = ["front camera*"]
 uses = { "BRD-TIE" = 2, "FIX-WOOD-5x25" = 4 }
 way = { "front camera, post*" = [0, 0, 60], "front camera*" = [-40, -3, 0] }
-cables = ["front camera's USB", "front camera's trigger"]
+cables = ["front camera's USB"]
 plugs = ["front camera"]
 see = [-1, -1, 0.55]
 near = ["front camera*"]
