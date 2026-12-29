@@ -709,24 +709,6 @@ fitted = "boards"
 box = [[-280.0, -55.0, 5.0], [-177.0, 0.0, 32.0]]
 mass = 0.05
 [[shape]]
-name = "Jetson, hub"        # on the kit's USB C. None is chosen yet: the largest the tray takes. Two cable ties hold it, and the isolator
-on = "bench"
-fitted = "boards"
-box = [[-333.0, -5.0, 3.0], [-288.0, 105.0, 23.0]]
-mass = 0.08
-[[shape]]
-name = "Jetson, hub, room for its plugs"
-on = "bench"
-fitted = "boards"
-box = [[-373.0, -5.0, 3.0], [-333.0, 105.0, 23.0]]
-mass = 0.03
-[[shape]]
-name = "Jetson, hub, room for its cable"
-on = "bench"
-fitted = "boards"
-box = [[-333.0, -45.0, 3.0], [-288.0, -5.0, 23.0]]
-mass = 0.01
-[[shape]]
 name = "Jetson, isolator"    # in the USB cable of the UPS (assumed size)
 on = "bench"
 fitted = "boards"
