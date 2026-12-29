@@ -36,7 +36,7 @@ The pipe grows in one picture a layer, 54 minutes in 16 seconds. Of each layer t
 1. `python film/print_job.py run`, some 25 minutes. `try` then draws a sheet of coarse pictures without Fusion.
 2. `python toolpath/pipe.py`, then `python film/print_job.py pipe`, `things` and `scene`.
 3. In Fusion as above, all pieces in one document, beginning with `use("out/software/film/print/1 base")`. The pipe's bands are blocks like the others: `bring("pipe 000")` to `bring("pipe 067")` after `use` of "4 the pipe grows", and `bring("pipe, whole")` after that of "4 from the print". Some 15,500 pictures take 40 minutes.
-4. `python film/compose.py check --scene=<the piece's folder>` for each. While the pipe grows, the wrist's camera has only the hot plate and the plastic before it, by which the check cannot judge: it says "too few to tell". Then `python film/print_job.py film <film.mp4>`. Each view becomes a film of its own beside it.
+4. `python film/compose.py check --scene=<the piece's folder>` for each. The check does not know the plastic. So for the wrist's camera, which has little else before it while the pipe is there, it says "too few to tell", or FAIL where the pipe covers the edge that it compares; both with a fit far below the 70 or so of a true one. Then `python film/print_job.py film <film.mp4>`. Each view becomes a film of its own beside it.
 
 ## The arm's zeros
 
