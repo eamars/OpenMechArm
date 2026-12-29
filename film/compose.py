@@ -250,8 +250,10 @@ def together(out, title="", note=""):
         pen.text((x + 10, top + 6), v, font=font, fill="white")
     if title:
         from lock import INK, words
-        words(pen, (48, 36), title, 52, INK, bold=True)
-        words(pen, (48, 112), note, 36, (95, 95, 100))
+        clear = (255, 255, 255, 215)             # behind the words, where the arm is behind them
+        words(pen, (48, 36), title, 52, INK, bold=True, back=clear)
+        if note:
+            words(pen, (48, 112), note, 36, (95, 95, 100), back=clear)
     sheet = SCENE / "names.png"
     names.save(sheet)
     n = len(cameras) + 1

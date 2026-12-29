@@ -29,12 +29,14 @@ The eye outside is the same in all four, turned so that it sees the arm reach up
 
 ## A print
 
-The film of the arm's own preparation for a print: base, shoulder and elbow find their zeros by their magnet marks, the touch probe sets them fine on the base plate, the arm takes the hot tool. [`print_job.py`](print_job.py) runs it as one simulation, with the control board's own program and real contact at both holders, and cuts it into pieces that share the same blocks. Three joints are exchanged for it one after the other, as the arm's page takes one joint in doubt at a time. The slow ways are shown faster than they are; the line under each title says how much.
+Base, shoulder and elbow find their zeros by their magnet marks, the touch probe sets them fine on the base plate, the arm takes the hot tool and prints a pipe that bends from upright to level. [`print_job.py`](print_job.py) runs all of it up to the print as one simulation, with the control board's own program and real contact at both holders, and cuts it into pieces that share the same blocks. The print itself is the path of [`toolpath/pipe.py`](../toolpath/pipe.py), as that script tried it. Three joints are exchanged for it one after the other, as the arm's page takes one joint in doubt at a time. The slow ways are shown faster than they are; the line under each title says how much.
+
+The pipe grows in one picture a layer, 54 minutes in 16 seconds. Of each layer the moment is taken at which the arm stands nearest to where it stood in the picture before, so that it glides and does not jump about. The plastic comes in 68 bands of about 1.2 mm, not line by line, each seen from the middle of the time it takes. Heating up is not shown.
 
 1. `python film/print_job.py run`, some 25 minutes. `try` then draws a sheet of coarse pictures without Fusion.
-2. `python film/print_job.py things`, then `python film/print_job.py scene`.
-3. In Fusion as above, all pieces in one document, beginning with `use("out/software/film/print/1 base")`. Nearly 12,000 pictures take half an hour.
-4. `python film/compose.py check --scene=<the piece's folder>` for each, then `python film/print_job.py film <film.mp4>`. Each view becomes a film of its own beside it.
+2. `python toolpath/pipe.py`, then `python film/print_job.py pipe`, `things` and `scene`.
+3. In Fusion as above, all pieces in one document, beginning with `use("out/software/film/print/1 base")`. The pipe's bands are blocks like the others: `bring("pipe 000")` to `bring("pipe 067")` after `use` of "4 the pipe grows", and `bring("pipe, whole")` after that of "4 from the print". Some 15,500 pictures take 40 minutes.
+4. `python film/compose.py check --scene=<the piece's folder>` for each. While the pipe grows, the wrist's camera has only the hot plate and the plastic before it, by which the check cannot judge: it says "too few to tell". Then `python film/print_job.py film <film.mp4>`. Each view becomes a film of its own beside it.
 
 ## The arm's zeros
 
@@ -100,7 +102,7 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | Hotend's board | real | `Hardware/boards/hotend-board/` |
 | **Hot plate** | a slab in the size it is laid out with | not chosen |
 | Filament's tube, spool and its holder | left out | their places are not settled |
-| Printed part | grows as lines of plastic in the simulator's film; not yet brought to Fusion | from the sliced path |
+| Printed part | the pipe in bands, cut from its true shape | `toolpath/pipe.py` |
 | Touch probe in its holder | its tool plate, its foot and its holder are real; the probe is one of its kind, in the sizes a dealer gives. Its cable is left out | the probe is not chosen, and its cable not laid |
 
 **A maker's model does not go into this repository** unless its terms allow it. It stays beside the scene in `out/`, where the scene is written too.
