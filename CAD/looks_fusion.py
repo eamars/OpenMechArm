@@ -3,6 +3,8 @@ make a drawn part out of date (stamp.py)."""
 
 import adsk.core
 
+import stamp
+
 METAL, SCREW = "milled aluminium", "black screw"    # milled metal is left as machined, 12.9 screws come black
 _LINES = {"texture_ScaleLock": False, "texture_RealWorldScaleX": 8.0, "texture_RealWorldScaleY": 0.25}     # long and fine: coarser ones look like wood
 LOOKS = {       # Fusion's own name, and what is changed on it. Its plain aluminium is so bright that it looks like the white skin
@@ -12,7 +14,6 @@ LOOKS = {       # Fusion's own name, and what is changed on it. Its plain alumin
         "surface_normal": {"bumpmap_Depth": 0.001, **_LINES}}),
     SCREW: ("Coating - Black Oxide", {"surface_roughness": 0.6}),
 }
-BLACKENED = ("lock ring",)   # steel, blackened like the screws
 TURNED = ("upper arm",)     # Fusion lays the lines across this one: turned, they run along the bar, as on the forearm
 LIBRARIES = ("Fusion Appearance Library", "Fusion 360 Appearance Library")
 
@@ -28,7 +29,7 @@ def _change(properties, changes):
 
 def paint(dsn, body, look):
     """`look` is one of LOOKS, or a colour of Fusion's glossy enamel ("White")."""
-    if look == METAL and body.name in BLACKENED:
+    if look == METAL and body.name in stamp.BLACKENED:
         look = SCREW
     name = "part " + look
     mine = dsn.appearances.itemByName(name)

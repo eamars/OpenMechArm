@@ -8,7 +8,7 @@ Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
             shapes inside keep their names. A shape takes 13 to 18 seconds to come in and a file 50 more, as the design is one that is saved in the cloud, and a call has to be
             done within five minutes: so one file a call, only=(name,), three hours for the whole arm. A call that takes longer does its work, but its answer is lost
-            and the connection waits up to half an hour for it. left() names those still to be taken in. Each goes into the group of its kind, KINDS,
+            and the connection waits up to half an hour for it. left() names those still to be taken in. Each goes into the group of its kind (CAD/stamp.py, KINDS),
             so that all skins or all cables are hidden or faded at once
   note()    after saving: writes down what the model holds, CAD/assembly/in-fusion.json, to be committed. write_model.py behind says from it what has changed since
   show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of. skin=False hides the skin
@@ -19,7 +19,6 @@ Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
 import json
 import re
 import sys
-import tomllib
 from pathlib import Path
 
 import adsk.core
@@ -36,22 +35,10 @@ ATTR = "bought"
 MODEL = HERE.parents[1] / "out" / "model"          # written by CAD/assembly/write_model.py
 NOTE = HERE.parent / "assembly" / "in-fusion.json"  # what the model holds, for write_model.behind()
 HOLDER = "tool holder"
-OPTIONS = ("tool plate", "wired camera", "boards")
-SKINS = "skins"
-KINDS = (       # which files make a kind, and its group in the tree: the first that fits. What is fixed in the skin comes off with it, so it is hidden with it, but can stay as it is when only the shells are faded.
-                # With our own boards goes what holds them and what is plugged into them
-    (r"skin, ", (SKINS, "shells")), (r"in the skin |cables, .* skin$", (SKINS, "lights and fans in them")), (r"tool, |(metal, )?tool plate$", ("tools",)),
-    (r"metal, ", ("metal",)), (r"cables, ", ("cables",)), (r"screws ", ("screws",)),
-    (r"boards", ("boards",)), (r"wired camera", ("cameras",)), (r"", ("bought parts",)))
-
 
 def _ours():
     """file -> its mark, and how each of its parts is painted."""
     return json.loads((MODEL / "looks.json").read_text(encoding="utf-8"))
-
-
-def _kind(name):
-    return next(kind for pattern, kind in KINDS if re.match(pattern, name))
 
 
 def _files():
@@ -100,7 +87,7 @@ def sync(only=None):
         old = placed.get(name)
         if old is not None:
             if old.attributes.itemByName(pf.ATTR_GROUP, "file").value == mark:
-                tree.into(root, old, _kind(name))
+                tree.into(root, old, stamp.kind(name))
                 print(name, "is up to date")
                 continue
             tree.out(root, ATTR, name)
@@ -113,7 +100,7 @@ def sync(only=None):
         elif not name.startswith("cables, "):       # those have the colours of the assembly manual
             _blacken(dsn, new)
         shapes = new.childOccurrences.count
-        tree.into(root, new, _kind(name))
+        tree.into(root, new, stamp.kind(name))
         print(name, "taken in:", shapes, "shapes")
 
 
@@ -147,23 +134,16 @@ def _blacken(dsn, group):
                 looks.paint(dsn, body, looks.SCREW)
 
 
-def show(options=("tool plate", "wired camera"), skin=True):
+def show(options=stamp.FITTED, skin=True):
     root = pf.design().rootComponent
-    groups, there, hidden = tree.tagged(root, ATTR), set(), set()
     for kind, occ in tree.tagged(root, tree.ATTR_KIND).items():
-        occ.isLightBulbOn = skin or kind != SKINS
-    for name, occ in groups.items():
-        kind = re.sub(r" more( \d+)?$", "", name).removeprefix("metal, ")
-        occ.isLightBulbOn = kind not in OPTIONS or kind in options
-        (there if occ.isLightBulbOn else hidden).update(_name(c) for c in occ.childOccurrences)
-    instead = {s["name"] for s in tomllib.loads((HERE.parents[1] / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s.get("not_with") in options}
-    for occ in groups.values():
+        occ.isLightBulbOn = skin or kind != stamp.SKINS
+    files = tree.tagged(root, ATTR)
+    off, things = stamp.not_shown({name: [_name(c) for c in occ.childOccurrences] for name, occ in files.items()}, options)
+    for name, occ in files.items():
+        occ.isLightBulbOn = name not in off
         for c in occ.childOccurrences:
-            c.isLightBulbOn = _name(c) not in instead
-    there, hidden = there - instead, hidden | instead
-    for name, occ in groups.items():            # the screws of a hidden thing would stand there alone
-        for c in occ.childOccurrences if name.startswith("screws") else ():
-            c.isLightBulbOn = _name(c).removeprefix("screws, ") not in hidden - there
+            c.isLightBulbOn = (name, _name(c)) not in things
 
 
 def _boxed(occ):

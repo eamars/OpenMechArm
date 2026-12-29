@@ -18,6 +18,17 @@ CAD = Path(__file__).resolve().parent
 FILE = CAD / "drawn.json"
 CABLES = CAD.parent / "Hardware" / "cables"           # electronics'
 
+# The arm's model, in Fusion (bought/bought_fusion.py) and as one STEP file (assembly/whole_arm.py)
+OPTIONS = ("tool plate", "wired camera", "boards")      # what has files of its own there and can be left off
+FITTED = OPTIONS            # the arm as it is designed
+SKINS = "skins"
+KINDS = (       # which files make a kind, and its group in the tree: the first that fits. What is fixed in the skin comes off with it, so it is hidden with it, but can stay as it is when only the shells are faded.
+                # With our own boards goes what holds them and what is plugged into them
+    (r"skin, ", (SKINS, "shells")), (r"in the skin |cables, .* skin\b", (SKINS, "lights and fans in them")), (r"tool, |(metal, )?tool plate$", ("tools",)),
+    (r"metal, ", ("metal",)), (r"cables, ", ("cables",)), (r"screws ", ("screws",)),
+    (r"boards", ("boards",)), (r"wired camera", ("cameras",)), (r"", ("bought parts",)))
+BLACKENED = ("lock ring",)   # steel, blackened like the screws
+
 
 def _text(path):
     """A source without its comments, docstrings and empty lines: changing those does not make a part out of date."""
@@ -115,3 +126,18 @@ def in_the_model():
     known, laid = json.loads(FILE.read_text(encoding="utf-8")), json.loads((CABLES / "files.json").read_text(encoding="utf-8"))
     return {f"cables, {p.stem.replace('-', ' ')}": (p, laid[p.stem][0]) for p in sorted(CABLES.glob("*.step"))} | {
         p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted((CAD / "bought").glob("*.step"))}
+
+
+def kind(file):
+    """The group a file of the model stands in, from the top of the tree."""
+    return next(k for pattern, k in KINDS if re.match(pattern, file))
+
+
+def not_shown(held, options=FITTED):
+    """What of the model is not on an arm with these options fitted. `held`: file -> the names of the things in it. Returns the files, and the single things, (file, name): what an option takes the place of, and
+    the screws of what is not there, which would stand there alone."""
+    files = {f for f in held if (which := re.sub(r" more( \d+)?$", "", f).removeprefix("metal, ")) in OPTIONS and which not in options}
+    instead = {s["name"] for s in tomllib.loads((CAD.parent / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s.get("not_with") in options}
+    there = {n for f, names in held.items() if f not in files for n in names} - instead
+    gone = ({n for f in files for n in held[f]} | instead) - there
+    return files, {(f, n) for f, names in held.items() for n in names if n in instead or f.startswith("screws") and n.removeprefix("screws, ") in gone}
