@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/carriers/Jetson-tray.step)
 
-**Tray for the Jetson with its hub and the UPS's isolator.**
+**Tray for the Jetson and the UPS's isolator.**
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -23,7 +23,7 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 ## How it lies, and what needs support
 
-Printed lying, with support from the bed under the tongue. No metal of the computer may touch the arm's: the kit stands on plastic, on its own stand. Cable ties hold hub and isolator, the hub up to 110 x 45 x 20 mm.
+Printed lying, with support from the bed under the tongue. No metal of the computer may touch the arm's: the kit stands on plastic, on its own stand. A cable tie holds the isolator. Beside the kit a place stays free, with slots for ties, for a hub of up to 110 x 45 x 20 mm, should a fourth camera come.
 
 Measured: 915 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
