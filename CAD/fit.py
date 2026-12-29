@@ -164,6 +164,7 @@ def again(name):
     if not places:
         return [f"{name}: to be tightened again, but there is no such screw"]
     key = {g[3]: g[4] for g in SCREWS}[head]
+    own |= order.held_aside(name)
     cover = AGAIN_BEFORE.get(name)
     wrong, obstacles = [], [q for q in (in_the_way(cover, before=True) if cover else in_the_way()) if q[0] not in own]
     when = f"before this comes: {cover}" if cover else "on the finished arm"
