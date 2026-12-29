@@ -62,7 +62,7 @@ All sessions work in the same checkout, on `main`.
 - **Fusion is one program for all.** One session at a time, one call at a time. Take it before your first call: `python -c "open('out/fusion-in-use.txt','x').write('<your area>')"`, which fails if another session has it; then wait and do other work. Give it back whenever you stop calling it for more than a few minutes: close your designs, then delete that file. The master coordinator says who goes first when two wait, and clears a file left by a session that is gone. Close each design you opened as soon as you are done with it, and leave none of yours open when you stop: an open design is what Fusion crashes with while the owner is away. Do not close a design that has changes you did not make; report it. Leave no throwaway design in it.
 - **The owner opens the boards in KiCad and the whole arm's STEP file in Fusion to follow the work,** and changes nothing there without telling the session that works on it. So a file that such a program rewrote while it was open is not an edit of theirs. Leave it out of your commit and tell the area that owns it, which keeps it or puts it back. Nobody asks the owner about it.
 - **One venv,** `.venv` at the root. A new package goes into `requirements.txt`. KiCad brings its own Python.
-- **Run only your own area's checks while you work.** `check.py` at the root runs all of them but the CAM check, and takes minutes and every core: say so before you start it, or give it a low priority.
+- **Run only your own area's checks while you work.** `check.py` at the root runs all of them but the CAM check, and takes the best part of an hour and every core: say so before you start it, or give it a low priority.
 
 ## Before a push
 
