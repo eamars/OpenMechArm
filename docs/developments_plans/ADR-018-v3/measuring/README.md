@@ -1,0 +1,81 @@
+# Does measuring the arm once take away what a turned-over part does?
+
+**Yes, with nothing made for it.** With each link's two seats off by 0.1 mm and leaning by 0.1 mm over 100, the nozzle ends 0.05 mm off over the printing plate, 0.09 in the worst arm of twenty. With quite true seats it would be 0.04 and 0.08. So the seats' errors do not add up: together they cost 0.01 mm.
+
+- **v2's 18 places are not enough:** 0.17 mm, 0.31 at worst.
+- **The least to add: the posts of the two holders on the bench.** Some 100 touches, on the base plate's top and on the posts, about 25 minutes, as today's 18 take 5. They stand there already.
+- **One error is never seen: how J6 leans in wrist bracket 2.** It does no harm. It leaves the tool leaning by about 0.1°.
+- **It holds for 0.1 mm, and today's drawings allow more:** 0.3 to 0.5 mm in the lengths from seat to seat. See "How loose".
+
+All of it is by sum, 300 made arms for each row. No joint and no probe has been measured. "At worst" is the worst arm in twenty throughout. What is asked: 0.1 mm over the printing plate ([accuracy](../../../accuracy.md)); a holder forgives 1 mm and 0.8° ([mechanics](../../../mechanics.md)).
+
+## 1 and 2. Before and after
+
+| | Nozzle over the plate, mm | Tool's lean there | Tool at a holder, mm | Tool's lean there |
+|---|---|---|---|---|
+| Not measured, zeros by their pins | 0.30, at worst 0.58 | 0.19°, 0.32° | 0.36, 0.65 | 0.13°, 0.24° |
+| v2's 18 places | 0.17, 0.31 | 0.15°, 0.22° | 0.27, 0.61 | 0.10°, 0.18° |
+| **Base plate and posts, 100 touches** | **0.05, 0.09** | 0.09°, 0.14° | 0.19, 0.35 | 0.08°, 0.13° |
+
+In each row the printing plate, the holder and the nozzle's own place have been found by touch first, as the arm does today. For the holders every row is good enough.
+
+**Printing with the tool leaning by 30°, up to 150 mm over the plate,** is a little over the 0.1 mm in the worst arms: 0.08 mm, 0.12 at worst. Before measuring it is 0.47 and 0.85.
+
+**Each part alone,** at worst, before and after the 100 touches:
+
+| The two seats of | Shifted by 0.1: nozzle, mm | Leaning by 0.1 in 100: nozzle, mm | The same: tool's lean over the plate |
+|---|---|---|---|
+| the base, under J1 | 0.06 → 0.03 | 0.05 → 0.01 | 0.08° → 0.01° |
+| the shoulder bracket, J1 to J2 | 0.04 → 0.02 | 0.07 → 0.01 | 0.09° → 0.01° |
+| the upper arm, J2 to J3 | 0.10 → 0.03 | 0.28 → 0.01 | 0.12° → 0.02° |
+| the forearm, J3 to J4 | 0.08 → 0.00 | 0.11 → 0.00 | 0.09° → 0.01° |
+| wrist bracket 1, J4 to J5 | 0.07 → 0.01 | 0.13 → 0.01 | 0.10° → 0.03° |
+| wrist bracket 2, J5 to J6 | 0.06 → 0.01 | 0.07 → 0.02 | **0.10° → 0.08°** |
+
+## 3. The least to add
+
+| What is touched | Touches | Nozzle over the plate, mm |
+|---|---|---|
+| Base plate only, top and edges | 100 | 0.09, at worst 0.17 |
+| the same | 200 | 0.08, 0.15 |
+| the same, its width known to 0.05 mm | 200 | 0.06, 0.12 |
+| Base plate and printing plate | 100 | 0.08, 0.15 |
+| **Base plate and the holders' posts** | 40 | 0.06, 0.12 |
+| | 80 | 0.05, 0.11 |
+| | **100** | **0.05, 0.09** |
+| | 200 | 0.05, 0.10 |
+| A ball plate made for it | 200 | 0.03, 0.05 |
+
+- **Why the posts help:** the base plate is low and close to the arm. The posts are farther out and up to 120 mm high, and are touched with the probe held nearly level.
+- **They need not be exact.** They are plain bar. The sum takes each one's place, lean and diameter as unknown, and 0.03 mm of roundness. Holders 4 mm beside the drawing change nothing.
+- **The ball plate can stay parked.** It gains 0.02 mm that nothing asks for.
+
+**How loose the seats may be:**
+
+| Seats off by | Not measured: at a holder, mm | 100 touches: nozzle, mm | 200, and the base plate's width known to 0.05: nozzle, mm |
+|---|---|---|---|
+| 0.1 mm, and in 100 | 0.36, 0.65 | 0.05, 0.09 | 0.04, 0.07 |
+| 0.2 | 0.59, 1.07 | 0.07, 0.14 | 0.05, 0.09 |
+| 0.4 | 1.11, 1.97 | 0.08, 0.19 | 0.06, 0.12 |
+| as v2's drawings ask: up to 0.5, and 0.07 in 100 | 0.44, 0.82 | 0.08, 0.16 | 0.04, 0.08 |
+
+**Recommended: ask 0.1 mm between the two seats, and 100 touches are enough.** If the lengths stay as loose as today, it takes 200 touches and ±0.05 on the base plate's width, one more line on its drawing. At 0.2 and more, an arm that is not measured yet may miss a holder.
+
+## 4. What is never seen
+
+Of the arm's 48 numbers, 29 combinations stay unknown even if every touch were perfect. All of them together leave 0.03 mm over the plate, 0.09 at worst.
+
+- **J6's lean, the face on its output, and its zero.** The probe's tip stands on J6's axis and has one length, so a leaning axis looks like a tip that stands beside. The place of each tool's tip is found with that tool, so only a lean is left: 0.09°, at worst 0.14°.
+- **How far the tool face stands out along J6.** It cannot be told from the probe's own length. That is most of the 0.19 mm at a holder.
+- **Errors that do the same as another one:** along J2 and along J3, or the base turned against its plate. Only their sum counts, and the sum is seen.
+
+## What it rests on
+
+- **The joints' own encoders.** 10 arc seconds of error are assumed; EYOU gives no figure. At 30 it is 0.06 mm, 0.12 at worst; at 60, 0.09 and 0.16, and then the encoders decide and not the metal.
+- **A cheap probe does:** one that repeats to 0.05 mm, each place felt three times, gives 0.05 and 0.11.
+- **Posts and plate stand still** for the 25 minutes.
+- **How the real arm shows that it worked:** 40 more touches at the same places, kept out of the fit and with the probe held otherwise, miss by 0.016 mm, 0.020 at worst.
+
+**To build, if it is taken:** the fit as a program of the arm; moves that use the numbers found, as today's work only for the arm as drawn; and the ways from touch to touch. Each touch itself was found free of everything in the simulator, the ways between them were not tried.
+
+Scripts, beside this page: `reach_more.py` (what the probe can reach), `measure_once.py` (the sum), `table.py`, `parts.py` and `checks.py` (the figures).

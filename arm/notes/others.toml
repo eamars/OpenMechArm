@@ -21,6 +21,8 @@ files = [
     "docs/developments_plans/ADR-014-*/*",
     "docs/developments_plans/ADR-015-*/*",
     "docs/developments_plans/ADR-016-*/*",
+    "docs/developments_plans/ADR-018-*/*",
+    "docs/developments_plans/ADR-019-*/*",
 ]
 how = "of a decision"
 why = "They show the arm as it was when the decision was taken, and stay so."
