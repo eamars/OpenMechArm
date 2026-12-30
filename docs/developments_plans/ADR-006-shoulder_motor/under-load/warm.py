@@ -1,4 +1,4 @@
-"""How warm the shoulder joint gets while it holds 2 kg stretched out, with the gear's friction in the sum, which sim/heat.py leaves out.
+"""How warm the shoulder joint gets while it holds 2 kg stretched out, by each amount of friction in the gear, and by the way the arm came there. sim/heat.py has one of them for each of its jobs.
 
 Run:  python docs/developments_plans/ADR-006-shoulder_motor/under-load/warm.py        two or three minutes; uses sim/heat.py as it stands
       ... warm.py open        half a minute: how long a PHU20 and a PHU25 hold the stretched arm with the brake open, and what a small step down at the end changes
@@ -22,7 +22,7 @@ RATIO, RATED = 101.0, 0.85
 TRIPS = 86.0            # °C: 0x2067 (motor) and 0x2077 (drive) as shipped, 0x56 (communication manual, PDF pages 186 and 189)
 J2, J3 = 1, 2
 # friction at the output, N·m, and what of the load comes on top: see poses.py
-FRICTION = {"none (as in sim/heat.py)": (0.0, 0.0), "like Harmonic Drive's own joint": (23.0, 0.0), "sealed unit at its most": (32.0, 0.05)}
+FRICTION = {"none": (0.0, 0.0), "like Harmonic Drive's own joint": (23.0, 0.0), "sealed unit at its most": (32.0, 0.05)}
 
 
 def winding():

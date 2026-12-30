@@ -32,7 +32,7 @@ Friction works both ways: after lifting, the motor may go on pushing with the we
 
 | 2 kg on the flange, stretched out for good. Degrees over the room | Motor, of its rating | Housing, bare | Housing under the skin, without its fan / with it | Winding, on top of that |
 |---|---|---|---|---|
-| without friction, as `sim/heat.py` has it | 51 % | 27 | 48 / 35 | 10 |
+| without friction | 51 % | 27 | 48 / 35 | 10 |
 | after lifting, with 23 N·m of friction | 78 % | 42 (21 to 71) | 70 / 53 | 23 |
 | after lowering, the same | 25 % | 19 | 34 / 25 | 2 |
 | the hardest job on record | 47 % | 26 | – / 34 | 8 |
@@ -57,7 +57,7 @@ The brake is the last resort (owner, 2026-12-31). So how long does the motor hol
 
 The lower figure is with friction that falls with warmth and a winding like the published motor's, the higher one with friction that stays and the winding of `sim/heat.py`.
 
-**The small step down:** the shoulder goes 0.1° too high, 1.3 mm at the tool, and comes down into its place. Friction works against the last way, so now it carries a part of the arm. Simulated, with the position taken from either encoder:
+**The small step down:** the shoulder goes 0.1° too high, 1.3 mm at the tool, and comes down into its place, and the elbow does the same. If only the shoulder did, the upper arm's board would come to 71 °C, not 66. Friction works against the last way, so now it carries a part of the arm. Simulated, with the position taken from either encoder:
 
 | A quarter of an hour later | Without the step | With it |
 |---|---|---|
@@ -121,7 +121,7 @@ What it costs stands in [the decision's own page](../README.md#what-a-phu25-cost
 | Script | What it prints |
 |---|---|
 | [`poses.py`](poses.py) | the weight by pose, what each limit lifts, the friction table; draws `lifting.png` |
-| [`warm.py`](warm.py) | the warmth with friction, by `sim/heat.py`; the metal as a heatsink; friction that falls with warmth; how long either motor holds with the brake open |
+| [`warm.py`](warm.py) | the warmth with friction, by the sum in `sim/heat.py`, which has the friction too since 2026-12-31; the metal as a heatsink; friction that falls with warmth; how long either motor holds with the brake open |
 | [`creep.py`](creep.py) with [`joint.c`](joint.c) | the drive's loops, creeping, standstill, the small step down, the brake opening; draws `creeping.png` |
 
 The swing was reckoned a second time by the master coordinator, without friction, with the same result.
