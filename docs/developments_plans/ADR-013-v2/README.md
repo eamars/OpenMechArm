@@ -2,7 +2,7 @@
 
 **Status:** open. v1 was cut at commit bae1334 on 2026-12-28. On 2026-12-29 the owner said what goes into v2. This page holds their words, what follows from them, the order of work and what closes it. Its first piece, the wiring, was agreed by the owner on 2026-12-29 as [`wiring.md`](wiring.md) recommends; the build goes by "The plan for the rest" below.
 
-**What closes it:** the film the owner asked for, in which the arm as v2 draws it takes its first zero and fetches the touch probe the new way; on that commit `python behind.py` names nothing and the whole check passes. That commit is v2's cut.
+**What closes it:** the film the owner asked for, in which the arm as v2 draws it takes its first zero and fetches the touch probe the new way; every motion of the arm comes out of one engine ([ADR-017](../ADR-017-one_motion_engine/README.md)); on that commit `python behind.py` names nothing and the whole check passes. That commit is v2's cut.
 
 ## The owner's words (2026-12-29)
 
@@ -113,6 +113,7 @@ Set by the master coordinator, by what is needed first and what wastes the least
 | 9 | The cameras, placed anew for the views the films showed to be bad; the mast's place | mechanical, electronics | after 8 | each job's film shows what it should from each camera |
 | 10 | The order of assembly, the manual with ends made at the arm, the parts list, the pages, the model in Fusion | making, all | after 7 to 9 | `python behind.py` names nothing |
 | 11 | The film: the first zero, and the probe fetched and used the new way | software | after 10 | it is made on the commit that passes the whole check: v2's cut |
+| 12 | One engine for every motion ([ADR-017](../ADR-017-one_motion_engine/README.md); owner, 2026-12-30) | software | after the stop is tried on the new box; the films are drawn again only after it | the seven makers of today are one, and every job's check passes |
 
 - **While v2 is built, main may fail checks that hold two areas against each other.** Each area keeps its own checks passing, and writes into `docs/todo.md` which check it turns red and which piece turns it green again.
 - **A printed carrier bridges a board whose layout asks for another outline than piece 1 fixed;** the metal's spare threads are there for that, so the metal does not wait for the copper.
