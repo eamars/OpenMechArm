@@ -426,7 +426,7 @@ tools = ["BLD-STRIPPER"]
 mind = ["Ends that wait", "Gripping the wires"]
 label = { "wire clamp, trunk past the control board" = "the clamp under the cables: two ties, round all of it" }
 [[step]]
-do = "With our own boards: the control board on four printed spacers, 10 mm high, their chamfered end on the metal, over their threads in the plate. An M3 x 20 down through board and spacer into the plate at each, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs from the list above, each into the socket with that name printed beside it. The hot tool's contact and the clamp's trial go into one 12-pin housing first, the first into pins 1 and 2, the second into 11 and 12. The others stay empty for now: the computer's and its supply's come in the next step, the cameras' triggers with the cameras"
+do = "With our own boards: the control board on four printed spacers, 10 mm high, their chamfered end on the metal, over their threads in the plate. An M3 x 20 down through board and spacer into the plate at each, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs from the list above, each into the socket with that name printed beside it. The hot tool's contact and the clamp's trial go into one 12-pin housing first, the first into pins 1 and 2, the second into 11 and 12. '9 to 20 V', 'Jetson, serial' and 'triggers' stay empty for now: the supply and the computer come in the next step, the triggers with the cameras"
 adds = ["control board, standoff 1", "control board, standoff 2", "control board, standoff 3", "control board, standoff 4", "control board", "control board, room for the bench's plugs", "control board, room for the arm's plugs", "wires, hot tool's contact to the control board", "wires, clamp's trial", "wires, CAN A from the control board", "wires, CAN B from the control board", "wires, CAN C from the control board"]
 way = { "control board, standoff*" = [0, 0, 30], "control board*" = [0, 0, 60] }
 aside = ["wires, power box's signals to the control board"]
@@ -634,7 +634,7 @@ uses = { "BRD-TIE" = 3 }
 near = ["T board, shoulder"]
 see = [-0.15, -1, 0.2]
 still = ["temperature sensor*"]
-label = { "temperature sensor 1, shoulder" = "hangs free, glued to nothing" }
+label = { "temperature sensor 1, shoulder" = "temperature sensor: hangs in the air, glued to nothing" }
 mind = ["The T board's plugs", "Power plugs", "Temperature sensors"]
 [[step]]
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"
@@ -1091,7 +1091,7 @@ do = "The wrist's camera onto its printed mount, on the bench. Its lens head and
 adds = ["camera, wired", "camera, wired, head", "camera, wired, flat cable*"]
 shows = { "camera bracket" = [0, 0, 0] }
 way = { "camera, wired*" = [0, -30, 0], "camera, wired, flat cable" = [13.4, 14.6, -2.4], "camera, wired, flat cable, down the wall" = [0, 0, 0], "camera, wired, head" = [13.4, 14.6, -2.4] }      # the board from outside, the head along its own look
-label = { "camera, wired" = "its small board", "camera, wired, head" = "the lens head", "camera, wired, flat cable, down the wall" = "the flat cable, through the slit" }
+label = { "camera, wired" = "the camera's small board", "camera, wired, head" = "the lens head", "camera, wired, flat cable, down the wall" = "the flat cable, through the slit" }
 see = [-0.75, -1, 0.55]
 [[step]]
 takes = ["wrist camera"]
@@ -1204,6 +1204,7 @@ plugs = ["T board at J3: J13"]
 do = "The body with its lights between the two, from outside, its plug in first, into the socket \"shell\" of the elbow's T board. Four M3 x 10 into the dark frame, two from above and two from below"
 near = ["skin, upper arm, body"]
 adds = []
+links = ["J2"]
 way = { "body of the upper arm's skin" = [0, 80, 0] }
 bag = ["skin, upper arm, body"]
 see = [0.4, 1, 0.45]

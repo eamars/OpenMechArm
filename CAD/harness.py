@@ -86,6 +86,15 @@ def sockets(board):
     return out
 
 
+def holes(board):
+    """The holes for the M3 screws that hold one of our boards: [(a point on its upper face, the way the screw goes in)]. Out of its KiCad file."""
+    name, o, r = outlines()[board]["board"][:3]
+    text = (solids.REPO / "Hardware" / "boards" / name / f"{name}.kicad_pcb").read_text(encoding="utf-8")
+    zero = np.array([float(v) for v in re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", text).groups()])
+    at = [np.array([float(v) for v in xy]) - zero for xy in re.findall(r'\n\t\(footprint "[^"]*Hole_M3"(?:(?!\n\t\)).)*?\n\t\t\(at ([-\d.]+) ([-\d.]+)', text, re.S)]
+    return [(np.array(o) + np.array(r) @ (x, -y, 1.6), -np.array(r)[:, 2]) for x, y in at]
+
+
 def owner(end):
     """The thing of the arm that an end in arm/cables.toml stands on, by its name in the order of assembly."""
     if end.startswith("plug behind the base, "):

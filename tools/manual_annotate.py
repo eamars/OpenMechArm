@@ -153,13 +153,15 @@ def main(views_path, name, raw, out):
         text = label.get('text') or label.get('title')
         if box[0] < 0 or box[1] < 0 or box[2] > img.width or box[3] > img.height:
             problems.append(f'"{text}" at {label["at"]}: runs off the picture (box {list(box)})')
-        elif room <= MARGIN:
+        elif room <= MARGIN and not label.get('over'):      # `over`: whoever placed it let it lie on small things, which it then covers
             problems.append(f'"{text}" at {label["at"]}: only {room}px from the drawing (need {MARGIN})')
         if label['type'] == 'pill':
             d.rounded_rectangle(box, radius=(box[3] - box[1]) // 2, fill=PILL)
             cx, cy = label['at']
             d.text((cx, cy), label['text'], font=f, fill='white', anchor='mm')
         else:
+            if label.get('over'):
+                d.rectangle(box, fill=BG)
             x, y = label['at']
             step = int(NOTE_SIZE * 1.5)
             d.text((x, y), label['title'], font=f, fill=COLOURS[label.get('colour', 'red')])
