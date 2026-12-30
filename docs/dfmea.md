@@ -4,7 +4,7 @@ What can go wrong while every part does what it was built for, how bad that is, 
 
 It is written by the master coordinator as the second pair of eyes. Whoever designed a thing gives the facts of a line. The figures and the verdict are set here, before the designer's own are read.
 
-**So far it holds the search for the zeros, and the hot tool after a stop.** The guards already in v2 follow after v2's cut ([`todo.md`](todo.md)).
+**So far it holds the shoulder's motor, the search for the zeros, and the hot tool after a stop.** The guards already in v2 follow after v2's cut ([`todo.md`](todo.md)).
 
 ## How a line is weighed
 
@@ -17,6 +17,32 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 - **Normal lines** are ordered by S x O x D, which decides nothing. The verdict is the owner's rule ([`AGENTS.md`](../AGENTS.md), "The stage"): a guard or a look for what breaks a part and is not seen before the harm; none for the rest, which is seen and replaced.
 - **A guard gets a line against itself:** it trips when nothing is wrong, and what that costs.
 - **An assumed figure that decides a verdict** goes onto the bench's list.
+
+## The shoulder's motor: PHU20 or PHU25
+
+**What it is to do:** hold the stretched arm with 2 kg, start from there, creep, and stay on its brake when the power goes. **The owner, 2026-12-31:** "It will be risk based analysis. If the risk is too high then I will cancel PHU-20 and replace with PHU-25, accepting the longer lead time." The facts are in [the shoulder under load](developments_plans/ADR-006-shoulder_motor/under-load/README.md). Nothing is measured; where EYOU publishes nothing, Harmonic Drive's joints of the same sizes are the guide.
+
+**Verdict: the risk is not too high, keep the PHU20.**
+
+- **What a PHU25 would take away is a nuisance, not a danger:** a motor that gets too warm when the arm is held stretched out for good (M3). That hold goes onto the brakes.
+- **The one alarming line, M1, it leaves as it is.**
+- **If the PHU20 proves wrong after all,** a PHU25 is bought then: 2,680 CNY, two milled parts made a second time if they are there already, and months of waiting. Changing now costs the redrawing for certain, and no date for a PHU25 is known.
+
+| | What goes wrong | What follows | S | PHU20: O and D | PHU25: O and D | What it rests on | Verdict |
+|---|---|---|---|---|---|---|---|
+| **M1, alarming** | The shut brake slips under the stretched arm with 2 kg | the arm sinks with the power off, onto a hand that is under it | **9** | 2 (a), 8 | 2 (a), 8 | EYOU gives no figure for either brake. Asked are 50 N·m at the most, less what the gear's friction holds. Harmonic Drive's joint of this size holds 61. The PHU25's brake weighs 0.19 kg, the PHU20's 0.16: it may hold little more | **no reason to change the motor. The arm itself shows it:** at its first power-off with a load it stands stretched out a few centimetres over foam, 2 kg in the gripper, for an hour, with a mark across the joint. Until that mark has held, nobody reaches under a loaded arm |
+| M2 | It cannot lift 2 kg | the arm stops with a fault | 4 | 1, 1 | 1, 1 | asked are 73 to 85 N·m with friction, counted at the output. The motor gives 258 at its peak; the 94 of today are our own limit. The teeth see 50 of the 102 that they may at each start | none |
+| M3 | The motor gets too warm in a long stretched hold | it switches off at 86 °C, and the arm stops on its brakes | 4 | 3, 1 | 1, 1 | 78 to 98 % of what the motor gives for good; a PHU25 47 to 61. The aluminium arm is in that sum as a heatsink | none: a long hold goes onto the brakes. **The one line that a PHU25 cures** |
+| M4 | The same in a job | the same | 4 | 2, 1 | 1, 1 | the hardest job on record: 47 %, the motor near 67 °C in a room of 25 | none |
+| M5 | The tool meets something hard at speed | a gear takes more than it may, and the joint is replaced | 7 | 3 (a), 3 | 3 (a), 3 | PHU20: from 36° a second on if the shoulder turns alone, 26 with base and elbow; jobs turn it at up to 42. PHU25: 62 and 30, and then the elbow's gear gives | none new: the rules for speed and for the look after a knock are in [`safety.md`](safety.md#avoiding-a-crash) |
+| M6 | A low torque limit does not move the arm: its zero in doubt, the search for its zeros, J1's hardest move | it waits for a person | 4 | 3, 1 | 3, 1 | every limit counts the gear's loss as a share, 30 %. Most of it is a fixed amount: 23 N·m in Harmonic Drive's joint, 31 in the next size, so a PHU25 is worse here | none: a figure. The friction is read on the first bare joint of each size, and every limit goes up by it |
+| M7 | The loaded joint swings by itself while it moves | 5 to 6 mm at the tool, and 137 N·m in the gear | 5 | 10, 1 | 5, 1 | position from the output's encoder, with EYOU's gain of 48 as shipped; two sums agree | none: a setting. A gain of 20 and the feed forward go in before a joint carries the arm |
+| M8 | It sticks while creeping | jumps under 0.1 mm at the tool | 2 | 10, 5 | 10, 5 | simulated with the friction of M6 | none |
+| M9 | The arm or its tools get heavier | M3 comes sooner | 4 | 3, 1 | 1, 1 | 2 kg in the gripper stand at the PHU20's rated 50 N·m, and at 53 with all that the skin may weigh | none: the load stays at 2 kg, and `arm/sizing.py` counts what is added |
+
+**What would turn the verdict:** a brake that holds less than 50 N·m by EYOU's own word while the PHU25's holds more, a load over 2 kg, or a longer arm.
+
+**M6 and M7 are faults of our set-up, not of the motor.** They hold for either size, and no part changes for them.
 
 ## The search for the zeros
 
@@ -47,7 +73,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | N6 | The arm holds more than the program believes: a load in the gripper, or a tool that did not say it is on | the shoulder cannot lift it, or sinks as its brake opens; it stops and waits. By the simulator the gripper, forgotten, is just held; with 1 kg the flange sinks by 96 mm before the brake shuts, with 2 kg by 204 | 4 | stopped in the middle of a job; a tool's board that does not answer | 2 (a) | the joint falls behind | 1 | 8 | none: a load in the jaws makes the arm wait by A4, and a tool alone is held |
 | N7 | J1 turns the wrong way round to its mark | it comes to its rubber stop softly and turns back | 1 | nothing says on which side the mark is | 5 | the stop | 1 | 5 | none |
 | N8 | The way up meets the arm's own skin | a shell is touched with up to 34 N | 3 | the counts leave the skin out; without it 2 of 320 poses met the shoulder's board | **(a)** | the joint falls behind | 2 | | none, but counted again with the skin once its shells are drawn again |
-| N9 | **The limit against itself:** the gear loses more than the 30 % that every limit allows for | from about 40 % on the arm does not lift itself from level, and the search ends waiting for a person | 4 | EYOU gives no figure for the loss; cold grease | **(a)** | at once | 1 | | the bench measures it. It is one figure, `passes` in `arm/buses.toml`, and every limit follows it |
+| N9 | **The limit against itself:** the gear loses more than the 30 % that every limit allows for | the arm does not lift itself from level, or a joint does not move at all, and the search ends waiting for a person | 4 | most of the loss is a fixed amount: 23 N·m in Harmonic Drive's joint of the shoulder's size, where the search leaves 7 for it | 2: at every search, if our joints are like that one | at once | 1 | 8 | none: M6 above |
 | N10 | The arm stopped in the middle of a print, and its nozzle is frozen into the plastic | it pulls at the print with up to 34 N, or stands still at once | 4 | the hotend went cold where it stood | 1 (a) | the joint falls behind | 2 | 8 | none, and no warming by itself: it waits, as A4 has it. The print is lost already |
 | N11 | J1's magnet or its sensor is gone | J1 turns all round and finds no mark; it waits for a person with the pin | 4 | the way has this one mark | 1 (a) | the search ends without it, at once | 1 | 4 | none: seen and replaced |
 
@@ -59,7 +85,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
   - **A4 and N10 were not in mine.** Software found both after I had weighed: the cup turned over, and the frozen nozzle. For the nozzle the study warms it first; I do not take that: a heater switched on with nobody there, for a print that is lost.
   - **N3:** a difference between the two boards that the way rests on has to stop the arm.
   - **N1:** the study has "none"; it is silent and inside the arm, so it gets its look.
-- **The gear's loss, looked into when software asked for higher limits:** the 30 % are in every limit already, as the motor is told the wanted torque over 0.7. So the arm does lift itself from level, and nothing goes up. What had been left out is the other side: a better gear presses harder than reckoned, and so does the arm's own weight on its way down. Both are in A1 now.
+- **The gear's loss, looked into when software asked for higher limits:** the 30 % are in every limit already, as the motor is told the wanted torque over 0.7. So the arm does lift itself from level, and nothing goes up. **Set right on 2026-12-31:** that holds only for a loss that is a share. Most of it is a fixed amount, so software was right to ask, and the limits do go up, by the friction that the first joint shows (M6). What had been left out is the other side: a better gear presses harder than reckoned, and so does the arm's own weight on its way down. Both are in A1 now.
 - **A2, set right:** I had written that nothing shows a joint that ignores its limit. The board does, within 0.1 s. Software found the one hole in that, limits that change all the time, and closed it.
 - **Against today's way,** each joint straight to its mark: that meets something in 19 to 78 of 100 starts near something, and J1 sweeps the bench stretched out. Up first takes these lines away without a new part.
 - **Coded magnets at J1** would mend N7 and one line of S 2, touch none of the alarming ones, and bring a new line: their field at the shoulder joint's own sensor, 1.7 mT by sum where 0.2 is kept today. Not taken.
