@@ -170,6 +170,14 @@ def plugs():
 
 
 @lru_cache
+def board_plugs():
+    """The plugs that arm/bought.toml keeps no place of their own for, those in our boards: name -> its solids, the thing it sits in, and the step that puts it in, counted from 0. One that several cables share goes in with the last."""
+    cables, places = harness.history()[0], plugs()
+    return {p["name"]: ([wires_ends.solid(p)[0]], harness.owner(p["thing"]), max(cables[n][1][side] for n, side in p["cables"]))
+            for p in wires_ends.plugs() if re.sub(r", (sockets|pins)' half$", "", p["name"]) not in places}
+
+
+@lru_cache
 def things():
     """All that can be drawn: name -> its solids, or for one of our own boards and printed parts (which, where, how it lies). A printed part that arm/bought.toml knows as
     several boxes has the name of the one that shows it. Rooms that are only kept free are not there."""
@@ -197,7 +205,7 @@ def laid_wire(n):
 def records():
     """Every step: what is there before it (`old`), what it adds (`new`: name -> how far apart it is drawn), its screws, the cables it lays or plugs in, and its page and section."""
     known, units, out, section, page_, cabled = (*fit.names(), FOOT), {}, [], None, None, {}
-    draw, seen = things(), False
+    draw, seen = dict.fromkeys([*things(), *board_plugs()]), False
     for number, step in enumerate(order.steps(), 1):
         name = step.get("apart", "arm")
         unit, way = units.setdefault(name, []), {k: sum(legs(v)) for k, v in step.get("way", {}).items()}
@@ -209,6 +217,7 @@ def records():
             cables += cabled.pop(t, [])
         now = order._names(step, known)
         new |= {n: way.get(order.like(n, way), np.zeros(3)) for n in now if n in draw}
+        new |= {n: new.get(thing, np.zeros(3)) for n, (_, thing, at) in board_plugs().items() if at == number - 1}
         held = [n for n, g in screws().items() if n.removesuffix(", from above").removesuffix(", from below") in step.get("screws", []) or g["holds"] in now and g["holds"] is not None]
         for n in held:                                                      # outside whatever comes from the same side
             g, back = screws()[n], -screws()[n]["into"]
@@ -226,6 +235,8 @@ def records():
             put |= {n: -screws()[n[8:]]["into"] * (screws()[n[8:]]["long"] + 4.0) for n in put if n.startswith("screws, earth lug")}     # close before its thread, which the lug hides
         old = [n for n in dict.fromkeys(unit) if n not in bare]
         put, old = ({n: w for n, w in put.items() if not laid_wire(n)}, [n for n in old if not laid_wire(n)])
+        lone = {n for n, (_, thing, _) in board_plugs().items() if thing not in old and thing not in put}       # its board is left out of the picture
+        put, old = {n: w for n, w in put.items() if n not in lone}, [n for n in old if n not in lone]
         mine = {n for x in drawn for n in x["names"]}                       # its wires as they lie, in their colours, and those of earlier steps in outline, instead of the ways in arm/bought.toml
         wires = [(None, thick, line + off.get(n, 0)) for n in cables if n not in mine for thick, line, *_ in harness.shown([n], number)] + [(w[3], *w[:2]) for x in drawn for w in x["wires"]]
         cables += [n for x in drawn if x["laid"] and not x["held"] for n in x["names"]]
@@ -263,7 +274,7 @@ ALONG = 8                               # what a mm of pointer over a cable cost
 
 def shapes_of(name):
     """A thing's solids where it is on the arm. A place on a drawn part, as a lobe of the tool plate, is known by its outline in arm/bought.toml: a label may point there."""
-    shape = things()[name] if name in things() else fit.everything()[0][name]
+    shape = things()[name] if name in things() else board_plugs()[name][0] if name in board_plugs() else fit.everything()[0][name]
     return [solids.own_board(dict(board=shape))] if isinstance(shape, tuple) else shape
 
 
@@ -1480,7 +1491,7 @@ def way_in(name, way, others, pose):
 
 
 def bends(name):
-    return solids.bought_items.is_wire(name) or name.startswith("cable tie") or ", wires" in name
+    return solids.bought_items.is_wire(name) or name.startswith("cable tie") or ", wires" in name or ", flat cable" in name
 
 
 BY_HAND = 50.0                          # N that a hand holds against a screw, no more
@@ -1536,6 +1547,7 @@ def check(only=()):
         comes = {n: [n] for n in now + held if moves(n)} | {t: units.pop(t) for t in step.get("takes", [])}
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
         there = unit + [n for n in now if n not in comes and not bends(n) and not solids.bought_items.is_room(n)]
+        there += [n for n in known if n in fits and n not in now and (k := order.like(n, step.get("shows", {}))) and not np.any(step["shows"][k])]      # shown in its place, as the mount on the bench that takes the camera
         for n in sorted(comes, key=later):                                  # one after the other, as the step lists their ways
             if look and (k := order.like(n, way)):
                 before = [m for m in there + [m for t in comes if later(t) < later(n) for m in comes[t]] if m not in aside]
