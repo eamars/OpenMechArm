@@ -6,7 +6,7 @@ An open 6-axis robot arm for AI research and for small jobs on a bench. It is bu
 
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
-With its printed skin and nothing on its tool flange. Behind the base are the arm's control board and the tray for the computer. The computer itself and the cameras are left out.
+With its printed skin and nothing on its tool flange. Behind the base are the arm's control board and the tray for the computer. The computer itself and the cameras are left out: the wires that end in the air there lead to the computer and its supply, and through a hole in the bench to the power box below it.
 
 **How it is designed is half of the project.** A team of agents works on the arm side by side, one coordinator each for mechanical design, making and assembly, electronics and software, under a master coordinator who answers to the owner. A change in one discipline goes round the others, again and again: a part that is redrawn is cut again in simulation, gets its step in the assembly manual again, its wires laid again and its place in the simulator again, and every result is looked at a second time by somebody who did not make it. [`docs/team.md`](docs/team.md) says how that works and how to start such a team.
 
