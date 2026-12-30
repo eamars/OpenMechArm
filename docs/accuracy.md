@@ -48,18 +48,18 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
   | | No fan | As fitted, one at the shoulder |
   |---|---|---|
   | **Shoulder's motor,** degrees over the room, 2 kg held stretched out for good: on the flange | 48 (+16) | 35 (+11) |
-  | The same in the gripper, further out | 52 (+18) | 39 (+12) |
-  | **Boards while printing,** °C: shoulder | 74 (+11) | 61 (+10) |
-  | upper arm | 65 (+10) | 64 (+10) |
+  | The same in the gripper, further out | 53 (+18) | 39 (+12) |
+  | **Boards while printing,** °C: shoulder | 74 (+11) | 62 (+10) |
+  | upper arm | 65 (+11) | 64 (+10) |
   | forearm | 68 (+8) | 68 (+8) |
   | base | 60 (+9) | 58 (+8) |
   | **Boards while 2 kg are held** in the gripper, stretched out for good, °C: shoulder | 84 (+14) | 68 (+11) |
-  | upper arm | 70 (+11) | 68 (+11) |
+  | upper arm | 71 (+11) | 69 (+11) |
   | forearm | 66 (+8) | 65 (+8) |
   | base | 66 (+9) | 64 (+9) |
 
 - **The light boards** come to 62 to 75 °C, the forearm's warmest, over a hot plate. Nothing on them stops the arm.
-- **A long hold belongs to the brakes.** Then the shoulder's motor is 14 degrees over the room, and its board comes to 56 °C.
+- **A long hold belongs to the brakes.** Then the shoulder's motor is 14 degrees over the room, and its board comes to 57 °C.
 - **Least certain: what the motors lose in their windings while they hold.** EYOU gives no figure. It is reckoned from the rating of the motor inside each joint, at an assumed efficiency of 85 %: 16 W for a PHU20 at 50 N·m, 10 to 23 for 90 to 80 %.
   A second way gives less: EYOU's CE paper has 6.6 A in the PHU20 for every gear ratio, so at the motor's own rating; with 0.1 to 0.2 ohm a phase (assumed) that makes 4 to 9 W at 50 N·m. So the sum is more likely too warm than too cool here. The first joint
   on the bench tells its winding's resistance itself (0x2013). And a motor that stands still may heat one of its three windings twice as much as the others: the housing stays as given here, the winding's warmest spot is warmer.

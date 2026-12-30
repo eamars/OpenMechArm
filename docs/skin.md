@@ -33,8 +33,8 @@
 
   | Its board, °C, while printing and while 2 kg are held for good in the gripper | No fan at all | As fitted, one at the shoulder |
   |---|---|---|
-  | Shoulder | 74 (+11), 84 (+14) | **61 (+10), 68 (+11)** |
-  | Upper arm | 65 (+10), 70 (+11) | 64 (+10), 68 (+11) |
+  | Shoulder | 74 (+11), 84 (+14) | **62 (+10), 68 (+11)** |
+  | Upper arm | 65 (+11), 71 (+11) | 64 (+10), 69 (+11) |
   | Forearm | 68 (+8), 66 (+8) | 68 (+8), 65 (+8) |
   | Base | 60 (+9), 66 (+9) | 58 (+8), 64 (+9) |
 
@@ -120,7 +120,7 @@
 
 ![The wrist's skin apart](pictures/skin/wrist.png)
 
-**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 129 g with solid walls.
+**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 127 g with solid walls.
 
 ![The body of the wrist's first half from inside](pictures/skin/wrist-inside.png)
 
