@@ -27,6 +27,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `Firmware/<board>/` | the firmware of each board that has a processor; `Firmware/shared/` once two boards need the same code | software |
 | `Software/` | what runs on the arm's computer | software |
 | `sim/` | the simulator | mechanical; the simulated CAN lines, the boards on them and the `*_check.py` that run the firmware are software's |
+| `moves/` | the engine that makes every motion of the arm, and the trial each has to pass before it is run | software |
 | `film/` | films of the simulated jobs, rendered in Fusion | software |
 | `toolpath/` | the slicer for curved layers | mechanical |
 | `docs/` | one page per subject | the subject's area |
