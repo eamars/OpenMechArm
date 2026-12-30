@@ -670,7 +670,11 @@ void watch_round(uint64_t clock) {
     now.clock = clock;
     now.sides = sides_round(clock);
     look_at_the_box();
-    down_round(clock, now.joints[GRAVITY_JOINT].angle);
+    int32_t angles[GRAVITY_JOINT + 1];
+    for (int j = 0; j <= GRAVITY_JOINT; j++) {
+        angles[j] = now.joints[j].angle;
+    }
+    down_round(clock, angles);
     if (now.state == WATCH_TRYING) {
         try_the_gates();
     } else if (now.state == WATCH_YES && any_on()) {

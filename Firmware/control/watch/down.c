@@ -19,9 +19,9 @@ typedef struct {
 } side_t;
 
 static struct {
-    side_t of[2], runs[2];                          // while the joint stands; and all the time
+    side_t of[2], runs[2];                          // while the joint and those below it stand; and all the time
     uint64_t since, ran;
-    int32_t angle;
+    int32_t angles[GRAVITY_JOINT + 1];
     bool agrees, close, level;
 } now;
 
@@ -80,20 +80,24 @@ static bool nearer(float cosine, float degrees) {
 
 // The joint's own angle has to be what lies between the two
 static void look(void) {
-    float cosine = between(now.of, TURN / PULSES * (float) now.angle);
+    float cosine = between(now.of, TURN / PULSES * (float) now.angles[GRAVITY_JOINT]);
     if (cosine != NOT_FELT) {
         now.agrees = nearer(cosine, GRAVITY_WATCH_AGREES);
         now.close = nearer(cosine, GRAVITY_WATCH_CLOSE);
     }
 }
 
-void down_round(uint64_t clock, int32_t angle) {
+// Turned by a joint below, the two boards would feel more than gravity
+void down_round(uint64_t clock, const int32_t angles[]) {
     if (clock - now.ran >= LOOKS_FOR) {
         now.level = nearer(between(now.runs, 0.0f), GRAVITY_WATCH_LEVEL);
         memset(now.runs, 0, sizeof now.runs);
         now.ran = clock;
     }
-    bool still = abs(angle - now.angle) <= STANDS_STILL;
+    bool still = true;
+    for (int j = 0; j <= GRAVITY_JOINT; j++) {
+        still = still && abs(angles[j] - now.angles[j]) <= STANDS_STILL;
+    }
     if (still && clock - now.since < LOOKS_FOR) {
         return;
     }
@@ -102,7 +106,7 @@ void down_round(uint64_t clock, int32_t angle) {
     }
     memset(now.of, 0, sizeof now.of);
     now.since = clock;
-    now.angle = angle;
+    memcpy(now.angles, angles, sizeof now.angles);
 }
 
 bool down_agrees(void) {

@@ -9,11 +9,9 @@
 #define STILL (PULSES / 1800)               // 0.2 degrees: moved further, and what was felt so far does not count
 #define DEGREES 57.29578f
 
-// The first joint is held against gravity. The second is only looked at. Gravity is felt right as long as the boards stand still: those of the first are moved by the base joint alone, and that
-// at full speed is one degree. The elbow's hang further out, and turn with the shoulder as well
-static const struct {
-    int joint, from;                        // from which joint on all have to stand still
-} LOOKS[] = {{GRAVITY_JOINT, GRAVITY_JOINT}, {GRAVITY_ALSO, 0}};
+// The first joint is held against gravity. The second is only looked at. Gravity is felt right as long as the boards stand still, so every joint below them has to: the base alone, as it brakes
+// from full speed, puts the shoulder's two boards four degrees apart
+static const int LOOKS[] = {GRAVITY_JOINT, GRAVITY_ALSO};
 #define LOOKED_AT (int) (sizeof LOOKS / sizeof LOOKS[0])
 
 static struct {
@@ -43,7 +41,7 @@ void gravity_start(void) {
 
 static void anew(int n) {
     now.of[n].cycles = 0;
-    for (int j = LOOKS[n].from; j <= LOOKS[n].joint; j++) {
+    for (int j = 0; j <= LOOKS[n]; j++) {
         now.of[n].from[j] = joints[j].angle;
     }
     memset(now.of[n].sum, 0, sizeof now.of[n].sum);
@@ -85,7 +83,7 @@ static void compare(int n) {
     if (!leans(2 * n, now.of[n].sum[0], now.of[n].count[0], &below) || !leans(2 * n + 1, now.of[n].sum[1], now.of[n].count[1], &above)) {
         return;
     }
-    now.of[n].apart = fabsf(remainderf(below - above - (float) now.of[n].from[LOOKS[n].joint] * 360.0f / PULSES, 360.0f));
+    now.of[n].apart = fabsf(remainderf(below - above - (float) now.of[n].from[LOOKS[n]] * 360.0f / PULSES, 360.0f));
     if (now.of[n].apart > GRAVITY_AGREES) {
         now.of[n].slipped = now.of[n].slipped || now.of[n].says == ZERO_AGREES;
         now.of[n].says = ZERO_IN_DOUBT;
@@ -106,7 +104,7 @@ static void look_at_the_level(void) {
 }
 
 static bool stand(int n) {
-    for (int j = LOOKS[n].from; j <= LOOKS[n].joint; j++) {
+    for (int j = 0; j <= LOOKS[n]; j++) {
         if (!joints[j].seen || joints[j].missed > MISSES || abs(joints[j].angle - now.of[n].from[j]) > STILL) {
             return false;
         }
@@ -146,7 +144,7 @@ int gravity_slipped(int *degrees) {
     for (int n = 0; n < LOOKED_AT; n++) {
         if (now.of[n].slipped) {
             *degrees = (int) lroundf(now.of[n].apart);
-            return LOOKS[n].joint;
+            return LOOKS[n];
         }
     }
     return NOBODY;
