@@ -25,7 +25,7 @@
 
 ## For all sections
 
-- **Shape:** few large flat faces that meet in clear edges. Round is only what goes round the upper arm's bare bar, where its round ends show: its band, and the side walls of cap and drum. Shoulder, upper arm and forearm are drawn so; the wrist's first half still has narrow rounds besides.
+- **Shape:** few large flat faces that meet in clear edges. Round is only what goes round the upper arm's bare bar, where its round ends show: its band, and the side walls of cap and drum. All sections are drawn so.
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light board:** one kind, 65 x 15 mm, four lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside on two M3 x 6, each light behind a 6 mm hole. Its two plugs have no latch, so an eye in the skin stands between the two cables, and one tie there holds both.
 - **Plugs:** each shell with lights comes off with one plug, at the board of that section; at the shoulder the fan's wires end in the same plug.
@@ -85,7 +85,7 @@
 
 ![The upper arm's skin apart](pictures/skin/upper-arm.png)
 
-**Drawn** (`bands`, `frames`, `cap`, `body`, `drum` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): seven pieces, 501 g with solid walls.
+**Drawn** (`bands`, `frames`, `cap`, `body`, `drum` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): seven pieces, 499 g with solid walls.
 
 ![The body of the upper arm's skin from inside](pictures/skin/upper-arm-inside.png)
 
@@ -120,15 +120,16 @@
 
 ![The wrist's skin apart](pictures/skin/wrist.png)
 
-**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 126 g with solid walls.
+**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 129 g with solid walls.
 
 ![The body of the wrist's first half from inside](pictures/skin/wrist-inside.png)
 
+- **Shape:** both halves are octagons round the bend's axis, the first drawn out towards the forearm. A slanted corner lies round each of the cap's four screws.
 - **First half:** the body on two threads in wrist bracket 1, reached with the cap off, past the motor. Four screws go through the cap and the dark ring into the body's corners behind the motor and press the ring between the two.
-- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its round back leaves room for the plug behind J6 and the bow of its wires. It is slimmer in front, where it passes the first half with 2 mm of air at J5's full bend, and cut back 0.5 mm on both sides where the heads of the wires' ties pass it.
+- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its back is half an octagon, with room for the plug behind J6 and the bow of its wires; the wires' ties pass its corners with 1.5 mm of air. It is slimmer in front, where it passes the first half with 2 mm of air at J5's full bend, and cut back 0.5 mm on both sides where the heads of the wires' ties pass it.
 - **Zero pin:** J4's goes through two holes in this shell, with J5 at 30°.
 - **Off:** cap, ring and body to one side, the shell to the other.
-- **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall behind four slots; the air leaves through four slots in the round end.
+- **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall behind four slots; the air leaves through four slots in the face opposite.
 - **Printed:** the first half's three pieces standing on their outer ends, the shell on its top, all without support.
 
 ## Threads the metal has for it
