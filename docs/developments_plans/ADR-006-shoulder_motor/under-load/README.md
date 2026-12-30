@@ -120,7 +120,7 @@ What it costs stands in [the decision's own page](../README.md#what-a-phu25-cost
 - **EYOU's own EC05 arm asks more of the same joint than ours does:** stretched out with its 5 kg at least 54 N·m, if its housings weighed nothing, and some 70 as it is (sums). Its manual says that the brakes keep the arm's pose when the power is cut, and has somebody look every day that nothing drops [7].
 - **EYOU's two brakes weigh almost the same,** so a PHU25 may hold little more than a PHU20.
 
-**If more pulls on a brake than it holds, it slips; it does not let go.** EYOU says that it stands being dragged now and then [5].
+**If more pulls on a brake than it holds, it slips; it does not let go.** EYOU says that it stands being dragged now and then [5]. **A stronger one is not only better:** it catches a falling arm sooner and gives the gear a harder knock, 106 N·m with a brake of 61 and 143 with one of 90, where the gear takes 182 in a rare shock ([`bite.py`](../../ADR-018-v3/spring/bite.py)).
 
 ### The joint tries its own brake
 
