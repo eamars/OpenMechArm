@@ -1,4 +1,4 @@
-"""From places and directions to joint angles and times: which way round the nozzle is held along the whole path, and how fast it may go.
+"""From places and directions to joint angles: which way round the nozzle is held along the whole path. How fast it may go says moves/engine.py.
 
 The choice is a shortest way through a ladder: a rung for each station along the path, on it every pose the arm can take there without
 touching anything, and between rungs the time the joints need. (Zhang and others, 2021, do this for printers with a tilting
@@ -68,25 +68,3 @@ def smoothed(v, rounds):
         v[1:-1] = v[1:-1] / 2 + (v[:-2] + v[2:]) / 4
     return v
 
-
-def timed(points, q, wanted, speeds, hardest, accel):
-    """Seconds for each step of the path, as short as these allow: the wanted speed of each step, each joint's speed and acceleration (rad/s, rad/s2),
-    the nozzle's acceleration (mm/s2). Half of an acceleration is kept for speeding up along the path and half for its bends."""
-    long = np.maximum(np.linalg.norm(np.diff(points, axis=0), axis=1), 1e-4)
-    slope = np.abs(np.diff(q, axis=0)) / long[:, None]                                  # radians a joint turns for each mm
-    top = np.minimum(wanted, (speeds / np.maximum(slope, 1e-9)).min(1))
-    way = np.diff(points, axis=0) / long[:, None]
-    between = (long[1:] + long[:-1]) / 2
-    bend = np.linalg.norm(np.diff(way, axis=0), axis=1) / between
-    joint_bend = np.abs(np.diff(np.diff(q, axis=0) / long[:, None], axis=0)) / between[:, None]
-    square = np.minimum(accel / 2 / np.maximum(bend, 1e-9), (hardest / 2 / np.maximum(joint_bend, 1e-9)).min(1))
-    node = np.concatenate([[1.0], np.minimum(square, np.minimum(top[1:], top[:-1]) ** 2), [1.0]])       # speed squared at each point
-    gain = 2 * long * np.minimum(accel / 2, (hardest / 2 / np.maximum(slope, 1e-9)).min(1))
-    v = node.tolist()
-    g = gain.tolist()
-    for i in range(1, len(v)):
-        v[i] = min(v[i], v[i - 1] + g[i - 1])
-    for i in range(len(v) - 2, -1, -1):
-        v[i] = min(v[i], v[i + 1] + g[i])
-    v = np.sqrt(np.maximum(v, 1e-4))
-    return 2 * long / (v[1:] + v[:-1])

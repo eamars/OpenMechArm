@@ -4,47 +4,27 @@
     path = joined(way(here, there), ...)                degrees, a row for each cycle of the board
     verdict = tried(path, scene)                        verdict.ok, verdict.words, verdict.path: the path for Software/link.py, marked when all is well
 
-What is looked at, along the whole path:
-  - every joint stays inside its turning limits and under its speed limit, which the board looks at again;
-  - no joint is asked for more than SHARE of its torque limit where it stands and the way it pushes, the tool's weight counted, but not that of a part in it;
-  - nothing comes nearer than NEAR to anything it does not belong to: the arm, its tool, the bench, what stands on it, the print as it grows. Between two
-    postures that are looked at nothing moves farther than STEP, and STEP is less than twice NEAR, so nothing slips through between them.
-Not looked at: where the arm goes while it stops on a fault, as each joint then slows down for itself.
+What is looked at is in moves/trial.py.
 """
 
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim")) if p not in sys.path]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim", "moves")) if p not in sys.path]
 
-import buses  # noqa: E402
+import engine  # noqa: E402
 import link  # noqa: E402
-import model as arm_model  # noqa: E402
 import sizing  # noqa: E402
+import trial  # noqa: E402
+from trial import LIMITS, NEAR, PERIOD, PULSES, TEXT, Scene, pulses  # noqa: E402
 
-NEAR = 1.0                      # mm
-STEP = 1.5                      # mm
-SHARE = 0.8                     # of a joint's torque limit
-if STEP >= 2 * NEAR:
-    raise ValueError("something could slip through between two postures that are looked at: STEP has to be less than twice NEAR")
-LEVERS = np.array([700.0, 700.0, 500.0, 250.0, 250.0, 200.0])       # mm the farthest part of the arm or its tool moves, at most, for each radian of a joint
-WINDOW = 5                      # cycles over which an acceleration is measured: single pulses would drown it otherwise
-
-TEXT, JOINTS = buses.load(), buses.joints()
-PERIOD, PULSES = TEXT["cycle"]["period"] / 1000, TEXT["joint"]["pulses"]
-LIMITS, SPEEDS = np.array([j["limit"] for j in JOINTS]), np.array([j["speed_limit"] for j in JOINTS])
-PUSHES = [j["push"] for j in JOINTS]
-
-
-def pulses(degrees):
-    return np.round(np.asarray(degrees) / 360 * PULSES).astype(np.int32)
+JOINTS, SPEEDS = engine.JOINTS, engine.SPEEDS
 
 
 # ---- making a path
@@ -104,50 +84,17 @@ def led_back(stands, point, scene, geometry, heights=None, lift=30.0, share=0.2)
 
 
 # ---- trying it
-class Scene:
-    """The arm with what it carries and what stands round it."""
-
-    def __init__(self, **model):
-        self.model, self.data = arm_model.load_model(**{"skin": "touched", **model})
-        self.model.geom_margin[:] = NEAR / 1000
-
-    def blocker(self, radians):
-        """What is too near to what, in words, or None."""
-        m, d = self.model, self.data
-        d.qpos[:6] = radians
-        mujoco.mj_kinematics(m, d)
-        mujoco.mj_collision(m, d)
-        near = min((c for c in d.contact[: d.ncon] if c.dist < NEAR / 1000), key=lambda c: c.dist, default=None)
-        return None if near is None else " / ".join(sorted(arm_model.thing(m.geom(g).name) for g in near.geom))
-
-
-@dataclass
-class Verdict:
-    ok: bool
-    words: str
-    path: link.Path_ | None = None
-    at: int | None = None       # the point where it goes wrong
-    why: str = ""               # the words without the time, for whoever thinks in degrees
-
-
-def _torques(path, model):
-    """What every joint has to give along the path, as a share of what it may give there and that way, one row for each window."""
-    data, rows = mujoco.MjData(model), np.radians(path[::WINDOW])
-    step, flags, out = WINDOW * PERIOD, model.opt.disableflags, []
-    model.opt.disableflags = flags | mujoco.mjtDisableBit.mjDSBL_CONSTRAINT
-    for i in range(1, len(rows) - 1):
-        data.qpos[:6], data.qvel[:6] = rows[i], (rows[i + 1] - rows[i - 1]) / (2 * step)
-        data.qacc[:6] = (rows[i + 1] - 2 * rows[i] + rows[i - 1]) / step ** 2
-        mujoco.mj_inverse(model, data)
-        out.append(data.qfrc_inverse[:6] + data.qfrc_gravcomp[:6])                      # the model takes the arm's weight off the joints
-    model.opt.disableflags = flags
-    if not out:
-        return np.zeros((1, 6))
-    gives, share = np.array(out), np.zeros((len(out), 6))
-    for j, push in enumerate(PUSHES):
-        back = push["strong"] if push["front"] is None else np.where(path[::WINDOW][1:-1, j] > push["front"], push["strong"], push["back"])
-        share[:, j] = np.where(gives[:, j] > 0, gives[:, j] / push["forth"], -gives[:, j] / back)
-    return share
+def tried(path, scene, stages=(), stands=None):
+    """path = degrees, a row for each cycle. scene = a Scene, or toolpath's Machine, which knows the growing print. stages = [(from which point on, the print's
+    height map)] for that one. stands = where the arm is, if it is known: the path has to begin there. The verdict is moves/trial.py's, with the path for Software/link.py in it."""
+    path, stages = np.asarray(path, float), sorted(stages, key=lambda s: s[0])
+    columns = {}
+    if stages:
+        scene.stages = [heights for _, heights in stages]
+        columns["grown"] = np.searchsorted([at for at, _ in stages], np.arange(len(path)), "right") - 1             # which of these it is by then; -1: none yet
+    verdict = trial.tried(engine.Path(np.arange(len(path)) * PERIOD, path, columns=columns), scene, stands)
+    verdict.path = link.Path_(pulses(path), tested=True) if verdict.ok else None
+    return verdict
 
 
 def weighs(degrees, scene):
@@ -156,34 +103,3 @@ def weighs(degrees, scene):
     data.qpos[:6] = np.radians(degrees)
     mujoco.mj_forward(model, data)
     return data.qfrc_bias[:6] - data.qfrc_passive[:6] + data.qfrc_gravcomp[:6]
-
-
-def tried(path, scene, stages=(), stands=None):
-    """path = degrees, a row for each cycle. scene = a Scene, or toolpath's Machine, which knows the growing print. stages = [(from which point on, the print's
-    height map)] for that one. stands = where the arm is, if it is known: the path has to begin there."""
-    path = np.asarray(path, float)
-    whole, seconds = pulses(path), (len(path) - 1) * PERIOD
-    said = lambda at, words: Verdict(False, f"after {at * PERIOD:.2f} s of {seconds:.1f}: {words}", at=int(at), why=words)
-    if stands is not None and np.abs(path[0] - stands).max() > 0.05:
-        return said(0, f"it begins {np.abs(path[0] - stands).max():.1f} degrees from where the arm stands")
-    for bad, words in (((whole < pulses(LIMITS[:, 0])) | (whole > pulses(LIMITS[:, 1])), "goes past its turning limit"),
-                       (np.abs(np.diff(whole, axis=0, prepend=whole[:1])) > SPEEDS / 360 * PULSES * PERIOD, "is asked to go faster than its speed limit")):
-        if bad.any():
-            at, joint = np.argwhere(bad)[0]
-            return said(at, f"{JOINTS[joint]['name']} {words}")
-    pull = _torques(path, scene.model)
-    if pull.max() > SHARE:
-        at, joint = np.unravel_index(pull.argmax(), pull.shape)
-        return said((at + 1) * WINDOW, f"{JOINTS[joint]['name']} would need {100 * pull.max():.0f} % of its torque limit, {100 * SHARE:.0f} allowed")
-    moved = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(np.radians(path), axis=0)) @ LEVERS)])
-    looks = np.unique(np.concatenate([np.searchsorted(moved, np.arange(0.0, moved[-1], STEP * 0.95)), [0, len(path) - 1]]))
-    stages, looks = sorted(stages, key=lambda s: s[0]), np.unique(np.concatenate([looks, [s[0] for s in stages]]).astype(int))
-    for at in looks:
-        while stages and stages[0][0] <= at:
-            scene.printed(stages.pop(0)[1])
-        what = scene.blocker(np.radians(path[at]))
-        if what:
-            return said(at, f"too near: {what}")
-    fastest = (np.abs(np.diff(path, axis=0)).max(0) / PERIOD / SPEEDS).max() if len(path) > 1 else 0.0
-    return Verdict(True, f"{seconds:.1f} s, {len(looks)} postures looked at, nothing nearer than {NEAR:.0f} mm; at most {100 * pull.max():.0f} % of a joint's torque and {100 * fastest:.0f} % of its speed",
-                   link.Path_(whole, tested=True))

@@ -88,9 +88,9 @@ def one(name):
     import tool_change as T
     lines = [words]
     for way in WAYS:
-        bad, facts = T.check(T.MOTIONS[way](), way, "touched")
+        bad, words = T.check(T.MOTIONS[way](), way)
         wrong += [f"{way}: {b}" for b in bad]
-        lines.append(f"{way}: nearest {facts['nearest_mm']} ({facts['nearest']})")
+        lines.append(f"{way}: {words}")
     found = touches(T, r["stylus"][2])
     wrong += [f"does not reach the base plate at {n}" for n, k in found.items() if not k]
     lines.append("base plate, ways of holding the wrist: " + "; ".join(f"{n}: {k}" for n, k in found.items()))

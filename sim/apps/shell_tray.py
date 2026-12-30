@@ -33,9 +33,10 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm", "moves")) if p not in sys.path]
 
 import dims  # noqa: E402
+import engine  # noqa: E402
 import model as arm_model  # noqa: E402
 import probes  # noqa: E402
 
@@ -298,24 +299,24 @@ def find():
     import tool_change as tc
     long, high = tc.TIP[2][2, 3] - BALL, RIM + FIND["over"]
     at = lambda p: tc.face_pose(math.degrees(math.atan2(p[1], p[0])), math.hypot(p[0], p[1]), p[2] + long)
-    m = tc.Motion(tc.REST_DEG, 2)
+    m = tc.begin(tc.REST_DEG, 2)
 
-    def to(point, speed, kind="travel", even=False):
+    def to(point, speed):
         a = (m.pose @ [0, 0, long, 1])[:3]
-        m.way(lambda s: at(a + s * (np.asarray(point, float) - a)), float(np.linalg.norm(point - a)), speed, kind, even)
+        m.along([at(p) for p in engine.between(a, point)], speed)
     first = True
     for (start, way), far in zip(touches(), touched()):
         over = np.array([*start[:2], high])
         if first:
-            m.joints(np.degrees(tc.solve(at(over))))
+            m.joints(at(over))
         else:
             to(over, tc.LEVEL["travel"])
         first = False
         to(start, tc.MOVE["slide"])
-        to(start + far * way, FIND["speed"], "touch", even=True)
-        m.wait(tc.LEVEL["stay"], "touch")
+        to(start + far * way, FIND["speed"])
+        m.wait(tc.LEVEL["stay"])
         off = start + (far - FIND["back"]) * way
-        to(off, FIND["away"], "touch")
+        to(off, FIND["away"])
         to(np.array([*off[:2], high]), tc.MOVE["slide"])
     for number in (5, 1):
         s = found()[number - 1]
@@ -323,25 +324,26 @@ def find():
         to(np.array([s.x, s.y, s.rim + 2]), tc.MOVE["slide"])
         m.wait(0.6)
         to(np.array([s.x, s.y, high]), tc.MOVE["slide"])
-    return m.joints(tc.REST_DEG)
+    return m.joints(tc.REST_DEG).path()
 
 
 def look_over(seconds=10.0):
     """The arm at rest, and the point the film looks at: along the front row and back along the other."""
     import tool_change as tc
-    m = tc.Motion(tc.REST_DEG, 0).wait(seconds)
+    path = tc.begin(tc.REST_DEG, 0).wait(seconds).path()
     way = np.array([[s.x, s.y, s.mouth] for s in (SHELLS[0], SHELLS[4], SHELLS[9], SHELLS[5])])
     share = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))])
-    where_ = tc.smooth(np.linspace(0, 1, len(m.rows))) * share[-1]
-    return m, np.column_stack([np.interp(where_, share, way[:, k]) for k in range(3)])
+    along = np.linspace(0, 1, len(path.every(tc.DT)))
+    where_ = along ** 2 * (3 - 2 * along) * share[-1]
+    return path, np.column_stack([np.interp(where_, share, way[:, k]) for k in range(3)])
 
 
 def pieces():
-    """The powder job's motions that are not the powder's: name -> (motion, further columns and keys for the film)."""
+    """The powder job's motions that are not the powder's: name -> (path, further columns and keys for the film)."""
     import tool_change as tc
     film = lambda caption, **more: dict(scene=np.array("trickler"), caption=np.array(caption), **more)
     (seen, look), finding = look_over(), find()
-    ball = np.array([(tc.ARM.fk(np.radians(q)) @ tc.TIP[2])[:3, 3] for q in finding.rows])
+    ball = np.array([(tc.ARM.fk(np.radians(q)) @ tc.TIP[2])[:3, 3] for q in finding.every(tc.DT).angles])
     return {"take touch probe": (tc.take(2), film("The arm takes the touch probe")),
             "find the block": (finding, film("Three touches tell where the shells stand. Blue: where they were expected", look_at_mm=ball)),
             "put back touch probe": (tc.let_go(2), film("The probe goes back")),
@@ -350,16 +352,15 @@ def pieces():
             "the filled shells": (seen, film("Ten shells charged", look_at_mm=look, view=np.array("close")))}
 
 
-def _piece(name, skin, out):
+def _piece(name, out):
     import tool_change as tc
     import trickler
-    motion_, film = pieces()[name]
-    ball = {tuple(sorted(("touch probe, tip", f"shell tray, wall {w}"))) for w in ("along 0", f"across {TRAY['in_a_row']}", "across 0")}
-    wrong, facts = tc.check(motion_, name, skin, trickler.scene, ball)
-    return name, wrong, facts, tc.save(motion_, name, {**facts, "wrong": wrong}, out, **film) if out else ""
+    path, film = pieces()[name]
+    wrong, words = tc.check(path, name, lambda: trickler.scene("touched"), [("shell tray", "touch probe")])
+    return name, wrong, words, tc.save(path, name, out, **film) if out else ""
 
 
-def find_all(skin="seen", out=None):
+def find_all(out=None):
     from workers import side_by_side
     (o, x, _), (o1, x1, _), (o2, _, _) = frame(), found_frame(), expected()
     turn = lambda a, b: math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a @ b))
@@ -371,10 +372,9 @@ def find_all(skin="seen", out=None):
     import trickler
     trickler.scene()                                    # makes the shapes' files once, before several want them
     with side_by_side(5) as pool:
-        for name, wrong, facts, file in pool.map(_piece, names, [skin] * len(names), [out] * len(names)):
+        for name, wrong, words, file in pool.map(_piece, names, [out] * len(names)):
             bad = bad or bool(wrong)
-            print(f"{name}: {facts['seconds']} s. {'; '.join(wrong) or 'Nothing touches'}; nearest {facts['nearest_mm']} mm"
-                  f"{' (' + facts['nearest'] + ')' if facts['nearest'] else ''}. {file}", flush=True)
+            print(f"{name}: {'NOT GOOD, ' if wrong else ''}{words}. {file}", flush=True)
     return 1 if bad else 0
 
 
@@ -436,7 +436,7 @@ def pour(number, count=200):
 
 def main():
     if sys.argv[1:2] == ["find"]:
-        return find_all("touched" if "--skin" in sys.argv else "seen", next((a.partition("=")[2] for a in sys.argv if a.startswith("--out=")), None))
+        return find_all(next((a.partition("=")[2] for a in sys.argv if a.startswith("--out=")), None))
     if sys.argv[1:2] == ["write"]:
         from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
         PARTS.mkdir(parents=True, exist_ok=True)

@@ -302,20 +302,10 @@ def touching(model, data, deeper_than=0.2):
 
 
 def from_rest(q):
-    """The way from where every motion of the arm begins and ends to the joint angles `q` in front of the cup. As a motion of tool_change.py."""
+    """The way from where every motion of the arm begins and ends to the joint angles `q` in front of the cup."""
     gripper = tool_change.TOOLS.index("gripper")
-    rise = tool_change.Motion(np.degrees(q), gripper).line([0.0, 0.0, GRIP["above"]], POUR["carry_speed"])
-    way = tool_change.Motion(tool_change.REST_DEG, gripper).joints(rise.rows[-1])
-    back = rise.rows[-2::-1]
-    way.rows, way.tools, way.rings = way.rows + back, way.tools + [gripper] * len(back), way.rings + way.rings[-1:] * len(back)
-    return way
-
-
-def often(way):
-    """The joint angles of such a motion every motion.DT seconds."""
-    rows = np.radians(way.rows)
-    at = np.arange(0, (len(rows) - 1) * tool_change.DT + 1e-9, motion.DT)
-    return np.column_stack([np.interp(at, np.arange(len(rows)) * tool_change.DT, column) for column in rows.T])
+    rise = tool_change.begin(np.degrees(q), gripper).line([0.0, 0.0, GRIP["above"]], POUR["carry_speed"]).path()
+    return tool_change.begin(tool_change.REST_DEG, gripper).joints(rise.angles[-1]).then(rise.backwards()).path()
 
 
 def check_plan(target, first=False, last=False):
@@ -331,13 +321,14 @@ def check_plan(target, first=False, last=False):
     if first or last:                                  # it passes the tool holders, which stand in the film's scene only. One way, there and back
         there = from_rest(path[0])
         for opening, fingers in ((0.0, "closed"), (GRIP["opening"], "open")):
-            outside += [f"between rest and scale, fingers {fingers}: {w}" for w in tool_change.check(there, "to the scale", "touched", scene, opening=opening)[0]]
+            there.columns["opening_mm"] = np.full(len(there), opening)
+            outside += [f"between rest and scale, fingers {fingers}: {w}" for w in tool_change.check(there, "to the scale", lambda: scene("touched"))[0]]
     if first:
-        way = often(there)
+        way = np.radians(there.every(motion.DT).angles)
         path, marks = np.vstack([way[:-1], path]), {n: i + len(way) - 1 for n, i in marks.items()}
     marks["to rest"] = len(path)
     if last:
-        path = np.vstack([path, often(there)[::-1][1:]])
+        path = np.vstack([path, np.radians(there.every(motion.DT).angles)[::-1][1:]])
     lines, speed_ok = motion.speed_report(path, arm.names)
     wrong = [] if speed_ok else ["a joint turns too fast"]
     open_fingers = turned(finger_box(1, GRIP["opening"]) + finger_box(-1, GRIP["opening"]))

@@ -42,8 +42,9 @@ import shapely  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path[:0] = [p for p in (str(HERE), *(str(REPO / n) for n in ("arm", "sim", "sim/apps"))) if p not in sys.path]
+sys.path[:0] = [p for p in (str(HERE), *(str(REPO / n) for n in ("arm", "sim", "sim/apps", "moves"))) if p not in sys.path]
 
+import engine  # noqa: E402
 import layers  # noqa: E402
 import machine  # noqa: E402
 import motion_plan  # noqa: E402
@@ -430,8 +431,7 @@ class Job:
     def _choose(self, path, run, poses, taken, leaps, near):
         """Choose a pose for each row in `poses`, or only round the rows `near`, the rest staying as it is: into taken, {row: pose}, and leaps, {row the arm
         comes to through the air: the row it comes from}."""
-        import motion
-        speeds, limits = np.radians(motion.allowed_speeds()), machine.kinematics.load().limits
+        speeds, limits = np.radians(engine.SPEEDS), engine.ARM.limits
         rows = np.array(sorted(poses))
         on, number, count = path.place[rows] >= 0, path.line[rows], np.arange(len(rows))
         leap = np.where(on, np.concatenate([[-1], np.maximum.accumulate(np.where(on, count, -1))[:-1]]), -1)
@@ -631,13 +631,11 @@ class Job:
         return held
 
     def _finish(self, flattened):
-        import motion
-        import sizing
         path, set_ = self.path, self.set
         sp = set_["speed"]
         wanted = np.array([sp["travel"], sp["outer"], sp["inner"], sp["skin"], sp["infill"]])[path.kind]
         wanted = np.where((path.layer == 0) & (path.kind > 0), np.minimum(wanted, sp["first"]), wanted)
-        dt = motion_plan.timed(path.points, self.q, wanted[1:], np.radians(motion.allowed_speeds()), math.radians(sizing.ACCEL_DEG_S2), sp["acceleration"])
+        dt = engine.timed(np.degrees(self.q), path.points, wanted[1:], engine.SPEEDS, engine.HARDEST, sp["acceleration"])[0]
         spent = np.bincount(path.layer[1:], dt)
         dt *= np.maximum(sp["layer_time"] / np.maximum(spent, 1e-9), 1.0)[path.layer[1:]]
         self.t = np.concatenate([[0.0], np.cumsum(dt)])

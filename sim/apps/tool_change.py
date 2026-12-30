@@ -5,7 +5,6 @@
     python sim/apps/tool_change.py --out=<folder>           writes them as well, each to <folder>/<motion>/path.npz
     python sim/apps/tool_change.py --print=<folder>         only the ways to and from a print, joined to <folder>/path.npz of toolpath/generate.py and checked
                                                             against the finished print. Again whenever that path was made again. Left out: out/toolpath/3DBenchy
-    python sim/apps/tool_change.py --skin                   checks them with the arm's printed skin in the way as well
     python sim/apps/tool_change.py --view "take hotend"     shows one in MuJoCo's viewer, in real time
 
 Where the holders stand and how fast the arm moves is in tool_change.toml, next to this file. The holder, the lock ring, the flange and the tool plate
@@ -16,23 +15,24 @@ the holder now stand beside the lock ring's two lever ends. J6 turns by 30 degre
 holder's recess. Taking it is the same backwards. A lever end has some air between its studs: J6 turns that much further, and comes back by as much, so
 that the ring stands free of the studs before the arm moves on.
 
-What is checked, at every step of 0.02 s: every joint inside its limits, slower than it may turn and gently enough, and nothing touching:
-the arm with its wrist camera, the holders, both tools, the hot plate and the bench. Not in it: forces, and parts that are a little off.
+The motions are made by moves/engine.py and tried by moves/trial.py: joints, torques, and nothing nearer than 1 mm of the arm in its skin with its camera, the holders, the
+tools, the hot plate and the bench. Only what is meant to meet may touch: a tool's plate and its own holder, the lock ring and that holder's studs, the probe and the hot plate.
+Not in it: forces, and parts that are a little off.
 
 For other programs:
     m, d = scene(extra_world="")                    the arm with a bare tool flange, hot plate, holders, hotend and touch probe; extra_world = more of MuJoCo's XML
     m, d = scene(tools=("gripper",), plate=False)   the arm with only the gripper and its holder, no hot plate: powder and a hot hotend never share the bench
     place(m, d, q_deg, tool, ring_deg)              arm, lock ring and the tools where they are in one row of a motion; tool = 0 nothing, 1 hotend, 2 touch probe,
                                                     3 gripper. opening = how far each of its fingers stands off a cup's handle, mm
+    begin(stands, tool)                             a motion of moves/engine.py from there, as slow as all of these, with this tool on the arm
+    Room(tool)                                      that scene for moves/trial.py
     REST_DEG                                        the pose in which every motion begins and ends
 
-A motion's file has the columns of toolpath/generate.py and two more: tool (what is on the arm, see tool_names) and ring_deg (the lock ring against
-the flange: 0 locked, -30 open). x, y, z and nozzle_x.. are the tool's tip and the way it points; without a tool, the tool face's middle.
+A motion's file has a row every 0.02 s: t_s, J1_deg to J6_deg, tool (what is on the arm, a number) and ring_deg (the lock ring against the flange: 0 locked, -30 open).
 """
 
 from __future__ import annotations
 
-import json
 import math
 import sys
 import tomllib
@@ -43,23 +43,24 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "arm")]
+sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "arm", "moves")]
 
 import bought  # noqa: E402
 import dims  # noqa: E402
+import engine  # noqa: E402
 import kinematics  # noqa: E402
 import looked  # noqa: E402
 import meshes  # noqa: E402
 import model as arm_model  # noqa: E402
 import motion  # noqa: E402
 import printer  # noqa: E402
+import trial  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 HOLDERS, MOVE, REST, LEVEL = (CFG[k] for k in ("holders", "move", "rest", "level"))
 DT = 0.02                       # seconds from row to row
 TOOLS = ("nothing", "hotend", "touch probe", "gripper")
 PRINTING = ("hotend", "touch probe")                    # the tools on the bench for a print
-KINDS = ("travel", "take", "let go", "touch")
 METAL, STEEL, HOLD, DARK = "0.74 0.76 0.79 1", "0.15 0.15 0.17 1", "0.93 0.55 0.13 1", "0.12 0.12 0.14 1"
 CAMERA = "wired camera"         # the one on the wrist: with its plug and cable it takes the most room
 NOT_SHOWN = ("fixed camera", "front camera", "filament path, spool", "forearm board")       # their place or shape is not settled: still in the way, not in the picture
@@ -378,16 +379,20 @@ def play():
     return float(np.degrees(turned[np.argmax(np.hypot(out - middle * np.cos(turned), side - middle * np.sin(turned)) < apart + .02)]))
 
 
-def turn_ring(m, way, name):
+def begin(stands, tool):
+    """A motion from where the arm stands, with this tool on it, or 0: none."""
+    return engine.Motion(stands, share=MOVE["share"], tool=tool, ring_deg=0.0 if tool else -float(dims.MOUNT_TURN))
+
+
+def turn_ring(m, way):
     """J6 turns the flange against the ring: way = 1 opens it, -1 shuts it."""
-    first, turn = play(), dims.MOUNT_TURN + play()
-    q, ring = m.rows[-1].copy(), m.ring
-    n = max(1, math.ceil(m._timed(lambda s: q + np.outer(s, [0, 0, 0, 0, 0, way * turn]), 1.875 * turn / MOVE["ring"]) / DT))
-    gone = turn * smooth(np.arange(1, n + 1) / n)
-    m._add([q + [0, 0, 0, 0, 0, way * g] for g in gone], name, ring - way * np.maximum(gone - first, 0))      # it goes along until its lever ends are at the studs
-    m.ring = ring - way * dims.MOUNT_TURN
-    m.wait(MOVE["wait"], name)
-    m.joints(q + [0, 0, 0, 0, 0, way * dims.MOUNT_TURN], name)
+    stood, ring = m.stands, m.now["ring_deg"]
+    turned = lambda by: stood + [0, 0, 0, 0, 0, way * by]
+    m.joints(turned(play()))                                # it goes along until its lever ends are at the studs
+    held_, row = m.stands[5], len(m.rows)
+    m.joints(turned(play() + dims.MOUNT_TURN), seconds=1.875 * dims.MOUNT_TURN / MOVE["ring"])
+    m.columns["ring_deg"][row:] = [ring - (q[5] - held_) for q in m.rows[row:]]
+    m.has(ring_deg=ring - way * dims.MOUNT_TURN).wait(MOVE["wait"]).joints(turned(dims.MOUNT_TURN))
 
 
 def into(tool):
@@ -396,47 +401,38 @@ def into(tool):
 
 
 def take(tool):
-    m, name = Motion(REST_DEG, 0), "take"
+    m = begin(REST_DEG, 0)
     over = waiting(tool)
     over[2, 3] += MOVE["above"]
-    m.joints(np.degrees(solve(over)))
-    m.line([0, 0, 15 - MOVE["above"]], MOVE["free"], name).line([0, 0, -15], MOVE["seat"], name)
-    m.tool = tool                       # it sits on the flange: from here on it goes where the flange goes
-    m.wait(MOVE["wait"], name)
-    turn_ring(m, -1, name)
-    m.line([0, 0, MOVE["lift"]], MOVE["seat"], name).line(-MOVE["draw"] * into(tool), MOVE["slide"], name)
-    return m.joints(REST_DEG)
+    m.joints(over).line([0, 0, 15 - MOVE["above"]], MOVE["free"]).line([0, 0, -15], MOVE["seat"])
+    m.has(tool=tool).wait(MOVE["wait"])                     # it sits on the flange: from here on it goes where the flange goes
+    turn_ring(m, -1)
+    return m.line([0, 0, MOVE["lift"]], MOVE["seat"]).line(-MOVE["draw"] * into(tool), MOVE["slide"]).joints(REST_DEG).path()
 
 
 def let_go(tool):
-    m, name = Motion(REST_DEG, tool), "let go"
+    m = begin(REST_DEG, tool)
     before = held(TOOLS[tool])
     before[:3, 3] += [0, 0, MOVE["lift"]] - MOVE["draw"] * into(tool)
-    m.joints(np.degrees(solve(before)))
-    m.line(MOVE["draw"] * into(tool), MOVE["slide"], name).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"], name).wait(MOVE["wait"], name)
-    turn_ring(m, 1, name)
-    m.tool = 0                          # it falls the last bit
-    m.line([0, 0, 15], MOVE["seat"], name).line([0, 0, MOVE["above"] - 15], MOVE["free"], name)
-    return m.joints(REST_DEG)
+    m.joints(before).line(MOVE["draw"] * into(tool), MOVE["slide"]).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"]).wait(MOVE["wait"])
+    turn_ring(m, 1)
+    m.has(tool=0)                                           # it falls the last bit
+    return m.line([0, 0, 15], MOVE["seat"]).line([0, 0, MOVE["above"] - 15], MOVE["free"]).joints(REST_DEG).path()
 
 
 def level():
     """A grid of touches over the hot plate, there and back in rows. The tool face keeps the same side to the arm, so that J6 stands still."""
-    m, plate = Motion(REST_DEG, 2), printer.PLATE
+    m, plate = begin(REST_DEG, 2), printer.PLATE
     long, over = TIP[2][2, 3], LEVEL["over"]
     axes = [np.linspace(c - s / 2 + LEVEL["edge"], c + s / 2 - LEVEL["edge"], n) for c, s, n in zip(plate["centre"], plate["size"], LEVEL["points"])]
     at = lambda x, y, z: face_pose(math.degrees(math.atan2(y, x)), math.hypot(x, y), plate["top_z"] + long + z)
     points = [(x, y) for i, y in enumerate(axes[1][::-1]) for x in (axes[0] if i % 2 == 0 else axes[0][::-1])]
-    start = at(*points[0], 40.0)
-    m.joints(np.degrees(solve(start))).line([0, 0, over - 40.0], MOVE["free"])
-    here = np.array(points[0])
-    for there in map(np.array, points):
-        if np.linalg.norm(there - here) > 0:
-            m.way(lambda s, a=here, b=there: at(*(a + s * (b - a)), over), float(np.linalg.norm(there - here)), LEVEL["travel"])
-        m.line([0, 0, -over], LEVEL["touch"], "touch").wait(LEVEL["stay"], "touch").line([0, 0, over], 4 * LEVEL["touch"], "touch")
-        here = there
-    m.line([0, 0, 40.0 - over], MOVE["free"])
-    return m.joints(REST_DEG)
+    m.joints(at(*points[0], 40.0)).line([0, 0, over - 40.0], MOVE["free"])
+    for here, there in zip([points[0], *points], points):
+        if here != there:
+            m.along([at(*p, over) for p in engine.between(here, there)], LEVEL["travel"])
+        m.line([0, 0, -over], LEVEL["touch"]).wait(LEVEL["stay"]).line([0, 0, over], 4 * LEVEL["touch"])
+    return m.line([0, 0, 40.0 - over], MOVE["free"]).joints(REST_DEG).path()
 
 
 PRINTED = REPO / "out" / "toolpath" / "3DBenchy" / "path.npz"
@@ -462,20 +458,18 @@ def drawn_back(q_deg, by):
 def to_print(over=60.0):
     """From the rest pose to where the print begins."""
     end = print_end(0)
-    back = Motion(end, 1).line(drawn_back(end, over), MOVE["free"])
-    m = Motion(REST_DEG, 1).joints(back.rows[-1])
-    m._add(back.rows[-2::-1], "travel")
-    return m
+    back = begin(end, 1).line(drawn_back(end, over), MOVE["free"]).path()
+    return begin(REST_DEG, 1).joints(back.angles[-1]).then(back.backwards()).path()
 
 
 def from_print(over=60.0, higher=100.0):
     """And from its end to the rest pose. Where the nozzle ends lying rather than standing, the tool is beside the print, so it goes up as well before it turns away."""
     end = print_end(-1)
-    back, m = drawn_back(end, over), Motion(end, 1)
-    m.line(back, MOVE["free"])
+    back = drawn_back(end, over)
+    m = begin(end, 1).line(back, MOVE["free"])
     if back[2] < over / 2:
         m.line([0, 0, higher], MOVE["free"])
-    return m.joints(REST_DEG)
+    return m.joints(REST_DEG).path()
 
 
 def finished_print():
@@ -493,88 +487,85 @@ MOTIONS = {                     # in the order of the film; the gripper's are fo
 JOINING = ["to the print", "from the print"]
 
 
-# ---- checks
+# ---- trying them
 
-MAY_TOUCH = {("hot plate", "touch probe, tip")}         # that is what it is for
-
-
-def at_home(pair, tool):
-    """A tool's plate on its own holder, and the lock ring between that holder's studs: they are meant to touch."""
-    held = f"holder, {TOOLS[tool]}, plate"
-    return any(a.startswith(held) for a in pair) and any(b.startswith("lock ring") or "tool plate" in b for b in pair)
+MEETS = 0.05                    # mm that two things which are meant to meet may go into each other
 
 
-def check(motion_, name, skin="seen", room=None, may_touch=(), opening=0.0):
-    """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing).
-    room(skin) -> model, data: another scene than the printer's. may_touch = pairs that meet on purpose, besides MAY_TOUCH.
-    opening = how far each of the gripper's fingers stands open, mm."""
-    m, d = room(skin) if room else scene(finished_print() if name == "from the print" else "", skin, *((("gripper",), False) if 3 in motion_.tools else ()))
-    names, may_touch = [m.geom(g).name for g in range(m.ngeom)], MAY_TOUCH | set(may_touch)
-    stands = {names[g] for g in range(m.ngeom) if m.body_weldid[m.geom_bodyid[g]] == 0 and m.geom_bodyid[g]}         # all of the arm that does not move is in the world itself
-    m.geom_margin[:] = 0.001            # contacts are told from 2 mm on
-    tools, rings, rows = np.array(motion_.tools), np.array(motion_.rings), np.array(motion_.rows)
-    things = ("holder", "hot plate", "plate stand", "finished print", "bench", "skin, base", "cup")
-    owner = lambda n: next((t for t in TOOLS[1:] if n.startswith(t) or (t == "hotend" and n.startswith(("tool plate", "extruder", "nozzle", "filament path, tube at")))), None)
-    tool_there = np.maximum(tools, tools.max())             # also while it still waits, or waits again
-    touching, near = {}, (9.0, "")
-    for i, (q, tool, ring) in enumerate(zip(rows, tools, rings)):
-        place(m, d, q, tool, ring, opening)
+def meant(tool):
+    """What this tool is meant to meet: its plate its own holder, the lock ring that holder's studs, and the probe what it feels. The beginning of one name, and what is in the other."""
+    own = f"holder, {TOOLS[tool]}, plate"
+    return [(own, "lock ring"), (own, "tool plate"), *([("hot plate", "touch probe")] if tool == 2 else [])]
+
+
+class Room(trial.Scene):
+    """The arm among the holders with this tool, on the arm or in its holder. What a path's columns `tool`, `ring_deg` and `opening_mm` say counts, once it is asked with one.
+    of = what else gives the scene, as scene() does; may_touch = as meant() has it."""
+
+    def __init__(self, tool, on=True, may_touch=(), of=None):
+        super().__init__(fitted=(*arm_model.bought.AS_DRAWN, *((TOOLS[tool],) if on and tool else ())))     # its model has the weights
+        self.room, self.there = of() if of else scene(skin="touched", tools=("gripper",) if tool == 3 else PRINTING, plate=tool != 3)
+        self.room.geom_margin[:] = trial.NEAR / 1000
+        self.names, self.may_touch = [self.room.geom(g).name for g in range(self.room.ngeom)], tuple(may_touch)
+        of_ = self.room.body_rootid[self.room.geom_bodyid]
+        self.arm = of_ == self.room.body("link1").id
+        self.tools = {t: of_ == self.room.body(n).id for t, n in enumerate(TOOLS) if t and mujoco.mj_name2id(self.room, mujoco.mjtObj.mjOBJ_BODY, n) >= 0}
+        self.becomes({"tool": tool if on else 0, "ring_deg": 0.0 if on and tool else -dims.MOUNT_TURN})
+
+    def becomes(self, row):
+        self.on, self.ring, self.opening = int(row["tool"]), float(row["ring_deg"]), float(row.get("opening_mm", 0.0))
+        self.tool = self.tools[self.on] if self.on else np.zeros(self.room.ngeom, bool)
+
+    def blocker(self, radians):
+        m, d = self.room, self.there
+        place(m, d, np.degrees(radians), self.on, self.ring, self.opening)
         mujoco.mj_collision(m, d)
-        for c in d.contact[:d.ncon]:
-            pair = tuple(sorted((names[c.geom1], names[c.geom2])))
-            who, dist = [owner(n) for n in pair], c.dist * 1000
-            still = [n.startswith(things) or n in stands or (o is not None and o != TOOLS[tool]) for n, o in zip(pair, who)]
-            if all(still) or (pair in may_touch or at_home(pair, tool_there[i])) and dist > -.05:
+        near = []
+        for c in d.contact[: d.ncon]:
+            g, dist = c.geom, c.dist * 1000
+            if dist >= trial.NEAR or not (self.arm[g].any() or self.tool[g].any()) or self.tool[g].all():        # what stands does not come nearer to what stands, nor a tool to itself
                 continue
-            if dist < 0:
-                touching.setdefault(tuple(map(arm_model.thing, pair)), [i * DT, i * DT, 0.0])
-                seen = touching[tuple(map(arm_model.thing, pair))]
-                seen[1], seen[2] = i * DT, min(seen[2], dist)
-            elif any(still) and dist < near[0]:
-                near = (dist, f"{pair[0]} - {pair[1]}, at {i * DT:.1f} s")
-    speed, hard = np.abs(np.diff(rows, axis=0)) / DT, np.abs(np.diff(rows, 2, axis=0)) / DT ** 2
-    wrong = [f"{a} touches {b} by {-w:.2f} mm, {s:.1f} to {e:.1f} s" for (a, b), (s, e, w) in touching.items()]
-    wrong += [f"{n} leaves its limits" for n, lo, hi, l in zip(ARM.names, rows.min(0), rows.max(0), np.degrees(ARM.limits)) if lo < l[0] or hi > l[1]]
-    wrong += [f"{n} turns at {s:.0f} deg/s of {a:.0f}" for n, s, a in zip(ARM.names, speed.max(0), ALLOWED) if s > a]
-    if hard.max() > 1.3 * MOVE["hardest"]:
-        wrong.append(f"{ARM.names[hard.max(0).argmax()]} speeds up at {hard.max():.0f} deg/s2")
-    return wrong, dict(seconds=round((len(rows) - 1) * DT, 2), nearest_mm=round(near[0], 2) if near[1] else "over 1", nearest=near[1],
-                       joint_speed_share=round(float((speed.max(0) / ALLOWED).max()), 2), hardest_deg_s2=round(float(hard.max())), rows=len(rows))
+            a, b = (self.names[i] for i in g)
+            if dist > -MEETS and any((a.startswith(x) and y in b) or (b.startswith(x) and y in a) for x, y in self.may_touch):
+                continue
+            near.append((dist, " / ".join(sorted(map(arm_model.thing, (a, b))))))
+        return min(near)[1] if near else None
 
 
-def save(motion_, name, facts, folder, **more):
-    """more = further columns and keys that sim/apps/film.py knows."""
+def check(path, name="", of=None, may_touch=()):
+    """Tries a motion. Returns (what is wrong, the trial's words)."""
+    tool = int(path.columns["tool"].max())
+    if name == "from the print":
+        of = lambda: scene(finished_print(), "touched")
+    verdict = trial.tried(path, Room(tool, may_touch=[*meant(tool), *may_touch], of=of))
+    return [] if verdict.ok else [verdict.words], verdict.words
+
+
+def save(path, name, folder, **more):
+    """more = further columns, a row every DT, and keys that sim/apps/film.py knows."""
     folder = Path(folder).resolve() / name
     folder.mkdir(parents=True, exist_ok=True)
-    rows = np.array(motion_.rows)
-    tips = np.array([ARM.fk(np.radians(q)) @ TIP[t] for q, t in zip(rows, motion_.tools)])
-    none = np.zeros(len(rows))
-    np.savez_compressed(folder / "path.npz", t_s=np.arange(len(rows)) * DT, x_mm=tips[:, 0, 3], y_mm=tips[:, 1, 3], z_mm=tips[:, 2, 3],
-                        nozzle_x=tips[:, 0, 2], nozzle_y=tips[:, 1, 2], nozzle_z=tips[:, 2, 2], **{f"J{i + 1}_deg": rows[:, i] for i in range(6)},
-                        plastic_mm3=none, width_mm=none, thickness_mm=none, layer=none, kind=np.array([KINDS.index(k) for k in motion_.kinds]), kind_names=np.array(KINDS),
-                        tool=np.array(motion_.tools), tool_names=np.array(TOOLS), ring_deg=np.array(motion_.rings), **more)
-    (folder / "report.json").write_text(json.dumps({**facts, "rest_deg": REST_DEG.tolist(), "settings": CFG}, indent=1), encoding="utf-8")
+    np.savez_compressed(folder / "path.npz", **path.every(DT).table(), **more)
     return folder / "path.npz"
 
 
-def work(name, print_, skin, out):
+def work(name, print_, out):
     printed(print_)
-    motion_ = MOTIONS[name]()
-    wrong, facts = check(motion_, name, skin)
-    return name, wrong, facts, save(motion_, name, {**facts, "wrong": wrong}, out) if out else ""
+    path = MOTIONS[name]()
+    wrong, words = check(path, name)
+    return name, wrong, words, save(path, name, out) if out else ""
 
 
 def view(name):
     import time
     import mujoco.viewer
-    motion_ = MOTIONS[name]()
+    path = MOTIONS[name]().every(DT)
     m, d = scene(finished_print() if name == "from the print" else "")
     with mujoco.viewer.launch_passive(m, d) as v:
         start = time.time()
         while v.is_running():
-            i = int((time.time() - start) / DT) % (len(motion_.rows) + round(1 / DT))
-            i = min(i, len(motion_.rows) - 1)
-            place(m, d, motion_.rows[i], motion_.tools[i], motion_.rings[i])
+            i = min(int((time.time() - start) / DT) % (len(path) + round(1 / DT)), len(path) - 1)
+            place(m, d, path.angles[i], path.columns["tool"][i], path.columns["ring_deg"][i])
             v.sync()
             time.sleep(DT / 2)
 
@@ -584,7 +575,7 @@ def main() -> int:
     names = [a for a in sys.argv[1:] if not a.startswith("--")]
     unknown = [n for n in names if n not in MOTIONS]
     folder, out = (next((a.partition("=")[2] for a in sys.argv[1:] if a.startswith(f"--{key}=")), None) for key in ("print", "out"))
-    if unknown or [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--view", "--skin") and not a.startswith(("--print=", "--out="))]:
+    if unknown or [a for a in sys.argv[1:] if a.startswith("--") and a != "--view" and not a.startswith(("--print=", "--out="))]:
         print(f"The motions are: {', '.join(MOTIONS)}\n\n{__doc__}")
         return 2
     if folder is not None:
@@ -604,12 +595,9 @@ def main() -> int:
     print("\n".join(left.missing()), end="\n" * bool(bad))
     names = names or [n for n in MOTIONS if n not in JOINING or PRINTED.exists()]
     with side_by_side(min(4, len(names))) as pool:
-        for name, wrong, facts, file in pool.map(work, names, [PRINTED.parent] * len(names), ["touched" if "--skin" in sys.argv else "seen"] * len(names), [out] * len(names)):
+        for name, wrong, words, file in pool.map(work, names, [PRINTED.parent] * len(names), [out] * len(names)):
             bad += bool(wrong)
-            print(f"{name}: {facts['seconds']} s. {'NOT GOOD' if wrong else 'Nothing touches'}; nearest {facts['nearest_mm']} mm"
-                  f"{' (' + facts['nearest'] + ')' if facts['nearest'] else ''}; joints up to {100 * facts['joint_speed_share']:.0f} % of their speed. {file}")
-            for w in wrong:
-                print(f"    {w}")
+            print(f"{name}: {'NOT GOOD, ' if wrong else ''}{words}. {file}")
     print(f"All of them begin and end at rest: J1 to J6 = {', '.join(f'{a:.1f}' for a in REST_DEG)} degrees, except where the print joins.")
     return 1 if bad else 0
 

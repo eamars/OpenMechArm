@@ -31,9 +31,9 @@ def change(name):
     if not joining:
         lines.append("without the ways to and from a print: none is sliced here")
     for way in ("take hotend", *joining, "put back hotend"):
-        bad, facts = T.check(T.MOTIONS[way](), way, "touched")
+        bad, words = T.check(T.MOTIONS[way](), way)
         wrong += [f"{way}: {b}" for b in bad]
-        lines.append(f"{way}: nearest {facts['nearest_mm']} ({facts['nearest']})")
+        lines.append(f"{way}: {words}")
     return lines, wrong
 
 

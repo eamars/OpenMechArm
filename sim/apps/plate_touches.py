@@ -20,7 +20,7 @@ sys.path[:0] = [str(REPO / "docs/developments_plans/ADR-013-v2/research")]
 import fine_zero  # noqa: E402
 import probe_touches  # noqa: E402
 import probes  # noqa: E402
-from tool_change import ARM, REST_DEG, TIP, Motion  # noqa: E402
+from tool_change import ARM, REST_DEG, TIP, begin  # noqa: E402
 
 BACK, BEHIND = 8.0, 6.5         # mm (Software/by_probe.py)
 SLIPS, SHOWS = 0.2, 0.2         # degrees a link may slip, and the mm that has to make at one touch of the quick look at least (Software/plate.py, SEEMS)
@@ -43,7 +43,7 @@ def searched(face, joints):
     if face[2] < 0.5 and (ball - stem) / 2 - probe_touches.DEEP * (along @ face) / abs(along[2]) < FIRST:
         return False
     try:
-        Motion(np.degrees(joints), 2).line(BACK * face, 100.0).line(-(BACK + BEHIND) * face, 100.0)
+        begin(np.degrees(joints), 2).line(BACK * face, 100.0).line(-(BACK + BEHIND) * face, 100.0)
     except RuntimeError:
         return False
     return True
@@ -54,7 +54,7 @@ def quick(faces, joints):
     shortest way from rest and back at which each joint that has slipped shows on at least one."""
     moves = np.abs(np.stack([(over(joints + 1e-4 * np.eye(6)[j]) - over(joints - 1e-4 * np.eye(6)[j])) / 2e-4 for over in [lambda q: np.array([(ARM.fk(np.radians(a)) @ (TIP[probe_touches.PROBE] @ [0, 0, -probe_touches.BALL, 1.0]))[:3] @ f
                              for a, f in zip(q, faces)])] for j in range(5)], 1)) * SLIPS                          # mm at each touch, by J1 to J5
-    takes = lambda a, b: len(Motion(a, probe_touches.PROBE).joints(b).rows)
+    takes = lambda a, b: begin(a, probe_touches.PROBE).joints(b).path().seconds
     ways = {}
     for three in permutations(range(len(faces)), 3):
         if len({tuple(np.abs(faces[k]).round()) for k in three}) == 3 and (moves[list(three)].max(0) > SHOWS).all():

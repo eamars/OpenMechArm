@@ -112,6 +112,11 @@ class Machine:
         """Put the print into the model: its height over each node of the grid, mm; None = nothing printed yet."""
         self.model.hfield_data[:] = 0.0 if heights is None else (np.asarray(heights).T / self.high).ravel()
 
+    def becomes(self, row):
+        """For moves/trial.py: which of its stages the print has reached."""
+        if row["grown"] >= 0:
+            self.printed(self.stages[row["grown"]])
+
     def nozzle_meets_print(self, yes):
         """The nozzle's end has to touch the print where it lays a line, but not on a way through the air."""
         for i in self.end:

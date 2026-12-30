@@ -35,15 +35,14 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path[:0] = [p for p in (str(HERE), *(str(REPO / n) for n in ("arm", "sim", "sim/apps"))) if p not in sys.path]
+sys.path[:0] = [p for p in (str(HERE), *(str(REPO / n) for n in ("arm", "sim", "sim/apps", "moves"))) if p not in sys.path]
 
+import engine  # noqa: E402
 import generate  # noqa: E402
 import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
-import motion  # noqa: E402
 import motion_plan  # noqa: E402
 import printer  # noqa: E402
-import sizing  # noqa: E402
 import slicing  # noqa: E402
 import tool_change  # noqa: E402
 from workers import side_by_side  # noqa: E402
@@ -231,7 +230,7 @@ def turns_free(k, every=1, points=12):
 
 def led(found, every, layers):
     """The turns, one for each layer in `layers`, that lead from the first to the last without a jump, as far from what is blocked as they can and as still: indices into found's, or None and how far it gets."""
-    n, speed = len(found[0]), motion.allowed_speeds()
+    n, speed = len(found[0]), engine.SPEEDS
     free = np.array([[not isinstance(o, str) for o in row] for row in found])
     room = np.array([[next((d for d in range(n // 2) if not (row[(i - d) % n] and row[(i + d) % n])), n // 2) for i in range(n)] for row in free])
     cost, back = np.where(free[0], 6.0 / np.maximum(room[0], 1), np.inf), []
@@ -369,7 +368,7 @@ def path_of(pipe, set_, pool, say):
     sp = set_["speed"]
     wanted = np.array([sp["travel"], sp["outer"], sp["inner"], sp["skin"], sp["infill"]])[rows[:, 8].astype(int)]
     wanted = np.where((rows[:, 3] == 1) & (rows[:, 8] != travel), np.minimum(wanted, sp["first"]), wanted)
-    dt = motion_plan.timed(rows[:, :3], q, wanted[1:], np.radians(motion.allowed_speeds()), math.radians(sizing.ACCEL_DEG_S2), sp["acceleration"])
+    dt = engine.timed(np.degrees(q), rows[:, :3], wanted[1:], engine.SPEEDS, engine.HARDEST, sp["acceleration"])[0]
     layer = rows[1:, 3].astype(int)
     spent = np.bincount(layer, dt)
     dt *= np.maximum(sp["layer_time"] / np.maximum(spent, 1e-9), 1.0)[layer]

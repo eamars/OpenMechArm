@@ -189,9 +189,8 @@ def holding(used):
             model.geom_rgba[g][3] = 0
     model.vis.global_.offwidth, model.vis.global_.offheight, model.vis.quality.offsamples = WIDE, HIGH, 8
     way = tool_change.let_go(tool_change.TOOLS.index("hotend"))
-    turning = [i for i, k in enumerate(way.kinds) if k == "let go"]
-    i = turning[len(turning) // 2]
-    tool_change.place(model, data, way.rows[i], way.tools[i], way.rings[i])
+    i = int(np.argmin(way.columns["ring_deg"]))              # the ring is quite open for the first time
+    tool_change.place(model, data, way.angles[i], way.columns["tool"][i], way.columns["ring_deg"][i])
     mujoco.mj_forward(model, data)
     return look(model, data, turn - 60, -18, .47, there(0, -10, 172) / 1000)[0], [], None
 

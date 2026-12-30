@@ -185,7 +185,7 @@ def pipe():
     import job
     import scene
     import solids
-    job.python("sim/apps/tool_change.py", "put back hotend", "--skin", f"--out={FILM / 'planned'}")
+    job.python("sim/apps/tool_change.py", "put back hotend", f"--out={FILM / 'planned'}")
     path, joints = np.load(PIPE / "path.npz"), [f"J{k}_deg" for k in range(1, 7)]
     there, back = (np.load(PIPE / "ways" / f"{way} the print" / "path.npz") for way in ("to", "from"))
     angles = lambda rows: np.column_stack([rows[j] for j in joints])
