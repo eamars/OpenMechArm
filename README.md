@@ -15,7 +15,7 @@ With its printed skin and nothing on its tool flange. Behind the base are the ar
 All of this runs in the simulator, with 2 kg on the flange unless it says otherwise.
 
 - **Carries 2 kg at full reach,** and a tool of up to 3 kg close to the flange.
-- **Changes its own tools.** Every tool has the same back half. A ring on the arm, turned by 30°, locks it without a key, a plug or a cable, and spring contacts pass 24 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
+- **Changes its own tools.** Every tool has the same back half. A ring on the arm, turned by 30°, locks it without a key, a plug or a cable, and spring contacts pass 48 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
 - **Charges powder.** With its gripper it carries the OpenTrickler's cup from the scale to ten shells and pours each charge through a funnel, about 30 s a shell without the trickling. It first finds the shell block by touch. An overcharge goes back into the hopper.
 - **Prints in curved layers.** The slicer in this repo takes any STL or STEP part, lays curved layers and plans the arm's motion round everything in the way. Over a 250 × 250 mm plate the nozzle prints up to 200 mm high and leans up to 30°.
 - **Has a hard-wired emergency stop.** A safety relay cuts the joints in two steps, and each part of that circuit is broken in turn in the simulator. Rubber at the hard stops of base, shoulder and elbow takes a runaway joint.
