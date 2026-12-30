@@ -32,7 +32,7 @@ QUICK = 0.015               # s: the safety relay takes so long to answer
 DELAY = 0.565               # s: its 0.5 s and their 10 %, and the same 15 ms
 PULLS = {"K1": (0.072, 0.054), "K3": (0.054, 0.072), "K2": (0.005, 0.005), "K4": (0.005, 0.005)}      # s: how long each takes to close: the contactors one late and one early, and the other
 #                             way round; the relays early
-DROPS = {"K1": 0.024, "K3": 0.024, "K2": 0.020, "K4": 0.050}        # s: and to open, at most (their sheets). K4's is 5 ms without the diode at its coil, and no sheet says how long with it: assumed
+DROPS = {"K1": 0.024, "K3": 0.024, "K2": 0.020, "K4": 0.050}        # s: and to open, at most (their sheets). K4's is 5 ms, and its maker says 3 to 5 times that with the diode at its coil, as typical: taken twice as long
 RAMP = 0.0                  # s: the supply gives 48 V this long after it is told to run. Its sheet says 1 s; taken as nothing, the bad side for the contactors
 HOLDS = 0.1                 # s: the supply's own capacitors keep feeding the arm this long after it is told to stop (assumed)
 FADES = 0.078               # s: the arm runs on from its own capacitors, idle, with the most that may be on its boards (python sim/supply.py). The resistor that empties them is
