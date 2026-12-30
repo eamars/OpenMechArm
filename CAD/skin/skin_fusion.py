@@ -860,7 +860,7 @@ def wrist_screws():
 
 # ---------------------------------------------------------------- the wrist's second half
 
-V_BACK, V_TOP, V_LOW = 39.4, 41.6, -46.8        # how far from the bend's axis its three flat faces at the back stand, half an octagon with the two sides: their corners reach 42.7, the wires' ties pass at 44.2; y of the shell's top and of its
+V_BACK, V_TOP, V_LOW = 39.4, 41.6, -46.8        # how far from the bend's axis its three flat faces at the back stand, half an octagon with the two sides: their corners reach 42.7, the wires' ties pass at 44.2 and at the lower edge two laid wires with 1.6 mm of air, which only Hardware/cables/check.py sees; y of the shell's top and of its
                                                 # lower edge
 V_FRONT = 600.0                                 # x where the shell ends, against the bracket's head
 V_WAIST = ((568.0, 38.6), (600.0, 36.5))        # half its width: x, and the width there. At the full bend the first half passes the front end
