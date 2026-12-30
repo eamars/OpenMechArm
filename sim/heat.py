@@ -2,6 +2,7 @@
 
 Run:  python sim/heat.py            prints the sums; writes two pictures in out/   (some five minutes)
 
+What each motor gives is the arm's weight and the gears' friction (FRICTION, jobs).
 The arm as thirteen lumps, each at one temperature: the six joints and the seven groups of metal between them. Heat is made
 in the joints, on the boards and at the hotend. It leaves three ways: from a joint into the metal that holds its ring, from
 a joint through its bearing and gear into the metal on its output, and from every surface into the room's air, by the air
@@ -65,6 +66,10 @@ ASSUMED = {
 }
 MOTOR = {"PHU20H-90-101": (0.85, 267.0), "PHU17H-80-101": (0.6, 251.0), "PHU14H-70-101": (0.25, 105.0)}         # N.m, W: the motor inside, for good (EYOU's spec sheet v1.15)
 RATIO = 101.0
+# N·m at the output that a joint rubs with inside, gear, bearing and seals together: like Harmonic Drive's own joint of the PHU20's size, and in the same share of their ratings for the other two. Assumed until a joint has
+# shown it (docs/developments_plans/ADR-006-shoulder_motor/under-load). It works against every move, and while the arm stands it carries a part of the weight or adds to it, by the way the arm came there
+FRICTION = {"PHU20H-90-101": 23.0, "PHU17H-80-101": 13.8, "PHU14H-70-101": 4.4}
+STEPPED = 35.0              # N·m: the most the shoulder's motor gives for a stretched arm with 2 kg that came into its place by a small step down, 0.1 degrees (creep.py in the same folder, simulated)
 BRAKE = [8.0, 8.0, 8.0, 3.0, 3.0, 3.0]
 THROUGH = [0.5, 0.5, 0.4, 0.2, 0.2, 0.2]
 DARK = 0.85                 # the joints' black housings and a printed skin
@@ -236,7 +241,7 @@ def film(rise, shine, mean):
 
 def copper(joint, torque, efficiency):
     """W lost in a joint's winding while it holds `torque`: what the motor inside loses at its own rating, times the square of how much of its rated torque it gives. Reckoned from
-    the maker's rating with an assumed efficiency, and without the gear's friction. A joint on the bench tells its own current, resistance and torque per ampere (0x2008, 0x2013, 0x2015).
+    the maker's rating with an assumed efficiency, and the gear's friction has to be in `torque` already: jobs(). A joint on the bench tells its own current, resistance and torque per ampere (0x2008, 0x2013, 0x2015).
     Not in it: standing still, one of the three windings may take up to twice its share, so its warmest spot is warmer than a turning motor's; the housing is as warm as given here."""
     rated, watts = MOTOR[joint["model"]]
     return (torque / RATIO / rated) ** 2 * watts * (1 / efficiency - 1)
@@ -406,14 +411,27 @@ def spread(seen, held, extra, plate, boards, fans):
 
 
 def jobs():
+    """Each job: (what every joint's motor gives, N·m counted at the output; what else makes heat; whether the wrist works over the hot plate)."""
+    rubs = np.array([FRICTION[j["model"]] for j in sheets()])
+
+    def works(weight):
+        """At work a joint goes up as often as down, so its motor's mean square is weight² + friction²."""
+        return np.hypot(weight, rubs)
+
+    def stands(weight):
+        """Held for good, the move ended with a small step down: friction carries its part of the weight."""
+        gives = np.maximum(weight - rubs, 0.0)
+        gives[1] = STEPPED
+        return gives
+
     hold, _ = torques(np.zeros(6), 2.0)
     grip, _ = torques(np.zeros(6), 2.0, gripped=True)
     work, _ = torques(dynamics.work_pose(), 0.45)
     carry, _ = torques(dynamics.work_pose(), 2.0)
-    return {"holding 2 kg stretched, for good": (hold, {}, False),
-            "holding 2 kg in the gripper stretched, for good": (grip, {"tool flange": GRIPPER}, False),
-            "holding 2 kg in the working pose": (carry, {}, False),
-            "printing over a 100 degree plate": (work, {"tool flange": "printhead"}, True)}
+    return {"holding 2 kg stretched, for good": (stands(hold), {}, False),
+            "holding 2 kg in the gripper stretched, for good": (stands(grip), {"tool flange": GRIPPER}, False),
+            "working with 2 kg in the working pose": (works(carry), {}, False),
+            "printing over a 100 degree plate": (works(work), {"tool flange": "printhead"}, True)}
 
 
 def figures(results, arm, heat, plate):
@@ -489,7 +507,7 @@ def main() -> int:
             rise, out = arm.settled(heat, plate)
             sets.append((rise, heat, dict(zip(arm.names, arm.air(plate)))))
         results[job] = sets
-        print(f"  {'':<18}{'makes':>8}{'holds':>9}   warmer than the room: {'expected':>9}{'kind':>7}{'unkind':>8}   {'housing over its air (limit 60)':>34}")
+        print(f"  {'':<18}{'makes':>8}{'gives':>9}   warmer than the room: {'expected':>9}{'kind':>7}{'unkind':>8}   {'housing over its air (limit 60)':>34}")
         for i, n in enumerate(arms[0].names):
             e, k, u = (s[0][n] for s in sets)
             over = "" if i >= 6 else f"{e - sets[0][2][n]:14.0f}{k - sets[1][2][n]:7.0f}{u - sets[2][2][n]:8.0f}" + ("   OVER" if u - sets[2][2][n] > ALLOWED else "")
@@ -541,7 +559,7 @@ def main() -> int:
     for n, v in seen.items():
         print(f"  {n:<18}" + (" / ".join(f"{x * 1e4:4.0f}" for x in v) if isinstance(v, tuple) else f"{v * 1e4:4.0f}"))
     ours = [f"{BOARDS[s][0]}, {s}" for s in BOARDS] + [f"light board, {s}" for s in BOARDS]
-    show = [j["name"] for j in arms[0].joints] + ["upper arm", "forearm"] + [f"air, {s}" for s, *_ in SECTIONS] + ours
+    show = [j["name"] for j in arms[0].joints] + ["shoulder bracket", "upper arm", "forearm"] + [f"air, {s}" for s, *_ in SECTIONS] + ours
     print("\nHow it breathes where there is no fan, its air 25 degrees warmer: " + "; ".join(f"{s} {1e4 * openings(s)[:, 0].sum():.0f} cm2, {draught(openings(s), 25.0, ASSUMED['draught'][0]):.2f} W/K" for s in ("base", "upper arm", "forearm")))
     sets = (("no fan", ()), ("as fitted: in the shoulder", FITTED))
     for job, (held, extra, plate) in jobs().items():

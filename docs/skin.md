@@ -33,12 +33,12 @@
 
   | Its board, °C, while printing and while 2 kg are held for good in the gripper | No fan at all | As fitted, one at the shoulder |
   |---|---|---|
-  | Shoulder | 74 (+11), 84 (+14) | **62 (+10), 68 (+11)** |
-  | Upper arm | 65 (+11), 71 (+11) | 64 (+10), 69 (+11) |
-  | Forearm | 68 (+8), 66 (+8) | 68 (+8), 65 (+8) |
-  | Base | 60 (+9), 66 (+9) | 58 (+8), 64 (+9) |
+  | Shoulder | 78 (+11), 77 (+12) | **64 (+10), 64 (+10)** |
+  | Upper arm | 67 (+10), 67 (+11) | 66 (+10), 66 (+11) |
+  | Forearm | 70 (+8), 64 (+8) | 69 (+8), 63 (+8) |
+  | Base | 63 (+9), 64 (+9) | 61 (+8), 62 (+9) |
 
-  **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2. The forearm's two lie on its metal, which comes to 61 °C at most, over a hot plate.
+  **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. At work with 2 kg they would read 41 and 56 °C, by the same sum: the distance to the stop is 14 degrees, not 5. The forearm's two lie on its metal, which comes to 62 °C at most, over a hot plate.
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
 - **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. It fails if one lies nearer.

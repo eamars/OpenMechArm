@@ -43,32 +43,33 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 **All of it is reckoned, nothing measured** (`python sim/heat.py`, five minutes), for a room of 25 °C. In brackets how much warmer it may turn out: each assumption taken at its bad end, one at a time, and the differences added as squares. A warmer room adds its degrees.
 
-- **One fan, at the shoulder.** Under the printed skin the heat stays in. The aim for our boards is 70 °C at most; their weakest parts stand 85. The control board stops the arm when a sensor reads 70. The shoulder's two sit in the air behind the motor and on the bracket, not on the board: with 2 kg held for good, where the board comes to 68, they would read 45 and 62, 8 degrees below the stop. A joint's housing may be 60 degrees over the air round it (EYOU).
+- **One fan, at the shoulder.** Under the printed skin the heat stays in. The aim for our boards is 70 °C at most; their weakest parts stand 85. The control board stops the arm when a sensor reads 70. The shoulder's two sit in the air behind the motor and on the bracket, not on the board: at work with 2 kg, where the board comes to 65, they would read 41 and 56, 14 degrees below the stop. A joint's housing may be 60 degrees over the air round it (EYOU).
 
   | | No fan | As fitted, one at the shoulder |
   |---|---|---|
-  | **Shoulder's motor,** degrees over the room, 2 kg held stretched out for good: on the flange | 48 (+16) | 35 (+11) |
-  | The same in the gripper, further out | 53 (+18) | 39 (+12) |
-  | **Boards while printing,** °C: shoulder | 74 (+11) | 62 (+10) |
-  | upper arm | 65 (+11) | 64 (+10) |
-  | forearm | 68 (+8) | 68 (+8) |
-  | base | 60 (+9) | 58 (+8) |
-  | **Boards while 2 kg are held** in the gripper, stretched out for good, °C: shoulder | 84 (+14) | 68 (+11) |
-  | upper arm | 71 (+11) | 69 (+11) |
-  | forearm | 66 (+8) | 65 (+8) |
-  | base | 66 (+9) | 64 (+9) |
+  | **Shoulder's motor,** degrees over the room: 2 kg held stretched out for good | 41 (+14) | 30 (+9) |
+  | at work with 2 kg | 43 (+14) | 32 (+10) |
+  | **Boards while printing,** °C: shoulder | 78 (+11) | 64 (+10) |
+  | upper arm | 67 (+10) | 66 (+10) |
+  | forearm | 70 (+8) | 69 (+8) |
+  | base | 63 (+9) | 61 (+8) |
+  | **Boards while 2 kg are held** in the gripper, stretched out for good, °C: shoulder | 77 (+12) | 64 (+10) |
+  | upper arm | 67 (+11) | 66 (+11) |
+  | forearm | 64 (+8) | 63 (+8) |
+  | base | 64 (+9) | 62 (+9) |
 
-- **The light boards** come to 62 to 75 °C, the forearm's warmest, over a hot plate. Nothing on them stops the arm.
-- **A long hold belongs to the brakes.** Then the shoulder's motor is 14 degrees over the room, and its board comes to 57 °C.
+- **The light boards** come to 64 to 76 °C while printing, the forearm's warmest, over a hot plate. Nothing on them stops the arm.
+- **The gears' friction is in the sum,** 23 N·m at a PHU20, 13.8 at the PHU17, 4.4 at a PHU14: [assumed](developments_plans/ADR-006-shoulder_motor/under-load/README.md#friction) until a joint has shown it, and not in the brackets. With 32 at a PHU20, the most that is published for a unit of that size, and the others in proportion, the boards come 1 to 3 degrees warmer at work, the forearm's to 70 °C.
+- **A long stretched hold ends with a small step down,** 0.1° at the shoulder. Friction then carries a part of the arm, and the shoulder's motor gives at most 35 N·m. [That is simulated](developments_plans/ADR-006-shoulder_motor/under-load/README.md#with-the-brake-open); the first arm shows it. Without the step the shoulder's board would come to 68 to 78 °C.
+  The sum lets the elbow come down into its place too. If it stood there as after lifting, the upper arm's board would come to 70 to 71 °C, not 66.
 - **Least certain: what the motors lose in their windings while they hold.** EYOU gives no figure. It is reckoned from the rating of the motor inside each joint, at an assumed efficiency of 85 %: 16 W for a PHU20 at 50 N·m, 10 to 23 for 90 to 80 %.
   A second way gives less: EYOU's CE paper has 6.6 A in the PHU20 for every gear ratio, so at the motor's own rating; with 0.1 to 0.2 ohm a phase (assumed) that makes 4 to 9 W at 50 N·m. So the sum is more likely too warm than too cool here. The first joint
   on the bench tells its winding's resistance itself (0x2013). And a motor that stands still may heat one of its three windings twice as much as the others: the housing stays as given here, the winding's warmest spot is warmer.
-- **An older sum said 38 and 46 for the shoulder's motor with its fan.** It was near only because two faults cancelled: it let the metal give its heat straight into the room, where the skin covers three quarters or more of what is open from shoulder to forearm, and it took 40 W for the winding. It knew no boards.
-- **How far the check goes:** a second reader found faults in the first version of this sum and made one of their own, which comes within 4 degrees. Both use the same formula for rising air and the same watts for the boards.
+- **How far the check goes:** a second reader found faults in the first version of this sum and made one of their own, which came within 4 degrees, both without friction. Both use the same formula for rising air and the same watts for the boards.
 - **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
   Without it, the arm stands enabled for two hours before a print that has to be true.
-- **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange comes to about 71 °C, somewhere between 60 and 83. Without a hot plate it stays under 60.
-- **The hotend decides that figure, so it has a limit: at most 1 W up its mount into the tool plate.** The drawn tool's two prints pass 0.4 to 0.6 W, 0.7 at most ([the hotend's page](developments_plans/ADR-007-hotend_feed/README.md)). The sum takes 1 W for it, 2 at the unkind end, as warm air from the plate also reaches the tool plate past the mount. So the lock's switch, allowed 85, stays within what it may. With 3 W, the guess for the mock-up before it, the flange would come to 81 °C, at worst 92.
+- **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange comes to about 73 °C, somewhere between 62 and 85. Without a hot plate it comes to some 50 °C, with the gripper to 63.
+- **The hotend decides that figure, so it has a limit: at most 1 W up its mount into the tool plate.** The drawn tool's two prints pass 0.4 to 0.6 W, 0.7 at most ([the hotend's page](developments_plans/ADR-007-hotend_feed/README.md)). The sum takes 1 W for it, 2 at the unkind end, as warm air from the plate also reaches the tool plate past the mount. So the lock's switch, allowed 85, stays within what it may. With 3 W, the guess for the mock-up before it, the flange would come to 82 °C, at worst 94.
 
 ## Measuring the arm: parked, one decision open
 
