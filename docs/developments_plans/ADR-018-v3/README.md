@@ -17,7 +17,7 @@
 |---|---|---|
 | Does an error between two clampings add up in the arm? | In one place only, the shoulder's two stops, and today's drawings already keep that small. No part needs other metal; two need other words for the shop | [clampings](clampings/README.md) |
 | Does measuring the arm once take away what is left? | Yes, with v2's touch probe and nothing made for it: some 100 touches on the base plate and the holders' posts, 25 minutes. Before it the nozzle ends 0.30 mm off over the printing plate, after it 0.05 | [measuring](measuring/README.md) |
-| Can a spring carry a part of the arm's weight? | Yes. One from a catalogue finds room and leaves the shut brake 24 N·m at the most, not 50. It costs a chain in the open behind the shoulder, a place that pinches, and 0.9 kg | [spring](spring/README.md) |
+| Can a spring carry a part of the arm's weight? | Yes, and it can come off again. One from a catalogue finds room and leaves the shut brake 24 N·m at the most, not 50. While it is on, it costs a chain in the open behind the shoulder, a place that pinches, and 0.9 kg | [spring](spring/README.md) |
 | What does leading the arm by hand ask of the metal? | Nothing. It is software, and a button for it can sit in the tool | [ADR-019](../ADR-019-led_by_hand/README.md) |
 | Would lighter metal spare the shoulder? | No. Of the 50 N·m it holds with 2 kg in the gripper, stretched out, all the milled parts together are 8. The rest is joints and load | by the masses that `arm/sizing.py` reads |
 
@@ -32,11 +32,11 @@
 
 **Metal, and little of it:**
 
-5. **Ready for a spring that is screwed on when it is wanted** (the owner, below): threads for its block in the shoulder bracket and for its bearings in the upper arm, and no longer ear. The chain pulls forwards in every pose, so a block behind the bracket's rear edge leans on the metal, and its screws only keep it there. Where it sits is being worked out.
+5. **Ready for a spring that is screwed on when it is wanted** (the owner, below): one M8 thread in the shoulder bracket, in the place of an M3 that holds nothing since v2, and nothing in the upper arm. The chain pulls forwards in every pose, so the block behind the bracket's rear edge leans on the metal, and its one screw only keeps it there. The tube goes onto three threads that are in the upper arm already.
 6. **The thread of the shoulder's plug post 1.2 mm higher,** so that its screw passes the base's stop with 2 mm of air, not 0.8.
-7. **Two threads out that hold nothing since v2,** one in the shoulder bracket, one in the forearm.
+7. **One thread out that holds nothing since v2,** in the forearm.
 
-After that, once and only for what moved: tool paths, making pages, drawings, the skin's edge round the longer ear, the manual's pictures with these parts.
+After that, once and only for what moved: tool paths, making pages, drawings, a cut in the shoulder's shell with a small printed cover, where the spring's block would come out, and the manual's pictures with these parts.
 
 ## Not in v3
 
@@ -46,7 +46,7 @@ After that, once and only for what moved: tool paths, making pages, drawings, th
 
 ## For the owner
 
-1. **The spring: optional, answered on 2026-12-31.** "Can you see if you can make the spring optional, I.e., the mounting mechanism shall be the block that can be removed using screw when not needed?" So nothing of it becomes a part of the arm's own metal. Its mounting is a block that is screwed on and comes off again, and without it the arm is as it is today.
+1. **The spring: optional, answered on 2026-12-31.** "Can you see if you can make the spring optional, I.e., the mounting mechanism shall be the block that can be removed using screw when not needed?" So nothing of it becomes a part of the arm's own metal. Its mounting is a block that is screwed on and comes off again, and without it the arm is as it is today ([both, in three views](spring/spring.png)). On and off are one M8 and three M3, with shells of the shoulder and the upper arm taken off first.
    - **When it goes on:** the first arm stands stretched out with 2 kg on its brake for an hour, with a mark on the joint. If the mark holds, the spring is not needed. If it moves, the spring goes on.
    - **What it brings with it:** [as a DFMEA weighs it](../../dfmea.md#the-shoulders-motor-phu20-or-phu25), one alarming line gets rarer, the brake that slips, and three come: a finger in it, a chain that whips, and 29 J that wait for whoever takes the arm apart. So it stays off where it is not needed.
 2. **The rule of 0.1 mm for a part's two seats.** Recommended, and drawn so unless the owner objects. The other way leaves the distances loose, and then the measuring takes 200 touches and one tight width on the base plate.

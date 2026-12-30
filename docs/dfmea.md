@@ -59,12 +59,12 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 |---|---|---|---|---|---|
 | **G1, alarming** | A finger is where the spring's holder passes its pin, or where the chain runs in, as the arm comes upright | it is crushed | **9** | 2 (a), 1 | not shut out: a cover would need a slot over the whole travel. The rules for running the arm are all that stands against it |
 | **G2, alarming** | Somebody takes the joint or the upper arm off and does not know that the spring is drawn | up to 29 J come free, and 80 N are left even upright | **9** | 2 (a), 7 | the manual's first step for it, and words on the tube |
-| **G3, alarming** | Chain, pin or bearing breaks | the chain's end whips. The brake is back at what it carries today | **9** | 1 (a), 1 | a chain far stronger than it has to be |
+| **G3, alarming** | Chain, pin or bearing breaks, or the screw of the block works loose under the shell | the chain's end whips. The brake is back at what it carries today | **9** | 1 (a), 1; the screw 2 (a), 8 | a chain far stronger than it has to be; glue in the thread, and a mark on the screw that is looked at whenever the shell is off |
 | G4 | The spring breaks or grows weak | the brake gets back what is lost, 3 N·m for each tenth | 5 | 2 (a), 8 | a look at the motor's current while the arm holds still, once a month |
 | G5 | The brake is opened with nothing in the hand and the elbow folded | the arm may go up, not down: 21 N·m against some 23 of friction | 5 | 3 (a), 3 | a word on the page that opens a brake |
 | G6 | A program does not know of the spring | the search for the zeros pushes up to 28 N·m too hard one way, and does not move the other | 4 | 1, 1 | the spring stands in the model, which these programs read |
 
-**So a spring makes one alarming line rarer and brings three. Recommended: the metal is made ready for it, and it is built only if the mark of M1 moves.** That is margin kept in reach, not a gamble: no part of the arm is made again for it. The owner decides, in [ADR-018](developments_plans/ADR-018-v3/README.md).
+**So a spring makes one alarming line rarer and brings three. It is optional (owner, 2026-12-31): all of it is screwed on and comes off again.** The metal gets one thread for it now, and it goes on only if the mark of M1 moves. That is margin kept in reach, not a gamble: no part of the arm is made again for it ([ADR-018](developments_plans/ADR-018-v3/README.md)). While it is off, none of its lines is there.
 
 **What would turn the verdict:** a brake that holds less than 50 N·m by EYOU's own word while the PHU25's holds more, a load over 2 kg, or a longer arm.
 
