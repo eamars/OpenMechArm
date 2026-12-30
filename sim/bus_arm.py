@@ -108,10 +108,6 @@ class Arm:
         for j in [*self.joints, *self.beside]:
             j.power(volts)
 
-    def safe(self, good):
-        for j in self.joints:
-            j.safe(good)
-
     def angles(self):
         return np.degrees(self.data.qpos[: len(self.motors)])
 

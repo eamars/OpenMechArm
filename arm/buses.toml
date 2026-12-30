@@ -217,14 +217,9 @@ at = [0x221A, 0]
 is = 2                      # as shipped it is 0, on the motor's
 kept = true
 [[setting]]
-name = "safe stop on: fault, and stop"
+name = "safe stop off"      # its two safety sockets stay empty, as no wire for them runs through the arm: with it on no joint would ever drive (docs/safety.md)
 at = [0x253B, 0]
-is = 3                      # the papers disagree on what it ships as
-kept = true
-[[setting]]
-name = "safe stop waits for a reset by hand"
-at = [0x253C, 0]
-is = 0
+is = 0                      # the papers disagree on what it ships as
 kept = true
 [[setting]]
 name = "slows down on a fault, then brakes"

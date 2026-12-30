@@ -33,7 +33,7 @@ The controller sets and reads back each of these, so that it does not matter whi
 
 | Setting | User manual | Communication manual | We set |
 |---|---|---|---|
-| Safe stop, 0x253B | ships as 0, off (U 88). Knows a mode 4, fault and a stop with a ramp (U 89, 90), though its own table ends at 3. Forbids 0 in normal operation (U 91) | ships as 1, on; 0 to 3 exist (C 222) | 3: fault and emergency stop |
+| Safe stop, 0x253B | ships as 0, off (U 88). Knows a mode 4, fault and a stop with a ramp (U 89, 90), though its own table ends at 3. Forbids 0 in normal operation (U 91) | ships as 1, on; 0 to 3 exist (C 222) | 0, off: no wire runs to its two sockets ([`safety.md`](safety.md)). Whether a joint drives so for good is for the bench ([`todo.md`](todo.md)) |
 | What a joint does when it stops, 0x2103 | ships as 3: slow down, then brake; only 0 and 3 exist (U 115) | ships as 0: coast; 0 to 5 exist (C 191) | 3 |
 | What it does on a fault, 0x605E | slows down, then brakes (U 115) | 0 lets the motor turn freely, and no value as shipped is given (C 241); the EDS file says 0 | 1: slow down |
 | What it does when it is switched off, 0x605C, or shut down, 0x605B | - | 0x605C ships as 0: the power is cut at once (C 240). Its own figure 4-2 shows it slowing down (C 48), and the EDS file says 1 for both | 1: slow down |

@@ -5,13 +5,13 @@
     arm.box.again()                     # both, one after the other, and the joints have woken
     arm.box.cuts = arm.box.LATEST       # the other end of what the relay may take
     arm.box.stuck["leader", 0] = True   # what the control board's leader, or its "watch", reads of a contact, whatever that does: True is "go". 2 is the signal "48 V is there"
-    arm.box.feeds                       # whether the hot tool has its 24 V along its tube: the relay is closed, the control board's watch holds their contact shut, and
+    arm.box.feeds                       # whether the hot tool has its 24 V along its tube, from a supply of their own: K4 hangs on the second quick contact, the control board's watch holds the contact in its coil's wire shut, and
     arm.box.tube_in = False             # their plug at the mast is in
-    arm.box.runs_on = True              # the wires that switch the 48 V supply touch: it runs whatever the relay says. The contactor cuts the arm's 48 V all the same
+    arm.box.runs_on = True              # the wires that switch the 48 V supply touch: it runs whatever the relay says. The two contactors cut the arm's 48 V all the same
 
-The relay's two quick contacts go to both processors of the control board. The safety line and the 48 V follow later, whatever any program does. How the circuit does
-that, and what happens when a part of it is broken: sim/stop.py. Here it is whole, and its times are the relay's own (Omron G9SE-221-T05), each at the end that is worse for the arm:
-the warning as late as it may come, the cut as early. The contactor behind it opens later still; here the 48 V goes with the safety line.
+The relay's two quick contacts go to both processors of the control board. The 48 V go later, whatever any program does: by two contactors in a row, each on a delayed contact of its own.
+How the circuit does that, and what happens when a part of it is broken: sim/stop.py. Here it is whole, and its times are the relay's own (Omron G9SE-221-T05), each at the end that is
+worse for the arm: the warning as late as it may come, the cut as early. The contactors open some ms later still; that is left out here.
 
 arm.power(0.0) is something else: the 48 V supply dies, a fuse blows, the trunk breaks. Nothing warns of that, and the contacts stay as they are.
 """
@@ -80,11 +80,9 @@ class PowerBox:
         self._in(self.cuts, self._cut)
 
     def _cut(self):
-        self.arm.safe(False)
         self.arm.power(0.0)
 
     def reset(self):
-        self.arm.safe(True)
         self.arm.power(48.0)
 
     def again(self):

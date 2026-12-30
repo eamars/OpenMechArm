@@ -59,7 +59,7 @@ SHIPPED = {
     (0x2105, 0): 0, (0x2106, 0): 100, (0x2107, 0): 100_000, (0x2108, 0): 200,
     (0x2110, 0): 1, (0x2111, 0): 1, (0x2113, 0): 500, (0x2114, 0): 300, (0x2115, 0): 10,
     (0x2201, 0): 4000, (0x221A, 0): 0, (0x224B, 0): 1, (0x2301, 0): 9000,
-    (0x253B, 0): 0,                                         # U: 0, off. C: 1
+    (0x253B, 0): 1,                                         # C: 1, on. U: 0
     (0x253C, 0): 0, (0x605A, 0): 6, (0x6065, 0): 0xFFFFFFFF, (0x60C2, 1): 1,
     (0x605B, 0): 0, (0x605C, 0): 0, (0x605E, 0): 0,         # C and the EDS file disagree on the first two
     (0x2100, 0): 1, (0x252A, 0): 1, (0x252E, 0): 1,
@@ -128,7 +128,7 @@ class Joint:
     def __init__(self, clock, line, node, motor, rated=(0.85, 5000), geared=70.7, name=None, steps_motor=True):
         self.clock, self.node, self.motor, self.rated, self.geared, self.name = clock, node, motor, rated, geared, name or f"joint {node}"
         self.port = line.join(self.name, self._hear, room=16)
-        self.volts, self.safety, self.frozen, self.log = 0.0, [True, True], False, []
+        self.volts, self.safety, self.frozen, self.log = 0.0, [False, False], False, []         # safety: the 24 V on its two safe-stop inputs. In the arm nothing is in those sockets
         self.is_now(next(_made))
         self.saved, self.saved_zero = {}, 0     # what it keeps with the power off: its settings, and where it stands by the motor's count when it says 0
         self.lowest = -PULSES // 2      # pulses: the least it says of its angle when it wakes; it says less than a turn more than that
@@ -157,10 +157,6 @@ class Joint:
             self.state, self.net = "off", "off"
             self.alive += 1
             self._note("the power is gone")
-
-    def safe(self, first, second=None):
-        """The 24 V on its two safety wires."""
-        self.safety = [first, first if second is None else second]
 
     def fail(self, code):
         """Something inside it breaks, by EYOU's name for it: "E123"."""

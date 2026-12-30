@@ -69,6 +69,7 @@ def alone(angle=0.0):
     line = Line(clock)
     port = line.join("the test", lambda f: heard.append(f), room=16)
     joint = Joint(clock, line, 1, Bench(angle))
+    joint.safety = [True, True]                                 # as shipped its safe stop is on: EYOU's example is of a joint with 24 V in its safety socket
     joint.power(48.0)
     clock.run(2.1)
 
@@ -297,17 +298,6 @@ def joint_fails():
     arm.joints[1].freeze()
     took = stands_after(arm, lambda i: i != 1)
     say(took < 0.65 and board.why == "J2 is silent", f"J2's processor hangs: the other five stand after {took:.2f} s; the board: {board.why}")
-
-
-def safety_line():
-    arm, board = running()
-    arm.safe(False)
-    took = stands_after(arm)
-    arm.safe(True)
-    arm.clock.run(1.0)
-    say(took < 0.2 and standing(arm), f"the safety line opens: every brake holds after {took:.2f} s, and nothing moves when it closes again; the board: {board.why}")
-    say(not board.switch_on() and standing(arm), "nor when it is only switched on")
-    say(board.set_up() and board.switch_on(), f"set up again, on purpose, it goes on{': ' + board.why if board.why else ''}")
 
 
 def power_box():
@@ -542,7 +532,7 @@ def speed_rule():
     say(first == "untested" and board.refused is None and board.state == "on", f"the same through the whole chain: refused without the planner's mark ({first}), taken with it")
 
 
-CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_box, supply_runs_on, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
+CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, power_box, supply_runs_on, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
 
 
 def found(k):
