@@ -9,7 +9,8 @@ The powder machine is the OpenTrickler project's "A&D FX Shield v3.step", which 
 "and_fx123i_scale.step" in the same project. Without that one the scale is a few boxes of its outer sizes.
 
 --bare leaves the printed skin off, so that the cables are seen. --strand takes the pictures from outside and from close by the cables at elbow and wrist, instead of by the cameras.
---wide turns the eye outside up and to the tool holders, and sees more: for where the arm stands upright, reaches high or changes its tool.
+--wide turns the eye outside to the tool holders, and sees more: for where the arm stands upright, reaches high or changes its tool. The cameras' pictures then stand one over the other at the
+right, as the bench at the picture's foot is seen too.
 
 Only what is ready to be shown is in it: arm/ready.toml says so. The cables are those that are laid, Hardware/cables, each section's in the block of the section that carries it: they
 meet in the middle of the joints' bores, so that they stay whole to the eye while the joints turn.
@@ -86,7 +87,7 @@ MOTOR = MAKERS / "motor" / "DM-J4310-2EC-3D-20261130.stp", np.array([[-1, 0, 0, 
 # the printhead, in the nozzle's frame: its four threads on the holes of our plate (CAD/carriers/Orbiter-plate.step). Of the v3.0; the v3.5 is 0.5 mm wider
 HEAD = MAKERS / "orbiter" / "Smart Orbiter Mockup.step", np.array([[-1, 0, 0, 1.4], [0, 1, 0, 14.85], [0, 0, -1, -33.1]])
 VIEW = ((285.0, 95.0, 90.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
-WIDE = (225.0, -12.0, 34.0)       # the same eye with --wide
+WIDE = (225.0, -14.5, 34.0)       # the same eye with --wide
 # close by the cables, riding with a section: its body, the eye and what it looks at in the frame of the arm's zero pose, and the angle from the picture's top to its bottom
 STRAND = {"elbow, close": ("link2", (537.0, 551.0, 231.0), (287.0, 115.0, 189.0), 22.0), "wrist, close": ("link4", (404.0, -536.0, -97.0), (535.0, -70.0, 186.0), 24.0)}
 METAL, SCREW, JOINT = (0.78, 0.79, 0.81), (0.06, 0.06, 0.065), (0.13, 0.13, 0.15)
@@ -645,7 +646,7 @@ def write_frames(m, d, motion, options, out, files):
         places = {b: np.column_stack([square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b != "world"}
         frames.append({"t": float(rows["t_s"][i]), "places": places, "eyes": {v: seen_from(m, d, v, "wide" in options) for v in from_where},
                        "powder": lying + (rows["powder_mm"][i].round(3).tolist() if "powder_mm" in rows else [])})
-    told = {"fps": FPS, "motion": str(motion), "bare": "bare" in options, "blocks": files,
+    told = {"fps": FPS, "motion": str(motion), "bare": "bare" in options, "upright": "wide" in options, "blocks": files,
             "kernel": kernel, "views": from_where, "frames": frames}
     (out / "scene.json").write_text(json.dumps(told), encoding="utf-8")
     print(f"{len(frames)} pictures, {frames[0]['t']:.2f} to {frames[-1]['t']:.2f} s of the job")

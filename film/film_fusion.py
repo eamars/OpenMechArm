@@ -31,7 +31,7 @@ CLAIM = REPO / "out" / "fusion-in-use.txt"
 SCENE = REPO / "out" / "software" / "film" / "scene"
 SECONDS = 80
 MARK, KERNEL = ("OpenMechArm", "film"), "kernel:"
-CLEAR = {"lid": 0.35, "brass": 0.55, "cup": 0.2}         # how much of a thing is seen that the powder has to be seen through
+CLEAR = {"lid": 0.35, "brass": 0.55, "cup": 0.1}         # how much of a thing is seen that the powder has to be seen through
 
 _kept = {}                      # scene.json, read once a session, and where the kernels lie
 
