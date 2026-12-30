@@ -73,7 +73,7 @@ CHECKS = [
     ("job: powder into the hopper", ["sim/apps/trickler.py", "hopper"]),
     ("job: printing", ["sim/apps/printer.py"]),
     ("job: changing tools", ["sim/apps/tool_change.py"]),
-    ("job: finding the shells", ["sim/apps/shell_tray.py", "find", "--skin"]),
+    ("job: finding the shells", ["sim/apps/shell_tray.py", "find"]),
     ("printing paths clear the growing print", ["toolpath/check.py"]),
     ("a pipe bent from upright to level is printed whole", ["toolpath/pipe.py"]),
 ]
