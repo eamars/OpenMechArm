@@ -127,7 +127,7 @@
 
 - **Shape:** both halves are octagons round the bend's axis, the first drawn out towards the forearm. A slanted corner lies round each of the cap's four screws.
 - **First half:** the body on two threads in wrist bracket 1, reached with the cap off, past the motor. Four screws go through the cap and the dark ring into the body's corners behind the motor and press the ring between the two.
-- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its back is half an octagon, with room for the plug behind J6 and the bow of its wires; the wires' ties pass its corners with 1.5 mm of air. It is slimmer in front, where it passes the first half with 2 mm of air at J5's full bend, and cut back 0.5 mm on both sides where the heads of the wires' ties pass it.
+- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its back is half an octagon, with room for the plug behind J6 and the bow of its wires; the wires' ties pass its corners with 1.5 mm of air. It is slimmer in front, where it passes the first half with 2 mm of air at J5's full bend, and the heads of the wires' ties with 1.5.
 - **Zero pin:** J4's goes through two holes in this shell, with J5 at 30°.
 - **Off:** cap, ring and body to one side, the shell to the other.
 - **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall behind four slots; the air leaves through four slots in the face opposite.

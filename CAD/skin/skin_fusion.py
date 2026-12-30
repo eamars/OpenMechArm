@@ -869,7 +869,6 @@ V_PIN = 30.0                                   # degrees J5 is turned back in th
 V_FLOOR = ((524.2, 23.5), (536.3, 32.8))        # the bevelled corners of the bracket's floor: x, and half its width there
 V_FEET = [(546.0, -25.0, 4.1), (546.0, 28.0, 3.7)]       # its screws into the bracket's floor: x, how far from the middle, and how far each foot reaches past them, clear of the motor's plugs and of the earth wire
 V_FACE = -38.0                                  # y of the metal they stand on
-V_HEADS = ((566.0, 588.0), (-21.0, -3.0), 0.5)  # here the heads of the wires' ties pass at the full bend: from and to along x and y, and so much is cut back
 
 
 def tip_shell():
@@ -878,7 +877,7 @@ def tip_shell():
     for side in (1, -1):
         faces.append(((xa, V_LOW, Z + side * wa), (xb, V_LOW, Z + side * wb), (xa, V_TOP, Z + side * wa)))
         faces.append(((580.0, V_LOW, Z + side * 37.4), (xb, V_LOW, Z + side * 34.0), (xb, -22.0, Z + side * wb)))           # and slimmer still low down
-        faces.append(((563.5, -15.0, Z + side * 37.3), (xb, -15.0, Z + side * 36.3), (563.5, 0.0, Z + side * 38.6)))        # and where the tool's 24 V wire passes at the full bend
+        faces.append(((563.5, -15.0, Z + side * 37.26), (xb, -15.0, Z + side * 36.3), (563.5, 0.0, Z + side * 38.29)))      # and where the tool's 24 V wire and the head of a tie pass at the full bend
     for side, a, b, d in ((1, 24.4, 27.2, 16.0), (-1, 20.0, 22.6, 14.0)):                                                   # large faces along the top, just steep enough to print lying on it
         faces.append(((530.0, V_TOP, Z + side * a), (530.0, b, Z + side * 38.6), (xb, V_TOP, Z + side * d)))
     for angle, edge, drop in ((180, 33.0, 6.0), (135, 29.0, 12.0), (-135, 29.0, 12.0)):                                      # and round the back, past the plug behind J6 and the bow of its wires: upright, and slanted at the top
@@ -899,17 +898,12 @@ def tip_shell():
     s.cut_box([553.0, V_LOW - 1, Z - V_MOTOR - 0.3], [V_FRONT + 1, 0.0, Z + V_MOTOR + 0.3])
     for side in (1, -1):                                                                                                    # below here the way in for the motor leaves the wall less than 1 mm
         s.cut_solid(pf.prism([[553.0, V_LOW - 2, Z + side * 30.0], [553.0, -33.0, Z + side * 30.0], [V_FRONT + 1, -14.7, Z + side * 30.0], [V_FRONT + 1, V_LOW - 2, Z + side * 30.0]], [0.0, 0.0, float(side)], 20.0))
-    (xa, wa), (xb, wb) = V_FLOOR                                                                                            # the bracket's floor
+    (x0, w0), (x1, w1) = V_FLOOR                                                                                            # the bracket's floor
     floor = pf.Solid()
-    floor.add_box([xa, V_LOW - 1, Z - wb], [V_FRONT + 1, -37.0, Z + wb])
+    floor.add_box([x0, V_LOW - 1, Z - w1], [V_FRONT + 1, -37.0, Z + w1])
     for side in (1, -1):
-        beyond(floor, ((xa, -40.0, Z + side * wa), (xb, -40.0, Z + side * wb), (xa, -50.0, Z + side * wa)), middle)
+        beyond(floor, ((x0, -40.0, Z + side * w0), (x1, -40.0, Z + side * w1), (x0, -50.0, Z + side * w0)), middle)
     s.cut_solid(floor)
-    (x0, x1), (y0, y1), deep = V_HEADS
-    for side in (1, -1):
-        at = lambda x: Z + side * (wa + (wb - wa) * (x - xa) / (xb - xa) - deep)
-        (xa, wa), (xb, wb) = V_WAIST
-        s.cut_solid(pf.prism([[x0, y0, at(x0)], [x1, y0, at(x1)], [x1, y0, at(x1) + side * 5.0], [x0, y0, at(x0) + side * 5.0]], [0.0, 1.0, 0.0], y1 - y0))
     feet = pf.Solid()                                                                                                       # its feet, printed on the slope above them
     for x, z, more in V_FEET:
         side = math.copysign(1.0, z)

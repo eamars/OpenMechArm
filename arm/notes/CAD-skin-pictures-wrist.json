@@ -2,7 +2,7 @@
  "run": "CAD/skin/pictures.py wrist",
  "wrote": {
   "docs/pictures/skin/wrist-inside.png": "c6823e358290",
-  "docs/pictures/skin/wrist.png": "47b703f5b849"
+  "docs/pictures/skin/wrist.png": "003f6764f23e"
  },
  "read": {
   "CAD/base/base-plate.step": "e323e66c838d",
@@ -85,7 +85,7 @@
   "CAD/skin/pieces.toml": "e006d051a96d",
   "CAD/skin/seats.toml": "5fe2bf63219f",
   "CAD/skin/shoulder-body.step": "e951ca61670c",
-  "CAD/skin/skin_fusion.py": "172376b9686c",
+  "CAD/skin/skin_fusion.py": "7dcad5dedf10",
   "CAD/skin/try_skin.py": "9c7acfe8a7e2",
   "CAD/skin/upper-arm-band-elbow.step": "0f12884e07dd",
   "CAD/skin/upper-arm-band-shoulder.step": "d5b31d7474d0",
@@ -97,7 +97,7 @@
   "CAD/skin/wrist-1-body.step": "b796eadce1b9",
   "CAD/skin/wrist-1-cap.step": "72f53d37a159",
   "CAD/skin/wrist-1-seam.step": "8a343b9e9978",
-  "CAD/skin/wrist-2-shell.step": "a55df3d0f138",
+  "CAD/skin/wrist-2-shell.step": "e680ff126079",
   "CAD/solids.py": "676f658d849c",
   "CAD/stamp.py": "ab68d1806c29",
   "CAD/tool_mount.py": "bc3b9ae84dbf",
