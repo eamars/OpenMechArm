@@ -1,4 +1,5 @@
 # What each shop drawing says, for CAD/drawing.py. The numbers here choose places on the drawn part: the script measures them there, and stops if a place is gone or a face has no word.
+# On a sheet, front, back, right and left are those of its views, not the arm's: a shop has nothing but the sheet.
 #
 #   view    how one looks at the part: `look` that way, with `up` upwards. Places count from the bore `middle` wide, else from the left and lower edge. `at`: where that zero stands on the
 #           sheet, mm from its upper left corner. `only`: just this part of it, enlarged. `holes = false`: it lists none
@@ -288,7 +289,7 @@ from = "Sawn block 127 x 126 x 85, milled all over"
 notes = ["The front of the upright comes first. The pocket Ø90 and the seat Z are both cut from it, the part lying on it and then standing against it: that keeps the two square to each other.",
          "Threads <stops> are cut from the front, the pocket Ø90 from behind: its middle is found from the front's own bore or threads, not from the vice. It is finished after hole <sensor>, as only 1.75 of metal stands between them.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø90 a lead-in of 0.3; in the corners at X and Z R0.3 at most.",
-         "Threads <edge> and <earth>, in the foot's right edge: a cutting tap, as only 1 mm of metal is left beside five of them. Thread <ear> is cut from the front, through the wider hole. Threads <saddle> are cut from below and are full up to the foot's upper face, where their screws go in.",
+         "Threads <edge> and <earth>, in the rear edge: a cutting tap, as only 1 mm of metal is left beside five of them. Thread <ear> is cut from the front, through the wider hole. Threads <saddle> are cut from below and are full up to the foot's upper face, where their screws go in.",
          "The two bevels on the front may end round, as the cutter leaves them."]
 view = [{ key = "F", title = "The front, towards the upper arm", look = "-y", up = "+z", middle = 72.0, at = [92, 82], scale = 1, title_at = [92, 14] },
         { key = "B", title = "The back, where the shoulder joint goes in", look = "+y", up = "+z", middle = 90.0, at = [278, 82], scale = 1, title_at = [278, 14] },
