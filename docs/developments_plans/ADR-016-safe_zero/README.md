@@ -59,11 +59,11 @@ It is not needed for the way up. It is good to have as a witness, and it spares 
 
 ## 3. The way, step by step
 
-Nobody has to be there; the plug with the two bridges is in the grip's place then ([`electrics.md`](../../electrics.md)). Whoever is there stands 1.2 m away, as always.
+Nobody has to be there; the plug with the two bridges is in the grip's place then ([`electrics.md`](../../electrics.md)). Until a real joint has pressed a scale with less than 65 N, a search with somebody at the arm runs with the grip held ([`dfmea.md`](../../dfmea.md), A1). Whoever is there stands 1.2 m away, as always.
 
 | | What moves | How it is watched | Time at most |
 |---|---|---|---|
-| 0 | nothing. The brakes are shut, the lights blink | raw counts, gravity, the lights in the cameras' pictures. What disagrees is written down, not a reason to stop | 10 s |
+| 0 | nothing. The brakes are shut, the lights blink | raw counts, gravity, the lights in the cameras' pictures. The boards behind the shoulder and on the upper arm have to agree about gravity, or the arm stays on its brakes ([`dfmea.md`](../../dfmea.md), N3). What else disagrees is written down | 10 s |
 | 1 | **shoulder** until the upper arm feels upright, 5° a second | its own board. The joint may use 5 N·m more than the arm's weight asks | 20 s |
 | 2 | **elbow** until the forearm feels upright | the forearm's board, the same limit | 30 s |
 | 3 | **J1** to its magnet mark: the way the witnesses say, or either way as far as its rubber stop and back | the mark; 5 N·m | 60 s |
@@ -104,7 +104,7 @@ Today's figures even take J1 as known. If J1 looks for its mark with the arm as 
 | What the joint goes on pressing with, at the far end of what it turns | 32 to 150 N | 7 to 34 N |
 | What ISO/TS 15066 allows for a hand, the face | 140, 65 N | |
 
-**What was not counted:** things that somebody left on the bench; another print than the bent pipe; the powder job's things but with the gripper; cables in the air.
+**What was not counted:** the arm's own skin, whose shells are drawn again; things that somebody left on the bench; another print than the bent pipe; the powder job's things but with the gripper; cables in the air.
 
 ## 4. The risks: the facts for the DFMEA
 
