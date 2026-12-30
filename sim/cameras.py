@@ -32,7 +32,7 @@ NOT_SHOWN = ("filament path, spool",)        # its place is not settled: it woul
 def build(fitted):
     """The simulator's model with, for the hotend, its plate. Returns model, data."""
     xml = arm_model.build_xml(world=printer.world_xml() if "hotend" in fitted else "", fitted=fitted)
-    wide, high = bought.cameras(fitted)[0]["pixels"]
+    wide, high = (max(c["pixels"][i] for c in bought.cameras(fitted)) for i in (0, 1))
     m = mujoco.MjModel.from_xml_string(xml.replace('offwidth="1600" offheight="1000"', f'offwidth="{wide}" offheight="{high}"'))
     for g in range(m.ngeom):
         if m.geom(g).name.startswith(NOT_SHOWN):
@@ -46,18 +46,19 @@ def job(path, out, every=400, fitted=("hotend",)):
     saved, fitted = np.load(path), set(fitted)
     m, d = build(fitted)
     cams = bought.cameras(fitted)
-    wide, high = cams[0]["pixels"]
-    r = mujoco.Renderer(m, height=high, width=wide)
+    draws = {size: mujoco.Renderer(m, height=size[1], width=size[0]) for size in {tuple(c["pixels"]) for c in cams}}       # each camera in its own size, or its picture is as wide as another's lens
     since = np.concatenate([[0.0], np.cumsum(saved["dt"])]) if "dt" in saved else np.full(len(saved["q"]), np.nan)
     lines = ["step,seconds,J1,J2,J3,J4,J5,J6"]
     for i in range(0, len(saved["q"]), every):
         d.qpos[:6] = saved["q"][i]
         mujoco.mj_forward(m, d)
         for c in cams:
+            r = draws[tuple(c["pixels"])]
             r.update_scene(d, camera=c["name"])
             Image.fromarray(r.render()).save(out / f"{i:06d}, {c['name']}.png")
         lines.append(f"{i},{since[i]:.3f}," + ",".join(f"{a:.4f}" for a in np.degrees(saved["q"][i])))
-    r.close()
+    for r in draws.values():
+        r.close()
     (out / "angles.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(lines) - 1} steps, {len(cams)} cameras: {', '.join(c['name'] for c in cams)}")
 

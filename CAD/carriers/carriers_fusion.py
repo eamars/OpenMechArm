@@ -30,7 +30,7 @@ the wrist camera's bracket in the frame "camera stalk" (arm/bought.toml). A spac
   camera post front          on the bench in front of the arm, four wood screws: foot, column, and a plate at its top that looks level at the work. Printed standing, with a brim
   camera plug post           on one thread in the rear edge of the shoulder bracket's foot: the wrist camera's plug is tied to its tongue.
                              Printed lying on its side
-  camera bracket             on the ear of the tool flange, two screws: foot and shelf, a wall on it, and on the wall's top the seat for the camera's head, in
+  camera bracket             on the ear of the tool flange, two screws: foot, a shelf higher than that, a wall on it, and on the wall's top the seat for the camera's head, in
                              which one M2 x 6 holds it. The camera's own board hangs under the shelf, on the arm's side, and the rest of the head's flat cable lies rolled up between the two.
                              Printed standing on its long edge beside the first screw: so every wall stands, and the layers run along the bends
   Jetson tray                on the bench behind the base plate, for the arm's computer and the UPS's isolator, so that none of their metal meets the
@@ -179,10 +179,14 @@ FRONT = dict(foot=(35.0, 22.0), thick=5.0, column=12.0, low=6.0, screws=(28.0, 1
 WOOD_CLEAR = 5.5                            # for a wood screw 5 x 25
 
 # the wrist's camera, in the frame "camera stalk": x outwards from the wrist, y down in the printer, z the way the tool points
-STALK = dict(bed=6.2, end=-33.2, z=(-0.3, 3.7), wall=(62.5, 67.0), boss=-4.8)       # y of its lowest and highest edge as it is printed; foot and shelf; its wall; how far the bosses for the camera's own board reach down from the shelf
-STALK_FOOT = [(41.9, 2.6), (45.5, 6.2), (75.4, 6.2), (75.4, -16.0), (72.5, -25.0), (63.0, -29.5), (37.6, -18.9)]
-STALK_SLIT = (57.0, 60.0), (-14.6, -4.6)    # x and y of the way for the head's flat cable, down to the board
-STALK_GUSSET = 46.5                         # from here out, beside the first screw's head
+STALK = dict(bed=6.2, end=-33.2, foot=(-0.3, 3.7), z=(11.8, 15.5), wall=(62.5, 67.0), boss=7.5)       # y of its lowest and highest edge as it is printed; foot; shelf; its wall; how far the bosses for the camera's own board reach down from the shelf
+STALK_FOOT = [(41.9, 2.6), (45.5, 6.2), (56.4, 6.2), (56.4, -26.75), (37.6, -18.9)]
+STALK_SHELF = [(57.6, 6.2), (75.4, 6.2), (75.4, -16.0), (72.5, -25.0), (63.0, -29.5), (57.6, -27.25)]       # with J5 bent to its limit the forearm passes 3 mm behind what hangs under it. So the shelf stands higher than the foot
+STALK_RISER = [(51.4, -0.3), (56.4, -0.3), (56.4, 13.84), (51.4, 6.9)], [(56.3, 9.7), (58.4, 11.8), (58.4, 15.5), (57.6, 15.5), (56.3, 13.7)]       # x and z of what joins the two, slanted at its top beside the hotend's wires
+STALK_SLIT = (59.4, 62.4), (-14.6, -4.6)    # x and y of the way for the head's flat cable, down to the board
+STALK_WINDOW = [((45.0, -12.0, -1.3), (48.3, -7.0, 4.7)), ((48.2, -14.3, -1.3), (51.5, -4.7, 4.7)), ((51.3, -14.3, 1.5), (56.5, -4.7, 8.2))]        # the way for the camera's wires, up out of the slot through the foot, before the ear's sharp edge;
+                                            # for their plug to come out; and through the riser to the board's socket
+STALK_GUSSET = [(46.0, 3.6), (51.5, 3.6), (51.5, 9.1)], [(53.5, 9.8), (57.6, 15.4), (62.6, 15.4), (62.6, 25.6)], [(66.9, 15.4), (75.4, 15.4), (66.9, 23.9)]         # x and z, on the printer's bed: foot to riser, and that one again at the other end; from there to the wall, and behind it
 EAR_SCREWS = [(44.0, -7.5), (44.0, 7.5)]    # in the frame "camera foot"
 TAP_M2 = 1.8                                # M2, cut straight into plastic: 4.4 of an M2 x 6 below a board of 1.6
 WRIST_BOARD = [(x, y) for x in (59.0, 70.0) for y in (4.0, -22.0)]         # x and y of the four holes in that board
@@ -732,13 +736,19 @@ def bracket():
     here = lambda name: (lambda f: (turn([p - q for p, q in zip(f[0], stalk[0])]), *(turn(a) for a in f[1:])))(_place(name))
     (x0, x1), (low, high), bed, end = STALK["wall"], STALK["z"], STALK["bed"], STALK["end"]
     camera, plate, foot = here("camera"), here("camera plate"), here("camera foot")
-    # foot and shelf, with a bevel along the wall's root, and two gussets on the printer's bed
-    s.add_solid(pf.prism([[x, y, low] for x, y in _blunt(STALK_FOOT, 0.8)], [0.0, 0.0, 1.0], high - low))
+    # foot, riser and shelf, with a bevel along the wall's root, and three gussets on the printer's bed
+    for outline, (z0, z1) in ((STALK_FOOT, STALK["foot"]), (STALK_SHELF, (low, high))):
+        s.add_solid(pf.prism([[x, y, z0] for x, y in _blunt(outline, 0.8)], [0.0, 0.0, 1.0], z1 - z0))
+    for profile in STALK_RISER:
+        s.add_solid(pf.prism([[x, bed, z] for x, z in profile], [0.0, -1.0, 0.0], bed + 25.1))
     s.add_solid(pf.prism([[x0 + 0.1, bed, high - 0.1], [x0 + 0.1, bed, high + 2.5], [x0 - 2.5, bed, high - 0.1]], [0.0, -1.0, 0.0], 34.0))
-    for root, tip in ((x0 + 0.1, STALK_GUSSET), (x1 - 0.1, STALK_FOOT[2][0])):
-        s.add_solid(pf.prism([[tip, bed, high - 0.1], [root, bed, high - 0.1], [root, bed, high + abs(root - tip)]], [0.0, -1.0, 0.0], 4.4))
+    for profile in STALK_GUSSET:
+        s.add_solid(pf.prism([[x, bed, z] for x, z in profile], [0.0, -1.0, 0.0], 4.4))
+    s.add_solid(pf.prism([[x, -20.5, z] for x, z in STALK_GUSSET[0]], [0.0, -1.0, 0.0], 3.4))
     (a, b), (y0, y1) = STALK_SLIT
-    s.cut_box([a, y0, low - 1], [b, y1, high + 1])
+    s.cut_box([a, y0, low - 1], [b, y1, high + 3])
+    for a, b in STALK_WINDOW:
+        s.cut_box(list(a), list(b))
     # the plate behind the head: its front meets the wall's at the fold
     out, up, half = plate[3], plate[1], SEAT_IN + SEAT_WALL
     corner = math.sqrt(2) * half                                    # the seat stands on its corner
@@ -767,7 +777,7 @@ def bracket():
         s.add_solid(pf.prism([[x - 2.5, y - 2.4, low + 0.1], [x - 2.5, y - 2.4, b], [x - 2.5, foot_y[0], b], [x - 2.5, foot_y[1], low + 0.1]], [1.0, 0.0, 0.0], 5.0))
         s.cut_cyl([x, y, b - 1.0], [x, y, b + 5.5], TAP_M2)
     for x, y in EAR_SCREWS:
-        _screw_hole(s, _at(foot, [x, y, low]), [0.0, 0.0, -1.0], 20.0)
+        _screw_hole(s, _at(foot, [x, y, STALK["foot"][0]]), [0.0, 0.0, -1.0], 20.0)
     return s
 
 

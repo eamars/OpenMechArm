@@ -1062,7 +1062,7 @@ wire = [[198.5, 107.8, 183.0], [207.0, 107.8, 184.5], [220.0, 108.0, 193.0], [23
 [[shape]]
 name = "cable tie, J2's plug"       # round its wires and those that go on from the T board
 on = "J1"
-box = [[-6.0, -67.0, 149.0], [-3.5, -60.0, 161.0]]
+box = [[-9.0, -67.5, 149.0], [-6.5, -56.0, 158.0]]
 mass = 0.0002
 [[shape]]
 name = "cable tie, J4's plug"       # through the hold behind J4, round its wires beside that
@@ -1484,7 +1484,7 @@ name = "camera bracket"     # printed in one piece (CAD/carriers): this wall on 
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[62.5, -33.2, -0.3], [67.0, 6.2, 29.5]]
+box = [[62.5, -33.2, 11.8], [67.0, 6.2, 29.5]]
 printed = "camera bracket"
 mass = 0.0036
 [[shape]]
@@ -1504,11 +1504,11 @@ box = [[41.8, 1.0, -0.3], [47.0, 6.2, 3.7]]
 printed = "camera bracket"
 mass = 0.0001
 [[shape]]
-name = "camera bracket, shelf"  # the camera's own board hangs under it
+name = "camera bracket, shelf"  # the camera's own board hangs under it, higher than the flange: with J5 bent to its limit the forearm passes 3 mm behind that
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[47.0, -30.0, -0.3], [62.5, 6.2, 3.7]]
+box = [[57.5, -30.0, 11.7], [62.5, 6.2, 15.5]]
 printed = "camera bracket"
 mass = 0.0018
 [[shape]]
@@ -1516,23 +1516,63 @@ name = "camera bracket, shelf, outer end"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[67.0, -27.8, -0.3], [75.4, 6.2, 3.7]]
+box = [[67.0, -27.8, 11.7], [75.4, 6.2, 15.5]]
 printed = "camera bracket"
 mass = 0.0009
+[[shape]]
+name = "camera bracket, riser"  # from the foot up to the shelf, with a window for the board's plug
+on = "J6"
+fitted = "wired camera"
+frame = "camera stalk"
+box = [[51.4, -27.0, -0.3], [56.4, 6.2, 10.0]]
+printed = "camera bracket"
+mass = 0.0
+[[shape]]
+name = "camera bracket, riser, top"
+on = "J6"
+fitted = "wired camera"
+frame = "camera stalk"
+box = [[53.6, -25.1, 9.7], [58.5, 6.2, 15.5]]
+printed = "camera bracket"
+mass = 0.0
+[[shape]]
+name = "camera bracket, foot's rear"
+on = "J6"
+fitted = "wired camera"
+frame = "camera stalk"
+box = [[47.0, -26.8, -0.3], [52.5, 6.2, 3.7]]
+printed = "camera bracket"
+mass = 0.0
 [[shape]]
 name = "camera bracket, gusset"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[46.5, 1.8, 3.7], [62.5, 6.2, 19.8]]
+box = [[46.0, 1.8, 3.6], [51.5, 6.2, 9.2]]
 printed = "camera bracket"
 mass = 0.0004
+[[shape]]
+name = "camera bracket, gusset, far end"
+on = "J6"
+fitted = "wired camera"
+frame = "camera stalk"
+box = [[46.0, -23.9, 3.6], [51.5, -20.5, 9.2]]
+printed = "camera bracket"
+mass = 0.0
+[[shape]]
+name = "camera bracket, gusset, upper"
+on = "J6"
+fitted = "wired camera"
+frame = "camera stalk"
+box = [[56.8, 1.8, 15.4], [62.5, 6.2, 25.7]]
+printed = "camera bracket"
+mass = 0.0
 [[shape]]
 name = "camera bracket, gusset, outer"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[67.0, 1.8, 3.7], [75.4, 6.2, 12.2]]
+box = [[67.0, 1.8, 15.4], [75.4, 6.2, 24.0]]
 printed = "camera bracket"
 mass = 0.0001
 [[shape]]
@@ -1540,7 +1580,7 @@ name = "camera bracket, root"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[60.0, -27.9, 3.7], [62.5, 1.8, 6.3]]
+box = [[60.0, -27.9, 15.4], [62.5, 1.8, 18.1]]
 printed = "camera bracket"
 mass = 0.0001
 [[shape]]
@@ -1548,7 +1588,7 @@ name = "camera bracket, bosses 1"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[56.5, 1.6, -4.8], [72.5, 6.2, -0.3]]
+box = [[56.5, 1.6, 7.5], [72.5, 6.2, 11.9]]
 printed = "camera bracket"
 mass = 0.0002
 [[shape]]
@@ -1556,7 +1596,7 @@ name = "camera bracket, bosses 2"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[56.5, -24.4, -4.8], [72.5, -14.8, -0.3]]
+box = [[56.5, -24.4, 7.5], [72.5, -15.0, 11.9]]
 printed = "camera bracket"
 mass = 0.0002
 [[shape]]
@@ -1588,7 +1628,7 @@ name = "camera, wired"      # its own board, 30 x 15 with four holes, 26 x 11 ap
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[57.0, -24.0, -11.8], [72.0, 6.0, -4.8]]
+box = [[57.0, -24.0, 0.5], [72.0, 6.0, 7.5]]
 mass = 0.004
 [[shape]]
 name = "camera, wired, head"      # 8.5 x 8.5 and 5 to 6.5 deep by its listing; with the lens of 120 degrees not known yet
@@ -1609,35 +1649,35 @@ name = "camera, wired, flat cable, down the wall"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[61.4, -14.2, 6.4], [62.4, -5.0, 27.0]]
+box = [[61.35, -14.2, 11.7], [62.35, -5.0, 27.0]]
 mass = 0.0
 [[shape]]
 name = "camera, wired, flat cable, rolled up"     # 175 long, of which some 60 are needed: the rest lies flat between board and shelf
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[57.0, -14.4, -4.7], [74.0, -4.9, -0.4]]
+box = [[58.6, -14.4, 7.6], [74.0, -4.9, 11.7]]
 mass = 0.001
 [[shape]]
 name = "camera, wired, flat cable, into its board"
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[72.0, -14.4, -11.8], [75.0, -4.9, -4.8]]
+box = [[72.0, -14.4, 0.5], [75.0, -4.9, 7.5]]
 mass = 0.0
 [[shape]]
 name = "camera, wired, USB plug"         # which plug is not known yet: four wires, a small one (assumed)
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-box = [[51.5, -12.0, -10.6], [57.0, -7.0, -6.6]]
+box = [[52.2, -13.25, 1.7], [57.0, -5.75, 5.1]]
 mass = 0.001
 [[shape]]
-name = "wires, through the bracket's window, to the camera"        # up off the slot's floor before the ear's edge, which is sharp, and down to the plug of the camera's own board
+name = "wires, through the bracket's window, to the camera"        # up out of the slot before the ear's edge, which is sharp, and through the foot to the plug of the camera's own board
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-wire = [[43.09, -8.86, -2.65], [45.6, -9.2, -1.6], [47.7, -9.5, -2.5], [48.6, -9.5, -4.6], [48.6, -9.5, -5.8], [49.5, -9.5, -7.7], [51.5, -9.5, -8.6]]
+wire = [[43.09, -8.86, -2.65], [44.6, -9.1, -2.5], [46.4, -9.4, -1.4], [47.6, -9.5, 0.6], [48.9, -9.5, 2.6], [50.4, -9.5, 3.35], [52.2, -9.5, 3.4]]
 thick = 2.1
 per_metre = 8.0
 [[shape]]

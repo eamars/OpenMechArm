@@ -73,7 +73,7 @@ by = "their M4 threads in the tool plate, thread glue on them"
 things = ["lock switch", "lock switch, lever"]
 by = "two M2 x 6 through the switch's own holes, in the bridge over it"
 [[held]]
-things = ["camera bracket", "camera bracket, foot's edge", "camera bracket, shelf", "camera bracket, shelf, outer end", "camera bracket, gusset", "camera bracket, gusset, outer", "camera bracket, root", "camera bracket, bosses 1", "camera bracket, bosses 2", "camera bracket, neck", "camera bracket, seat", "camera bracket, seat's screw"]
+things = ["camera bracket", "camera bracket, foot's edge", "camera bracket, foot's rear", "camera bracket, riser", "camera bracket, riser, top", "camera bracket, shelf", "camera bracket, shelf, outer end", "camera bracket, gusset", "camera bracket, gusset, far end", "camera bracket, gusset, upper", "camera bracket, gusset, outer", "camera bracket, root", "camera bracket, bosses 1", "camera bracket, bosses 2", "camera bracket, neck", "camera bracket, seat", "camera bracket, seat's screw"]
 by = "one printed piece with its foot, which has two screws"
 [[held]]
 things = ["contact block", "contact block, ear 1, neck", "contact block, ear 2, neck"]
