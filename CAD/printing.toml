@@ -180,7 +180,7 @@ up = "-y"
 
 [skin-forearm-back]
 name = "skin, forearm, back"
-up = "+x"
+up = "-x"
 
 [skin-forearm-rim-upper]
 name = "skin, forearm, rim, upper"
