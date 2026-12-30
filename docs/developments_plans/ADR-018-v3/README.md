@@ -1,6 +1,6 @@
 # ADR-018: what v3 is
 
-**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator; nothing is drawn. It waits for the owner's word on the two questions at the end.
+**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator; nothing is drawn. The owner has answered on the spring; the rule of 0.1 mm at the end stands unless they object.
 
 **What closes it:** the metal can be ordered. That is so when what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut.
 
@@ -32,7 +32,7 @@
 
 **Metal, and little of it:**
 
-5. **Ready for the spring** (the first question below): a longer ear on the shoulder bracket with one M8 thread, 53 g, and four M3 threads in the upper arm.
+5. **Ready for a spring that is screwed on when it is wanted** (the owner, below): threads for its block in the shoulder bracket and for its bearings in the upper arm, and no longer ear. The chain pulls forwards in every pose, so a block behind the bracket's rear edge leans on the metal, and its screws only keep it there. Where it sits is being worked out.
 6. **The thread of the shoulder's plug post 1.2 mm higher,** so that its screw passes the base's stop with 2 mm of air, not 0.8.
 7. **Two threads out that hold nothing since v2,** one in the shoulder bracket, one in the forearm.
 
@@ -46,7 +46,7 @@ After that, once and only for what moved: tool paths, making pages, drawings, th
 
 ## For the owner
 
-1. **The spring: the metal ready for it, or built now, or dropped?** Recommended: ready, not built. The first arm then stands stretched out with 2 kg on its brake for an hour, with a mark on the joint. If the mark holds, the spring is never built. If it moves, the spring goes on and no part of the arm is made again. [As a DFMEA weighs it](../../dfmea.md#the-shoulders-motor-phu20-or-phu25), a spring makes one alarming line rarer, the brake that slips, and brings three of its own: a finger in it, a chain that whips, and 29 J that wait for whoever takes the arm apart.
-   - **Built now,** the brake has its margin from the first day. The price is those three lines, 0.9 kg, the skin drawn again, and programs that have to know of the spring.
-   - **Dropped,** the brake keeps 1.2 times what it needs, by Harmonic Drive's figure for a joint of that size. EYOU gives none.
+1. **The spring: optional, answered on 2026-12-31.** "Can you see if you can make the spring optional, I.e., the mounting mechanism shall be the block that can be removed using screw when not needed?" So nothing of it becomes a part of the arm's own metal. Its mounting is a block that is screwed on and comes off again, and without it the arm is as it is today.
+   - **When it goes on:** the first arm stands stretched out with 2 kg on its brake for an hour, with a mark on the joint. If the mark holds, the spring is not needed. If it moves, the spring goes on.
+   - **What it brings with it:** [as a DFMEA weighs it](../../dfmea.md#the-shoulders-motor-phu20-or-phu25), one alarming line gets rarer, the brake that slips, and three come: a finger in it, a chain that whips, and 29 J that wait for whoever takes the arm apart. So it stays off where it is not needed.
 2. **The rule of 0.1 mm for a part's two seats.** Recommended, and drawn so unless the owner objects. The other way leaves the distances loose, and then the measuring takes 200 touches and one tight width on the base plate.
