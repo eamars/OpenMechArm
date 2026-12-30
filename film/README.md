@@ -65,6 +65,10 @@ The page's what-ifs, one picture each, come from [`what_if.py`](what_if.py). [`w
 2. In Fusion the same calls with `use("out/software/lock/what-if")`. Its scene uses the blocks of the lock's own as well: bring those first, then its own. 58 pictures take 11 seconds, bringing the blocks a minute.
 3. `python arm/noted.py film/what_if.py pictures`. A change of words alone needs only this.
 
+## The arm's picture
+
+The picture at the top of the repo's [`README.md`](../README.md) comes from [`arm_picture.py`](arm_picture.py): the arm alone, from both sides, drawn by Fusion from the same solids. Its top lists the three steps, some four minutes together.
+
 ## The way they are drawn
 
 **The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from a camera 0.2 s. So one charge of 29.5 s from outside and from the three cameras takes about a quarter of an hour of Fusion, by these figures, bringing the scene in included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
