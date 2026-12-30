@@ -114,7 +114,25 @@ What it costs stands in [the decision's own page](../README.md#what-a-phu25-cost
 
 ## The brakes
 
-**EYOU gives no figure for either.** The stretched arm asks at most 50 N·m of the shoulder's, less what the gear's friction holds. Harmonic Drive's own joint of this size has a brake for 61, and its next size one for 101 [3]. EYOU's two brakes weigh almost the same, so a PHU25 may hold little more than a PHU20.
+**EYOU gives no figure for either.** The stretched arm asks at most 50 N·m of the shoulder's, less what the gear's friction holds. What there is to go by:
+
+- **Harmonic Drive's own joints of this size and ratio** hold 61 [3] and 90 [6], its next size 101 [3].
+- **EYOU's own EC05 arm asks more of the same joint than ours does:** stretched out with its 5 kg at least 54 N·m, if its housings weighed nothing, and some 70 as it is (sums). Its manual says that the brakes keep the arm's pose when the power is cut, and has somebody look every day that nothing drops [7].
+- **EYOU's two brakes weigh almost the same,** so a PHU25 may hold little more than a PHU20.
+
+**If more pulls on a brake than it holds, it slips; it does not let go.** EYOU says that it stands being dragged now and then [5].
+
+### The joint tries its own brake
+
+Before there is an arm: on the bench, with nothing on the joint's output. The motor sits on the same shaft as the brake, so it can push against it. That takes about an hour for both joints and no other tool. Proposed by the [reviewer of the spring](../../ADR-018-v3/spring/review.md), 2026-12-31; nobody has tried it.
+
+1. The brake open, the joint turns slowly: its friction is read.
+2. The brake by command and shut (0x2110 at 0, 0x2111 at 1), then the drive on, in torque mode, its speed held low. By EYOU's manual such a command opens and shuts the brake whether the drive is on or not [5].
+3. The torque goes up slowly to 756 thousandths of the rated one: 0.64 N·m at the motor, 65 at the output. That is 1.3 times what the stretched arm asks, as the German accident insurers want a holding brake tried [8].
+4. The motor's own encoder stands still: the brake holds. If it moves, the torque at which it did is what the brake holds, to about a tenth, as the motor's torque is known no better (assumed).
+5. The drive off, the brake back to following the drive (0x2110 at 1), and that is read back.
+
+**Both PHU20 are tried, and the one with the stronger brake goes to the shoulder.** The base's carries no weight.
 
 ## Where the figures are from
 
@@ -131,4 +149,7 @@ The swing was reckoned a second time by the master coordinator, without friction
 2. [Harmonic Drive, an older SHF and SHG catalogue](https://www.slideshare.net/Electromate/harmonic-shf-shgcatalog), tables 38 and 39, read as extracted text only
 3. [Harmonic Drive, SHA manual](https://www.electromate.com/media/assets/catalog-library/pdfs/harmonic-drive/harmoninc_sha_catalog.pdf), pages 1-10, 1-14, 1-15 and 2-12
 4. DLR, friction measured on gears of this kind: [2018](https://elib.dlr.de/120472/), [2019](https://elib.dlr.de/128180/)
-5. EYOU: spec sheet v1.15, page 2; user manual v1.27, pages 26 to 32; communication manual v1.12, pages 186 to 219
+5. EYOU: spec sheet v1.15, page 2; user manual v1.27, pages 26 to 37 and 88; communication manual v1.12, pages 186 to 219
+6. [Harmonic Drive, CanisDrive-A](https://harmonicdrive.de/fileadmin/Downloads/Produkte/Dokumentation_Vorgaengerversionen/Harmonic_Drive_CanisDrive-A_EN_1070431.pdf), the tables for sizes 14A to 20A: 36, 45 and 90 N·m at a ratio of 100
+7. EYOU: EC arm manual v1.1, its first safety rules and its table of daily checks; reach, weight and load from the spec sheet and the drawing, in [`joints.md`](../../../joints.md#an-arm-to-compare-with-eyous-ec05)
+8. [DGUV, axes that carry a weight](https://publikationen.dguv.de/widgets/pdf/download/article/4334), page 9

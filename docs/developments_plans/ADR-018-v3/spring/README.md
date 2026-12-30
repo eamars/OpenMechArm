@@ -2,7 +2,11 @@
 
 **Verdict: it can be made to come off, and the metal needs one thread for it.** The chain's pin sits in a block that one M8 screw holds at the shoulder bracket's rear edge. The spring in its tube sits on the upper arm with three M3 screws, in threads that are there already. With both off, the arm is as it is today. The thread is an M8 in the place of an M3 that holds nothing and was to go anyway.
 
-**What the spring does:** it leaves the brake 24 N·m at most in every pose, instead of 50. **What it costs:** a chain under 500 N in the open at the back of the shoulder, a pinch point, and a tube along the upper arm's edge. **So the metal gets the thread now, and the spring is decided once the first arm has stood stretched out for an hour with 2 kg on its brake** (M1 in `docs/dfmea.md`): if the mark holds, it is not needed; if it moves, the spring goes on, and no part of the arm is made again.
+**What the spring does:** it leaves the brake 24 N·m at most in every pose, instead of 50. When the 48 V die, the stretched arm with 2 kg falls some 50 mm, not up to 190 ([`fall.py`](fall.py)). **What it costs:** a chain under 500 N in the open at the back of the shoulder, a pinch point, a tube along the upper arm's edge, and by estimate 900 to 2,300 CNY and 4 to 8 hours.
+
+**So the metal gets the thread now, and nothing else is made ready.** The spring is built only if the shoulder's brake turns out too weak: both PHU20 slip below 65 N·m as they [try their own brakes](../../ADR-006-shoulder_motor/under-load/README.md#the-joint-tries-its-own-brake) on the bench, or the mark moves when the first arm stands stretched out for an hour with 2 kg (M1 in `docs/dfmea.md`). No part of the arm is made again for it.
+
+**[An independent review](review.md)** came to the same: sound as a machine part, J2 keeps its whole travel, and no arm was found that has a spring as a backup for its brakes. **It found one fault, to be mended before the spring is built.** If the shoulder runs away past its rear limit, the rubber of its stop works from -114 to about -122°. The cheeks of the chain's bearings land on the base's stop ring at -117° and on its metal at -119, before the rubber has done its work. Some 10 mm off one corner of the cheeks should cure it; that is not tried.
 
 ![The same three views of the shoulder, with the spring on and with it off](spring.png)
 

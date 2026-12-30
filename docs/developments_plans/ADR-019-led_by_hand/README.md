@@ -93,7 +93,7 @@ What is felt is smoothed first, over 0.12 to 0.16 s. At the big joints a small p
 - **A hand between the arm and the bench, or in the elbow's scissors:** both hands have their place, on the tool and on the grip. Let go or clenched, the grip stops the arm.
 - **The arm takes something else for a push and goes by itself,** as with a load of more than a kilogram that it does not know of: 0.15 m/s at the most, and the grip.
 - **Somebody leans on it as it learns its rest:** the law takes no more than two thirds of its threshold for rest, so the arm stays put when they let go.
-- **The 48 V die:** the tool drops 45 to 115 mm until the brakes bite, as at any other time. No hand goes under it.
+- **The 48 V die:** stretched out with 2 kg the tool falls 110 to 190 mm until the brakes have caught the arm, as at any other time ([safety](../../safety.md#the-emergency-stop-in-two-steps)). No hand goes under it.
 - **The control board's second processor** lets the arm go only where it was told to. In software it needs a way of being led.
 
 ## What others do, with such gears and no torque sensor
