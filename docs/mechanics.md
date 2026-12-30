@@ -41,6 +41,8 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 
 ![The bench from above: its top, what stands on it, and how far the arm reaches](pictures/bench.svg)
 
+The printing plate and the powder machine stand there in turn, so they overlap in the picture: powder and a hot hotend never share the bench ([`safety.md`](safety.md)).
+
 **The top is 1500 x 900 mm** (owner, 2026-12-27), with a short side to the front, the arm looking along the long side. `python CAD/bench.py` draws this from the model and says whether everything stands inside the top, and where its eleven holes are.
 
 - **320 mm are left between the arm's reach and the front edge.** There the front camera and the buttons stand, and the person beyond them has the reach before them, not over them.
