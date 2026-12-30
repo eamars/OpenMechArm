@@ -31,9 +31,9 @@ The quick mount that every tool shares:
 |---|---|
 | Axes | 6, EYOU PHU joints with brakes: PHU20 at base and shoulder, PHU17 at the elbow, PHU14 at the three wrist axes |
 | Payload | 2 kg with the tool face 643 mm from the base axis |
-| Weight | 13.6 kg with its printed skin, without its base |
-| Joints holding still, worst pose, of their rated torque | J2 90 %, J3 59 %, J4 41 %, J5 40 %; J1 and J6 next to nothing |
-| Heaviest tool | 2.6 kg with its weight 100 mm beyond the tool face; 1.1 kg at 300 mm, where the tool mount is the limit |
+| Weight | 12.7 kg with its printed skin, without its base |
+| Joints holding still, worst pose, of their rated torque | J2 88 %, J3 58 %, J4 41 %, J5 39 %; J1 and J6 next to nothing |
+| Heaviest tool | 2.7 kg with its weight 100 mm beyond the tool face; 1.1 kg at 300 mm, where the tool mount is the limit |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | the arm takes its joints' own limits: its metal at least ×2.9 against yield, its screws and stops ×1.3. A tool's holder on the bench takes the arm's hardest push: metal ×1.8, its posts' screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
