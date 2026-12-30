@@ -239,7 +239,7 @@ Taken up again when the owner says so, one at a time. Gone through on 2026-12-30
 
 ## 7. v3, after v2 is cut: the metal (owner, 2026-12-30)
 
-"v3 will focus on metal work machining and optimization". Ideas so far. The scope is written down once v2 is cut, and nothing of it begins before. The owner gave another agent's checklist with them, as reference only.
+"v3 will focus on metal work machining and optimization". Ideas so far. Nothing of it begins before v2 is cut. Then v2 is pushed and gets its release on GitHub, and v3 begins at once, with its scope written down (owner, 2026-12-31). The owner gave another agent's checklist with them, as reference only.
 
 - [ ] **Every milled part with more than one clamping gone through, clamping by clamping** (making and assembly, with mechanical). The owner's words: "setup-by-setup datum and tolerance-decoupling audit across all multi-setup CNC milled parts". For each clamping: what it takes its place from, which is a milled face or bore and never raw stock, and which features it makes. Both go onto the shop drawing.
 - [ ] **No error between two clampings adds up** (the same). The owner's words: "Machining and re-clamping errors between setups must NOT compound in ways that prevent assembly or make calibration intractable. Instead, every setup shift should collapse into an independent, calibratable rigid-body offset." Closed when each clamping has been shifted and leaned on the computer by as much as a shop may be off, every part still goes together, and measuring the arm once takes away what that does to the tool.
