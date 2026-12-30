@@ -48,8 +48,8 @@ PRESSES = 380.0      # N, straight down: how hard the arm presses a waiting tool
 #                      touch probe's holder, 1 mm off its place and turned by 0.8 degrees; 375 with 1.5 mm. sim/change_check.py holds every change against it
 STUDS = 1130.0       # N on a holder's studs, both together, for 2 ms as J6 brings the lock ring to the end of its way. From the simulator, where ring and stud do not give: 1122 at the touch probe's
 #                      holder, 1 mm off its place and turned by 0.8 degrees; 959 at the hotend's. More than twice the push that stays, 929
-WRIST_LANDS, LANDS_AT = 850.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms, of cuts at every
-#                                         0.02 s of the slide: 844 at a holder on the bench with the gripper, 812 with the hotend, 590 at the touch probe's. Joints without friction, so the most there can be
+WRIST_LANDS, LANDS_AT = 860.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms, of cuts at every
+#                                         0.02 s of the slide: 851 at a holder on the bench with the gripper, 833 with the hot tool, 590 at the touch probe's before the engine made the slides. Joints without friction, so the most there can be
 LANDS_TILTS, LANDS_TWISTS = 0.36, 0.33          # N·m on J1's bearing and on J2's gear for each N of it, from the same runs
 SKIPS = 330.0           # N·m at which the teeth of a gear of J2's size and ratio skip, by a maker who says it (Leaderdrive, LCSG, ratcheting torque; 260 for its plain kind). EYOU only says that no shock may pass its limit
 BESIDE_MAGNET = 0.8     # mm of metal the shop drawing asks for on each side of the magnet's hole in J1's stop; drawn are 0.9 (docs/mechanics.md, notes for the shop drawings)

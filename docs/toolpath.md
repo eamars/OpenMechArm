@@ -31,7 +31,7 @@ they fan out round the bend, and the nozzle leans further with each of them, fro
   of 40 mm or more; ours has 45 and layers of 0.11 to 0.29 mm.
 - **Every layer is flat in its own plane,** so the arm holds the tool still while it goes round and only turns it from layer to layer. The nozzle's free turn about itself is
   chosen over all layers, as above, and changes by 20° over the whole pipe.
-- **Where it can stand:** `python toolpath/pipe.py where` tries 200 places on the plate and ways to bend. 73 of them work, best when the pipe bends away to the side. Its foot has to be on the plate,
+- **Where it can stand:** `python toolpath/pipe.py where` tries 200 places on the plate and ways to bend. 74 of them work, best when the pipe bends away to the side. Its foot has to be on the plate,
   its end may hang beside it.
 - **Every point is tried** with the whole bench: the arm in its skin with the camera on its wrist, the tools' holders, and the pipe as far as it stands by then. Apart from the nozzle nothing comes
   nearer to the pipe than 2.2 mm, and that is the heater's end over the layer.
