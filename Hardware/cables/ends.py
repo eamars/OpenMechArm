@@ -108,8 +108,8 @@ def plugs():
         for place, kind, out_ in (("in", "sockets' half", way), ("on", "pins' half", -way)): add(f"{s['name']}, {kind}", thing, place, s["on"], kind, pins, _frame(middle, out_, up), [s], tool)
     # the cameras' own
     for thing, camera in CAMERAS.items():
-        s, body = SHAPES[f"{camera}, USB plug"], SHAPES[camera]; axes, size = np.array(s["axes"]), np.array(s["size"]); way = axes[:, int(np.argmax(size))]; way = way if (np.array(s["at"]) - body["at"]) @ way > 0 else -way
-        add(s["name"], thing, "USB", s["on"], "ZH", 4, _frame(np.array(s["at"]) - way * size.max() / 2, way, axes[:, int(np.argmin(size))]), [s])
+        s, body = SHAPES[f"{camera}, USB plug"], SHAPES[camera]; axes, size = np.array(s["axes"]), np.array(s["size"]); off = (np.array(s["at"]) - body["at"]) @ axes; k = int(np.abs(off).argmax()); way = axes[:, k] * np.sign(off[k])       # it lies beside its camera, on the side where its wires leave
+        add(s["name"], thing, "USB", s["on"], "ZH", 4, _frame(np.array(s["at"]) - way * size[k] / 2, way, axes[:, int(np.argmin(size))]), [s])
     # the gripper's motor: its own half lies in the motor. Where its wires begin arm/bought.toml says: they are not laid
     s, motor = SHAPES["gripper, plug"], SHAPES["gripper, motor"]; back, front = (np.array(q, float) for q in motor["ends"]); axis = lay.unit(front - back); mouth, high, thick, thin = MOTOR
     way = np.array(s["at"]) - back; way = lay.unit(way - (way @ axis) * axis); begin = lambda n: (np.array(SHAPES[f"gripper, wires, {n}"]["points"][-1], float), SHAPES[f"gripper, wires, {n}"]["d"] / 2)
