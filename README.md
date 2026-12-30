@@ -6,7 +6,7 @@ An open 6-axis robot arm for AI research and for small jobs on a bench. It is bu
 
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
-Dark: metal and joints, and behind the base the computer as plain blocks. Red and yellow: wires and what holds them. Green: boards. Blue: cameras, as mock-ups. Orange: the hard stops' rubber rings, plugs and the room they need. The printed skin is left out of this picture.
+With its printed skin and nothing on its tool flange. Behind the base are the arm's control board and the tray for the computer. The computer itself and the cameras are left out.
 
 **How it is designed is half of the project.** A team of agents works on the arm side by side, one coordinator each for mechanical design, making and assembly, electronics and software, under a master coordinator who answers to the owner. A change in one discipline goes round the others, again and again: a part that is redrawn is cut again in simulation, gets its step in the assembly manual again, its wires laid again and its place in the simulator again, and every result is looked at a second time by somebody who did not make it. [`docs/team.md`](docs/team.md) says how that works and how to start such a team.
 
@@ -78,7 +78,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/probe/try_probes.py` | each touch probe of [`probes.toml`](CAD/probe/probes.toml) on a foot of the same family: whether the arm fetches it, levels with it and puts it back, and what it reaches on the base plate. `write <its name>` makes its foot's STEP file, with `printed` the one for the printer |
 | `CAD/carriers/try_heads.py` | the hot tool with each of its two printheads, an extruder and hotend in one piece and a hotend fed through a tube: the arm takes it, prints with it and puts it back |
-| `film/arm_picture.py` | the picture of the arm at the top of this page, from the simulator |
+| `film/arm_picture.py` | the picture of the arm at the top of this page, drawn in Fusion |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
 | `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the gripper, the hot tool, the round posts and the lock switch in [`docs/`](docs/), drawn from the parts |
