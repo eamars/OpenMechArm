@@ -890,9 +890,15 @@ def over(picture, p, cam):
         if {x["title"] for x, *_ in group} - named:
             named |= {x["title"] for x, *_ in group}
             groups[key] = group
+    for x, side, tips in marks:                                             # plugged in outside the picture: its name where it leaves
+        if (x["title"], side) in off and not any(x is y for group in groups.values() for y, *_ in group):
+            groups[x["title"], side] = [(x, side, tips)]
     if lost := [f"{x['title']}, {x['ends'][side]['said']}" for x in p["lines"] if x["strands"] for side in (0, 1) if x["ends"][side]["points"] and (x["laid"] and not x.get("held") or x["ends"][side]["now"] or x.get("held") and not x["ends"][side]["state"].startswith("through"))
                 and (x["title"], side) not in off and not any(x is y and side == at for group in groups.values() for y, at, _ in group)] + [f"{x['title']}, held" for x in p["lines"] if x.get("held") and x["strands"] and not any(x is y for group in groups.values() for y, *_ in group)]:
         raise SystemExit(f"{p['name']}: a coloured wire ends without a name: {'; '.join(lost)}")
+    has = {(x["title"], colour) for group in groups.values() for x, side, _ in group for colour in [*x["colours"], *(c for _, c in also(x)), *(harness.SHADE[harness.harness()[n]["drawn"]] for n, *_ in x["ends"][side]["apart"])]}
+    if lost := {w[4] for x in p["lines"] for w in x["wires"] if (x["title"], w[3]) not in has and any((q > 0).all() and (q < img.size).all() for q in map(px, w[1]))}:
+        raise SystemExit(f"{p['name']}: a coloured wire that no label names: {'; '.join(sorted(lost))}")
     for x, side, tips in (e for group in groups.values() for e in group):   # a dot only where a label points: one without a name looks like the end of whatever crosses it
         for t in [] if (x["title"], side) in off else tips:
             disc(d, t, 6, fill=edge)
@@ -922,9 +928,11 @@ def over(picture, p, cam):
                 far = ("to " if side else "from ") + x["ends"][side]["said"] + (f', "{socket[1]}"' if socket else "")
                 its_colours = list(dict.fromkeys(c for x, _ in its for c in x["colours"]))
                 rows += [(r, k < len(wrap(name, 34)), its_colours, k == 0) for k, r in enumerate([*wrap(name, 34), *wrap(far, 34)])]
+                rows += [(r, True, [colour], k == 0) for x, _ in its for n, colour in also(x) for k, r in enumerate(wrap(short(n), 34))]
         for x, side in [] if into else [(x, side) for _, x, side in lie] or [(x, side) for x, side, _ in group]:
+            beside = [(r, True, [colour], k == 0) for n, colour in also(x) for k, r in enumerate(wrap(short(n), 26 if single else 38))]
             if x.get("held") or x["title"] in said:
-                rows += [(r, True, x["colours"], k == 0) for k, r in enumerate(wrap((f"{queue_(x)}. " if queue_(x) < 99 else "") + x["title"], 26 if single else 38))]
+                rows += [(r, True, x["colours"], k == 0) for k, r in enumerate(wrap((f"{queue_(x)}. " if queue_(x) < 99 else "") + x["title"], 26 if single else 38))] + beside
                 continue
             said.add(x["title"])
             end, name = x["ends"][side], wrap(x["title"], 26 if single else 38)
@@ -937,7 +945,7 @@ def over(picture, p, cam):
                 more = [*wrap(way + (", " + heading((end["state"], side)) if through else dict(later=", comes later", waits=", connected later").get(end["state"], "")), 26), *wrap(at, 30)]
             else:
                 more = wrap(way + (f", {at}" if at else ""), 38) if through else []
-            rows += [(r, k < len(name), x["colours"], k == 0) for k, r in enumerate([*name, *more])]
+            rows += [(r, k < len(name), x["colours"], k == 0) for k, r in enumerate([*name, *more])] + beside
         if through and (still := {fitted(n, side, p["number"]) for x, side, _ in group for n in x["names"]} - {"plug"}):       # what is on their ends behind the joint
             bare = [short(x["title"]) for x, side, _ in group if fitted(x["names"][0], side, p["number"]) == "bare"]
             rows += [(r, False, None, k == 0) for k, r in enumerate(wrap("contacts on, no housing yet" + (f"; {' and '.join(dict.fromkeys(bare))} bare" if bare else "") if "contacts" in still else "bare", 30))]
@@ -1055,6 +1063,7 @@ def plug_rows(p, ends_, turn, wrap):
     open_ = end["state"] in ("later", "waits")
     rows = [(r, True, None, k == 0) for k, r in enumerate(wrap((at[1] if at else f"{end['said']}, {end['at'].removeprefix('its ')}" if end["at"] else end["said"].removeprefix("the ")) + ":", 26))]
     alike, more = {}, {("to " if at_ == 0 else "from ") + o["said"] + f", {o['at'].removeprefix('its ')}" * bool(re.fullmatch(r"J\d", o["said"])) for x, at_ in ends_ for o in [x["ends"][1 - at_]]}
+    more |= {said for x, at_ in ends_ for _, said, _ in x["ends"][1 - at_]["apart"]}
     names = {x["title"]: short(x["title"]) for x, _ in ends_}
     names = {t: n if list(names.values()).count(n) == 1 else t for t, n in names.items()}       # two earth wires in one place keep their whole names
     if any(turn(x) < 99 for x, _ in ends_):                                 # with their numbers from the step's list, a row each
@@ -1066,6 +1075,7 @@ def plug_rows(p, ends_, turn, wrap):
         for x, _ in ends_:                                                  # the three CAN lines of a plug in one row
             alike.setdefault("CAN" if re.fullmatch(r"CAN [A-C]", names[x["title"]]) else x["title"], []).append(x)
         alike = {together([names[x["title"]] for x in its]): list(dict.fromkeys(c for x in its for c in x["colours"])) for its in alike.values()}
+    alike |= {short(n): [colour] for x, _ in ends_ for n, colour in also(x)}
     for said, colours in alike.items():
         rows += [(r, True, colours, k == 0) for k, r in enumerate(wrap(said, 30))]
     if not open_ and len(more) == 1 and not x.get("held"):
@@ -1077,6 +1087,21 @@ def plug_rows(p, ends_, turn, wrap):
         when = harness.history()[0][x["names"][0]][1][side]
         rows += [(r, False, None, k == 0) for k, r in enumerate(wrap((f"plugged in later, step {when + 1}" if when is not None else "plugged in later") + (f": {end['said']}" if at else ""), 30))]
     return rows
+
+
+def listed(what):
+    return " and ".join(filter(None, [", ".join(what[:-1]), what[-1]]))
+
+
+def one_name(titles):
+    """The CAN lines of one plug by one name: "CAN A, B and C, J1 to J2"."""
+    way = {t[5:] for t in titles}
+    return titles[0] if len(titles) == 1 else together([t[:5] for t in titles]) + way.pop() if len(way) == 1 else ", ".join(titles)
+
+
+def also(x):
+    """The cables in one plug with this one that neither its name nor its colours tell of: [(name, colour)]."""
+    return [(n, colour) for n in x["names"][1:] if (colour := harness.SHADE[harness.harness()[n]["drawn"]]) not in x["colours"]]
 
 
 def parted(x, side, px, wrap):
@@ -1170,18 +1195,34 @@ def told(p):
     for where in dict.fromkeys(x["held"] for x in held):
         these = [x for x in held if x["held"] == where]
         out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"{f'{k}.' if where in p['step'].get('groove', {}) else '-'} **{x['title']}**{', with it ' + ' and '.join(x['names'][1:]) if x['title'] == x['names'][0] and x['names'][1:] else ''}, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for k, x in enumerate(these, 1))]
+    rows = {}                                                               # the CAN lines that lie side by side from plug to plug: one line
     for x in p["lines"]:
         if x["laid"] and not x.get("held"):
-            c = harness.harness()[x["names"][0]]
-            through = next((heading((e["state"], 1)) for e in x["ends"][1:] if e["state"].startswith("through")), "")
-            out.append(f"- **{x['title']}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'still coiled, not drawn' if x['names'][0] in p['step'].get('coiled', []) else 'not drawn'}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
+            rows.setdefault((tuple(there(e) for e in x["ends"]), re.sub("^CAN [A-C]", "CAN", x["title"])), []).append(x)
+    for its in rows.values():
+        x = its[0]
+        c, coiled = harness.harness()[x["names"][0]], x["names"][0] in p["step"].get("coiled", [])
+        through = next((heading((e["state"], 1)) for e in x["ends"][1:] if e["state"].startswith("through")), "")
+        out.append(f"- **{one_name([x['title'] for x in its])}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'still coiled, not drawn' if coiled else 'not drawn'}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
+        for n, _ in also(x):
+            c, (a, b) = harness.harness()[n], (harness.words((n,), side)[0] for side in (0, 1))
+            out.append(f"- **{n}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'still coiled, not drawn' if coiled else 'not drawn'}: from {a} to {b}, in one plug with **{x['title']}**.")
     if "row" in p["step"]:
         out += ["", "Side by side there, from the lowest up; where two are named, the first lies on the plastic and the second on it:", "",
                 *(f"{k}. " + ", ".join(f"**{n}**" + (f", the {colour} wire" if colour else "") for n, colour in at) for k, at in enumerate(harness.row(p["step"]["row"]), 1))]
-    into = [(e, x, x["ends"][1 - i]) for x in p["lines"] if not x["laid"] and not x.get("held") for i, e in enumerate(x["ends"]) if e["now"]]
+    into = {}                                                               # what goes into one plug or under one lug is one line, as it has one label
+    for x in p["lines"]:
+        for side, e in enumerate(x["ends"]):
+            if e["now"] and not x["laid"] and not x.get("held"):
+                into.setdefault((e["thing"], e["at"] or e["thing"].startswith("earth lug") or side), []).append((x, e, x["ends"][1 - side]))
     if into:
         out += ["", "Plugged in now, laid before:", ""]
-        out += [f"- **{x['title']}** into {there(e)}; its other end is at {o['said']}." for e, x, o in into]
+    for its in into.values():
+        cans = [x["title"] for x, *_ in its if re.match("CAN [A-C],", x["title"])]
+        names = [f"**{n}**" for n in dict.fromkeys(one_name(cans) if x["title"] in cans else x["title"] for x, *_ in its)] + [f"**{n}**" for x, *_ in its for n, _ in also(x)]
+        far = list(dict.fromkeys(said for _, _, o in its for said in (o["said"], *(said for _, said, _ in o["apart"]))))
+        alone = len(names) == 1 and len(its) == 1
+        out.append(f"- {listed(names)} into {there(its[0][1])}; {'its other end is' if alone else 'their other ends are'} at {listed(far)}.")
     return out
 
 
@@ -1528,13 +1569,14 @@ def draw_pictures(first=""):
     import manual_draw
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, empties, plug_at, short, together, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, empties, plug_at, short, together, also, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading)).encode()).hexdigest()
     drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, camera_of = OUT / "ready.png", lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
     if lost := [f"step {p['number']}: {w}" for p in pictures() for w in loose(p)]:
         raise SystemExit("a coloured wire ends on nothing one can see:\n" + "\n".join(lost))
     if lost := [f"step {p['number']}: {w}" for p in pictures() for w in told_apart(p)] + unnamed_screws() + unshown_plugs():
         raise SystemExit("a picture would tell it wrongly:\n" + "\n".join(lost))
+    wrong = []
     known = {t.split()[0]: f.with_suffix("") for f in OUT.glob("*.txt") if (t := f.read_text(encoding="utf-8"))}       # by what it shows: a step more or less changes the numbers in the names only
     for p in sorted(pictures(), key=lambda p: not first or first.lower() not in p["page"].lower()):       # each finished before the next
         cam, plain, done, same = camera(p), OUT / (p["name"] + ".png"), OUT / (p["name"] + "-labelled.png"), OUT / (p["name"] + ".txt")
@@ -1552,12 +1594,17 @@ def draw_pictures(first=""):
             same.write_text(tells[0], encoding="utf-8")                      # its labels are still to come
             was = []
         if not done.is_file() or was != tells:
-            view = dict(name=p["name"], camera=cam, labels=labels(p, plain))
-            p["labels"] = view["labels"]
-            (OUT / "labelled.json").write_text(json.dumps(dict(size=SIZE, views=[view]), indent=1), encoding="utf-8")
-            manual_annotate.main(OUT / "labelled.json", p["name"], plain, done)
-            if p["lines"] or p["label"]:
-                over(done, p, camera_of(p))
+            try:
+                view = dict(name=p["name"], camera=cam, labels=labels(p, plain))
+                p["labels"] = view["labels"]
+                (OUT / "labelled.json").write_text(json.dumps(dict(size=SIZE, views=[view]), indent=1), encoding="utf-8")
+                manual_annotate.main(OUT / "labelled.json", p["name"], plain, done)
+                if p["lines"] or p["label"]:
+                    over(done, p, camera_of(p))
+            except SystemExit as error:                                     # the others are drawn all the same
+                wrong.append(str(error) if str(error) != "1" else f"{p['name']}: a label too near to the drawing")
+                print(wrong[-1], flush=True)
+                continue
             same.write_text("\n".join(tells), encoding="utf-8")
         keep(done, DOCS / (p["name"] + ".png"))
         print(p["name"], flush=True)
@@ -1577,6 +1624,8 @@ def draw_pictures(first=""):
                     spare_picture(s, ready)
                     keep(ready, DOCS / f"{spare_name(s)}.png")
             same.write_text(now, encoding="utf-8")
+    if wrong:
+        raise SystemExit("pictures without their labels:\n" + "\n".join(wrong))
 
 
 def texts():
