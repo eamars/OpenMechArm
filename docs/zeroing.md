@@ -117,7 +117,7 @@ If the page says that a zero is in doubt, see the next table. It names the joint
 
 **A joint that is another one, or whose zero was set anew, has no turning limits** until its zero is known: it counts from anywhere, and so would they. Its pin may lie beyond them. So watch it, and go in small steps.
 
-**With a doubt about the shoulder take the tool off before switching on.** The shoulder has only half its strength then ([`safety.md`](safety.md)).
+**With a doubt about the shoulder take the tool off before switching on weak.** The shoulder has little more than half its strength then ([`safety.md`](safety.md)). When the arm looks for its marks by itself, the tool stays on.
 
 ## When the power goes
 
@@ -154,7 +154,7 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 3. The part on its output is screwed on, and before any wire goes through, its zero with the maker's program: ["At its zero"](manual/rules.md#at-its-zero). The arm's page cannot do this one: it takes a zero only from a joint that already shows less than 10° at its pin. The other settings the control board writes at every start.
 4. The wires go through again. Where they go through J4 or J6, that joint's pin is in until they are tied, and the stripe on the earth wire has to look up.
 5. "Set the arm up". The page says that it is another joint. If the same one was put back, "A joint was off, or was hit" tells it.
-6. The pin once more, as the page leads through it. For J1, J2 and J3 their magnet mark can take its place for a first zero, once the arm has learnt it ("The magnet marks", below).
+6. The pin once more, as the page leads through it. For J1, J2 and J3 the arm finds a first zero by itself, once it has learnt their magnet marks ("The magnet marks", below).
 
 ## Can a joint be a whole turn wrong?
 
@@ -195,18 +195,17 @@ A joint's sensor sits in the joint, and knows its angle also after it was turned
 
 ## The magnet marks
 
-J1, J2 and J3 each get a small magnet in the part that turns and a sensor in the part that holds the joint. As the magnet passes, the arm sees at which angle that is. The place belongs to the metal and not to the joint: another joint between the same two parts has it at the same angle. So it finds its zero by itself, without a pin and without a cover taken off. The marks are part of the arm's second version ([ADR-013](developments_plans/ADR-013-v2/README.md)). What follows runs in the simulator (`python sim/marks_check.py`), with a sensor and a magnet as they are assumed there; neither has been on a bench.
+J1, J2 and J3 each get a small magnet in the part that turns and a sensor in the part that holds the joint. As the magnet passes, the arm sees at which angle that is. The place belongs to the metal and not to the joint: another joint between the same two parts has it at the same angle. So it finds its zero by itself, without a pin and without a cover taken off. The marks are part of the arm's second version ([ADR-013](developments_plans/ADR-013-v2/README.md)). What follows runs in the simulator (`python sim/marks_check.py`, `python sim/up_first_check.py`), with a sensor and a magnet as they are assumed there; neither has been on a bench.
 
 | | How it works |
 |---|---|
 | **Learning them** | once, when all six pins have shown their zeros, never on a zero that came from a mark itself. And again each time the pin of one of the three has shown its zero: a link that was off comes back a little beside its old centre, and its mark with it. Each of the three turns slowly past its mark. Takes some 70 s. The arm's computer keeps the place, how wide the field is, and what the sensor says without a magnet |
 | **When they serve** | for another joint, and for one that has lost its zero: set anew, elsewhere than it stood, or against what gravity says. Not when somebody has said that a joint was off or hit, as a link may have been changed then: that is for the pin |
 | **What it is worth** | a first zero, good enough to fetch the touch probe. The arm switches on and moves with it, but runs no job until the probe has set it fine. The arm's computer remembers that with the power off. The first fetch goes down onto the probe slowly, feeling for it: a mark that is a little off ends in a stop |
-| **How it goes** | weak and at 5° a second the joint turns past the magnet, back and forth. The middle between the two edges of the field is the mark. Then it turns to its true 0, stands on its brake there and takes its zero. Every way is tried in the simulator first |
+| **How it goes** | up first, from however the arm lies: "The way up", below. At its mark the joint turns past the magnet, back and forth. The middle between the two edges of the field is the mark. Then it turns to its true 0, stands on its brake there and takes its zero |
 | **The shoulder** | cannot go straight to its 0: the folded arm would meet its base. The elbow swings over first, and the base turns to 0 |
-| **From how far off** | 4.5°. Beyond that a person turns the joint nearer with the page's buttons. For J2 and J3 the arm feels by gravity how far it is, to within 8°; for J1 nobody can tell |
 | **How exact** | the same joint that has lost its zero comes to within 0.08° in the simulator, with 0.05 mm of creep since. **Another** joint sits a little beside the old one in its pocket, the link a little beside its old place on the joint, up to 0.13 mm together at J1 and 0.23 at J2 and J3, and its motor bends the field its own way. The table below says what that comes to |
-| **When it does not work** | the magnet is lost or weak, the sensor's wire is off, the two passes do not agree, or a second joint is in doubt: the page says which, and the pin is left |
+| **When it does not work** | the magnet is lost or weak, the sensor's wire is off, or the two passes do not agree: the page says which, and the pin is left. When J4, J5 or J6 is in doubt as well, their pins come first |
 
 **After a joint was changed,** how far the tool face comes from its old place over the touch probe's holder, whose mouths catch 1.75 mm. By sum over 400,000 changes, nothing measured (`python sim/marks_check.py how_often`):
 
@@ -222,6 +221,29 @@ J1, J2 and J3 each get a small magnet in the part that turns and a sensor in the
 So the pin is no truer than the mark then: each holds the link at one point some 50 mm from the axis. But the two are held at different points and miss at different times: where the mark misses, the pin as a rule does not.
 
 **What the marks do not see:** they were learnt from the zeros that the pins showed. A pin that was not in all the way is wrong in the mark too; more than 1.5° beside the drawing, and the arm does not learn it.
+
+## The way up
+
+**On the page:** "Find its zero". One press, and the arm finds the zeros of all of J1, J2 and J3 that have lost theirs. No tool has to come off. Whoever is there stands 1.2 m away and holds the grip until it is done. Nobody has to be there for the arm to find its way; but the grip may only be replaced by the plug with the two bridges ([`electrics.md`](electrics.md)) once a real joint has pressed a scale with less than 65 N.
+
+1. **The lights blink blue for 10 seconds,** and nothing moves yet.
+2. **The arm goes upright,** at 5° a second: first the upper arm, then the forearm. The boards on the two links feel which way is up, so this needs no zero. J4, J5 and J6 stay as they are.
+3. **The base turns** until it sees its mark, up to its rubber stop and back if it has to. Upright the arm stays within 145 mm of the base's axis, and the nearest holder is 120 mm further out.
+4. **It comes down past the marks** of the elbow and the shoulder. Now it knows where it stands, so each of these moves is tried in the simulator first.
+5. **It goes to its rest pose** and onto its brakes. The touch probe is next.
+
+It takes 6 to 6.5 minutes when all three have lost their zeros, 2.4 for the base alone.
+
+**It pushes no harder than it must:** each of the three joints gets what the weight on it asks and 5 N·m more. When something is in its way, the joint falls behind. The arm then goes back by 5°, stands on its brakes, and the page says which joint it was. It does not look for a way round. Clear the way and press again. In the simulator it pressed on a bar over the forearm with 31 N.
+
+**It does not go up by itself, and waits for a person, when:**
+
+- **the gripper is on.** The way up turns what it holds upside down, and no program can tell yet whether it holds something. Take that out, then press "It holds nothing".
+- **the hot tool is on and the arm may have stopped in a print.** Its nozzle may be stuck in the plastic. Free it, then press "Its nozzle hangs free".
+- **the boards do not agree about gravity,** or one of them says nothing.
+- **a tool hangs in its holder by half,** or nobody can tell.
+
+Why this way and what was counted for it: [ADR-016](developments_plans/ADR-016-safe_zero/README.md).
 
 ## The touch probe sets the zeros fine
 
