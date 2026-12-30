@@ -53,9 +53,9 @@ Sums and simulation; nothing is measured.
 | until the rated torque | 3.4 or 1.2 kg | 26 or 9 kg |
 
 - **Warmth no longer speaks for the PHU25.** These are the figures of the corrected sum ([`accuracy.md`](../../accuracy.md#heat)). The older one had 55 and 66 °C for the PHU20 under a skin and 38 and 43 for the PHU25: it took 40 W for the PHU20's winding, where the maker's rating of the motor inside gives some 16.
-  The PHU25 is reckoned here with its own motor in a housing no larger than the PHU20's, so it is a little cooler still. **All of them leave the gear's friction out:** with it the PHU20's motor may switch itself off in a long stretched hold, a PHU25's not ([under load](under-load/README.md#holding-and-the-arm-as-a-heatsink)).
+  The PHU25 is reckoned here with its own motor in a housing no larger than the PHU20's, so it is a little cooler still. **All of them leave the gear's friction out:** with it the PHU20's motor may switch itself off within the hour in a stretched hold, a PHU25's after 80 minutes at the earliest ([under load](under-load/README.md#with-the-brake-open)).
 - **What speaks for it is the torque:** the lines above on what the stretched arm holds stand as they are.
-- **A long stretched hold goes onto the brakes all the same,** as the shoulder's own board likes it better: 59 °C and not 68.
+- **A long stretched hold ends its move with a small step down,** whichever motor it is (2026-12-31; until then it was to go onto the brakes, which are the last resort by the owner's word). The gear's friction then carries a part of the arm, and the shoulder's board likes it better too: 61 to 64 °C and not 68 to 78 ([how](under-load/README.md#with-the-brake-open)).
 - **On the forearm the elbow ends the growth long before the shoulder:** it leaves 0.1 kg for forearm and wrist ([`mechanics.md`](../../mechanics.md)). A PHU25 does not change that.
 
 ## What the jobs feel of it otherwise

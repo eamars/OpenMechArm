@@ -1,12 +1,14 @@
 """How warm the shoulder joint gets while it holds 2 kg stretched out, with the gear's friction in the sum, which sim/heat.py leaves out.
 
 Run:  python docs/developments_plans/ADR-006-shoulder_motor/under-load/warm.py        two or three minutes; uses sim/heat.py as it stands
+      ... warm.py open        half a minute: how long a PHU20 and a PHU25 hold the stretched arm with the brake open, and what a small step down at the end changes
 
 A joint that stands still may be pushed by its motor with anything between the weight less the friction and the weight plus the friction: it depends on whether it came up or down.
 After lifting the motor carries both, after lowering the friction carries part of the weight.
 """
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -46,6 +48,8 @@ def main():
     print(f"A winding like that motor's makes {like:.0f} W at 0.85 N·m cold, {like * 1.29:.0f} at 100 °C. sim/heat.py takes {267 * (1 / .85 - 1):.0f} (kind {267 * (1 / .9 - 1):.0f}, unkind {267 * (1 / .8 - 1):.0f})")
 
     seen = heat.looks()
+    if sys.argv[1:] == ["open"]:
+        return brake_open(seen)
 
     for job, gripped in (("2 kg on the flange, stretched out", False), ("2 kg in the gripper, stretched out", True)):
         held, _ = heat.torques(np.zeros(6), 2.0, gripped)
@@ -156,6 +160,75 @@ def two_more(seen, middle):
         for name, law in (("fixed at 23", lambda t: 23.0), ("23 at 20 °C, falling", lambda t: 23.0 * math.exp(-.0072 * (t - 20))), ("32 at 20 °C, falling", lambda t: 32.0 * math.exp(-.0072 * (t - 20)))):
             cells = [(where, *settle(where, law, published)[:3]) for where in ("bare", "under the skin with its fan")]
             print(f"  {words:34}{name:24}" + "; ".join(f"{where}: {25 + h + w:.0f} °C, {f:.0f} N·m" for where, h, w, f in cells))
+    return brake_open(seen)
+
+
+# friction like Harmonic Drive's joint of the size, N·m; the motor's rating, N·m; K/W from winding to housing (the bigger one's guessed); W that a published winding makes at that rating (the bigger one's in proportion to the ratings)
+BOTH = {"PHU20": (23.0, RATED, .8, 24.0), "PHU25": (31.0, 1.6, .6, 55.0)}
+
+
+def brake_open(seen):
+    """How warm either motor gets, and when it switches itself off, if nobody shuts the brake: 2 kg stretched out, under the skin with its fan, a room of 25 °C."""
+    drawn = heat.sheets()
+    other = tomllib.loads((HERE.parent / "candidates.toml").read_text(encoding="utf-8"))["PHU25H-110-101"]
+    heat.MOTOR["PHU25H-110-101"] = (1.6, 586.0)         # EYOU's sheet, page 2
+    fitted = {"PHU20": drawn, "PHU25": [dict(j, model="PHU25H-110-101", spec=other) if i == J2 else j for i, j in enumerate(drawn)]}
+    solve = np.linalg.solve
+
+    def arm_with(motor):
+        heat.sheets = lambda: fitted[motor]
+        return heat.Skinned(seen, 0, heat.FITTED)
+
+    def goes(motor, held, way, kind, since=None, minutes=0, gives=None):
+        """(motor °C, share of its rating, the shoulder's board °C) once it has settled, the motor giving weight and friction or so many N·m; or, from the warmth `since` on, the minutes until the motor is at TRIPS, None if it never gets there."""
+        still, rated, over, published = BOTH[motor]
+        arm = arm_with(motor)
+        names = arm.names + [f"{what}, {s}" for s, *_ in heat.SECTIONS for what in ("air", "skin")]
+        store = np.concatenate([arm.holds, [v for _, on, *_ in heat.SECTIONS for v in (5.0, seen[f"skin on {on}"] * .002 * 1050 * 1400)]])       # J/K; the skin is 2 mm of ABS
+
+        def one(rise, was=None, step=1.0):
+            f, load = still * (math.exp(-.0072 * (5 + rise)) if kind else 1), held.copy()
+            load[J2], load[J3] = gives or max(0.0, held[J2] + way * f), max(0.0, held[J3] + way * 13.8)
+            made, share = arm.made(load, {}), load[J2] / RATIO / rated
+            watts = own = heat.copper(arm.joints[J2], load[J2], arm.a["motor"])
+            if kind:
+                watts = share ** 2 * published * (1 + .0039 * rise)
+            made[J2] += watts - own
+            if was is not None:                             # heat.py only knows where it settles. One step of time is the same sum with each part tied to its warmth of before
+                np.linalg.solve = lambda k, q: solve(k + np.diag(store / step), q + store / step * was)
+            try:
+                return arm.settled(made, False, heat.HOLDING), over * watts, share
+            finally:
+                np.linalg.solve = solve
+
+        if since is None:
+            rise = 40.0
+            for _ in heat.until("the friction and the warmth agree", 60):
+                out, more, share = one(rise)
+                if abs(out["J2"] - rise) < .05:
+                    return 25 + out["J2"] + more, share, out["T board, shoulder"]
+                rise = (rise + out["J2"]) / 2
+        was = np.array([since.get(n, 0.0) for n in names])
+        for minute in range(2, minutes + 1, 2):
+            out, more, _ = one(was[J2], was, 120.0)
+            was = np.array([out[n] for n in names])
+            if 25 + out["J2"] + more * (1 - math.exp(-minute / 3)) > TRIPS:
+                return minute
+        return None
+
+    flange, grip = heat.torques(np.zeros(6), 2.0)[0], heat.torques(np.zeros(6), 2.0, True)[0]
+    busy = flange.copy()
+    busy[J2], busy[J3] = math.hypot(33.0, 23.0), math.hypot(flange[J3] * 33 / 44.2, 13.8)          # the hardest job on record, as above
+    arm = arm_with("PHU20")
+    job = arm.settled(arm.made(busy, {}), False, heat.WORKING)
+    print(f"\nWith the brake open, 2 kg stretched out, under the skin with its fan, a room of 25 °C. Kind: friction that falls with warmth and a winding like the published motor's. Unkind: friction fixed, the winding as in sim/heat.py. It switches itself off at {TRIPS:.0f} °C")
+    for motor in BOTH:
+        for words, held in (("on the flange", flange), ("in the gripper", grip)):
+            up = [goes(motor, held, 1, kind) for kind in (True, False)]
+            down = goes(motor, held, -1, True), goes(motor, held, -1, False, gives=35.0)                # 35: the most that creep.py step has a quarter of an hour later
+            cold, warm = (goes(motor, held, 1, False, since, 400) for since in ({}, job))
+            off = "never switches off" if cold is None and warm is None else f"unkind, it switches off {cold} minutes after a cold start, {warm} after the hardest job"
+            print(f"  {motor}, {words:15} after lifting {up[0][0]:.0f} to {up[1][0]:.0f} °C ({100 * up[0][1]:.0f} to {100 * up[1][1]:.0f} % of its rating); {off}. After a small step down {down[0][0]:.0f} to {down[1][0]:.0f} °C. The shoulder's board {up[0][2]:.0f} to {up[1][2]:.0f} °C, then {down[0][2]:.0f} to {down[1][2]:.0f}")
     return 0
 
 

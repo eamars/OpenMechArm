@@ -5,6 +5,7 @@ Run:  python docs/developments_plans/ADR-006-shoulder_motor/under-load/creep.py 
       ... creep.py others     the same for all six joints
       ... creep.py creep      0.02 to 5 degrees/s, up and down: how far the target runs ahead, how far the tool jumps
       ... creep.py hold       what it does after it has stopped
+      ... creep.py step       what the motor holds with if the move ends with a small step down
       ... creep.py brake      how far the arm sinks as the brake opens
       ... creep.py swing      moves at 5, 20 and 50 degrees/s: does it swing by itself, and how far the target runs ahead
       ... creep.py hobby      the same joint driven as a hobby servo is, without an integrator
@@ -33,7 +34,8 @@ class Joint(ctypes.Structure):
     _fields_ = [(n, ctypes.c_double) for n in ("jm jl k1 k2 k3 t1 t2 damp weight f0 share stick vs creep fv pv fl error cog kp kv ti ff most least side brake start noise lag plastic").split()]
 
 
-# friction as three kinds of joint would have it; N·m at the output. Where from: poses.py, LEVELS
+# friction as three kinds of joint would have it; N·m at the output. Where from: poses.py, LEVELS. The sealed unit's 32 is what Harmonic Drive gives for breaking loose, so with `stick` on top it sticks a third
+# more here than any that is published
 FRICTION = {
     "bare gear": dict(f0=2.2, share=.05, fv=2.3),
     "like HD's own joint": dict(f0=23.0, share=.0, fv=5.0),
@@ -236,6 +238,17 @@ def hold():
                 print(f"    {name:36} " + "  /  ".join(cells))
 
 
+def step():
+    """The friction carries a part of the arm if the last way was down."""
+    ways = {"up 1°": [(0, 0), (.5, 0), (1.5, 1), (900, 1)]} | {f"up {1 + d}°, down {d}°": [(0, 0), (.5, 0), (1.5, 1 + d), (2, 1 + d), (3, 1), (900, 1)] for d in (.1, .3, .6)}
+    settings = {"20/s, feed forward on, output's encoder": dict(kp=20.0, ff=1.0, side=1.0), "the same, encoder noise 3 counts": dict(kp=20.0, ff=1.0, side=1.0, noise=3.0), "all as shipped, motor's encoder": dict(side=0.0)}
+    print("\nA quarter of an hour after the move, friction like HD's own joint: what the motor holds with, N·m at the output (it gives 86 for good), and how far the tool is off its place, mm")
+    for words, weight, jl in (("2 kg on the flange", 44.2, 2.44), ("2 kg in the gripper", 50.0, 2.93)):
+        for name, change in settings.items():
+            done = many([(joint(weight=weight, jl=jl, start=weight, **change), way, 900.0) for way in ways.values()])
+            print(f"  {words:20} {name:40} " + "   ".join(f"{way}: {rows[-1000:, 3].mean():3.0f}, {(rows[-1000:, 1].mean() - 1) * MM:6.3f}" for way, (rows, _) in zip(ways, done)))
+
+
 # ---------------------------------------------------------------- the brake opens
 
 def brake():
@@ -350,7 +363,7 @@ def picture():
     print("written: creeping.png")
 
 
-JOBS = {"loops": loops, "others": others, "creep": creep, "sweep": sweep, "hold": hold, "brake": brake, "swing": swing, "hobby": hobby, "picture": picture}
+JOBS = {"loops": loops, "others": others, "creep": creep, "sweep": sweep, "hold": hold, "step": step, "brake": brake, "swing": swing, "hobby": hobby, "picture": picture}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

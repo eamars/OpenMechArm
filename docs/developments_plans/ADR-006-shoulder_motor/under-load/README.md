@@ -7,7 +7,7 @@ Can the PHU20 at the shoulder hold the stretched arm with 2 kg, start from there
 **In short**
 
 - **It lifts 2 kg, whatever its friction.** That asks 73 to 85 N·m of its motor, counted at the output. The motor gives 258 at its peak, and 94 as we limit it.
-- **What its size decides is how long it can hold the arm stretched out.** After lifting, the motor may stand at 78 to 98 % of what it gives for good. A long hold like that goes onto the brakes.
+- **What its size decides is how long it can hold the arm stretched out with its brake open.** After lifting, the motor may stand at 71 to 98 % of what it gives for good, and switch itself off within the hour. A step of 0.1° down at the end of the move cures that: the gear's friction then carries a part of the arm.
 - **EYOU publishes neither the friction inside its joints nor what their brakes hold.** For both, Harmonic Drive's own joints of the same sizes are the guide.
 - **Two settings are wrong for either motor.** Our limits count the friction as a share, where most of it is a fixed amount: the low ones would not lift the arm off the bench. And with the gain as shipped the loaded arm swings by itself.
 
@@ -42,7 +42,30 @@ In brackets every assumption at its good end and every one at its bad end.
 - **The aluminium arm is in this sum, as six joints and seven groups of metal that pass heat to each other,** and it counts: of the 38 W that the shoulder's joint makes after lifting, 17 go into the shoulder bracket and 6 into the upper arm. Without them its housing would be 79 degrees over the room, not 42. Under the skin the metal gives its heat to the air inside, so the skin costs a good part of that.
 - **The friction in the table is one figure, whatever the warmth.** If it falls from 23 N·m at 20 °C as Harmonic Drive's losses do, the motor stays 8 to 11 degrees cooler. If it is 32 at 20 °C and falls, the table is right as it stands.
 - **The winding is reckoned on the warm side.** `sim/heat.py` takes 47 W at the motor's rating; a published motor of this size makes 24 to 30. With that one the motor stays about 20 degrees cooler.
-- **The joint switches itself off at 86 °C.** Held stretched out under the skin with its fan, in a room of 25 °C, the motor comes to 75 to 102 °C. So it may or may not, and a long stretched hold belongs to the brakes, as [`accuracy.md`](../../../accuracy.md#heat) has it already. In the hardest job it stays near 67 °C.
+- **The joint switches itself off at 86 °C.** In the hardest job its motor stays near 67 °C, in a room of 25.
+
+## With the brake open
+
+The brake is the last resort (owner, 2026-12-31). So how long does the motor hold the arm by itself, stretched out with 2 kg, under the skin with its fan, in a room of 25 °C?
+
+| 2 kg on the flange / in the gripper | PHU20 | PHU25 |
+|---|---|---|
+| Motor after lifting | 76 to 101 / 82 to 111 °C | 66 to 83 / 70 to 89 °C |
+| If things go badly it switches itself off: from cold | after 62 / 36 minutes | never / after 3 hours |
+| right after the hardest job | after 10 / 6 minutes | never / after 80 minutes |
+| **Motor after a small step down, for good** | **51 to 61 °C** | **47 to 53 °C** |
+
+The lower figure is with friction that falls with warmth and a winding like the published motor's, the higher one with friction that stays and the winding of `sim/heat.py`.
+
+**The small step down:** the shoulder goes 0.1° too high, 1.3 mm at the tool, and comes down into its place. Friction works against the last way, so now it carries a part of the arm. Simulated, with the position taken from either encoder:
+
+| A quarter of an hour later | Without the step | With it |
+|---|---|---|
+| The motor gives, of the 86 N·m that it can give for good | 48 to 80 | 14 to 33 |
+| The tool is off its place | 0.05 mm at the most | the same |
+| The shoulder's board | 68 to 78 °C | 61 to 64 °C |
+
+With little friction the step does less, and is needed less: without any, the motor comes to 70 to 77 °C by itself. In the arm's rest pose the shoulder carries only 10 to 16 N·m.
 
 ## Starting
 
@@ -98,8 +121,8 @@ What it costs stands in [the decision's own page](../README.md#what-a-phu25-cost
 | Script | What it prints |
 |---|---|
 | [`poses.py`](poses.py) | the weight by pose, what each limit lifts, the friction table; draws `lifting.png` |
-| [`warm.py`](warm.py) | the warmth with friction, by `sim/heat.py`; the metal as a heatsink; friction that falls with warmth |
-| [`creep.py`](creep.py) with [`joint.c`](joint.c) | the drive's loops, creeping, standstill, the brake opening; draws `creeping.png` |
+| [`warm.py`](warm.py) | the warmth with friction, by `sim/heat.py`; the metal as a heatsink; friction that falls with warmth; how long either motor holds with the brake open |
+| [`creep.py`](creep.py) with [`joint.c`](joint.c) | the drive's loops, creeping, standstill, the small step down, the brake opening; draws `creeping.png` |
 
 The swing was reckoned a second time by the master coordinator, without friction, with the same result.
 
