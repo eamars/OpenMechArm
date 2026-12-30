@@ -14,7 +14,7 @@
 
 | | As drawn | The other way |
 |---|---|---|
-| **Shoulder, the bay behind the motor: new** | over the last 55 mm of its depth, away from the upper arm, the arch becomes a flat box towards the rear: 79 mm from the shoulder's axis to its rear face and to the slanted one above that, where the arch has 58. The front and the top keep the arch. In the box are the T board, its plugs and the loops of the wires ([picture](#shoulder)) | none with the T board there: its corner and the wires' turn reach that far out |
+| **Shoulder, the bay behind the motor: new** | over the last 58 mm of its depth, away from the upper arm, its two rear faces stand further out: 79 mm from the shoulder's axis, where they are at 58 and 68 in front. The top and the front run straight through. In the bay are the T board, its plugs and the loops of the wires ([picture](#shoulder)) | none with the T board there: its corner and the wires' turn reach that far out |
 | **Base, a cover of its own on the open side: new** | 54 mm high, over the T board and the clamp, which stand outside the base's front piece ([picture](#base)) | one large front piece round all of it: it could not come off past the wires and the posts |
 | Base, top | flat, and the four black M8 heads show in it | none: the shoulder bracket turns 8 mm above it, too close for a cover over them |
 | Base, back | an opening 126 mm wide and 58 high for the control board; its plugs and USB are used there | none: the board cannot move back |
@@ -25,6 +25,7 @@
 
 ## For all sections
 
+- **Shape:** few large flat faces that meet in clear edges. Round is only what goes round the upper arm's bare bar, where its round ends show: its band, and the side walls of cap and drum. Forearm and shoulder are drawn so; wrist and upper arm still have a few rounds and slivers besides.
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light board:** one kind, 65 x 15 mm, four lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside on two M3 x 6, each light behind a 6 mm hole. Its two plugs have no latch, so an eye in the skin stands between the two cables, and one tie there holds both.
 - **Plugs:** each shell with lights comes off with one plug, at the board of that section; at the shoulder the fan's wires end in the same plug.
@@ -40,7 +41,7 @@
   **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2. The forearm's two lie on its metal, which comes to 61 °C at most, over a hot plate.
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
-- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. The forearm is drawn so; on the other sections it names what still lies nearer.
+- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. Forearm and shoulder are drawn so; on the other sections it names what still lies nearer.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
 - **Printing:** ABS on the X2D, wall 2 mm. A few pieces need a little support; it says so at each.
 
@@ -66,16 +67,17 @@
 
 **Drawn for the PHU20,** the motor of this run (owner, 2026-12-27). If a PHU25 comes in a later one, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
-**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 103 g with solid walls.
+**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 117 g with solid walls.
 
 ![The shoulder's skin from inside](pictures/skin/shoulder-inside.png)
 
-- **The bay behind the motor** gives the T board room for its plugs and for the wires that turn round beside it. It reaches 79 mm from the axis to the rear; to the front and above it is no wider than the arch.
+- **Shape:** one slanted face on each side from front to back, 60 mm from the axis in front and 68 at the rear, where it covers the metal's ear with the stop's upper screw. At the front edge the walls close onto the metal.
+- **The bay behind the motor** gives the T board room for its plugs and for the wires that turn round beside it. It reaches 79 mm from the axis to the rear; to the front and above it is no wider than the rest.
 - **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright, with the long key: two at the top, one low at the rear in the ear that was spare. The key to the upper one at the rear goes in between thin wires.
 - **Off,** the upper arm level: straight up.
-- **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the ear on the bracket's upright.
+- **Room for what stands in its way:** on the open side the lower edge goes round the low ear on the bracket's upright.
 - **Lights:** the first board upright in the bay's rear face, the second in the slanted face at the front.
-- **Fan,** in the back wall in front of the T board, over the sockets of the shoulder's motor, the warmest place of the arm. One of its screws is above it and one below: beside it the wires come up. The plugs and wires behind it stay 3 mm away. The air leaves through five slots in each side beside the motor's front, and below.
+- **Fan,** in the back wall in front of the T board, over the sockets of the shoulder's motor, the warmest place of the arm. One of its screws is above it and one below: beside it the wires come up. The plugs and wires behind it stay 3 mm away. The air leaves through six slots in each side beside the motor's front, and below.
 - **Cables:** four eyes: one beside each light board's plugs, one at the very top for the cable between the two, and one for the fan's wires.
 - **Printed** standing on its back wall, without support.
 

@@ -931,27 +931,26 @@ def tip_screws():
 
 # ---------------------------------------------------------------- the shoulder
 
-H_OUT = 58.0                                    # half the body's width, and the arch's radius about the shoulder's axis
+H_OUT = 58.0                                    # half the body's width
 H_BACK, H_FRONT = -78.1, 36.9                   # y: the body's back and its front edge, just behind the metal's face. From the back its feet are at whole layers
 H_LOW = 137.5                                   # z of the body's lower edge: the base's screws reach 135.3
 H_METAL = 55.0 + AIR                            # the bracket: half its width, and its round top
 H_UPRIGHT = 20.5                                # y of its upright's back
-# flat faces towards the back: direction about the shoulder's axis, distance from it at the back, and how much it grows per mm forwards
-H_FACES = [(28.0, 54.0, 0.030), (68.0, 54.2, 0.050), (112.0, 54.2, 0.050), (152.0, 53.5, 0.050),       # long ones, out of the arch
-           (0.0, 49.0, 0.60), (180.0, 49.0, 0.60), (46.0, 50.0, 0.70), (92.0, 44.0, 0.80), (134.0, 50.0, 0.70)]    # round the back
-H_BAY = ([(0.0, 49.0), (28.0, 54.0), (68.0, 54.2), (90.0, 59.0), (135.0, 78.5), (180.0, 78.5)], -23.5, 4.0)     # behind the motor the T board, its plugs and the wires' loops reach past the arch to the rear, into a bay: which way each of its
-                                                # faces looks about the shoulder's axis, and how far out it is; y where they begin to slope back to the arch, at 45 degrees as it is printed; the bevel along its back
-H_STOP = 9.0                                    # y where the bulge round the upper stop's screw begins: its end sticks out behind the upright, to 12.5
+# its flat faces, from front to back: which way each looks about the shoulder's axis, and how far out it is. The slanted one at the rear just covers the metal's ear with the upper stop's screw
+H_FACES = {0.0: H_OUT, 45.0: 60.0, 90.0: 59.0, 135.0: 67.5, 180.0: H_OUT}
+H_BAY = {135.0: 78.5, 180.0: 78.5}, -20.0, 0.5         # behind the motor the T board, its plugs and the wires' loops reach further to the rear, into a bay: two of the faces stand further out there; y from where to where they come in again
+H_BEVEL = 4.0                                   # along the back, on every face
+H_LIP = 24.0                                    # y from which on the walls grow inwards at 45 degrees, as it is printed, until they meet the metal: closed at the front
 H_FEET = [(-19.0, 238.0), (19.0, 238.0), (-60.5, 141.0)]        # its screws into the upright, from behind: x and z. The low one goes into the spare ear at the bracket's rear corner, past the T board and its plugs
 H_LOBE = (65.0, 137.5, 145.6)                   # the foot for that one stands out of the wall: how far, and z from and to
 H_EAR = 153.8            # up to there the open side's wall goes round the ear on the bracket's upright
 H_FAN = (32.0, 184.0)                           # the fan's middle in the back wall, x and z, over the sockets of the shoulder's motor; one of its screws above it, one below, where no wire lies deep
-H_SLOTS = (8.0, {0.0: [159.4, 165.0, 170.6, 176.2, 181.8], 180.0: [159.4, 165.0, 170.6, 176.2, 181.8]}, 8.0)       # the way out for the air, in both sides beside the motor's front: y of their middle, z of each, half their length
-H_LIGHTS = (187.0, -31.0), (28.0, None, -13.5, -4.5)   # the light boards: z and y of the one in the bay's rear face, which stands upright beside the motor, with its plugs in front of the T board's corner, so that
-                                                # the shell goes up past it; the other's wall, by its direction about the shoulder's axis, y of its middle, and how far along the wall that lies from the wall's own
+H_SLOTS = (12.0, [159.4, 165.0, 170.6, 176.2, 181.8, 187.4], 7.0)       # the way out for the air, in both sides beside the motor's front: y of their middle, z of each, half their length
+H_LIGHTS = (185.0, -33.0), (45.0, -13.5, -4.5)        # the light boards: z and y of the one in the bay's rear face, which stands upright beside the motor, with its plugs in front of the T board's corner, so that
+                                                # the shell goes up past it; and the other's face, by its direction, y of its middle, and how far along the face that lies from the face's own
 H_EYES = [(20.0, 208.0)]                         # eyes for ties in the back wall, x and z: the one for the plug in the fan's wires
-H_TIES = (196.0, -43.3), [(52.0, -4.75), (90.0, -10.0)]         # and those for the lights' cables, which run across them: above the first board's plugs, z and y; and on the arch beside the second's and at the very top,
-                                                # direction about the shoulder's axis and y
+H_TIES = (196.0, -43.3), [(45.0, 18.0, -4.75), (90.0, 0.0, -10.0)]         # and those for the lights' cables, which run across them: above the first board's plugs, z and y; beside the second's, and at the very top:
+                                                # which face, how far along it from its middle, and y
 
 
 def shoulder_ear(r, back, front):
@@ -964,38 +963,22 @@ def shoulder_ear(r, back, front):
     return s
 
 
-def shoulder_bulge(by, front):
-    """The same as the shell has it, `by` smaller: over the end of the stop's screw as well, and sloping back to the arch at 45 degrees, as it is printed standing on the back wall."""
-    r, t = dims.KEY_PIN_EAR + AIR + WALL - by, math.radians(180 - dims.KEY_PIN_ANGLE)
-    s, out = shoulder_ear(r, H_STOP + by - 25.0, front), [math.cos(t), 0.0, math.sin(t)]
-    q = pf.add([0.0, H_STOP + by * math.sqrt(2) - by, Z], out, dims.KEY_PIN_R + r)
-    beyond(s, (q, pf.add(q, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(q, out, -10.0), [0.0, -10.0, 0.0])), [0.0, 30.0, Z])
-    return s
-
-
-def shoulder_wall(angle, z, y, askew=0.0):
-    """A place on one of the long flat faces, or on an upright side at the height z. `up` is towards the back, on which it is printed, turned by `askew` degrees in the wall."""
+def shoulder_wall(angle, y, along=0.0):
+    """A place on one of the long flat faces, `along` it from where the line from the shoulder's axis meets it. `up` is towards the back, on which it is printed."""
     a = math.radians(angle)
-    out, edge, grows = [math.cos(a), 0.0, math.sin(a)], H_OUT, 0.0
-    if z is None:
-        edge, grows = next((e + g * (y - H_BACK), g) for d, e, g in H_FACES if d == angle)
-    at = pf.add([0.0, y, Z if z is None else z], out, edge)
-    normal, _ = pf._unit([0.0, 0.0, 0.0], [out[0], -grows, out[2]])
-    back, _ = pf._unit([0.0, 0.0, 0.0], [-grows * out[0], -1.0, -grows * out[2]])
-    side, turn = pf._cross(back, normal), math.radians(askew)
-    return Wall(at, normal, pf.add([math.cos(turn) * v for v in back], side, math.sin(turn)), 1.3)
+    wall = Wall([H_FACES[angle] * math.cos(a), y, Z + H_FACES[angle] * math.sin(a)], [math.cos(a), 0.0, math.sin(a)], [0.0, -1.0, 0.0])
+    wall.at = pf.add(wall.at, wall.along, along)
+    return wall
 
 
 def shoulder_rear(y, z):
     """A place on the bay's rear face, which stands upright."""
-    return Wall([-H_BAY[0][-1][1], y, z], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
+    return Wall([-H_BAY[0][180.0], y, z], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
 
 
 def shoulder_lights():
-    (z, y), (*wall, along) = H_LIGHTS
-    second = shoulder_wall(*wall)
-    second.at = pf.add(second.at, second.along, along)
-    return [(shoulder_rear(y, z), "back"), (second, "up")]
+    (z, y), second = H_LIGHTS
+    return [(shoulder_rear(y, z), "back"), (shoulder_wall(*second), "up")]
 
 
 def shoulder_fan():
@@ -1003,35 +986,31 @@ def shoulder_fan():
 
 
 def shoulder_ties():
-    (z, first), arch = H_TIES
-    outs = [([math.cos(math.radians(a)), 0.0, math.sin(math.radians(a))], y) for a, y in arch]
-    across = [shoulder_rear(first, z)] + [Wall(pf.add([0.0, y, Z], out, H_OUT), out, [0.0, -1.0, 0.0]) for out, y in outs]
+    (z, first), others = H_TIES
+    across = [shoulder_rear(first, z)] + [shoulder_wall(angle, y, along) for angle, along, y in others]
     for w in across:
         w.across = True
     return [Wall([x, H_BACK, z], [0.0, -1.0, 0.0], [0.0, 0.0, 1.0]) for x, z in H_EYES] + across
 
 
 def shoulder_block(by, front, low):
-    middle = [0.0, 0.0, Z]
-    s = pf.Solid()
-    s.add_cyl([0.0, H_BACK + by, Z], [0.0, front, Z], 2 * (H_OUT - by))
-    s.add_box([-H_OUT + by, H_BACK + by, low], [H_OUT - by, front, Z])
-    s.cut_box([-100.0, -100.0, low - 100.0], [100.0, 100.0, low])
-    for angle, edge, grows in H_FACES:
-        out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
-        q = pf.add([0.0, H_BACK, Z], out, edge)
-        beyond(s, (q, pf.add(q, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(q, out, 10.0 * grows), [0.0, 10.0, 0.0])), middle, by)
-    s.add_solid(shoulder_bulge(by, front))
-    faces, y, bevel = H_BAY
-    bay, near, far = pf.Solid(), [0.0, -60.0, Z], max(d for _, d in faces)
-    bay.add_box([-far, H_BACK + by, low], [far, y + far, Z + far])
-    for angle, d in faces:
-        out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
-        round_ = [-out[2], 0.0, out[0]]
-        for at, more in (([0.0, y, Z], 0.0), ([0.0, y, Z], -1.0), ([0.0, H_BACK, Z], 0.6)):      # as far out as it stands, back to the arch, and along its back, as the arch has it
-            q = pf.add(at, out, d - (bevel if more > 0 else 0.0))
-            beyond(bay, (q, pf.add(q, round_, 10.0), pf.add(pf.add(q, out, 10.0 * more), [0.0, 10.0, 0.0])), near, by)
-    s.add_solid(bay)
+    """The shell's outside, or `by` smaller its inside: its body, and the bay joined to it."""
+    bay, y0, y1 = H_BAY
+    s, far = pf.Solid(), 100.0
+
+    def part(faces, end, more):
+        """A block to y = `end` between these faces, each bevelled along the back; `more` = the planes that a face has besides: how far out, at which y, and how much further for each mm forwards."""
+        t = pf.Solid()
+        t.add_box([-far, H_BACK + by, low], [far, end, Z + far])
+        for angle, d in faces.items():
+            out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
+            for at, y, grows in [(d - H_BEVEL, H_BACK, 0.6), (d, y0, 0.0), *more(angle, d)]:
+                q = pf.add([0.0, y, Z], out, at)
+                beyond(t, (q, pf.add(q, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(q, out, 10.0 * grows), [0.0, 10.0, 0.0])), [0.0, -60.0, Z], by)
+        s.add_solid(t)
+
+    part(H_FACES, front, lambda angle, d: [(d, H_LIP, -1.0)] if by else [])
+    part({**H_FACES, **bay}, y1 + 5.0, lambda angle, d: [(d, y0, (H_FACES[angle] - d) / (y1 - y0))] if angle in bay else [])
     return s
 
 
@@ -1047,7 +1026,7 @@ def shoulder_metal():
 def shoulder_slots():
     """The air's ways out: the place of each slot, and half its length."""
     y, heights, high = H_SLOTS
-    return [(shoulder_wall(angle, z, y), high) for angle, those in heights.items() for z in those]
+    return [(shoulder_wall(angle, y, (z - Z) * (1 if angle < 90 else -1)), high) for angle in (0.0, 180.0) for z in heights]
 
 
 def shoulder_body():
@@ -1063,9 +1042,7 @@ def shoulder_body():
         q[0].light(s, q[1])
     s.keep_inside(shoulder_block(0.0, H_FRONT, H_LOW))                      # what stands on a wall near a corner ends there
     for x, z in H_FEET[:2]:                         # its feet, printed on the slope behind them
-        far = math.hypot(x, z - Z)
-        out = [x / far, 0.0, (z - Z) / far]
-        Wall(pf.add([0.0, H_UPRIGHT - UNDER / 2, Z], out, H_OUT), out, [0.0, -1.0, 0.0], 1.0).stands(inner, (-5.0, 5.0), (-UNDER / 2, UNDER / 2), H_OUT - far + 4.0)
+        shoulder_wall(90.0, H_UPRIGHT - UNDER / 2, -x).stands(inner, (-5.0, 5.0), (-UNDER / 2, UNDER / 2), Z + H_FACES[90.0] - z + 4.0)
     inner.keep_inside(shoulder_block(0.5, H_FRONT, H_LOW))
     s.add_solid(inner)
     (out, low, high), y = H_LOBE, H_UPRIGHT - AIR   # the low one outside, on a slope as well

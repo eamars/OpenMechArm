@@ -174,12 +174,12 @@ def shoulder():
         items += thread((x, skin.H_UPRIGHT, z), (0, -1, 0))
     (fan_x, fan_z), (low_x, low_z) = skin.H_FAN, skin.H_FEET[2]
     write("shoulder", items, (52, -14, 960, (0, -10, 250)), [
-        ("one arch", (15, -40, 378)), ("holes for the lights", np.array(at[0].point(-9.75, 4.0, 0)) + up), ("slots, the air's way out", (-58, 8, 300)), ("fan on the shoulder's motor", (fan_x, -78, fan_z + 130)),
-        ("two threads at the top", (19, 20.5, 238)), ("one thread low down", (low_x, 20.5, low_z)), ("shoulder's T board", (-28, -62, 200))],
+        ("flat faces, front to back", (0, -40, 380)), ("holes for the lights", np.array(at[0].point(-9.75, 4.0, 0)) + up), ("slots, the air's way out", (-58, 12, 303)), ("fan on the shoulder's motor", (fan_x, -78, fan_z + 130)),
+        ("two threads at the top", (-19, 20.5, 238)), ("one thread low down", (low_x, 20.5, low_z)), ("shoulder's T board", (-28, -62, 200))],
         ("thread", "light", "fan", "off"), [((110, -60, 215), (110, -60, 285))])
     write("shoulder-inside", piece("shoulder, body") + lights("shoulder") + fan(skin.shoulder_fan()), (-84, 24, 480, (0, -15, 192)), [
         ("two light boards,\ntwo screws each", at[1].point(0, 0, 6.8)), ("fan, over the\nmotor's sockets", (fan_x, -66, fan_z)), ("feet on the upright,\nthe key comes in\nfrom behind", (low_x, 20.5, low_z)),
-        ("room for the head of\nthe stop's screw", (-46, 30, 236)), ("eyes for the\nlights' cables", skin.shoulder_ties()[-1].point(0, 0, 7))], ("light", "fan"))
+        ("closed onto the metal\nat the front", (-50, 34, 228)), ("eyes for the\nlights' cables", skin.shoulder_ties()[-1].point(0, 0, 7))], ("light", "fan"))
 
 
 def upper_arm():

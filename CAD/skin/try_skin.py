@@ -68,7 +68,7 @@ IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "
 ONE_LINE, TWO_LINES = 0.5, 0.95      # mm: a wall thinner than one line of the printer drops out; thinner than two (1.0) it is weak, and a large one breaks
 MEANT = {"skin, forearm, front": (0.75, "four layers, on the bed, over the frame's strip")}     # a large thin place that is meant: how thin, and why it holds
 SHOWS = {6.0: ("a light's hole", 6.0), 6.2: ("a screw's hole", 3.0), 10.0: ("a zero pin's hole", 3.0)}     # by its width, mm: what it is, and how far from the edge of its face. A slot: 3
-BY_RULE = ("skin, forearm",)         # the shells that are drawn so; the others follow (docs/todo.md)
+BY_RULE = ("skin, forearm", "skin, shoulder")         # the shells that are drawn so; the others follow (docs/todo.md)
 OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
@@ -452,7 +452,10 @@ def edges(name):
             continue
         outer = BRepTools.OuterWire_s(f)
         rim = [(_line(e), beside[which(e)]) for e in _parts(outer, TopAbs_EDGE)]
-        found = [(p, min(w), 0.0, 0.0) for p, w in rim if w and np.ptp(p, axis=0).max() < 13]                  # cut through by the face's own edge
+        def notch(p):                                                   # open to the edge on purpose: its two sides lead straight out from the round end
+            chord, sides = p[-1] - p[0], [q[-1] - q[0] for q, w in rim if not w and min(np.linalg.norm(q[i] - p[j]) for i in (0, -1) for j in (0, -1)) < .01]
+            return len(sides) == 2 and all(abs(v @ chord) < .05 * np.linalg.norm(v) * np.linalg.norm(chord) for v in sides)
+        found = [(p, min(w), 0.0, 0.0) for p, w in rim if w and np.ptp(p, axis=0).max() < 13 and not notch(p)]                  # cut through by the face's own edge
         edge = np.vstack([p for p, _ in rim])
         for w in mine:
             lines = _parts(w, TopAbs_EDGE)
