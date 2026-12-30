@@ -262,7 +262,7 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 | Board | Outline, mm | Its holes | What holds it | Holes in metal | Can anything still move them? |
 |---|---|---|---|---|---|
 | T board, base | 52 x 50 | 2 x Ø3.4, 36 apart | a printed tray, which also holds the clamp | base plate: 3 threads M3 of its pattern | no: the tray bridges to other threads |
-| T board, shoulder | the same | the same | a printed frame that leans on the shoulder joint's back | shoulder bracket: 2 threads M3 in its foot's rear edge | **yes, the motor at the shoulder:** a larger one than the PHU20 has the frame, the board's place and these two drawn again |
+| T board, shoulder | the same | the same | a printed frame that leans on the shoulder joint's back | shoulder bracket: 2 threads M3 in its foot's right edge | **yes, the motor at the shoulder:** a larger one than the PHU20 has the frame, the board's place and these two drawn again |
 | T board, elbow | the same | the same | a printed bridge over the wires | upper arm: 4 threads of its rows | no: there are more of them, 19 mm apart |
 | Clamp | 45 x 40 | 2 x Ø3.4, 38 apart | the tray it shares with the T board | see the tray. Its resistor: 4 threads M3 in the base plate | no |
 | Control board | 120 x 75 | 4 x Ø3.4, 112 x 67 | four printed spacers, 10 mm | base plate: 4 threads M3 | no: the base's skin opens there, see below |
