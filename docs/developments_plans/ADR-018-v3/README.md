@@ -42,7 +42,7 @@ After that, once and only for what moved: tool paths, making pages, drawings, a 
 
 - Boards, wires and skin, but for what a moved face asks of them.
 - Another motor at the shoulder: the PHU20 stays at this stage (owner, 2026-12-31).
-- Programs: leading by hand, the measuring, and motions that use what was measured. None of them changes the metal, and all of them wait for a real joint.
+- Programs: leading by hand, the measuring, and motions that use what was measured. None of them is to change the metal. The measuring is built in the simulator now, before the metal is drawn, so that what it would ask of the metal is known in time; leading by hand follows it (owner, 2026-12-31). On the arm they wait for the real joints.
 
 ## For the owner
 

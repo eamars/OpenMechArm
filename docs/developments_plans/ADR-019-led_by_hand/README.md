@@ -1,8 +1,8 @@
 # ADR-019: the arm led by hand
 
-**Status:** open, for a later stage. Studied on 2026-12-31 by one researcher; the master coordinator read it and checked the figures it rests on against EYOU's manual. Nothing in the design is changed by it, and the metal can be ordered without it.
+**Status:** open. A first version is built in the simulator (owner, 2026-12-31), after the program that measures the arm. Studied on 2026-12-31 by one researcher; the master coordinator read it and checked the figures it rests on against EYOU's manual. Nothing in the design is changed by it, and the metal can be ordered without it.
 
-**What closes it:** the first joint on the bench shows whether it turns evenly enough ("What the first joint has to show"). If it does, this becomes a piece of work for software; if not, it is dropped.
+**What closes it:** the first joint on the bench shows whether it turns evenly enough ("What the first joint has to show"). If it does, the version from the simulator goes onto the arm; if not, it is dropped.
 
 **What started it (owner, 2026-12-31):** "Previous the agent mentioned due to the gear reduction ratio I might not be able to hand change the pose of the arm. However I think with software enabled especially the force feedback, the controller can provide torque based on the real time force feedback. Not sure if the motor supports that. If possible then I think this is a good improvement from the controller side to make the arm even more self contained."
 
