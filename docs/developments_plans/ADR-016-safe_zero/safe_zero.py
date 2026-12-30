@@ -15,7 +15,7 @@
     ... picture             draws the way, way.png
     ... push                with what force the arm presses on something in its way
 
-A pose is drawn evenly from each joint's whole travel and kept when nothing touches; the flange is bare. Nothing here changes a file of the design.
+A pose is drawn evenly from each joint's whole travel and kept when nothing touches; the flange is bare where no tool is named. Nothing here changes a file of the design.
 """
 from __future__ import annotations
 
