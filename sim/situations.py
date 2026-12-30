@@ -118,31 +118,44 @@ def with_a_new_control_board():
     return heard(there)
 
 
-def turned_without_power(new_board=False, spare="", pose=(0.0, -60.0, 90.0, 0.0, 45.0, 0.0), counts=0.0, **by):
-    """It ran, and then its power was off. Meanwhile joints were turned by so many degrees: J3=20.0. new_board = its control board was changed as well, spare = this one is another joint,
-    which says that it stands `counts` degrees further than it does."""
-    from control_board import NEW
-    there = bench(start=np.array(pose))
+def meanwhile(there, happens):
+    """It ran, and then its power was off, and this happened. It has its power again."""
     arm, board = there.arm, there.board
     arm.power(48.0)
     arm.clock.run(2.2)
     board.set_up()
     arm.clock.run(0.5)
     arm.power(0.0)
-    if new_board:
-        board.memory = NEW
-        board.restart()
-    if spare:
-        j = int(spare[1]) - 1
-        arm.joints[j].is_now(1000)
-        arm.joints[j].saved_zero -= round(counts / 360 * TEXT["joint"]["pulses"])
-    for name, degrees in by.items():
-        j = int(name[1]) - 1
-        arm.data.qpos[j] += math.radians(degrees)
-        arm.motors[j].hold()
+    happens()
     arm.clock.run(0.5)
     arm.power(48.0)
     arm.clock.run(2.2)
+
+
+def other_joints(arm, counts):
+    """These are other joints now, which say that they stand so many degrees further than they do: {"J5": 0.0}."""
+    for name, count in counts.items():
+        j = int(name[1]) - 1
+        arm.joints[j].is_now(1000 + j)
+        arm.joints[j].saved_zero -= round(count / 360 * TEXT["joint"]["pulses"])
+
+
+def turned_without_power(new_board=False, others=None, pose=(0.0, -60.0, 90.0, 0.0, 45.0, 0.0), **by):
+    """It ran, and then its power was off. Meanwhile joints were turned by so many degrees: J3=20.0. new_board = its control board was changed as well, others = these are other joints (other_joints)."""
+    from control_board import NEW
+    there = bench(start=np.array(pose))
+    arm, board = there.arm, there.board
+
+    def happens():
+        if new_board:
+            board.memory = NEW
+            board.restart()
+        other_joints(arm, others or {})
+        for name, degrees in by.items():
+            j = int(name[1]) - 1
+            arm.data.qpos[j] += math.radians(degrees)
+            arm.motors[j].hold()
+    meanwhile(there, happens)
     board.set_up()
     return heard(there)
 
@@ -152,7 +165,7 @@ def another_big_joint(name, beside):
     from tool_change import REST_DEG
     pose = REST_DEG.copy()
     pose[int(name[1]) - 1] = MARKED[name]["stands"] + beside
-    return turned_without_power(spare=name, pose=pose, counts=35.0)
+    return turned_without_power(others={name: 35.0}, pose=pose)
 
 
 def before_its_marks():
@@ -233,10 +246,12 @@ SITUATIONS = {
     "turned without power": Situation(lambda: turned_without_power(J2=14.0, J3=-20.0), "its shoulder and its elbow were turned while its power was off"),
     "forearm turned without power": Situation(lambda: turned_without_power(J4=30.0), "its forearm was turned while its power was off"),
     "control board changed": Situation(lambda: turned_without_power(new_board=True), "its control board is new, and this computer has seen its joints before"),
-    "another joint": Situation(lambda: turned_without_power(spare="J5"), "there is another joint in its wrist"),
+    "another joint": Situation(lambda: turned_without_power(others={"J5": 0.0}), "there is another joint in its wrist"),
     "another elbow": Situation(lambda: another_big_joint("J3", 2.0), "there is another joint in its elbow, and it stands before its magnet mark"),
     "another elbow, further off": Situation(lambda: another_big_joint("J3", 17.0), "there is another joint in its elbow, 17° from its magnet mark"),
     "another base": Situation(lambda: another_big_joint("J1", -14.0), "there is another joint in its base, 14° from its magnet mark"),
+    "lying low, three zeros lost": Situation(lambda: turned_without_power(others={"J1": 140.0, "J2": -65.0, "J3": 95.0}, pose=(14.0, -28.0, -65.0, -83.0, -15.0, 36.0)),
+                                             "there are other joints in its base, its shoulder and its elbow, and it lies stretched out over the bench, 10 mm from a holder"),
     "marks not learnt": Situation(before_its_marks, "it has shown all its zeros and has not learnt its magnet marks yet"),
     "first zeros": Situation(before_its_plate, "all six zero pins were in, and it has not felt its base plate yet"),
     "new elbow, zero set": Situation(lambda: newly_set({"J3": "mark"}, J3=0.24), "there is another joint in its elbow, which has its first zero from its magnet mark"),

@@ -25,7 +25,7 @@
     link.renew("T board at J1", program) gives one of our boards a new program (new_program.py), while the arm is "ready". link.renewing says how it stands, a word of says["program"], and
                                         link.renew_words the same for a person. Until the board has it nothing switches the arm on; then it is on trial, and has to be good for 10 s
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
-                                        A path with until="ring", "probe" or "tool" ends at a touch: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
+                                        A path with until="ring", "probe", "tool" or "behind" ends at a touch, or where a joint does not come along any more: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
                                         Let such a path end by itself soon after where the touch should come: a contact that is stuck never tells, and the arm would press on
 
 What the messages are, and why nothing is confirmed: arm/buses.toml, "link". A program that starts anew finds out from the first report what the board is doing:
@@ -294,6 +294,7 @@ class Link:
         self.passes = {joint: deque(maxlen=PASSES) for joint in MARKED}                         # degrees and mV, as a joint went past its magnet
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
         self.besides = {}                                               # degrees by which gravity has the joints that it can tell of stand beside where they say, by name, once it was felt
+        self.leans = {}                                                 # degrees from upright that a board on one of the joints' links felt itself stand, about the joint's axis, by name
         self._ages = {}                                                 # tools whose contact wants cleaning, by name: the words
         self._by_tube = {t["name"] for t in self.text["tool"] if t["fed"] == "tube"}
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
@@ -525,6 +526,7 @@ class Link:
         if self.report is None or len(pushes) < 2 or self.report["moves"] or not all(p.any() for p in pushes):
             return
         below, above = (np.degrees(np.arctan2(push @ down[k]["side"], push @ down[k]["up"])) for push, k in zip(pushes, ("below", "above")))
+        self.leans.update({self.text["board"][down[k]["board"]]["name"]: float(lean) for k, lean in (("below", below), ("above", above))})
         apart = (below - above - self.report["angle"][j] / PULSES * 360 + 180) % 360 - 180
         was = self.besides.get(name)
         self.besides[name] = float(apart if was is None or abs(apart - was) > FAR else was + EASES * (apart - was))
@@ -557,7 +559,7 @@ class Link:
         self.ask("tool", [*(round(x * 1000) for x in tip), kind])
 
     def ask(self, what, value=()):
-        """"set up", "switch on", "stop", "tool power", "at holder" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
+        """"set up", "switch on", "stop", "tool power", "at holder", "soon" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
         if what in ("switch on weak", "zero", "doubt", "ours", "no limits"):
             raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero(), doubt(), ours()")
         self._ask(what, value)

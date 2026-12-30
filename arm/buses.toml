@@ -46,6 +46,9 @@ ring = 0.85                 # J6 at the end of the lock ring's way: share of the
 lasts = 10                  # ms it has to push so hard
 pushes = 5.0                # N·m by which J2 or J3 push otherwise than when the path began, as the bare flange comes down on a tool: something is in the way, before the wire tells of a tool
 
+behind = 1.0                # degrees a joint may stay behind where it is sent on a path that ends at "behind": more, and something is in its way, or it is at its stop. With the weight and [push] spare the
+#                             joints stay 0.2 behind at the most (simulated), and at 2.5 the shoulder's own drive goes off with a fault
+
 [holder]                    # what may be done at a tool's holder and nowhere else: moving with the lock ring open, and giving J6 the lock ring's torque
 near = 20.0                 # mm the tool face may go from where the board was first told that it is at one. A tool whose ring is open and that hangs on all the same is carried no further,
 #                             and with its ring open the board takes no new place for a holder, but the same one again after a stop
@@ -577,6 +580,10 @@ name = "stands"             # the drives hold it: it may move any moment
 colour = [255, 255, 255]
 how = "steady"
 [[look]]
+name = "soon"               # it is about to move by itself, with perhaps nobody who asked for it
+colour = [0, 90, 255]
+how = "blinks"
+[[look]]
 name = "moves"
 colour = [0, 90, 255]
 how = "steady"
@@ -686,6 +693,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          the board has it all
 # until    the path ends at a touch, one of [says]: the board stops along it when it feels that, refuses the rest as "touched", and says in "touch" where the joints stood.
 #          "ring": J6 at the end of the lock ring's way, only while it has the lock ring's torque. "probe": the tool's contact opens; no faster than [own] touch.
+#          "behind": a joint does not come along with it any more, [touch] behind
 #          "tool": the bare flange comes down on a tool in its holder, and the wire that tells of a tool reads one; only at a holder
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
@@ -698,6 +706,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          its mark and its pin may lie beyond them. Until the next "set up", or until it takes its zero. The control board knows such a joint by itself
 #          Of "limits": a joint, and how hard it may push with its angle rising and falling, in millionths of what its motor is rated for. Lower than the board's own rule, or the rule stays; 0 = the rule.
 #          Until the next "set up"
+#          Of "soon": 1 = the arm is about to move by itself, and its lights say so until it does; 0 = not any more
 # zero     whether the joint stands where it says, as far as anything can tell
 # number   made of its own four ([own_data]), 0 = it has not told them. raw = its raw count less its angle, within one turn. turned = by how much it stood elsewhere when it woke, 0 = it did not
 # contact  the watch's word for the hot tool's 24 V: a word of says["contact"]
@@ -716,10 +725,10 @@ state = [
     "brake open",           # a person has the brake of one joint open, its drive off, to turn it by hand
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box", "brake", "brake stays open"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake", "limits"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake", "limits", "soon"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
-until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
+until = ["nothing", "ring", "probe", "tool", "behind"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
       "not heard", "joined", "knock", "too strong", "in doubt", "new zero", "clamp"]
@@ -855,15 +864,15 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "not looked at" = ""
 "not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. No job runs until they have. To move the arm meanwhile, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
 "agrees" = ""
-"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
+"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its magnet mark or its zero pin has shown where zero is. To bring it to its pin, take its tool off, then switch it on weak: stretched out it holds itself and 1 kg, and would sink with 2"
 
 "past its travel" = "The zero of {joint} is in doubt: found past its travel, the joint may have been turned in its seat there. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
 "turned" = "The zero of {joint} is in doubt: turned without power, and by its own number still the same joint. No job runs until a person has said that nobody has set that zero with the maker's program since, or the zero pin has shown it"
-"another joint" = "The zero of {joint} is in doubt: by its own number this is another joint than the one whose zero pin was in. No job runs until its pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
-"set anew" = "The zero of {joint} is in doubt: somebody has set it anew since its zero pin was in. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
+"another joint" = "The zero of {joint} is in doubt: by its own number this is another joint than the one whose zero pin was in. No job runs until its pin, or its magnet mark if it has one, has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
+"set anew" = "The zero of {joint} is in doubt: somebody has set it anew since its zero pin was in. No job runs until its zero pin, or its magnet mark if it has one, has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
 "new board" = "The zero of {joint} is in doubt: this control board has never seen its zero pin. No job runs until that has shown where zero is, or, when this computer knows the joint, until a person has said that nobody has set that zero with the maker's program since. To move the arm there, take its tool off, then switch it on weak"
 "not shown" = "The zero of {joint} is in doubt: its zero pin has not shown yet where it is, or was cut short while it did, or somebody has asked for it. No job runs until it has. To move the arm there, take its tool off, then switch it on weak"
-"elsewhere" = "The zero of {joint} is in doubt: it does not stand where it stood when the power went. It may be another joint, or not have our zero any more, or it was turned without power. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
+"elsewhere" = "The zero of {joint} is in doubt: it does not stand where it stood when the power went. It may be another joint, or not have our zero any more, or it was turned without power. No job runs until its zero pin, or its magnet mark if it has one, has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
 
 [at_clamp]                  # what a person has to know of the clamp at the arm's foot
 "not tried" = ""

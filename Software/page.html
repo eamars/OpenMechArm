@@ -62,12 +62,11 @@ const UNTRIED = "The arm cannot check these moves for you. Look before each one.
 const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool is on: switch on at half strength</button>`;
 const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and is its screw tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
 const RING = `<svg viewBox="0 0 90 90" width="90" height="90" font-size="15" font-weight="700" text-anchor="middle"><path d="M13.6 18.6A41 41 0 0 1 76.4 18.6" fill="none" stroke="#2f8f4e" stroke-width="5"/><path d="M79 22.1A41 41 0 1 1 11 22.1" fill="none" stroke="#e09b1a" stroke-width="5" stroke-dasharray="5 5"/><circle cx="45" cy="45" r="15" fill="#4caf6a" stroke="#1d2126" stroke-width="10"/><path d="M45 25.5v9" stroke="#fff" stroke-width="7"/><text x="45" y="20" fill="#2f8f4e">✓</text><text x="45" y="81" fill="#b87a08">✗</text></svg>`;
-const BASE = `<svg viewBox="0 0 150 90" width="150" height="90" font-size="12" font-weight="700"><rect x="4" y="30" width="26" height="30" rx="3" fill="#8a939c"/><rect x="34" y="25" width="44" height="40" rx="4" fill="#fff" stroke="#aab3bc"/><path d="M56 45H146" stroke="#aab3bc" stroke-width="2" stroke-dasharray="5 4"/><path d="M56 45L126 19.5" stroke="#1f5fae" stroke-width="15" stroke-linecap="round"/><path d="M144 45A88 88 0 0 0 138.7 14.9" fill="none" stroke="#1d2126" stroke-width="1.5"/><text x="112" y="41">20°</text></svg>`;
 const HAND = `<svg viewBox="0 0 120 86" width="120" height="86"><path d="M6 78A54 54 0 0 1 114 78" fill="#d9b36b"/><path d="M60 78V21" stroke="#d9b36b" stroke-width="13" stroke-linecap="round" opacity=".45"/><path d="M60 78L89 28" stroke="#d9b36b" stroke-width="13" stroke-linecap="round"/><path d="M8 78A52 52 0 0 1 112 78" fill="#aab3bc"/><path d="M60 78L41 24" stroke="#8a939c" stroke-width="11"/><circle cx="60" cy="78" r="26" fill="#fff"/><g fill="none" stroke="#1d2126" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20L30 23M24 17l7 6-9 4"/><path d="M112 13L99 20M108 23l-10-2 4-9"/></g></svg>`;
 const LOST = {"another joint": "It is not the one whose zero was shown.", "set anew": "Somebody has set its zero anew.", "elsewhere": "It does not stand where it stood when the power went.", "in doubt": "What it says of its angle and what the arm feels of gravity do not agree."};
 const FILES = ["control.uf2", "control-watch.uf2"];
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
-const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zero": "Finding the zero", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping", "open brake": "At a brake"};
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zero": "Finding the zero", "find zeros": "Finding the zeros", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping", "open brake": "At a brake"};
 let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, pins = [], byPin = "", later = false, other = false, brake = "", held = false, holding = 0, again = "", offered = [1, 5];
 
 // ---- words
@@ -135,8 +134,8 @@ function situation() {
   if (arm.arm === "asleep") return {title: "Not set up yet", why: "The arm stands on its brakes. It has not said yet how it stands.", note: "Not while the arm is on its brakes.", card: `<button class="go" data-do="set-up">Set the arm up</button>`};
   const ours = doubts.filter(([, j]) => j.may_be_ours);
   if (off && ours.some(it => !pins.includes(turnOf(it)))) return byWord(ours);
-  const byMark = ([name, j]) => j.doubt in LOST && j.mark?.learnt && j.mark.sensor !== "broken" && byPin !== name;
-  if (doubts.length === 1 && byMark(doubts[0])) return marked(...doubts[0], off);
+  const byMark = ([name, j]) => j.doubt in LOST && j.mark?.learnt && j.mark.sensor !== "broken" && !byPin.split(",").includes(name);
+  if (doubts.length && doubts.every(byMark)) return marked(doubts, off);
   const byPins = doubts.filter(it => !byMark(it));               // these first: a mark serves only when no other joint is in doubt any more
   if (doubts.length) return doubtful(byPins.length ? byPins : doubts, off);
   byPin = "";
@@ -262,21 +261,15 @@ function byWord(ours) {
       <button class="go" data-do="zeros-are-ours" data-word="1"${rings.length ? ' data-stripe="1"' : ""}>${rings.length ? `The stripe${rings.length > 1 ? "s are" : " is"} right, and nobody has` : fresh ? "No, nobody has" : `No, ${one ? "it was" : "they were"} only turned`}</button>
       <button class="plain less" data-pins="${ours.map(turnOf)}">${rings.length ? "No" : "Yes"}, or I do not know: use the zero pin${one ? "" : "s"}</button>`};
 }
-function marked(name, joint, off) {
-  const part = joint.part, base = name === "J1", there = joint.mark.sensor === "seen", far = Math.abs(joint.mark.off ?? 0), way = joint.mark.off < 0 ? -1 : 1, failed = arm.went_wrong && arm.asked_for.what === "find zero" && there;
-  const why = `${LOST[joint.doubt]} ${there ? "Its magnet mark shows where its zero is." : base ? "The arm cannot feel how far the base is from its magnet mark." : far > 8 ? `It is about ${degrees(far)} from its magnet mark, as far as the arm feels by gravity.`
-    : "By gravity it is close to its magnet mark, but it does not see the mark yet. That can be to either side."}`;
-  const items = [off ? ["Take the tool off"] : ["Tool taken off", 1], ...(there ? [] : [[base ? "Turn the base until the arm points about 20° to its left" : `Bring the ${part} near its magnet mark`]]), [`${there ? `The ${part}` : "It"} turns slowly past the mark and back, then to its zero`]];
-  const now = items.findIndex(([, done]) => !done), list = `<ol>${items.map(([t, done], k) => `<li class="${done ? "was" : k === now ? "now" : ""}">${t}</li>`).join("")}</ol>${base && !there ? `<div class="ring">${BASE}<p>Seen from above. The box is behind the arm.</p></div>` : ""}`;
-  const pin = `<button class="plain less" data-by-pin="${name}">Use the zero pin instead</button>`, brakes = `<button class="plain" data-do="stop">Brakes on</button>`;
-  const turn = (by, word, kind) => `<button class="${kind}" data-do="move" data-joint="${name}" data-by="${by}">5° ${word}</button>`, near = "<p><b>Nobody within 1.2 m.</b></p>";
-  const find = (word, kind = "go") => `<button class="${kind}" data-do="find-zero" data-joint="${name}"${off ? ' data-bare="1"' : ""}>${word}</button>`;
-  const card = failed ? `<button class="go" data-by-pin="${name}">Use the zero pin</button>${find("Look for the mark once more", "plain less")}`
-    : there ? near + (off ? find("No tool is on: find the zero") + pin : `<div class="two">${find("Find the zero")}${brakes}</div>`)
-    : off ? (name === "J2" ? HALF : HALF.replace(" at half strength", "")) + pin
-    : base ? `<div class="two">${turn(5, "left", "plain")}${turn(-5, "right", "plain")}${brakes}</div>`
-    : far > 8 ? `<div class="two">${turn(5 * way, "towards its mark", "go")}${brakes}</div>` : `<div class="two">${turn(5 * way, way > 0 ? joint.plus : joint.minus, "plain")}${turn(-5 * way, way > 0 ? joint.minus : joint.plus, "plain")}${brakes}</div>`;
-  return {on: !off, steps: [1, 5], title: joint.doubt === "another joint" ? `The ${part} is another joint` : `The ${part} has lost its zero`, why, hot: name, note: off ? "Not while the arm is on its brakes." : UNTRIED, card: (failed ? "" : list) + card};
+function marked(doubts, off) {
+  const names = doubts.map(([name]) => name), parts = doubts.map(([, j]) => j.part), one = parts.length === 1, its = one ? "its zero" : "their zeros";
+  const free = {gripper: "It holds nothing", hotend: "Its nozzle hangs free"}[arm.tool], look = arm.look_first, failed = arm.went_wrong && arm.asked_for.what === "find zeros";
+  const items = ["The lights blink for 10 seconds", "The arm goes upright, slowly", ...(names.includes("J1") ? ["It turns until the base sees its magnet mark"] : []), ...(names.some(name => name !== "J1") ? [`It comes down past the ${names.length > (names.includes("J1") ? 2 : 1) ? "marks" : "mark"} of the ${listed(parts.filter(part => part !== "base"))}`] : [])];
+  const find = look ? free && `${free}: find ${its}` : failed ? `Find ${its} once more` : `Find ${its}`;
+  return {on: !off, title: one && doubts[0][1].doubt === "another joint" ? `The ${parts[0]} is another joint` : `The ${listed(parts)} ${one ? "has lost its zero" : "have lost their zeros"}`, hot: names.at(-1),
+    why: look ? `${plain(look)}.` : `${one ? `${LOST[doubts[0][1].doubt]} Its magnet mark shows` : "Their magnet marks show"} where ${one ? "its zero is" : "their zeros are"}.`, note: off ? "Not while the arm is on its brakes." : UNTRIED, steps: [1, 5],
+    card: `${find ? `<ol>${items.map(t => `<li>${t}</li>`).join("")}</ol><p><b>Stand 1.2 m away and hold the grip until it is done.</b> When something is in its way, the arm goes back a little and stops.</p><button class="go" data-do="find-zeros"${look ? ' data-free="1"' : ""}>${find}</button>` : ""}
+      ${off ? "" : `<button class="plain" data-do="stop">Brakes on</button>`}<button class="plain less" data-by-pin="${names}">Use the zero pin${one ? "" : "s"} instead</button>`};
 }
 function doubtful(doubts, off) {
   const [name, joint] = doubts.find(([n]) => n === "J2") ?? doubts[0], shoulder = name === "J2", part = joint.part, at = joint.by_gravity ?? joint.degrees;
@@ -414,7 +407,7 @@ document.addEventListener("click", e => {
   if (b.dataset.step) step = +b.dataset.step;
   if (!b.dataset.do) return show();
   b.disabled = true;
-  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.changed && {plate_or_probe_changed: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.by && {joint: b.dataset.joint, by: +b.dataset.by}), ...(b.dataset.do === "find-zero" && {joint: b.dataset.joint}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true}), ...(b.dataset.word && {nobody_set_them: true}), ...(b.dataset.stripe && {stripes_are_right: true})}).finally(() => { card = ""; show(); });
+  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.changed && {plate_or_probe_changed: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.by && {joint: b.dataset.joint, by: +b.dataset.by}), ...(b.dataset.free && {somebody_looked: true}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true}), ...(b.dataset.word && {nobody_set_them: true}), ...(b.dataset.stripe && {stripes_are_right: true})}).finally(() => { card = ""; show(); });
 });
 $("stop").onclick = () => press("stop");
 

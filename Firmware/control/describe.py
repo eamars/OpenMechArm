@@ -130,7 +130,7 @@ def described():
                        ("RAW_SHOWN", int(text["own_data"]["shown"])), ("SAME_ZERO", turned(text["own_data"]["same"])), ("STOOD_BRAKED", turned(text["stood"]["braked"])), ("STOOD_DRIVEN", turned(text["stood"]["driven"])), ("GOES_ON_CYCLES", cycles(text["stood"]["goes_on"])), ("STILL_CYCLES", cycles(text["stood"]["still"])),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle"), ("TOUCH_STEP", f"{text['own']['touch'] * period / 1000:.6f}f        // and on its way to a touch"),
-                       ("TOUCH_CYCLES", cycles(text["touch"]["lasts"])), ("HOLDER_NEAR", f"{text['holder']['near']}f")):
+                       ("TOUCH_CYCLES", cycles(text["touch"]["lasts"])), ("LEFT_BEHIND", turned(text["touch"]["behind"])), ("HOLDER_NEAR", f"{text['holder']['near']}f")):
         out.append(f"#define {key} {value}")
     for t in telegrams:
         out.append(f"#define {name(t['name'])}_ID 0x{t['id']:03X}")

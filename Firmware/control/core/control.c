@@ -47,6 +47,7 @@ static struct {
     int warmth[OWN_BOARDS];                     // and their temperature sensors that have given a value since
     why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
     int halts_for, halts_detail;
+    bool soon;                                  // it is about to move by itself, and its lights say so
     bool at_holder, placed;                     // the arm is at a tool's holder, as the computer says; and it has said so once: where that was is kept, also over a stop
     until_t until;                              // what the path ends at
     int feels;                                  // cycles it has felt that
@@ -316,6 +317,13 @@ static bool feels_it(until_t until) {
             }
         }
         return tool.state != TOOL_NONE;
+    case UNTIL_BEHIND:
+        for (int j = 0; j < JOINTS; j++) {
+            if (abs(now.target[j] - joints[j].angle) > LEFT_BEHIND) {
+                return true;
+            }
+        }
+        return false;
     default:
         return false;
     }
@@ -422,8 +430,11 @@ static void shut_further(void) {
 static look_t look(void) {
     switch (now.state) {
     case ON:
-        return path_moves() ? LOOK_MOVES : LOOK_STANDS;
+        return path_moves() ? LOOK_MOVES : now.soon ? LOOK_SOON : LOOK_STANDS;
+    case READY:
+        return now.soon ? LOOK_SOON : LOOK_RESTS;
     case SWITCHING_ON:
+        return now.soon ? LOOK_SOON : LOOK_STANDS;
     case BRAKE_OPEN:
         return LOOK_STANDS;
     case STOPPING:
@@ -498,6 +509,7 @@ void control_cycle(void) {
         halt_further();
         if (now.state == ON) {
             path_cycle(now.target);
+            now.soon = now.soon && !path_moves();
         }
         break;
     case STOPPING:
@@ -536,6 +548,7 @@ bool control_set_up(void) {
     now.why = WHY_NOTHING;
     now.joint = NOBODY;
     now.detail = now.step = now.word = 0;
+    now.soon = false;
     now.zero = NO_ZERO;
     gravity_start();
     limits_start();
@@ -666,6 +679,14 @@ bool control_lock(bool yes) {
         return false;
     }
     limits_lock(yes);
+    return true;
+}
+
+bool control_soon(bool yes) {
+    if ((now.state != READY && now.state != ON) || path_moves()) {
+        return false;
+    }
+    now.soon = yes;
     return true;
 }
 

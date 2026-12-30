@@ -29,6 +29,7 @@ from magnet_marks import MAGNET, MARKED
 from plate import Plate
 from steps import Steps, Stuck, links
 from tool_change import ARM, REST_DEG
+from up_first import LOST, UpFirst
 
 SLOW = 5.0                      # degrees/s, any joint: 60 mm/s at the tool of the arm stretched out
 BLIND = 5.0                     # degrees at a time where nobody has tried it: 60 mm there
@@ -49,9 +50,10 @@ ROUND = ("counterclockwise", "clockwise")       # + and - of the others: J1 seen
 TRUE = 0.5                      # so much of its end's way has to be along the word on it, or the joint gets another word
 
 
-class ByHand(Steps):
-    def __init__(self, link, tools=None, programs=None, plate=None):
+class ByHand(UpFirst, Steps):
+    def __init__(self, link, tools=None, programs=None, plate=None, job=None):
         super().__init__(link)
+        self.job = job                                          # the folder of the job that the arm is on (job.py)
         self.plate = plate or Plate()                           # where the arm felt the base plate when its zeros were last shown
         self.programs, self._gets = programs or {}, {}          # by the kind of board; how it stands with each board that gets one
         self.tools = [t for t in TOOLS if tools is None or t in tools]
@@ -79,7 +81,7 @@ class ByHand(Steps):
         opened = link.brake_of if link.state == "brake open" else ""
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "knows_plate": self.plate.known, "unfit": link.first_zeros.unfit, "probe_missed": self.missed and bool(link.first_zeros.by), "look_at": link.look_at, "brake_open": opened, "turned": round(float(at[NAMES.index(opened)] - self._stood), 1) if opened and self._stood is not None else None, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
+                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "look_first": self._why_it_waits(False) if known and not may["find zeros"] else "", "knows_plate": self.plate.known, "unfit": link.first_zeros.unfit, "probe_missed": self.missed and bool(link.first_zeros.by), "look_at": link.look_at, "brake_open": opened, "turned": round(float(at[NAMES.index(opened)] - self._stood), 1) if opened and self._stood is not None else None, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "control_board": "" if link.report is None and not link.other_arm else "other" if link.other_arm else "well", "boards": self._boards(),
@@ -114,7 +116,7 @@ class ByHand(Steps):
         """Where the joints stand as far as anybody can tell: one whose zero is in doubt where gravity puts it, if it does."""
         at = self._is_at().copy()
         for name, beside in self.link.besides.items():
-            at[NAMES.index(name)] += beside if self._lost(NAMES.index(name)) else 0.0
+            at[NAMES.index(name)] += beside if name in self.link.doubts else 0.0
         return at
 
     def pose(self, joint=None, by=0.0):
@@ -172,6 +174,8 @@ class ByHand(Steps):
             return doubt or ("" if PROBE in self.tools else f"there is no {PROBE} on this bench") or link.first_zeros.not_yet(self.plate.known) or self._no_change(True)
         if what == "find zero":
             return "" if state == "asleep" or any(link.doubts.get(name) in LOST for name in MARKED) else "it is for a base, a shoulder or an elbow that has lost its zero, and none has"
+        if what == "find zeros":                                    # after a stop nobody has looked at the zeros since
+            return "" if state in ("asleep", "stopped") or any(link.doubts.get(name) in LOST for name in MARKED) else "it is for a base, a shoulder or an elbow that has lost its zero, and none has"
         if what == "learn marks":
             return doubt or link.no_job or ("" if state == "on" else f"the arm is not switched on, it is {state}") or ("" if self._bare() else f"take the tool off first: {link.tool_words}")
         if state == "on":
@@ -258,6 +262,7 @@ class ByHand(Steps):
             return str(why)
         self._asked = {"what": what, **how}
         self.says, self.done, self.failed, self.came, self._moving, self._steps = "", False, "", DONE.get(what, ""), what == "move", steps
+        self._soft = False
         return ""
 
     def tick(self):
@@ -498,7 +503,8 @@ class ByHand(Steps):
 
     def _turns(self, j, by, beside=0.0, trial=True):
         """One joint by so many degrees at the slow speed. beside = how far it stands from where it says; the way is tried where it really goes."""
-        stands, off = self._stands(), beside * np.eye(len(NAMES))[j]
+        stands, off = self._stands(), self._really() - self._is_at()
+        off[j] = beside
         end = stands + by * np.eye(len(NAMES))[j]
         path = planner.way(stands, end, SLOW / planner.SPEEDS[j])
         verdict = planner.tried(path + off, self._room(self._on()), stands=stands + off) if trial else None
@@ -589,7 +595,7 @@ class ByHand(Steps):
             self.says = f"{other} turns to {to:g}°, to make room for {joint}"
             k, stands = NAMES.index(other), self._stands()
             path, off = planner.way(stands, np.where(np.arange(len(NAMES)) == k, to, stands), SLOW / planner.SPEEDS[k]), beside * np.eye(len(NAMES))[j]
-            verdict = planner.tried(path + off, self._room(None), stands=stands + off)
+            verdict = planner.tried(path + off, self._room(self._on()), stands=stands + off)
             if not verdict.ok:
                 raise Stuck(f"{other} cannot make room for {joint}: {verdict.why}")
             yield from self._run(links.Path_(planner.pulses(path)))
@@ -800,7 +806,6 @@ class Action:
 
 OWN = planner.TEXT["own_data"]
 TOOLS = [t["name"] for t in planner.TEXT["tool"]]
-LOST = ("another joint", "set anew", "elsewhere", "in doubt")        # words of [says] zero for which a magnet mark is as good as the pin: the joint's count is gone, and the metal is as it was
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
 UNHEARD = "the control board has not been heard yet"
 NOT_BY_WORD = "no joint waits for that. It is for joints that were only turned without power, or that a new control board has never seen and this computer has"
@@ -834,6 +839,10 @@ WHAT = {
                         f"takes it on its brakes. No job runs on that yet: first_zero, in the arm's state, says what is left. It has to stand within {MAGNET['near']:g} degrees of the mark, and the arm has to have learnt the mark before. The arm switches on weak for it if it is not on", {
         "joint": {"type": "string", "needed": True, "choices": [*MARKED], "about": "which one"},
         "tool_is_off": {"type": "boolean", "about": "needed when the arm is not on. true when a person at the arm has looked and says that no tool is on it"}}),
+    "find zeros": Action(ByHand._find_zeros, "The base, the shoulder and the elbow, those of them that have lost their zeros, find their first ones by their magnet marks, from whatever pose the arm lies in and with nobody there: it feels how it "
+                         "lies, goes upright first, slowly and softly, looks round for the base's mark, and comes down past the others. The lights blink 10 seconds before it moves, and a person who is there holds the grip and stands 1.2 m away. When something is in its way it goes back a little and waits on "
+                         "its brakes. Takes up to 7 minutes. No job runs on these zeros yet: first_zero, in the arm's state, says what is left. The arm has to have learnt the marks before", {
+        "somebody_looked": {"type": "boolean", "about": "needed when the gripper is on, or when the arm may have stopped in the middle of a print. true when a person at the arm says that the gripper holds nothing, or that the nozzle hangs free"}}),
     "learn marks": Action(ByHand._learn_marks, "The base, the shoulder and the elbow, or those of them whose magnet mark is not known, each turn slowly past it, and the arm keeps where that is. For each time that a zero "
                           "pin has shown the zero of one of them. No zero may be in doubt or a first one, no tool on, and the arm on"),
     "set zeros fine": Action(ByHand._set_zeros_fine, "The arm takes the touch probe, or goes on with the one that is on, touches the base plate at 18 places, puts the probe back, and sets the zeros that are newly set by what it felt. "
@@ -873,6 +882,7 @@ STATE = {
     "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel, "
             "or woke elsewhere than it stood before, stays in doubt until its zero pin has been in, or a person has said that the zeros are ours, where not_now allows that. Empty: none, or it has not looked yet",
     "first_zero": "which joints have only their first zero: newly set, by their zero pins or their magnet marks. The arm switches on and moves, but runs no job until the touch probe has set them fine. Empty: none",
+    "look_first": "why a person has to look at the arm before find-zeros moves it. Empty: nobody has to, or it is not for now",
     "knows_plate": "whether the arm has kept how it feels the base plate with fine zeros. Without that the probe cannot set a zero fine, and the arm learns it at the next time it is asked to",
     "unfit": "why the base plate does not fit what the arm has kept of it, and joint: which joint has slipped, or empty when it is the plate, the probe or its stylus. No job runs until that is settled. null: it fits",
     "probe_missed": "true when the arm, with a first zero, came down beside its touch probe: a person has to put that on by hand, with the arm on its brakes, and then the zeros can be set fine",

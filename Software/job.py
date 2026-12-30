@@ -67,6 +67,14 @@ class Job:
         kept.write(file, value)
 
 
+def was_printing(folder):
+    """Whether the job in this folder has begun, is not done, and prints: what the arm stood in when it stopped, whatever stopped it."""
+    if not (Path(folder) / "where.json").exists():
+        return False
+    its = Job(folder)
+    return its.print_at(its.where["first"]) is not None
+
+
 class Runner:
     def __init__(self, link, folder, lead_back):
         self.link, self.job, self.lead_back = link, Job(folder), lead_back

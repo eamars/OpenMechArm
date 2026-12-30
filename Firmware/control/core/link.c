@@ -85,6 +85,8 @@ static asked_t do_it(const ask_message_t *ask) {
         return tool_power(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LOCK_TORQUE:
         return control_lock(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
+    case ASK_SOON:
+        return control_soon(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LIMITS:
         return control_limits(value[0], value[1], value[2]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_AT_HOLDER:
