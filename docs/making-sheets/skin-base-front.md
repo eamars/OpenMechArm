@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/skin/base-front.step)
 
-The skin is still being worked on: this is the piece as drawn on 29 December 2026, and it may change.
+The skin is still being worked on: this is the piece as drawn on 30 December 2026, and it may change.
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -27,7 +27,7 @@ Printed upside down, no support. Four inserts.
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 543 mm² in 36 places, at most 10 mm from side to side.
+The printer bridges 543 mm² in 36 places, at most 11 mm from side to side.
 
 ## What the checker says
 
@@ -36,4 +36,4 @@ Prints. Look at these on purpose:
 - 20 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (15 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 30 December 2026.</sub>

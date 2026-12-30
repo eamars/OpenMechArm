@@ -12,30 +12,30 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 | | |
 | --- | --- |
-| Place | rear edge of the shoulder bracket's foot, two M3 x 10 |
+| Place | right edge of the shoulder bracket's foot, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 60.8 x 60 x 14.2 mm |
+| Size | 87 x 61.6 x 14.2 mm |
 | Height | 14.2 mm, 71 layers of 0.2 mm |
-| On the bed | 1.1 cm² |
-| Weighs | about 15 g, without support |
+| On the bed | 2.0 cm² |
+| Weighs | about 17 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
 
 Printed lying, the board's side up, with support from the bed under its frame. Two pads on it press on the joint's back. The board's two M3 x 10 cut their thread into it.
 
-Measured: 2090 mm² hang over the bed, flatter than 45 degrees, and need support from it.
+Measured: 2253 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
-The printer bridges 120 mm² in 4 places, at most 20 mm from side to side.
+The printer bridges 53 mm² in 3 places, at most 2 mm from side to side.
 
 ## What the checker says
 
 Prints. Look at these on purpose:
 
 - Round hole through a downward-facing ceiling (h, hole dia): 2.6 / 6.0. Add stacked bridge layers (slot, then square, 0.2 mm each) or print it the other way up.
-- Flat ceilings bridging more than 20 mm (h, area mm2, short span mm): 2.6 / 2077 / 55.0.
-- 16 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
+- Flat ceilings bridging more than 20 mm (h, area mm2, short span mm): 2.6 / 2203 / 61.6.
+- 17 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (8 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 30 December 2026.</sub>

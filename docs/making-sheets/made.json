@@ -64,12 +64,12 @@
   "row": [
    "<img src=\"T-board-carrier-shoulder-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[T board carrier shoulder](T-board-carrier-shoulder.md)",
-   "rear edge of the shoulder bracket's foot, two M3 x 10",
+   "right edge of the shoulder bracket's foot, two M3 x 10",
    "14.2 mm",
-   "2090 mm²",
+   "2253 mm²",
    "passes, with notes"
   ],
-  "of": "2f4a17ac6ce901d2fae38596b55ca4ef"
+  "of": "f45a8dab1f9cca2302be46436b6644e9"
  },
  "base-plate": {
   "name": "base plate",
@@ -159,11 +159,11 @@
    "<img src=\"camera-bracket-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Camera bracket](camera-bracket.md)",
    "on the tool flange's ear, two M3 x 10",
-   "54.7 mm",
+   "39.4 mm",
    "none",
-   "passes, with notes"
+   "fails"
   ],
-  "of": "0b1fac4cb19b8a337ae518f767651419"
+  "of": "d814a3de611e43125696925bc0145689"
  },
  "camera-head-mast": {
   "name": "camera head mast",
@@ -182,12 +182,12 @@
   "row": [
    "<img src=\"camera-plug-post-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Camera plug post](camera-plug-post.md)",
-   "shoulder bracket's rear edge, one M3 x 10",
-   "9 mm",
+   "right edge of the shoulder bracket's foot, near its front end, one M3 x 10",
+   "7.6 mm",
    "none",
-   "passes, with notes"
+   "fails"
   ],
-  "of": "ed7400e9410f4accd8b192fea5a78d3e"
+  "of": "7e86db22f6ea46e1733e6a4024ce7b83"
  },
  "camera-post-front": {
   "name": "camera post front",
@@ -413,7 +413,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "0a04606aa2d3389586560d52c7e73ba1"
+  "of": "6dcc340a2f9cbaf2fd756b6009cf7276"
  },
  "skin-base-board-cover": {
   "name": "skin, base, board cover",
@@ -425,7 +425,7 @@
    "12 mm²",
    "passes, with notes"
   ],
-  "of": "50d5e9b569fdc1f288d875959312c889"
+  "of": "c6bb6c2accd73c56e7d2ffcd314b0179"
  },
  "skin-base-corner": {
   "name": "skin, base, corner",
@@ -437,7 +437,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "0c847eb746d4ba948ed517f47a805304"
+  "of": "88e49064d83899e3defc64151c594ce5"
  },
  "skin-base-front": {
   "name": "skin, base, front",
@@ -449,7 +449,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "39671b096917f917d0389328a399e204"
+  "of": "d4d04fcd8155be2643e058074c51de4f"
  },
  "skin-forearm-back": {
   "name": "skin, forearm, back",
@@ -457,11 +457,11 @@
    "<img src=\"skin-forearm-back-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: back](skin-forearm-back.md)",
    "the deep shell over the forearm's board, four M3 x 10; carries two light boards",
-   "73.9 mm",
+   "233.3 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "274dfe102f20fa6a13bfcf157e7be389"
+  "of": "e4c68d53983b3e1165f89de5217b20cf"
  },
  "skin-forearm-frame-lower": {
   "name": "skin, forearm, frame, lower",
@@ -470,10 +470,10 @@
    "[Skin, forearm: frame, lower half](skin-forearm-frame-lower.md)",
    "round the forearm's lower edge; front, rim and back shell tie it to the upper half",
    "35 mm",
-   "1024 mm²",
+   "1016 mm²",
    "passes, with notes"
   ],
-  "of": "8b27c84a15295efc6c2b6b37fda844e2"
+  "of": "f9936f6592949082d811b172699027bc"
  },
  "skin-forearm-frame-upper": {
   "name": "skin, forearm, frame, upper",
@@ -482,10 +482,10 @@
    "[Skin, forearm: frame, upper half](skin-forearm-frame-upper.md)",
    "on the forearm, two M3 x 10",
    "35 mm",
-   "1303 mm²",
+   "1295 mm²",
    "passes, with notes"
   ],
-  "of": "dcd97b08255c1c07deae829640625cca"
+  "of": "038bb06ee56bb867d7c43dae8e4f1ebb"
  },
  "skin-forearm-front": {
   "name": "skin, forearm, front",
@@ -497,7 +497,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "18c3c588884cc8c501709d82b9e95d7f"
+  "of": "36f361cccd1e7d3a799046364293144a"
  },
  "skin-forearm-rim-lower": {
   "name": "skin, forearm, rim, lower",
@@ -505,11 +505,11 @@
    "<img src=\"skin-forearm-rim-lower-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: rim, lower half](skin-forearm-rim-lower.md)",
    "round the elbow, two M3 x 10 into the frame",
-   "38.8 mm",
-   "84 mm²",
+   "37.4 mm",
+   "none",
    "passes, with notes"
   ],
-  "of": "120421258a208c5e4173aab3952edff3"
+  "of": "a6e7ff13d5bd27f08bdb8a5bc2dda32e"
  },
  "skin-forearm-rim-upper": {
   "name": "skin, forearm, rim, upper",
@@ -517,11 +517,11 @@
    "<img src=\"skin-forearm-rim-upper-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: rim, upper half](skin-forearm-rim-upper.md)",
    "round the elbow, two M3 x 10 into the frame",
-   "38.8 mm",
-   "84 mm²",
+   "37.4 mm",
+   "none",
    "passes, with notes"
   ],
-  "of": "454a675cbd8e84aa730a9c9237f674c3"
+  "of": "8d6c09f5a6f36ac76f7a0326850cec22"
  },
  "skin-shoulder-body": {
   "name": "skin, shoulder, body",
@@ -530,10 +530,10 @@
    "[Skin, shoulder](skin-shoulder-body.md)",
    "on the shoulder bracket's upright, three M3 x 10 from behind; carries two light boards and the fan",
    "115 mm",
-   "none",
+   "12 mm²",
    "passes, with notes"
   ],
-  "of": "c4f81a4cabe7cdebab5d5c5979215ebc"
+  "of": "2b0566c7672c083f540c65218564917f"
  },
  "skin-upper-arm-band-elbow-end": {
   "name": "skin, upper arm, band, elbow end",
@@ -566,10 +566,10 @@
    "[Skin, upper arm: body](skin-upper-arm-body.md)",
    "along the upper arm's outer side, four M3 x 10 into the frame; carries two light boards",
    "204 mm",
-   "174 mm²",
+   "71 mm²",
    "passes, with notes"
   ],
-  "of": "c9dc1572627c42b35acfd4e8d9190712"
+  "of": "679948cdedc868ce0e990a4474e429ce"
  },
  "skin-upper-arm-cap": {
   "name": "skin, upper arm, cap",
@@ -581,7 +581,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "c133f4fe71988e13c18c2d47dbfa66b1"
+  "of": "9f0292152124d0eb746d320735268309"
  },
  "skin-upper-arm-drum": {
   "name": "skin, upper arm, drum",
@@ -593,7 +593,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "2af01079d959e89c0f4c3a25f2c7d69a"
+  "of": "a901105a2ec4add3a28a86e733db8804"
  },
  "skin-upper-arm-frame-elbow-end": {
   "name": "skin, upper arm, frame, elbow end",
@@ -629,7 +629,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "f5c9abbb60e0b2af4f2ba4b31b065678"
+  "of": "2463ef0014f7af3b6c428b8c54808dcc"
  },
  "skin-wrist-1-cap": {
   "name": "skin, wrist 1, cap",
@@ -641,7 +641,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "c87524d73a31a09855498bdcf69ac34f"
+  "of": "d85c21d3e0713b130790d9b499780183"
  },
  "skin-wrist-1-seam": {
   "name": "skin, wrist 1, seam",
@@ -653,7 +653,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "4f68b12a92f244fbb2527b1cb0d74785"
+  "of": "cb3781d8cbdfc41eafbf7d21056ecccd"
  },
  "skin-wrist-2-shell": {
   "name": "skin, wrist 2, shell",
@@ -663,9 +663,9 @@
    "on wrist bracket 2, two M3 x 10",
    "88.4 mm",
    "none",
-   "passes, with notes"
+   "fails"
   ],
-  "of": "d08f549bf018fb5e1b00e7c759298b55"
+  "of": "0d91b882e2442eaed3a863fe63fdf397"
  },
  "switch-bridge": {
   "name": "switch bridge",

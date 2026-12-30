@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/skin/upper-arm-body.step)
 
-The skin is still being worked on: this is the piece as drawn on 29 December 2026, and it may change.
+The skin is still being worked on: this is the piece as drawn on 30 December 2026, and it may change.
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -17,17 +17,17 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Material | ABS, white |
 | Size | 204 x 93.1 x 57.8 mm |
 | Height | 204 mm, 1020 layers of 0.2 mm |
-| On the bed | 0.9 cm² |
+| On the bed | 2.1 cm² |
 | Weighs | about 53 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
 
-Printed standing on its shoulder end, 204 mm high on narrow feet: with a wide brim, and support.
+Printed standing on its elbow end, 204 mm high on narrow feet: with a wide brim, and a little support.
 
-Measured: 174 mm² hang over the bed, flatter than 45 degrees, and need support from it.
+Measured: 71 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
-The printer bridges 229 mm² in 21 places, at most 16 mm from side to side.
+The printer bridges 242 mm² in 21 places, at most 20 mm from side to side.
 
 ## What the checker says
 
@@ -35,4 +35,4 @@ Prints. Look at these on purpose:
 
 - Bottom outer edge not fully chamfered (1 sharp, 1 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 30 December 2026.</sub>

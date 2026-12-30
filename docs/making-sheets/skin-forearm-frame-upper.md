@@ -2,7 +2,7 @@
 
 Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/skin/forearm-frame-upper.step)
 
-The skin is still being worked on: this is the piece as drawn on 29 December 2026, and it may change.
+The skin is still being worked on: this is the piece as drawn on 30 December 2026, and it may change.
 
 | On the bed, as it is printed. One square is 10 mm | The same seen from below |
 | --- | --- |
@@ -25,17 +25,17 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 Printed lying on the thin strip that goes round the elbow, with a brim; the rail beside it on support. Five inserts.
 
-Measured: 1303 mm² hang over the bed, flatter than 45 degrees, and need support from it.
+Measured: 1295 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
-The printer bridges 181 mm² in 14 places, at most 20 mm from side to side.
+The printer bridges 180 mm² in 15 places, at most 20 mm from side to side.
 
 ## What the checker says
 
 Prints. Look at these on purpose:
 
-- Flat levels off the 0.2 mm layer grid (mm from bed): 13.7, 19.7, 21.9, 23.7. The slicer moves each by up to 0.10 mm.
+- Flat levels off the 0.2 mm layer grid (mm from bed): 3.5, 13.7, 21.9, 23.7. The slicer moves each by up to 0.10 mm.
 - Round hole through a downward-facing ceiling (h, hole dia): 31.0 / 3.4. Add stacked bridge layers (slot, then square, 0.2 mm each) or print it the other way up.
-- 19 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
+- 20 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (6 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 30 December 2026.</sub>
