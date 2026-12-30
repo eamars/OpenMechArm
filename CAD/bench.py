@@ -79,7 +79,7 @@ def work():
     at = np.array(powder["pan"]["centre"])
     away = at / np.linalg.norm(at)
     left = np.array([-away[1], away[0]])
-    yield "powder machine", unary_union([seen([[*(at + p * away + q * left), 0] for p in (lo[0], hi[0]) for q in (lo[1], hi[1])]) for lo, hi in (m["box"] for m in powder["machine"])])
+    yield "powder machine", unary_union([seen([[*(at + p * away + q * left), 0] for p in (lo[0], hi[0]) for q in (lo[1], hi[1])]) for lo, hi in (m["box"] for m in powder["machine"])]).buffer(6, join_style="mitre").buffer(-6, join_style="mitre")       # its boxes stand some mm apart, which from above is one machine
 
 
 def draw(to):
