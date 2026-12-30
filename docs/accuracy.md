@@ -1,6 +1,6 @@
 # How true the arm is: tolerances, printing, heat, measuring
 
-The sums behind this page: `python arm/tolerance.py`, `python arm/measuring.py`, `python sim/heat.py`. The boat's figures, its hour and a half among them, were summed along v1's path for it, and are not summed again: the script is in v1's commit,
+The sums behind this page: `python arm/tolerance.py`, `python sim/heat.py`, and for the measuring [its study](developments_plans/ADR-018-v3/measuring/README.md). The boat's figures, its hour and a half among them, were summed along v1's path for it, and are not summed again: the script is in v1's commit,
 `git show bae1334:sim/apps/benchy.py`. All of them rest on EYOU's published figures; no joint has been measured yet.
 
 ## What decides it
@@ -20,7 +20,8 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 | Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall; the tool plate's four M6, four plain holes Ø3.4 and five M3, all as one pattern, from its bore; the probe foot's four holes, to each other; the base plate's 54 M3 and two reference holes, all as one pattern, from its bore Ø40 | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it, a bought tool's M6 0.3 |
 | Fit of each pocket and rim that centres a joint | six pockets, one rim | H7; H9 for J6's | the joint centres and still slides in |
 | Flatness of each face an output sits on | six faces, all milled | 0.03 mm. EYOU asks 0.01 for PHU joints, which takes grinding. At the tool the two differ by 0.03 mm at worst (`python arm/tolerance.py`) | the output bearing is loaded evenly |
-| **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |
+| **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next, or the tool | within 0.1 mm over the seat | worth the most of all: with the general class instead, the tool of the usual arm stands 1.7 mm off its place, not 0.7. Quite true seats would gain 0.01 mm once the arm is measured |
+| **How far apart a part's two seats are** | the same parts: the lengths from the seat on one joint to the seat of the next, along and across | ±0.1 mm | the general class allows 0.3 to 0.5. Then an arm that is not measured yet may miss a tool's holder, and the measuring takes twice the touches |
 | The hole the centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it. The plug itself: 0.02 to 0.05 mm under each bore's nominal size | the plug is all that centres these parts. With our hole at its largest it has 0.08 mm of play there. EYOU gives no tolerance for the joints' own bores: if one is narrower, the plug's end is rubbed down with emery cloth; if wider, the part sits a little more off, a fixed error, which the measuring finds |
 | The shoulder's pair of stops | shoulder bracket: the two M8 threads from the front, measured from the joint's pocket behind. Upper arm: the four stop faces of the two keys, measured from the hole for the centring plug | threads within Ø0.1; faces ±0.05 | both rings have to be met within 0.5 mm of each other. Of that the metal takes up to 0.25 mm this way, and 0.45 with ±0.1 everywhere |
 | Holes a pin slides in | the zero pin's round hole in the part that holds each joint, and the two reference holes in the base plate (needle rollers, a hair under size) | H7. In the 30 mm of the upper arm over the last 8 only, before that Ø4.5 | a pin finds the same place each time and still goes in by hand. A long hole that is not quite straight would pinch it |
@@ -71,13 +72,19 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 - **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange comes to about 73 °C, somewhere between 62 and 85. Without a hot plate it comes to some 50 °C, with the gripper to 63.
 - **The hotend decides that figure, so it has a limit: at most 1 W up its mount into the tool plate.** The drawn tool's two prints pass 0.4 to 0.6 W, 0.7 at most ([the hotend's page](developments_plans/ADR-007-hotend_feed/README.md)). The sum takes 1 W for it, 2 at the unkind end, as warm air from the plate also reaches the tool plate past the mount. So the lock's switch, allowed 85, stays within what it may. With 3 W, the guess for the mock-up before it, the flange would come to 82 °C, at worst 94.
 
-## Measuring the arm: parked, one decision open
+## Measuring the arm: once, with the touch probe
 
-A steel ball on the arm touches three steel balls on a plate, about 200 times. Each touch closes a circuit, the six angles are read, and a fit finds the one arm that explains them all.
-The sum leaves hundredths of a millimetre; small arms that others measured this way ended at 0.2 to 0.3 mm. **Plan with 0.1.** The arm's own metal needs nothing for it.
+The arm takes its own touch probe and touches the top of the base plate and the posts of the two tool holders on the bench, some 100 times in 25 minutes. A fit finds the one arm that explains all the touches, and from then on the arm moves by that. **Nothing is made for it.**
 
-- **To make:** a ball plate (aluminium, about 280 × 250 × 10 mm, three posts with a Ø10 bearing ball each) and a stick with a ball on a tool plate. Tongue and feet of the plate are plastic,
-  so that only a touch joins it to earth.
-- **A calliper across two balls** sets the scale. Nothing else shows when the scale is wrong.
-- **Forty touches are kept out of the fit.** If they miss by 0.015 mm the arm is good; over 0.03 mm something is wrong that the sum does not know.
-- **Each tool touches one ball** to find its tip. A dozen touches after a crash show whether anything moved. All of it again when a bar, a wrist part or a joint has been off.
+| By sum, over the printing plate | Usual arm | Worst in twenty |
+|---|---|---|
+| Not measured, the zeros set by their pins | 0.30 mm | 0.58 |
+| Measured | 0.05 mm | 0.09 |
+
+Small arms that others measured ended at 0.2 to 0.3 mm. **Plan with 0.1.** No joint and no probe has been measured yet, and the program for it is [still to come](todo.md). How it was reckoned, and what it rests on: [the study](developments_plans/ADR-018-v3/measuring/README.md).
+
+- **It rests on the two seats of each part being within 0.1 mm,** in distance and in angle, as asked above.
+- **Forty more touches are kept out of the fit.** If they miss by 0.03 mm at most, the arm is good. Over that, something is wrong that the sum does not know.
+- **What it never sees: how J6 leans.** That leaves the tool leaning by about 0.1°, which does no harm.
+- **Each tool's tip is found with that tool,** as before.
+- **All of it again** when a bar, a wrist part or a joint has been off.

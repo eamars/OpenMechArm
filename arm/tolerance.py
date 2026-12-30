@@ -76,13 +76,14 @@ MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.3, "J5": 0.3, "J6": 0.3}
 # what each class of drawing allows, for one joint, mm and rad:
 #   (its axis off its place; its axis leaning, as the part that holds it has its two seats out of square or out of parallel;
 #    the part on its output leaning, as that face is not flat; along the axis; its zero)
-SQUARE = 0.05       # mm over a seat: what the drawing asks between a part's two seats (docs/accuracy.md)
+SQUARE, APART = 0.1, 0.1            # what the drawing asks between a part's two seats (docs/accuracy.md): mm over the seat, how square or parallel; mm either way, how far apart
 FLAT = 0.03         # mm: how flat the drawing asks each face under an output. EYOU asks 0.01, which milling does not give
+apart = lambda s: general(s[3]) if s is SEATS["J1"] else APART          # J1's seat is on the base, which hangs on no joint
 CLASSES = {
     "nothing asked: the general class": lambda s: (general(s[3]), square(s[0]) / s[0], flat(s[1]) / s[1], 0.2, math.sqrt(2) * general(s[2]) / s[2]),
-    "the drawings' list asked": lambda s: (general(s[3]), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
-    "the same, and the two bars' lengths within 0.1": lambda s: (min(general(s[3]), 0.1), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
-    "the list, but a part's seats left to the general class": lambda s: (general(s[3]), square(s[0]) / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
+    "the list, but the seats' distances left to it": lambda s: (general(s[3]), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
+    "the drawings' list asked": lambda s: (apart(s), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
+    "the list, but the seats' angle left to it": lambda s: (apart(s), square(s[0]) / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
 }
 ASKED = "the drawings' list asked"
 KINDS = ("where the axes stand", "how square each part's two seats are", "how flat the faces under the outputs are", "along the axes (ours and the joint maker's)", "the zeros")
@@ -183,7 +184,7 @@ def figure(results):
     import matplotlib.pyplot as plt
     out = REPO / "out"
     out.mkdir(exist_ok=True)
-    labels = ["nothing asked:\nthe general class", "the list of\nsection 3 asked", "the same, and the two\nbars within 0.1 mm", "any of them, after the\narm is measured once"]
+    labels = ["nothing asked:\nthe general class", "the list, but for the\nseats' distances", "the drawings'\nlist asked", "any of them, after the\narm is measured once"]
     results = dict(list(results.items())[:3])
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
     for ax, k, title, top in zip(axes, range(3), ("How far the tool is from where\nthe controller thinks it is", "What is left over a 60 mm print\nonce the plate is probed",

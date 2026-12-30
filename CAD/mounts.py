@@ -13,10 +13,10 @@ import math
 
 import dims
 
-DRILL = {"M3": 2.5, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
-THREAD = {"M3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
-HEAD = {"M3": 5.5, "pin Ø4": 4.0}
-KEY = {"M3": 2.5, "pin Ø4": 4.0}
+DRILL = {"M3": 2.5, "M8": 6.8, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M3": 3.0, "M8": 8.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M3": 5.5, "M8": 13.0, "pin Ø4": 4.0}
+KEY = {"M3": 2.5, "M8": 6.0, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, OUT_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, 1, 0), (0, -1, 0)
 J6_FACE, AXIS_Z = 628.9, 191.0
@@ -82,7 +82,8 @@ MOUNTS = [
     ("shoulder bracket", ["spare: the bracket's rear edge"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),      # clear of the screws in the foot
     ("shoulder bracket", ["spare: the bracket's ear"], "M3", 8.5, 6.5, IN_Y, [(-60.5, 20.5, 141.0)]),
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
-    ("shoulder bracket", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(-19.0, 20.5, 238.0), (19.0, 20.5, 238.0), (-48.0, 20.5, 172.0)]),
+    ("shoulder bracket", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(-19.0, 20.5, 238.0), (19.0, 20.5, 238.0)]),
+    ("shoulder bracket", ["spare: the block of a spring at the shoulder, optional (docs/developments_plans/ADR-018-v3/spring)"], "M8", 17.0, 15.0, IN_Y, [(-46.0, 20.5, 164.0)]),      # right through
     ("shoulder bracket", ["mark's sensor, J2, ear"], "M3", 8.0, 6.0, IN_Y, [(0.3, 20.5, 241.0)]),
     ("upper arm", ["mark's sensor, J3, ear"], "M3", 8.0, 6.0, OUT_Y, [(249.8, 77.0, 167.4)]),
     ("upper arm", ["wire clamp, upper arm's shoulder end, foot"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),

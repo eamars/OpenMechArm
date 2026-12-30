@@ -1,6 +1,6 @@
 # A spring at the shoulder that carries a part of the arm's weight, and comes off again
 
-**Verdict: it can be made to come off, and the metal needs one thread for it.** The chain's pin sits in a block that one M8 screw holds at the shoulder bracket's rear edge. The spring in its tube sits on the upper arm with three M3 screws, in threads that are there already. With both off, the arm is as it is today. The thread is an M8 in the place of an M3 that holds nothing and was to go anyway.
+**Verdict: it can be made to come off, and the metal needs one thread for it, which is drawn.** The chain's pin sits in a block that one M8 screw holds at the shoulder bracket's rear edge. The spring in its tube sits on the upper arm with three M3 screws, in threads that are there already. With both off, the arm is as it is today. The thread is an M8 in the place of an M3 that holds nothing and was to go anyway.
 
 **What the spring does:** it leaves the brake 24 N·m at most in every pose, instead of 50. When the 48 V die, the stretched arm with 2 kg falls some 50 mm, not up to 190 ([`fall.py`](fall.py)). **What it costs:** a chain under 500 N in the open at the back of the shoulder, a pinch point, a tube along the upper arm's edge, and by estimate 900 to 2,300 CNY and 4 to 8 hours.
 
@@ -32,14 +32,15 @@ All of it is by sum and in the simulated arm. The parts are plain blocks there, 
 |---|---|---|
 | **Sits** | round the bracket's rear edge, over the ear that is there: a cheek of 10 mm behind the upright, and an arm out to the pin | along the upper arm's upper edge, on three tabs that reach 5 mm thick over its outer face |
 | **Leans on metal** | on the rear edge, x -55, z 157 to 188. The chain pulls it against that in every pose | with a lip on the round end, over the shoulder's axis, and with another on the bar's edge at x 185 |
-| **Screws** | one M8 x 25 from behind, x -46.5, z 164: 15 mm in metal | three M3 x 10 in the upper row, x 71, 128 and 185. Neither the skin nor a board uses them |
+| **Screws** | one M8 x 25 from behind, x -46.0, z 164: 15 mm in metal | three M3 x 10 in the upper row, x 71, 128 and 185. Neither the skin nor a board uses them |
 | **Most that pulls on it** | 496 N, up and forwards | the same, down and to the rear; past 75° away from the arm |
-| **Before it slips** | **x3.4** | **x2.1,** with the arm furthest back; x4 at level. x1.6 if only the lip on the round end touches |
+| **Before it slips** | **x1.6** with the arm furthest back, x1.7 at level | **x2.1,** with the arm furthest back; x4 at level. x1.6 if only the lip on the round end touches |
 | Without the leaning | one screw alone lets it turn | x0.5 |
 
-- **How that is reckoned:** as at the stops, by the whole part moving, not by its first screw. Screws of class 8.8 to three quarters of what they stand, friction 0.15; where a part leans, the metal only pushes and does not rub.
-- **Out of the arm's plane:** the pin stands 25 mm out of the block, the chain runs 50 mm in front of the cheek's seat. That tilts the block with 25 N·m. The screw's pull gives way at 135. The pin, 12 mm of steel, carries 73 N/mm².
-- **The block's screw is an M8,** as the bracket has two of them cut from the same side, and an M8 x 25 is on the parts list. An M6 would keep x1.9 and ask for a drill and a tap more.
+- **How that is reckoned:** as at the stops, by the whole part moving, not by its first screw; there x1.3 is asked. The M8 is drawn to 12 N·m like every M8 on the arm, as the torque wrench goes no further, and pulls with 7.5 kN. The M3 are of class 8.8, to three quarters of what they stand. Friction 0.15; where a part leans, the metal only pushes and does not rub.
+- **The x3.4 that stood here first was wrong:** it took the M8 as drawn to 25 N·m. The corner does not stand that, see below.
+- **Out of the arm's plane:** the pin stands 25 mm out of the block, the chain runs 50 mm in front of the cheek's seat. That tilts the block with 25 N·m. The screw's pull gives way at 68. The pin, 12 mm of steel, carries 73 N/mm².
+- **The block's screw is an M8,** as the bracket has two such threads already, and an M8 x 25 is on the parts list. An M6 would hold a little better, x1.9 at its own 10.5 N·m, and ask for a drill and a tap more.
 
 **Other ways looked at:**
 
@@ -61,20 +62,30 @@ Checked with skin, laid wires, stops, boards, holders and the hot plate. The nea
 | Cheeks to the base's skin, the upper arm furthest back | 4.5 mm |
 | Chain to the black band round the upper arm, at level | 0.4 mm: the band gives way there |
 | Tube to the forearm, over the elbow's whole travel | 5.4 mm |
-| Block's screw to the motor | 2.5 mm |
+| Block's screw to the motor | 2.1 mm |
 | Tabs to the camera's plug, the elbow's stop screw, the T board's carrier | 2.9, 3.6 and 7.0 mm |
 
 - **T boards, wires, zero pins and magnets are not touched.**
 - **All joints at random, poses that the arm can stand in today:** 1 in 100 is lost, bare, with the hotend and with the gripper, 3,000 poses each. It is mostly the wrist's skin that would meet the new parts.
 
-## What the metal needs now
+## What the metal has for it
 
 | Part | What | What it changes |
 |---|---|---|
-| **Shoulder bracket** | **one M8, right through, from behind, at x -46.5, z 164** | takes the place of the M3 at x -48, z 172, which holds nothing. The two stop screws' M8 are cut from the same side, so no tool and, by my reading, no clamping is added; making has to say so. The plate stays 126 mm wide |
+| **Shoulder bracket** | **one M8, right through, from behind, at x -46.0, z 164** | stands in the place of an M3 at x -48, z 172, which held nothing. The two stop screws' threads are M8 too, cut from the front, and this one is open on both sides: so no tool and, by my reading, no clamping is added; making has to say so. The plate stays 126 mm wide |
 | **Upper arm** | **nothing** | |
 
-- **Round the thread** stay 4.5 mm of metal, to the edge and to the joint's pocket alike. That corner was not bent by finite elements: it is done with the drawing.
+- **Round the thread** stay 5.0 mm of metal to the edge and 4.3 to the joint's pocket. In front the bevel takes some of it: 4.0 where the screw ends, 2.0 at the hole's mouth, where no screw reaches.
+- **That corner by finite elements** (`python docs/developments_plans/ADR-018-v3/spring/spring.py corner`), in N/mm² of the 275 where it yields:
+
+  | | Stress | Margin | With the joints at their own limits at the same moment |
+  |---|---|---|---|
+  | The screw alone, 12 N·m | 118 | x2.3 | 146, x1.9 |
+  | **The screw and the chain, the arm level, the worst pose** | **160** | **x1.7** | 192, x1.4 |
+  | The screw drawn twice as tight, and the chain | 262 | x1.0 | 287, x1.0 |
+
+  It is highest behind, right under the block's cheek, on the narrow strip between hole and pocket: with the chain at full pull the cheek presses there with up to 246 N/mm². With the arm 30° up it is x2.0, above that more. A mesh coarser by 40 % gives 152 instead of 160. **So this screw gets its 12 N·m and no more,** and the cheek, once it is drawn, should press as wide as the motor lets it.
+- **Two places beside it, tried:** x -46.5 has x2.0 there, but only 1.5 mm of metal at the hole's mouth, where 2.0 are asked. At z 163 it is x1.8, but the block holds only x1.3 before it slips, not x1.6.
 - **The shoulder's bearing** gets 496 N more, of 2,826, and 17 N·m across its axis, of 141.
 
 ## On and off
@@ -125,4 +136,4 @@ Checked with skin, laid wires, stops, boards, holders and the hot plate. The nea
 ## The two small things
 
 - **A part's two seats 0.1 mm to each other instead of 0.05, on the seven drawings: yes.** The stops keep their own tolerances, as making says. One thing to know: at the probe's holder, before the arm is measured, 5 arms in 100 then stand further beside it than the 1.75 mm that the mouths catch; today it is 3 in 100. So the first fetch has to be watched, as today.
-- **The plug post's screw: its thread 1.2 mm higher, at z 140.0 instead of 138.8, and the post's foot cut off 1.1 mm at its lower edge.** Then screw and foot both pass with 2.0 mm. The metal there goes from z 136.3 to 142.7, so 1.2 mm stay over the thread and 2.2 under it, where 1.0 is the least today. Same clamping, same screw.
+- **The plug post's screw stays where it is, at z 138.8.** This page had asked for z 140.0, and was wrong: the bracket's foot ends at z 141.3 there, not at 142.7, so the thread would break out of its top. There was no need for it either. The end of the base's stop screw reaches up to z 135.3, and the bracket itself passes it with 1.0 mm, the post's foot with 0.9, the two screws of the wires' hold beside it with 0.75.

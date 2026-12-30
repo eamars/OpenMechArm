@@ -139,11 +139,11 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 
 | Part | New | Where (x, y, z) | Cut from | Holds |
 |---|---|---|---|---|
-| Shoulder bracket | 3 | -19, 20.5, 238 · 19, 20.5, 238 · -48, 20.5, 172 | behind | the shoulder's shell, with the spare thread in the bracket's ear at -60.5, 20.5, 141. The third of these holds nothing since the T board stands before it. It goes when the part is next drawn |
-| Forearm | 1 | 405, 22.5, 160 | the wires' side | nothing since v2: the frame's lower half did, before the earth wires lay there. It goes when the part is next drawn |
+| Shoulder bracket | 2 | -19, 20.5, 238 · 19, 20.5, 238 | behind | the shoulder's shell, with the spare thread in the bracket's ear at -60.5, 20.5, 141 |
+| Forearm | 1 | 405, 22.5, 160 | the wires' side | nothing: a spare mounting point. The earth wires lie over it |
 | Wrist bracket 1 | 2 | 518, -64, 160 · 518, -64, 220 | J5's side | the first half's body |
 | Wrist bracket 2 | 2 | 546, -38, 166 · 546, -38, 219 | J6's side | the second half's shell |
-| **Together** | **8** | | | |
+| **Together** | **7** | | | |
 
 - **Fans and lights need none:** they screw into the skin.
 - **Each lies on a side that has M3 threads already,** so no clamping and no tool is added.
@@ -171,5 +171,5 @@ All on the drawn shapes, nothing on a printed part.
 - **Every screw** has the skin under its head and at least 3.5 mm of its thread in metal, in an insert or in plastic, and no head stands in a wire: 63 of the skin, 16 of the light boards, 2 of the fan.
 - **Eyes and electrics:** each of the 14 eyes for a tie is whole; light boards, fan and sensors lie inside with all their plugs and wires, and every plug is held within 30 mm.
 - **Printing:** each piece was measured for what hangs over more steeply than 45° the way it lies on the bed. No piece has more of it than its first shape had, and the base's low cover only the bridges under its feet.
-- **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
+- **Strength:** bent with ADR-008's threads and these cut in, the shoulder's bracket, the two wrist brackets and the forearm are 2.9, 5.2, 3.3 and 8.9 times as strong as they have to be; two is asked.
 - **How warm it gets under it:** [reckoned](accuracy.md#heat), with every section's air and the boards in it. The boards stay under 70 °C, nothing is measured.

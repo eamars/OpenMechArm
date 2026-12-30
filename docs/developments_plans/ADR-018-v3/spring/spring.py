@@ -2,6 +2,7 @@
 
 Run:  python docs/developments_plans/ADR-018-v3/spring/spring.py sums      a quarter of a minute: the kinds of spring against the arm's load in every pose
       python docs/developments_plans/ADR-018-v3/spring/spring.py holds     some seconds: how many times each end stands the chain's pull before it slips
+      python docs/developments_plans/ADR-018-v3/spring/spring.py corner    some minutes: the bracket's corner round that screw by finite elements
       python docs/developments_plans/ADR-018-v3/spring/spring.py room      some minutes: the parts in the simulated arm, with skin, wires, holders and tools; `random` only its second half
       python docs/developments_plans/ADR-018-v3/spring/spring.py picture   writes spring.png
       python docs/developments_plans/ADR-018-v3/spring/spring.py warmth    some minutes: sim/heat.py's jobs with and without it
@@ -118,7 +119,7 @@ Z, MID = 191.0, 70.0                # MID: the tube's middle, along the shoulder
 a_ = np.radians(PIN_AT)
 PIN_X, PIN_Z = PIN * np.cos(a_), Z + PIN * np.sin(a_)
 EDGE, BEHIND, OUTER, END, HALF = -55.0, 20.5, 77.0, 48.0, 26.0     # the metal: the bracket's rear edge, its upright's back; the upper arm's outer face, the radius of its round end, half its width
-SCREW = -46.5, 164.0                # x and z of the block's one screw, M8 x 25 from behind: midway between the edge and the joint's pocket
+SCREW = -46.0, 164.0                # x and z of the block's one screw, M8 x 25 from behind, between the edge and the joint's pocket
 TABS = 71.0, 128.0, 185.0           # x of the three M3 of the upper arm's upper row that neither the skin nor a board uses
 LIP = 80, 90, 100, 110              # where the gate leans on the round end's edge: degrees about the shoulder's axis, each piece 10 wide
 FRONT = 45.0                        # y of the block's front: the tube passes it with 5
@@ -150,7 +151,8 @@ def xml(shapes):
 
 # ---- what holds the two ends
 AREA = {"M3": 5.03, "M6": 20.1, "M8": 36.6}         # mm2
-draws = lambda thread: AREA[thread] * 580 * .75     # N, class 8.8 to three quarters of its proof load, and its friction 0.15: as CAD/loads.py takes the screws that only clamp our own parts
+TIGHT = {"M8": 12.0}                                 # N·m: every M8 on the arm gets that, as the torque wrench goes no further (arm/order.toml)
+draws = lambda thread: TIGHT[thread] / (.2 * int(thread[1:]) / 1000) if thread in TIGHT else AREA[thread] * 580 * .75     # N, as CAD/loads.py: by the torque; the others as class 8.8 to three quarters of its proof load, for an M6 10.5 N·m. Friction 0.15
 grips = lambda thread: .15 * draws(thread)
 
 
@@ -195,6 +197,8 @@ def holds():
     print("Before it slips:")
     for thread in ("M8", "M6"):
         tell(f"block: one {thread}, leaning on the rear edge", on_bracket, edge, at(thread))
+    for nm in (16, 20, 25):
+        tell(f"  the M8 drawn to {nm} N·m instead of {TIGHT['M8']:.0f}", on_bracket, edge, [(SCREW[0], SCREW[1] - Z, .15 * nm / .0016)])
     tell("block: one M8, nothing to lean on", on_bracket, [], at("M8"))
     lip = [(END * np.cos(t), END * np.sin(t), np.cos(t), np.sin(t)) for t in np.radians([d + e for d in LIP for e in (-4, 0, 4)])]
     m3, last = lambda *xs: [(x, 15, grips("M3")) for x in xs], [(x, HALF, 0, 1) for x in (180, 190)]
@@ -209,6 +213,95 @@ def holds():
     most, long = np.hypot(*pulls.T).max(), (MID - FRONT) / 1000
     print(f"Pin of 12: {most:.0f} N, {1000 * long:.0f} in front of the block: {most * long / (np.pi * .012 ** 3 / 32) / 1e6:.0f} N/mm2")
     print(f"Block about {sum(np.prod(np.subtract(b, a)) for k, a, b, *_ in ON_BRACKET.values() if k == 'box') * 2.7e-6 - 10 * 15 * 31 * 2.7e-6:.2f} kg of aluminium, as plain blocks")
+
+
+def corner(sizes=(1.4, 1.0)):
+    """Stress in the shoulder bracket round the block's screw, on its STEP file: the screw's pull on the thread's first 8 mm, wedging it open as a thread does; the block pressed on, more to one side as the chain tilts
+    it, and leaning on the rear edge; the shoulder joint pulled back by the chain as much as the pin. Then the joints' own limits on top (CAD/fea.py)."""
+    import fea
+    import gmsh
+    import mounts
+    import scipy.sparse as sp
+    from pypardiso import PyPardisoSolver
+    from scipy.optimize import fsolve
+    assert any(m[2] == "M8" and tuple(m[6][0]) == (SCREW[0], BEHIND, SCREW[1]) for m in mounts.of("shoulder bracket")), "the thread is not where the block's screw is"
+    js, (x0, z0) = fea.joints(), SCREW
+    ja, jb = js["J1"], js["J2"]
+    for size in sizes:
+        gmsh.initialize()
+        gmsh.option.setNumber("General.Terminal", 0)
+        gmsh.option.setString("Geometry.OCCTargetUnit", "MM")
+        gmsh.model.occ.importShapes(str(REPO / "CAD/shoulder/shoulder-bracket.step"))
+        gmsh.model.occ.synchronize()
+        near = gmsh.model.mesh.field.add("Box")
+        for k, v in dict(VIn=size, VOut=5.0, XMin=EDGE - 1, XMax=x0 + 12, YMin=BEHIND - 1, YMax=38.5, ZMin=z0 - 13, ZMax=z0 + 13, Thickness=12).items():
+            gmsh.model.mesh.field.setNumber(near, k, v)
+        gmsh.model.mesh.field.setAsBackgroundMesh(near)
+        x, tets = fea.mesh(None, 5.0)
+        k, b, w, d = fea.stiffness(x, tets)
+        # the outside of the mesh: its triangles, their middles, normals and areas. An even push on one goes to the middles of its three sides
+        sides = np.concatenate([tets[:, c] for c in ([0, 1, 2, 4, 5, 6], [0, 1, 3, 4, 9, 7], [1, 2, 3, 5, 8, 9], [0, 2, 3, 6, 8, 7])])
+        _, first, often = np.unique(np.sort(sides[:, :3], 1), axis=0, return_index=True, return_counts=True)
+        skin = sides[first[often == 1]]
+        mid, area = x[skin[:, :3]].mean(1), np.linalg.norm(np.cross(x[skin[:, 1]] - x[skin[:, 0]], x[skin[:, 2]] - x[skin[:, 0]]), axis=1) / 2
+        flat = lambda k, at: np.abs(x[skin][:, :, k] - at).max(1) < .02
+
+        def push(which, force):
+            """Node forces of these N/mm2, one row for each of these triangles."""
+            f = np.zeros((len(x), 3))
+            for n in range(3, 6):
+                np.add.at(f, skin[which, n], force * area[which, None] / 3)
+            return f
+        r = x[skin][:, :, [0, 2]] - SCREW
+        thread = np.where((np.abs(np.hypot(r[..., 0], r[..., 1]) - 3.4).max(1) < .1) & (mid[:, 1] < BEHIND + 8))[0]
+        cheek = np.where(flat(1, BEHIND) & (mid[:, 2] > 157) & (mid[:, 2] < 188) & (mid[:, 0] < np.where(mid[:, 2] < 168, -41.5, -47.2)))[0]
+        edge = np.where(flat(0, EDGE) & (mid[:, 2] > 157) & (mid[:, 2] < 188))[0]
+        out = np.stack([mid[thread][:, 0] - x0, np.zeros(len(thread)), mid[thread][:, 2] - z0], 1)
+        out /= np.linalg.norm(out, axis=1)[:, None]
+
+        def loads(up, pull):
+            """Node forces, and what the shoulder joint's ring gets: three N, three N.mm."""
+            f = push(thread, pull / area[thread].sum() * (np.tan(np.radians(30)) * out - [0, 1, 0]))
+            (px, pz), (fx, fz) = on_bracket(up) if up is not None else ((0, 0), (0, 0))
+            on_edge = np.array([max(fx, 0), 0, 0])                          # what pushes forwards goes into the edge, what pushes up into the cheek by friction
+            f += push(edge, np.tile(on_edge / area[edge].sum(), (len(edge), 1))) + push(cheek, np.tile([fx - on_edge[0], 0, fz], (len(cheek), 1)) / area[cheek].sum())
+            tilt = np.array([fx * (MID - BEHIND) - on_edge[0] * (mid[edge][:, 1].mean() - BEHIND), fz * (MID - BEHIND)])        # N.mm: so far off the screw the cheek has to press
+            u, v, a = mid[cheek][:, 0] - x0, mid[cheek][:, 2] - z0, area[cheek]
+            press = lambda c: np.maximum(c[0] + c[1] * u + c[2] * v, 0) * pull / a.sum()
+            c, _, good, why = fsolve(lambda c: [(press(c) * a).sum() / pull - 1, ((press(c) * a * u).sum() - tilt[0]) / pull / 5, ((press(c) * a * v).sum() - tilt[1]) / pull / 5], [1, 0, 0], full_output=True)
+            assert good == 1, why
+            f += push(cheek, press(c)[:, None] * [0, 1, 0])
+            back = -np.array([fx, 0, fz])
+            return f, np.concatenate([back, np.cross(np.array([px, MID, pz + Z]) - jb["ring"], back)]), press(c).max()
+        cases = {"the screw alone": (None, 7500), **{f"and the chain, the arm {u}° up": (u, 7500) for u in (0, 30, 60, 90, 110)}, "the screw alone, drawn twice as tight": (None, 15000), "that and the chain, the arm level": (0, 15000)}
+        got = [loads(*c) for c in cases.values()]
+        held = fea.on_face(x, ja["face"], ja["axis"], 0, ja["spec"]["seat_d"])
+        moved = fea.on_face(x, jb["ring"], jb["axis"], jb["spec"]["out_d"], jb["spec"]["ring_d"])
+        dof = lambda nodes: (3 * nodes[:, None] + np.arange(3)).ravel()
+        free = np.setdiff1d(np.arange(3 * len(x)), np.concatenate([dof(held), dof(moved)]))
+        t = sp.bmat([[sp.csr_matrix((np.ones(len(free)), (free, np.arange(len(free)))), shape=(3 * len(x), len(free))),
+                      sp.csr_matrix((np.ones(3 * len(moved)), (dof(moved), np.arange(3 * len(moved)))), shape=(3 * len(x), 3 * len(moved))) @ sp.csr_matrix(fea.rigid(x[moved], jb["ring"]))]]).tocsr()
+        f = np.stack([t.T @ g.ravel() for g, *_ in got] + [np.zeros(t.shape[1])] * 3, 1)
+        f[-6:, :len(got)] += np.stack([ring for _, ring, _ in got], 1)
+        f[-3:, len(got):] = np.eye(3) * 1000                                # 1 N·m about x, y and z
+        kr = (t.T @ k @ t).tocsr()
+        move = t @ PyPardisoSolver(mtype=2).solve(sp.triu((kr + kr.T) * .5, format="csr"), f)
+        middle = x[tets[:, :4]].mean(1)
+        here = np.where((middle[:, 0] < x0 + 12) & (np.abs(middle[:, 2] - z0) < 13) & (middle[:, 1] > BEHIND))[0]
+        size_ = w.sum(1)[here]
+        stress = [np.einsum("jk,egkl,el->egj", d, b[here], u.reshape(-1, 3)[tets[here]].reshape(len(here), 30), optimize=True) for u in move.T]
+        limits = [np.array(v) * n for n in [jb["spec"]["bending_moment"]] for v in ([1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1])]
+        limits += [np.array([0, s, 0]) * jb["spec"]["momentary_torque"] for s in (1, -1)] + [np.array([0, 0, s]) * ja["spec"]["momentary_torque"] for s in (1, -1)]
+
+        def level(s):
+            vm = np.sqrt(.5 * ((s[..., 0] - s[..., 1]) ** 2 + (s[..., 1] - s[..., 2]) ** 2 + (s[..., 2] - s[..., 0]) ** 2) + 3 * (s[..., 3:] ** 2).sum(-1)).mean(1)
+            order = np.argsort(vm)
+            return vm[order][np.searchsorted(np.cumsum(size_[order]), size_.sum() - 5)], vm.max(), middle[here][vm.argmax()]
+        print(f"\nElements of {size} mm round the screw, {len(x)} nodes. N/mm2 that all but 5 of the corner's {size_.sum():.0f} mm3 stay under, and the peak; {fea.YIELD:.0f} is where it yields")
+        for (name, _), s, (*_, most) in zip(cases.items(), stress, got):
+            a, peak, at = level(s)
+            worst = max(level(s + sum(m * one for m, one in zip(v, stress[-3:])))[0] for v in limits)
+            print(f"  {name:<40} {a:5.0f} {peak:5.0f} at {[round(float(q), 1) for q in at]}   x{fea.YIELD / a:.1f};  with the joints at their limits as well {worst:4.0f}, x{fea.YIELD / worst:.1f};  the block presses with {most:.0f}")
 
 
 def scene(tools, plate, skin="touched"):
@@ -425,4 +518,4 @@ def warmth():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    {"sums": sums, "holds": holds, "room": room, "random": lambda: room(True), "picture": picture, "warmth": warmth}[sys.argv[1]]()
+    {"sums": sums, "holds": holds, "corner": corner, "room": room, "random": lambda: room(True), "picture": picture, "warmth": warmth}[sys.argv[1]]()
