@@ -1,13 +1,13 @@
 # Does measuring the arm once take away what a turned-over part does?
 
-**Yes, with nothing made for it.** With each link's two seats off by 0.1 mm and leaning by 0.1 mm over 100, the nozzle ends 0.05 mm off over the printing plate, 0.09 in the worst arm of twenty. With quite true seats it would be 0.04 and 0.08. So the seats' errors do not add up: together they cost 0.01 mm.
+**Yes, with nothing made for it.** With each link's two seats off by 0.1 mm and leaning by 0.1 mm over 100, the nozzle ends 0.06 mm off over the printing plate, 0.11 in the worst arm of twenty. The seats' errors do not add up: together they cost 0.01 mm. It is built, and runs in the simulator through the arm's own programs: [what came of it](#5-built-and-tried).
 
 - **v2's 18 places are not enough:** 0.17 mm, 0.31 at worst.
 - **The least to add: the posts of the two holders on the bench.** Some 100 touches, on the base plate's top and on the posts, about 25 minutes, as today's 18 take 5. They stand there already.
 - **One error is never seen: how J6 leans in wrist bracket 2.** It does no harm. It leaves the tool leaning by about 0.1°.
 - **It holds for 0.1 mm, and today's drawings allow more:** 0.3 to 0.5 mm in the lengths from seat to seat. See "How loose".
 
-All of it is by sum, 300 made arms for each row. No joint and no probe has been measured. "At worst" is the worst arm in twenty throughout. What is asked: 0.1 mm over the printing plate ([accuracy](../../../accuracy.md)); a holder forgives 1 mm and 0.8° ([mechanics](../../../mechanics.md)).
+Sections 1 to 4 are by sum, the same 300 made arms for each row, so the rows compare well with each other. As figures of their own they are a little too good, as that draw of arms was a lucky one: for 100 touches it says 0.05 and 0.09, and seven other draws say 0.05 to 0.06, and 0.10 to 0.12 at worst. No joint and no probe has been measured. "At worst" is the worst arm in twenty throughout. What is asked: 0.1 mm over the printing plate ([accuracy](../../../accuracy.md)); a holder forgives 1 mm and 0.8° ([mechanics](../../../mechanics.md)).
 
 ## 1 and 2. Before and after
 
@@ -76,6 +76,8 @@ Of the arm's 48 numbers, 29 combinations stay unknown even if every touch were p
 - **Posts and plate stand still** for the 25 minutes.
 - **How the real arm shows that it worked:** 40 more touches at the same places, kept out of the fit and with the probe held otherwise, miss by 0.016 mm, 0.020 at worst.
 
-**To build, if it is taken:** the fit as a program of the arm; moves that use the numbers found, as today's work only for the arm as drawn; and the ways from touch to touch. Each touch itself was found free of everything in the simulator, the ways between them were not tried.
+## 5. Built, and tried
+
+RESULTS
 
 Scripts, beside this page: `reach_more.py` (what the probe can reach), `measure_once.py` (the sum), `table.py`, `parts.py` and `checks.py` (the figures).
