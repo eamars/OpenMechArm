@@ -10,6 +10,7 @@ z = [0.0, 0.0, 1.0]
 [[place]]                               # behind the shoulder joint, parts backwards. The frame, in arm/bought.toml, is this board's own, so that its lean is said once
 room = ["T board, shoulder", "T board, shoulder, pins"]
 carried = "T board carrier shoulder"
+meant = ["wires, lights, shoulder, to the first", "wires, fan, shoulder"]     # both begin inside J13, their own socket; the fan's goes out of it past the rim of C1
 frame = "T board behind J2"
 origin = [0.0, 0.0, 0.0]
 x = [1.0, 0.0, 0.0]
