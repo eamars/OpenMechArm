@@ -1219,7 +1219,7 @@ see = [0.4, 1, 0.45]
 [[step]]
 do = "Round the elbow the two halves of the forearm's rim, one after the other: each is brought in from the right, 115 mm behind its place, and then goes forwards along the arm. Two M3 x 10 each into the frame, from above and from below. Then the front shell, from the upper arm's side: four M3 x 10 into the frame, two from above and two from below"
 adds = ["skin, forearm, rim, upper", "skin, forearm, rim, lower", "skin, forearm, front"]
-way = { "skin, forearm, rim*" = [[-115, 0, 0], [0, -30, 0]], "skin, forearm, front" = [0, 60, 0] }
+way = { "skin, forearm, rim, upper" = [[-8, 0, 4], [-107, 0, 0], [0, -30, 0]], "skin, forearm, rim, lower" = [[-8, 0, -4], [-107, 0, 0], [0, -30, 0]], "skin, forearm, front" = [0, 60, 0] }
 pose = { J3 = 30 }
 only = ["forearm*", "J3*", "J4*", "J5*", "J6*", "wrist*", "skin, forearm*", "skin, wrist*", "tool flange", "lock ring"]
 see = [-0.35, 1, 0.55]
