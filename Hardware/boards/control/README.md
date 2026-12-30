@@ -18,7 +18,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | The watch's outputs, 12 pins | 1 and 2: joined while the watch permits the hot tool's 24 V. They switch the coil of a small relay in the power box, 24 V and 0.05 A at most, with a diode across it; never a contactor's coil. The box's 24 V go out on pin 1, through a diode that keeps 48 V out of that supply, and come back to the coil on pin 2. 11 and 12: joined for a moment by the clamp's trial, on the same pins as at the [clamp](../clamp/README.md). 3 to 10 empty | power |
 | CAN A, B, C, 3 pins each | a pair each, to the arm. 120 Ω on this board for each | power |
 
-- **Every plug latches but the lights' and the debug probe's,** and none of the arm's does harm in another's socket, here or on another board (`python arm/cables.py plugs`, once v2's plugs are in `arm/cables.toml`). So the supply has 8 pins, as nothing else has: with 2 it would fit a camera trigger's socket and burn the part behind it.
+- **Every plug latches but the lights' and the debug probe's,** and none of the arm's does harm in another's socket, here or on another board (`python arm/cables.py plugs`). So the supply has 8 pins, as nothing else has: with 2 it would fit a camera trigger's socket and burn the part behind it.
 - **No 48 V comes to this board.**
 - **It stands on plastic,** and no copper lies round its four holes: the base plate is earthed.
 - **Nothing earthed is plugged in while the 48 V is on** (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". A debug probe goes through a USB isolator, see "Debugging".
