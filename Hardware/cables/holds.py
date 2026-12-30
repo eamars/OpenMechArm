@@ -15,7 +15,7 @@ PAST = {"wire clamp, J5's back": (0.0, 7.4, 3.0)}      # holds with no room for 
 # in each the ropes (cable, the how-many-eth of it) from the floor up
 ROW = {"wire strap, wrist bracket 1, ties": dict(across=(0, 0, 1), up=(1, 0, 0), floor=-1.15, wide=17.6, high=3.8, lies=30.0, places=[
     [("48 V, to J5", 0)], [("48 V, to J5", 1)], [("tool's 48 V, to the plug behind J6", 0)], [("tool's 48 V, to the plug behind J6", 1)], [("wrist camera's 5 V", 0), ("wrist camera's USB", 0)],
-    [("tool's CAN, to the plug behind J6", 0), ("wrist camera's trigger", 0)], [("CAN B, J4 to J5", 0), ("zero of the tool's CAN, to the plug behind J6", 0)], [("earth, to the wrist bracket 1", 0), ("tool present, to the plug behind J6", 0)],
+    [("tool's CAN, to the plug behind J6", 0)], [("CAN B, J4 to J5", 0), ("zero of the tool's CAN, to the plug behind J6", 0)], [("earth, to the wrist bracket 1", 0), ("tool present, to the plug behind J6", 0)],
     [("48 V, to J6", 0)], [("48 V, to J6", 1)]])}
 unit = lambda v: v / max(np.linalg.norm(v), 1e-12)
 

@@ -13,7 +13,7 @@
 |---|---|---|---|
 | **1. Where control and power meet** | In one place, the control board. Everything on the arm counts as power. A second, small wall stands in front of the tool, as a motor sits there | Isolate the processor on every board: an isolated supply and an isolated CAN part on four boards, most of all on the T boards, which have the least room. It would protect processors that only do lights and sensors | What still works after a joint hits its stop. Room on the arm |
 | **2. The wrist camera's wire** | USB, on a twisted pair of thin wires through the joints | Car Ethernet on the same pair: made for such wires, but it needs a small board and firmware of our own at the wrist | Does it fit the bores. How much is new. Can we change our mind: yes, without touching a wire or the metal |
-| **3. The cameras** | Six alike, with a trigger. No more than four send at a time: wrist, shoulder and mast for a policy, low ones and mast for a print | All six at once: a Jetson for $3,499, or an extra USB card | Pictures on the joints' clock. Colour, no smear. What one computer can take in |
+| **3. The cameras** | Six alike, with a trigger. No more than four send at a time: wrist, shoulder and mast for a policy, low ones and mast for a print. Since v2 three: the bench's two with a trigger, and a small one without at the wrist ([ADR-014](../ADR-014-wrist_camera/)) | All six at once: a Jetson for $3,499, or an extra USB card | Pictures on the joints' clock. Colour, no smear. What one computer can take in |
 | **4. Where large models run** | On the workstation, over the network. The Jetson runs the small ones (ACT, SmolVLA) itself | All on the Jetson: a Thor kit, $5,499. The price of the chosen way: with the workstation off, the arm has only its small models | Memory: about 5 of 8 GB are left beside our own programs, and pi0.5 alone takes 5.4. Speed. Price |
 | **5. Which Jetson** | The Orin Nano Super kit, $399 | Orin NX 16 GB, $999 more, into the same kit: twice the memory, hardly faster. We take it when memory runs short | What it runs and records at once. What a wrong choice costs: one module, nothing else changes |
 | **6. The motion sensors** (the owner wants one on every board on the arm, 2026-12-25) | Raw turning rate and acceleration, 125 a second from each board, sampled on the control board's beat: ST's LSM6DSV16X | A part that works out the direction itself, like the BNO085 from two of the owner's projects. Less to do for us, but it samples when it likes, its answer comes about 4 ms late, and it does not know what the joints do | Can a sample be put on the joints' clock. What can still be worked out later. Load on the line |
@@ -63,7 +63,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 |---|---|---|---|
 | **Control board** | 1, behind the arm on the base plate | streams to the joints, stops the arm, keeps the clock. A second processor on it listens, and makes the first one mute when it goes wrong | USB and a serial line to the Jetson; its own feed from the Jetson's supply; CAN A, B, C; four signals from the power box; triggers of the low cameras and the mast's |
 | **T board** | 3 alike: J1, J2, J3 | branches the trunk to the joint; senses motion, warmth, volts and amps; lights | trunk in, on and to the joint; CAN C in and out; lights; two temperature sensors; a fan; a camera's trigger |
-| **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; the wrist camera's trigger |
+| **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; a camera's trigger, unused since the wrist's camera has none |
 | **Converter's board** | 1, soldered onto the converter's pins | the capacitors its maker asks for; keeps the converter off until the forearm board lets it run. No processor | 48 V from the forearm board; 24 V and its return back to it, and the wire that lets it run |
 | **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
 | **Tool's board** | in each tool with electronics, the gripper too; not in the touch probe, whose contact shows on the wire "tool present" | heater, extruder; says who the tool is; motion sensor | 24 V and the tool's line |
@@ -146,15 +146,16 @@ The low socket is a strip of round contacts, such as Samtec SL with the pin stri
 **What decides:** the bench. A camera runs through the bare pair at J1, beside a loaded 48 V pair and with the joints working, before and after 5,000 full swings. Passed when it loses no picture in an hour each time. If it does lose some:
 
 1. **A cable with a wound screen as far as the forearm.** The bores keep its room, so no metal changes.
-2. **Car Ethernet, on the same wires,** if the wrist's own part is to blame, which is bare either way. Its board goes behind the camera, on the camera's own four holes: 38 x 38 mm and 12 mm deep (estimate). The camera's holder keeps that room.
+2. **Car Ethernet, on the same wires,** if the wrist's own part is to blame, which is bare either way. Its board, 38 x 38 mm and 12 mm deep (estimate), needs a place found for it: the room behind the camera went with the large camera ([ADR-014](../ADR-014-wrist_camera/)).
 
 ## 4. Cameras, lights, and what is recorded
 
-- **Camera: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm, held by its four inner holes, 28 mm apart: the outer four, 34 apart, sit in a frame that is made to be broken off ([its sizes](facts.md#cameras)). Its lens is changed for a wider one of the same maker, M27210H08: about 94° across by our sum, and as thick as the one it comes with. Its trigger's voltage is not published; our boards do not depend on it, and the bench confirms it.
+- **The bench's cameras: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm, held by its four inner holes, 28 mm apart: the outer four, 34 apart, sit in a frame that is made to be broken off ([its sizes](facts.md#cameras)). They keep the lens they come with. The trigger's voltage is not published; our boards do not depend on it, and the bench confirms it.
+- **The wrist's camera is a small one,** a lens head of 9 mm on a flat cable with its board apart, 120° and without a trigger. The computer notes when each of its pictures arrives ([why that is enough](../ADR-014-wrist_camera/README.md#4-what-is-lost-for-recording)).
 - **25 pictures a second.** Lamps on our mains flicker 100 times a second, so every fourth flicker is a picture and one is as bright as the next. The mains is never exact, so over many pictures the brightness still wanders; an exposure of 10 ms ends that, where there is light enough.
 - **Pictures go to disk as the camera sends them,** onto an NVMe drive in the Jetson: 55 to 110 GB an hour for four. The Orin Nano has no video encoder and needs none. Each job names its cameras and its rate: two at one picture a second make 11 to 22 GB of a ten-hour print.
 - **Teaching and running a model use the same four,** or what was learnt does not fit what is seen.
-- **The trigger comes from the nearest board,** timed by CAN, at most 0.14 ms late as long as the control board lets nothing wait in front of its sync. Only the wrist camera's pulse goes through joints, J4 to J6, on a pair from the forearm board.
+- **The trigger comes from the nearest board,** timed by CAN, at most 0.14 ms late as long as the control board lets nothing wait in front of its sync. No pulse goes through a joint: the bench's two cameras get theirs from the control board.
 - **One light for every place:** SK9822-A, 5 x 5 mm. It dims by current and switches 27,000 times a second, so a picture taken in 2 ms sees it change by 2 % at most. The common NeoPixel would change by 25 to 100 %.
 - **The light pieces stay as marks, in a colour for each link; no lights on the boards** (decided for the owner, who agreed, 2026-12-26). A board lights only the side it looks to, and a T board would grow and move holes in metal. A mark says where a point is and which part it is on. Whether the whole arm glows is decided with the skin: it takes some 20 lights a link close behind it, on the plug each board has, and changes no board ([why, with figures](lights.md)).
 
@@ -165,7 +166,7 @@ The low socket is a strip of round contacts, such as Samtec SL with the pin stri
 | Motion of the tool, force of the gripper | in the tool | the tool's line |
 | Warmth of the two long bars | two sensors on each | T board at J3, forearm board |
 | Volts and amps of the trunk and of the tool | each T board, forearm board | that board. The difference between two T boards is what the joint between them takes |
-| Pictures | six cameras | Jetson |
+| Pictures | the cameras | Jetson |
 | **Kept free: force at the wrist** | between flange and tool, or in the tool | the tool's line. 24 V and CAN are there already, so it needs no new wire |
 
 All of it carries the control board's clock.

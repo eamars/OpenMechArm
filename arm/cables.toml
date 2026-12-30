@@ -742,7 +742,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "camera's plug, shoulder" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
 "camera's plug, elbow" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
 "plug beside the forearm board" = { in = "wrist camera's plugs on its way", on = "wrist camera's plugs on its way" }
-"wrist camera" = { USB = "camera", trigger = "camera's trigger holes" }
+"wrist camera" = { USB = "camera" }       # taken for one like the bench cameras' until the camera is there
 "front camera" = { USB = "camera", trigger = "camera's trigger holes" }
 "mast's camera" = { USB = "camera", trigger = "camera's trigger holes" }
 "lock ring's switch" = { legs = "lock switch" }
@@ -1145,11 +1145,6 @@ ends = ["Jetson", "UPS's isolator"]
 wires = [["USB 4.1", "up.1"], ["USB 4.2", "up.2"], ["USB 4.3", "up.3"], ["USB 4.4", "up.4"]]
 is = "the UPS's own cable, plugged into the isolator, and the isolator's own plug. Nothing is cut"
 [[cable]]
-name = "wrist camera's trigger"
-line = "wrist camera's trigger"
-ends = ["forearm board", "wrist camera"]
-wires = [["J14.1", "trigger.1"], ["J14.2", "trigger.3"]]
-[[cable]]
 name = "mast's camera's trigger"
 ends = ["control board", "mast's camera"]
 wires = [["J4.6", "trigger.1"], ["J4.4", "trigger.3"]]
@@ -1369,9 +1364,9 @@ at = ["light 2, base", "light 2, shoulder", "light 2, upper arm", "light 2, fore
 places = ["J2"]
 why = "the last one's out"
 [[free]]
-at = ["T board at J1", "T board at J2", "T board at J3"]
+at = ["T board at J1", "T board at J2", "T board at J3", "forearm board"]
 places = ["J14"]
-why = "no camera stands on that link"
+why = "no camera on the arm has a trigger"
 [[free]]
 at = ["T board at J1", "T board at J2", "T board at J3", "forearm board", "gripper, board", "hotend, board"]
 places = ["USB"]

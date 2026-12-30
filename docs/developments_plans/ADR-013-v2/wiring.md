@@ -21,9 +21,9 @@
 | J1 | 25, 32 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 7,400 |
 | J2 | 17, 24 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 32,900 |
 | J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 10,300 |
-| J4 | 21, 38 % | 19, 30 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 | 8,600 |
-| J5 | 21, 38 % | 17, 25 % | the same without J5's pair | 9,900 |
-| J6 | 13, 22 % | 13, 18 % | tool 2 and its signals 4, camera 6, earth 1 | 8,600 |
+| J4 | 21, 38 % | 17, 29 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 4, earth 1 | 8,600 |
+| J5 | 21, 38 % | 15, 24 % | the same without J5's pair | 9,900 |
+| J6 | 13, 22 % | 11, 17 % | tool 2 and its signals 4, camera 4, earth 1 | 8,600 |
 
 - **The limits:** 45 % full, 5,000 swings from stop to stop. First to wear, as the wires lie, is the tool's 48 V at J6, at about 5,200.
 - **J1's 48 V last 7,400,** v1's 7,900: v2's hold at the shoulder leaves two bends between the holds, but the wires leave the bore on a slope, with a bend of 17 mm. That piece also ends in a plug on both sides of J1, so it can be changed.
@@ -108,7 +108,7 @@ I would take the first. Our boards cannot feed them all: J5 and J6 have none.
 ## 5. Lights and cameras
 
 - **Lights, decided:** one stiff board a side, eight in place of sixteen.
-- **Cameras** come after the skin, three in place of six. Only the wrist's has its wires in the arm: four through J1 to J3, six from the forearm on. The two plug pairs more in the wrist camera's line leave 200 mV of 250; 150 are asked.
+- **Cameras** come after the skin, three in place of six. Only the wrist's has its wires in the arm: four all the way: it has no trigger ([ADR-014](../ADR-014-wrist_camera/)). The two plug pairs more in the wrist camera's line leave 200 mV of 250; 150 are asked.
 
 ## 6. The marks for the first zero
 

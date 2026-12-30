@@ -1,8 +1,6 @@
 # ADR-014: a smaller camera at the wrist
 
-**Status:** decided by the owner on 2026-12-30: "Yes, take it". The small head without a trigger, candidate 1, at place 1 of [`places.md`](places.md): today's lens place, aimed at the middle of the work. On the trigger the owner asked first: "If the stream of video is constant then I guess we should be able to synchronize the frame with relatively good confidence?" It is so, by section 4. Studied that day by electronics; the places counted by software. Nothing in the design is changed by this page itself.
-
-**What closes it:** the camera stands in its place in the arm's data, on its stalk, with its wires, its line in the parts list, and the trigger's pair gone from J4 to J6.
+**Status:** decided by the owner on 2026-12-30: "Yes, take it". The small head without a trigger, candidate 1, at place 1 of [`places.md`](places.md): today's lens place, aimed at the middle of the work. On the trigger the owner asked first: "If the stream of video is constant then I guess we should be able to synchronize the frame with relatively good confidence?" It is so, by section 4. Studied that day by electronics; the places counted by software. **What closes it:** the camera stands in its place in the arm's data, on a mount that nothing on the arm meets, with its wires and its line in the parts list, and the trigger's pair gone from J4 to J6.
 
 **What started it (owner, 2026-12-30):** "Currently the camera on the toolhead is huge, and I see it potentially getting too closed to other objects during the operation. I don't want that to be knocked down by accident, so I want you to to dispatch a research task to the coordinator to look into a smaller package and not that expensive option. And yes, the viewing angle is matter, and I don't want it to be obstructed by the toolhead too much. One potential area to look into is the toolhead camera from some of the voron printers, combined with small package and high temperature tolerance." And, the same day: "For camera, the position should also be accounted as the package and position both contributes to the potential obstruction to the arm position and its free space of motion."
 
@@ -49,9 +47,9 @@ By the drawn arm: `python docs/developments_plans/ADR-014-wrist_camera/reach-and
 | Small head, lying on the ear | 57 mm | 29° | stands on the ear |
 | For comparison: hotend tool, gripper, touch probe | 69, 63, 32 mm | | |
 
-- **A good part of today's size is not the camera.** Behind it 12 mm are kept free for a network board of our own, the way back should USB fail through the wrist's wires (ADR-001).
-- **The small head's own board stands upright beside the flange: 64 mm out, 85° round, from the tool face's level to 23 mm in front of it.** With its plug and the plug's wires it reaches 69 mm, as far as the hotend tool. It is 8 mm clear of the head, 6 of the tools and 20 of all that passes in the tool changes. At 82 to 90° it still fits; below that it comes too near to the head, and at 36 or 44° the hotend's holder touches it as that tool is taken ([the count](places.md)).
-- **The bracket keeps its two screws on the flange's ear.** As far as electronics sees no metal changes; mechanical has the last word.
+- **A good part of today's size is not the camera.** Behind it 12 mm were kept free for a network board of our own, the way back should USB fail through the wrist's wires (ADR-001).
+- **The small head's own board sits on the mount,** its plug beside the slot the wires come out of ([where](../../mechanics.md)). Standing upright beside the flange, as the scan counted it, it brought its corner so near to the bench that the nozzle could lean only 6° towards it, by mechanical's first drawing. At 36 or 44° round the hotend's holder would touch it as that tool is taken ([the count](places.md)).
+- **As drawn the camera stands out 79 mm and the nozzle can lean 12° towards it** ([the mount](../../mechanics.md)). The mount keeps the two screws on the flange's ear, and no metal changes. The picture stands turned by 10° about its own axis against the place counted here, so that the mount prints without support.
 
 ## 2. What it sees
 
@@ -127,7 +125,7 @@ Software's scan and its result: [`places.md`](places.md). The places and boxes a
 | Package | Boxes, x by y by z | Held by | Its cable |
 |---|---|---|---|
 | **Small head** (1 and 2) | head ±6.5 by ±6.5 by -9 to 0; the flat cable's fold ±4.5 by -9.5 to -6.5 by -9 to -6 | a printed clip round it: it has no holes | flat, 9 wide, leaves to one side along the back |
-| **The small head's own board,** which goes anywhere the flat cable reaches | 30 x 23 x 7, of it 5 at one long side for the USB plug's wires and 3 at the other for the flat cable's fold | four holes, 26 x 11 apart, 2 wide (number 2's drawing) | four thin wires |
+| **The small head's own board,** as the scan had it | 30 x 23 x 7, of it 5 at one long side for the USB plug's wires and 3 at the other for the flat cable's fold | four holes, 26 x 11 apart, 2 wide (number 2's drawing) | four thin wires |
 | **Board of 32** (3) | plug and parts ±16 by ±16 by -25.3 to -21.3; behind the board ±13 by ±13 by -21.3 to -16.6; board ±16 by ±16 by -16.6 to -15; lens ±7 by ±7 by -15 to 0; the plug's wires ±6 by -16 to -10 by -31 to -25.3 | four holes, 28 x 28 apart, 2.2 wide | to the rear |
 | **Today's,** with the room behind it for a network board | board and lens ±19 by ±19 by -39.6 to -18, ±8.5 by ±8.5 by -18 to 0 | four holes, 28 x 28 apart, 2.8 wide | along the board or to the rear, not published |
 

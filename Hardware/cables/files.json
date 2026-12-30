@@ -12,28 +12,28 @@
 "c04ad8457b19b966"
 ],
 "upper-arm": [
-"d68105def4a3307f",
-"1d45562b174240b0"
+"edc543f93ed4d5d3",
+"1c6a28b74e723183"
 ],
 "forearm": [
-"b91125edd883515d",
-"38ddfd3b5ee434ed"
+"3d2773afd517b101",
+"6ff659096b74c750"
 ],
 "forearm-more": [
-"8162f6edc2a6f667",
-"3de6011c990ace9d"
+"082ee3dc3f9e7a22",
+"67e2022100c32786"
 ],
 "wrist-bracket-1": [
-"c2a51b75aa27dd52",
-"a1bd41f4a484a92b"
+"19368e3547c4f855",
+"1b15ddd9319490e4"
 ],
 "wrist-bracket-2": [
-"b46e3e7c910844c4",
-"019e9b4500c79798"
+"bda56af9438e814d",
+"5454ec1fc7c9e774"
 ],
 "tool-flange": [
-"5ce4384fa4bcba6d",
-"8dea04b9c398f00d"
+"70b902498b0ba556",
+"2993540505b0ff25"
 ],
 "base-skin": [
 "3846f36b4a847680",
@@ -48,8 +48,8 @@
 "4580b8ee3ec7542c"
 ],
 "forearm-skin": [
-"a19b736a40a7a798",
-"18ca988cd9fca80c"
+"e2b4bfe4a6a43313",
+"c1acff509cf80ca7"
 ],
 "base-plugs": [
 "dd4fbdc52a805dbe",
@@ -84,8 +84,8 @@
 "52502d34026e8b01"
 ],
 "forearm-plugs-2": [
-"041c20c9bc4ac536",
-"b56b8a98d9fad654"
+"114ee93db7331883",
+"35e43247756cf87f"
 ],
 "wrist-bracket-1-plugs": [
 "575c311d70569102",
@@ -100,8 +100,8 @@
 "04ab08952659784b"
 ],
 "shoulder-bracket-skin-plugs": [
-"25d4c8949a4b6d26",
-"d4d7809f59368b86"
+"65600e0d2226321b",
+"61f566904240a017"
 ],
 "upper-arm-skin-plugs": [
 "abca0d899c2f7e8f",
@@ -120,7 +120,7 @@
 "43abd8fa8fb59d7b"
 ],
 "tool-flange-plugs": [
-"c952c496d04dac41",
-"341ee8c8b600eafb"
+"2549c72c7aff55bc",
+"22c171f3cd26f1af"
 ]
 }

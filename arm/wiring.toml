@@ -145,7 +145,7 @@ returns = ["control side's return"]
 "MR30" = 15.0               # the hot tool's 24 V (Amass)
 "tool contacts, two side by side" = 12.0     # two spring pins for one wire. Such pins are listed at 9 A each (Mill-Max); not counted twice, as two never share evenly
 "GH 1.25" = 1.0             # CAN, the tool's signals (JST)
-"ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
+"ZH 1.5" = 1.0              # the bench cameras' own socket: S4B-ZR, four pins (JST). The wrist's is taken for one like it until the camera is there
 "tool contact" = 1.0        # one small spring pin
 "Micro-Fit 3.0" = 2.0       # a camera's plugs, for wires this thin (judged)
 "Micro-Fit 3.0, 20 AWG" = 5.0                # the plug behind J6, for the tool's 48 V: 8.5 A a contact by its maker (Molex 43030, for 20 to 24 AWG), counted less as six lie side by side
@@ -170,7 +170,6 @@ returns = ["control side's return"]
 "wires, tool's 48 V from the forearm board" = ["48 V to the tool"]
 "wires, tool's signals from the forearm board" = ["tool present", "CAN tool", "tool's zero for its CAN"]
 "wires, on from the plug beside the forearm board" = ["wrist USB, to the camera", "wrist camera's 5 V"]
-"wires, trigger from the forearm board" = ["wrist camera's trigger"]
 "wires, on from J4's second plug" = ["wrist's CAN"]
 "wires, earth on from the forearm's lug" = ["earth"]
 [enters.J5]
@@ -500,7 +499,7 @@ count = 2
 through = ["J4", "J5", "J6"]
 returns = "control side's return"
 fuse = "camera"
-steady = 0.2                # Arducam B0385, its sheet: 200 mA at most
+steady = 0.2                # assumed: its seller gives no figure
 peak = 0.2
 from = "plug at the forearm"
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
@@ -516,19 +515,6 @@ count = 1
 through = ["J4", "J5", "J6"]
 between_holds = true
 sheathed = true
-[[line]]
-name = "wrist camera's trigger"      # a pulse and its return from the forearm board, isolated there: the camera is on the control side
-side = "control"
-kind = "28 AWG Teflon"
-signal = "trigger"
-count = 2
-through = ["J4", "J5", "J6"]
-turns = 6
-weak = true
-plugs = ["GH 1.25"]
-to = "wrist camera"
-along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
-         "wires, flat in the tool flange's slot, to the camera", "wires, to the wrist camera's trigger"]
 # ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
 # this much slack between the two holds of each bore, mm
 [laid]

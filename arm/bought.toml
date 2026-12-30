@@ -1633,11 +1633,11 @@ frame = "camera stalk"
 box = [[51.5, -12.0, -10.6], [57.0, -7.0, -6.6]]
 mass = 0.001
 [[shape]]
-name = "wires, through the bracket's window, to the camera"        # up off the slot's floor before the ear's edge, and down to the camera's own board. The window was in the bracket before this one
+name = "wires, through the bracket's window, to the camera"        # up off the slot's floor before the ear's edge, which is sharp, and down to the plug of the camera's own board
 on = "J6"
 fitted = "wired camera"
 frame = "camera stalk"
-wire = [[43.09, -8.86, -2.65], [46.0, -9.3, -1.4], [48.8, -9.5, -1.4], [50.2, -9.5, -3.0], [50.4, -9.5, -5.6], [50.2, -9.5, -7.6], [51.5, -9.5, -8.6]]
+wire = [[43.09, -8.86, -2.65], [45.6, -9.2, -1.6], [47.7, -9.5, -2.5], [48.6, -9.5, -4.6], [48.6, -9.5, -5.8], [49.5, -9.5, -7.7], [51.5, -9.5, -8.6]]
 thick = 2.1
 per_metre = 8.0
 [[shape]]
@@ -3579,13 +3579,6 @@ fitted = "boards"
 thick = 1.6
 per_metre = 3.0
 wire = [[411.2, 7.7, 208.4], [404.0, 7.0, 208.0], [394.0, 3.0, 206.0], [384.0, -3.0, 204.0], [374.0, -6.0, 202.0], [366.0, -7.0, 198.0], [364.0, -6.0, 193.5], [369.0, -3.0, 191.0], [377.0, 0.0, 191.0]]
-[[shape]]
-name = "wires, trigger from the forearm board"
-on = "J3"
-fitted = "boards"
-thick = 1.6
-per_metre = 3.0
-wire = [[401.0, 2.5, 148.5], [401.0, -3.5, 149.0], [397.5, -11.0, 152.5], [389.0, -15.0, 160.0], [372.0, -15.0, 171.0], [361.0, -13.0, 185.0], [363.0, -9.0, 190.5], [377.0, 0.0, 191.0]]
 [[shape]]
 name = "wires, 48 V to J5 from the forearm board"
 on = "J3"

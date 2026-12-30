@@ -22,8 +22,9 @@ import bought  # noqa: E402
 import model as arm_model  # noqa: E402
 
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
-POSE = bought.on_tool_face("camera")
-FRONT = 24.0                                    # today's lens stands so far in front of the camera's frame (arm/bought.toml, [camera.wrist])
+# "today's" is the camera that stood there until 2026-12-30, the Arducam: its frame on the tool face, and how far in front of it its lens stood
+POSE = np.eye(4); POSE[:3, 0], POSE[:3, 2], POSE[:3, 3] = unit([0.1265, -0.9036, -0.4092]), unit([-0.1567, -0.4256, 0.8912]), [37.40, 67.66, 18.02]; POSE[:3, 1] = np.cross(POSE[:3, 2], POSE[:3, 0])
+FRONT = 24.0
 NOZZLE = bought.on_tool_face("nozzle")
 DOWN, TIP = NOZZLE[:3, 2], NOZZLE[:3, 3] - 1.65 * NOZZLE[:3, 2]
 
@@ -114,7 +115,7 @@ OUT = np.array([0, 0, 1.0])                                                     
 OPTIONS = [("today's", eye, look, old, TODAY), ("32 mm board, today's lens place", eye, look, old, BOARD_32), ("32 mm board, its closest place", np.array([41.7, 43.2, 44.0]), unit([-0.26, -0.70, 0.66]), 150, BOARD_32),
            ("small head, today's lens place", eye, look, old, HEAD), ("small head, today's place, aimed anew", eye, AIMED, (LONG, np.cross(AIMED, LONG), AIMED), HEAD), ("small head, closer in", *CLOSE, 145, HEAD),
            ("small head, lying on the ear", FLAT, OUT, 10, HEAD), ("small head, sunk beside the ear", SUNK, OUT, 0, HEAD)]
-OWN = ((-3.5, -15, -5), (3.5, 15, 18))          # the small head's own board, 30 x 15, standing beside the flange; 5 for its USB plug's wires (assumed) and 3 for the flat cable's fold
+OWN = ((-3.5, -15, -5), (3.5, 15, 18))          # the small head's own board, 30 x 15, for the scan of places; 5 for its USB plug's wires (assumed) and 3 for the flat cable's fold
 
 if __name__ == "__main__":
     shapes = {}
@@ -123,7 +124,7 @@ if __name__ == "__main__":
         across, high = angles(e, l)
         print(f"{name:38} reach {np.hypot(*p[:, :2].T).max():4.0f}, lean {lean(p):3.0f}, {min(THERE[t][4].query(p)[0].min() for t in WORK):4.1f} clear of the tools; seen " + ", ".join(f"{t} {seen(t, e):.0%}" for t in WORK)
               + f"; {across:.0f} x {high:.0f} degrees; to the tips " + ", ".join(f"{np.linalg.norm(WORK[t][0] - e):.0f}" for t in WORK))
-    c, s = np.cos(np.radians(85)), np.sin(np.radians(85)); own = box(*OWN, 64 * np.array([c, s, 0]) + [0, 0, 5], ((c, s, 0), (-s, c, 0), (0, 0, 1)))         # clear of the head, of the tools and of what passes in a tool change
+    c, s = 0.16309, 0.98661; own = box((51.5, -24, -11.8), (72, 6, -4.8), np.zeros(3), ((c, s, 0), (-s, c, 0), (0, 0, 1)))         # as it is drawn: flat under the mount's shelf, on the arm's side, with its plug (arm/bought.toml, "camera stalk")
     print(f"{'the small head, its board':38} reach {np.hypot(*own[:, :2].T).max():4.0f}, lean {lean(own):3.0f}, {min(THERE[t][4].query(own)[0].min() for t in WORK):4.1f} clear of the tools")
     for t in WORK: q = THERE[t][5]; q = q[q[:, 2] > 10]; print(f"{t:34} reaches {np.hypot(*q[:, :2].T).max():4.0f}")
 

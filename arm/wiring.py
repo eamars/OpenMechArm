@@ -259,7 +259,7 @@ def whole(text, say):
         say(not wrong, "missing", f"{what}: " + (f"{', '.join(wrong)} not served once" if wrong else "reaches every joint once"))
     ways = {w["name"]: w.get("through", []) for w in text["line"]}
     for name, need in (("48 V trunk", "J3"), ("48 V to the tool", "J6"), ("tool present", "J6"), ("CAN C", "J3"), ("CAN tool", "J6"), ("tool's zero for its CAN", "J6"),
-                       ("wrist USB, to the camera", "J6"), ("wrist camera's 5 V", "J6"), ("wrist camera's trigger", "J6"), ("earth", "J6")):
+                       ("wrist USB, to the camera", "J6"), ("wrist camera's 5 V", "J6"), ("earth", "J6")):
         if need not in ways.get(name, []):
             say(False, "missing", f"{name} does not reach the {ENDS[need]}")
     joined = {"earth"}
