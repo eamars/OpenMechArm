@@ -488,7 +488,7 @@ turns = 6
 from = "plug at the forearm"
 to = "wrist camera"
 along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
-         "wires, flat in the tool flange's slot, to the camera", "wires, through the bracket's window, to the camera"]
+         "wires, flat in the tool flange's slot, to the camera", "wires, through the mount's foot, to the camera"]
 [[line]]
 name = "wrist camera's 5 V"
 side = "control"
@@ -505,7 +505,7 @@ from = "plug at the forearm"
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 to = "wrist camera"
 along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
-         "wires, flat in the tool flange's slot, to the camera", "wires, through the bracket's window, to the camera"]
+         "wires, flat in the tool flange's slot, to the camera", "wires, through the mount's foot, to the camera"]
 [[line]]
 name = "wrist USB, sleeve in the wrist"   # over the pair and the 5 V, in the same way
 side = "control"
