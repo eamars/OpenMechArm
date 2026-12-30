@@ -54,6 +54,14 @@ class UpFirst:
             return "the arm stopped in the middle of a print, and its nozzle may be stuck in the plastic. Somebody has to look, and free it"
         return ""
 
+    def _no_use(self):
+        """Why no joint could find its zero by its magnet mark now, or ""."""
+        doubts = [name for name in MARKED if name in self.link.doubts]
+        if any(self.link.doubts[name] in LOST for name in doubts):
+            return ""
+        return f"the magnet mark does not count for {links.listed(doubts)} now: a link or its magnet may have been changed. The zero pin shows its zero" if doubts else \
+            "it is for a base, a shoulder or an elbow that has lost its zero, and none has"
+
     def _no_gravity(self):
         """Why nobody can tell how the two links stand, or ""."""
         for which in ("joint", "also"):
@@ -188,8 +196,8 @@ class UpFirst:
             yield from self._ready()
             lost = [name for name in MARKED if link.doubts.get(name) in LOST]
             unknown = [name for name in lost if name not in link.marks.known]
-            if not lost:
-                raise Stuck("no joint with a magnet mark has lost its zero")
+            if no := self._no_use():
+                raise Stuck(no)
             if unknown:
                 raise Stuck(f"the arm has never learnt where the magnet mark{'s' if len(unknown) > 1 else ''} of {links.listed(unknown)} {'are' if len(unknown) > 1 else 'is'}. Their zero pins show it")
             yield from self._until(lambda: not self._no_gravity(), 1.5)

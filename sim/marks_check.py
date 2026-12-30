@@ -43,9 +43,9 @@ def say(good, line):
 
 def patient(arm, hand):
     def asks(what, **how):
-        """"" when it was done, else why not. The shoulder's way takes more than two minutes."""
+        """"" when it was done, else why not. The way up and down again takes minutes."""
         no = hand.do(what, **how)
-        until(arm, lambda: no or not hand.busy, 240.0)
+        until(arm, lambda: no or not hand.busy, 700.0)
         arm.clock.run(0.02)
         return no or hand.failed
     return asks
@@ -57,6 +57,11 @@ def rests(j, known=None, zero=0.0):
     if known:
         board.link.marks.known = known
     return arm, board, hand, patient(arm, hand), {b.magnet.joint: b.magnet for b in board.own.all if b.magnet}
+
+
+def off(arm, j):
+    """Degrees that this joint stands beside where it says."""
+    return abs(arm.joints[j].pulses() / limits.PULSES * 360 - arm.angles()[j])
 
 
 def moved(name, spare):
@@ -95,11 +100,11 @@ def learns(known):
 def finds(name, count, beside, spare, known):
     arm, board, hand, asks, its, no = swapped(name, known, count, beside, spare)
     plain, began = asks("switch on"), arm.clock.now
-    no = no or asks("find zero", joint=name, tool_is_off=True)
-    off, took = abs(arm.angles()[by_hand.NAMES.index(name)]), arm.clock.now - began
+    no = no or asks("find zeros")
+    beyond, took = off(arm, by_hand.NAMES.index(name)), arm.clock.now - began
     shift = moved(name, spare)
-    good = not no and ("another joint" if spare else "feel that it stands elsewhere") in plain and off < (shift + 2 * bent(name) + 0.02 if spare else NEEDED[name]) and board.state == "ready" and not board.link.doubts and not asks("switch on")
-    say(good, f"{'another' if spare else 'the same'} {name} that says {count:+g} degrees more than where it stands, {abs(beside):g} from its mark: it finds its zero in {took:.0f} s without a pin, {off:.2f} degrees beside the true one, of "
+    good = not no and ("another joint" if spare else "feel that it stands elsewhere") in plain and beyond < (shift + 2 * bent(name) + 0.02 if spare else NEEDED[name]) and limits.standing(arm) and not board.link.doubts and not asks("switch on")
+    say(good, f"{'another' if spare else 'the same'} {name} that says {count:+g} degrees more than where it stands, {abs(beside):g} from its mark: it finds its zero in {took:.0f} s without a pin, up first, {beyond:.2f} degrees beside the true one, of "
               f"which {shift:.2f} are the metal's. To take the probe it needs {NEEDED[name]}{'; ' + no if no else ''}")
 
 
@@ -148,7 +153,7 @@ def first_zero_only(known):
         board.link.marks, board.link.first_zeros = by_hand.magnet_marks.MagnetMarks(file), first_zeros.FirstZeros(first_file)
         for name, about in known.items():
             board.link.marks.learns(name, *(about[k] for k in ("at", "wide", "rests")))
-        no = no or asks("find zero", joint="J3", tool_is_off=True) or asks("switch on") or asks("move", joint="J3", by=-3.0)
+        no = no or asks("find zeros") or asks("switch on") or asks("move", joint="J3", by=3.0)
         tool, learn, first = asks("take tool", tool="hotend"), asks("learn marks"), hand.state()["first_zero"]
         limits.jobs.Job.kept(Path(folder), by_hand.links.Path_(planner.pulses(planner.way(hand._is_at(), REST_DEG, 0.3)), tested=True))
         runner, was = limits.jobs.Runner(board.link, Path(folder), lambda *_: None), arm.angles()
@@ -218,47 +223,41 @@ def how_far(known):
 
 
 def does_not(known):
-    """Whatever is wrong, it says what, and the pin is left."""
+    """Whatever is wrong, it says what, the arm stands on its brakes, and the pin is left."""
     arm, board, hand, asks, its, no = swapped("J3", known, 30.0, 1.0)
-    find = lambda **how: asks("find zero", joint="J3", **how)
-    unasked, wrist = find(), asks("find zero", joint="J5", tool_is_off=True)
+    ends = lambda: (asks("find zeros"), limits.standing(arm) and "J3" in board.link.doubts)
+    before = arm.angles()
     board.link.marks.known = {}
-    unlearnt = find(tool_is_off=True)
+    unlearnt = ends()
+    still = np.abs(arm.angles() - before).max() < 0.05
     board.link.marks.known = known
     its["J3"].wire = False
-    arm.clock.run(0.1)
-    dead = find(tool_is_off=True)
+    dead = ends()
     its["J3"].wire, its["J3"].there = True, False
-    arm.clock.run(0.1)
-    lost, stands = find(tool_is_off=True), board.state
-    say(not no and "no tool is on it" in unasked and "no magnet mark" in wrist and "never learnt" in unlearnt and "wire is off" in dead and stands == "ready" and "does not see its magnet mark" in lost and board.link.doubts,
-        f"it does not begin before a person has said that no tool is on, nor for the wrist, nor with a mark it never learnt or a sensor whose wire is off. With the magnet gone: {lost}")
+    lost = ends()
+    say(not no and "never learnt" in unlearnt[0] and still and "wire is off" in dead[0] and "has not seen its magnet mark" in lost[0] and unlearnt[1] and dead[1] and lost[1],
+        f"it does not begin with a mark it never learnt. With its sensor's wire off: {dead[0]}. With the magnet gone: {lost[0]}")
     its["J3"].there, its["J3"].gain = True, its["J3"].gain * 0.35
-    before = arm.angles()[2]
-    weak = find(tool_is_off=True)
-    went = abs(arm.angles()[2] - before)
-    arm.clock.run(0.5)
-    stays = abs(abs(arm.angles()[2] - before) - went) < 0.02 and board.state == "on"
-    say(weak and board.link.doubts and 0.5 < went < 9 and stays, f"a magnet with a third of its field left: it stops {went:.1f} degrees from where it began, and the arm holds itself. {weak}")
+    weak = ends()
+    say(weak[0] and weak[1], f"a magnet with a third of its field left: {weak[0]}")
     its["J3"].gain /= 0.35
-    asks("stop")
     meanwhile(arm, 4, spare=True)
-    two = asks("set up") or find(tool_is_off=True)
-    say("J5" in two and "comes before" in two, f"with the wrist's joint another one as well: {two}")
+    two = ends()
+    say("J5" in two[0] and "zero pin" in two[0] and two[1], f"with the wrist's joint another one as well: {two[0]}")
 
 
 def only_for_another(known):
     arm, board, hand, asks, its = rests(2, known)
     no = asks("set up")
-    none = asks("find zero", joint="J3", tool_is_off=True)
+    none = asks("find zeros")
     asks("ask for pin", joint="J3")
-    asked = asks("find zero", joint="J3", tool_is_off=True)
+    asked = asks("find zeros")
     no = no or limits.pin_in(asks, "J3") if abs(arm.angles()[2]) < 0.1 else no or asks("switch on weak", tool_is_off=True) or limits.to_the_pin(arm, asks, 2)[1] or asks("stop") or limits.pin_in(asks, "J3")
     forgot, no = [name for name in MARK if name not in board.link.marks.known], no or asks("switch on")
     early = asks("learn marks")
     board.link.first_zeros.fine("J3")                           # the touch probe has set it fine since (sim/fine_check.py)
     began, no = arm.clock.now, no or asks("learn marks")
-    say(not no and none and asked and "first zero" in early and forgot == ["J3"] and set(board.link.marks.known) == set(MARK), "a good elbow needs no mark. One whose pin somebody has asked for gets the pin, as a link may have been changed. "
+    say(not no and "none has" in none and "does not count for J3" in asked and "first zero" in early and forgot == ["J3"] and set(board.link.marks.known) == set(MARK), "a good elbow needs no mark. One whose pin somebody has asked for gets the pin, as a link may have been changed. "
         f"Its mark is forgotten with that, and learnt again, once the touch probe has set its zero fine, in {arm.clock.now - began:.0f} s{'; ' + no if no else ''}")
 
 

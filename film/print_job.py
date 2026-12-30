@@ -1,4 +1,4 @@
-"""The film of a print: base, shoulder and elbow find their zeros by their magnet marks, the touch probe sets them fine on the base plate, the arm takes the hot tool, and prints.
+"""The film of a print: from low over the bench the arm goes up and finds the zeros of its base, elbow and shoulder, the touch probe sets them fine on the base plate, the arm takes the hot tool, and prints.
 
     python film/print_job.py run                the simulator runs it, with the control board's own program and what a person asks for on the arm's page, to out/software/film/print/<piece>/path.npz
     python film/print_job.py pipe               the pipe's path from toolpath/pipe.py, cut into the print's pieces, and the pipe itself in bands that appear one after the other
@@ -8,7 +8,7 @@
     python film/print_job.py film <file.mp4>    the pieces joined, each with its title; and beside it a folder with each view as a film of its own. With 4 at the end only the print's pieces
     python film/print_job.py older              which pieces, and which of their views, show something that is drawn otherwise by now. Without Fusion, a few minutes; writes only beside
 
-The simulated arm gets three other joints, one after the other, as its page takes one joint in doubt at a time. Before that it has learnt its marks and its base plate, which is not in the film.
+The simulated arm has got three other joints while its power was off, and lies as low as it can. Its marks and its base plate it has learnt before, which is not in the film.
 """
 
 from __future__ import annotations
@@ -26,9 +26,11 @@ FILM = REPO / "out" / "software" / "film" / "print"
 FPS = 25
 # piece -> its title, the line under it, and how many times as fast as the arm
 PIECES = {
-    "1 base": ("The base finds its zero", "It is a new joint: a sensor feels the magnet that turns past it", 3),
-    "1 shoulder": ("The shoulder finds its zero", "Elbow and base make room, then it turns to its true 0", 12),
-    "1 elbow": ("The elbow finds its zero", "Forearm, wrist and tool flange have no mark: a pin sets their zero, once", 6),
+    "1 up": ("The arm finds its zeros by itself", "Three of its joints are new. It feels which way is down, and goes upright first", 6),
+    "1 base": ("The base turns until it feels its magnet mark", "Another joint in the same place has it at the same angle", 5),
+    "1 elbow": ("The elbow finds its own on the way down", "Then it turns to its true 0. The three small joints have no mark, but a pin", 10),
+    "1 shoulder": ("The shoulder finds its own last", "At its true 0 the upper arm lies level, so the elbow folds up first", 8),
+    "1 rest": ("Up once more, and to rest", "Up to here nobody had to be there", 12),
     "2 take the probe": ("The touch probe, to set the zeros fine", "The arm feels its way down onto it, as its zeros are only roughly right yet", 2),
     "2 touches": ("It touches the base plate at 18 places", "From that the arm reckons how far each joint is still off", 10),
     "2 put the probe back": ("The probe goes back into its holder", "", 2),
@@ -43,8 +45,9 @@ PIECES = {
 PIPE = REPO / "out" / "toolpath" / "pipe"
 WHOLE, DONE = "pipe, whole", ("4 from the print", "4 put the hot tool back")         # the finished pipe, and the pieces that show it
 LAST, STAYS = 32.0, 1.5         # seconds: of the print that are shown as they run, at its end; and that the last picture stays
-OTHER = {"J1": (170.0, 3.5), "J2": (25.0, -3.5), "J3": (33.0, -3.5)}         # what the joint that came says more than where it stands, and how far beside its mark it stands: degrees
-EYE = (240.0, 220.0, 415.0), 1900.0, 140.0, -20.0, 32.0        # outside: what it looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom.
+LOW = (14, -28, -65, -83, -15, 36)      # degrees: where it lies as it begins, stretched out and less than 10 mm over the bench. One of those of sim/up_first_check.py
+OTHER = {"J1": (140.0, 1), "J2": (-65.0, -1), "J3": (95.0, -1)}         # how many degrees the joint that came says more than where it stands, and to which side its link sits beside the old place
+EYE = (240.0, 220.0, 445.0), 2130.0, 140.0, -20.0, 32.0        # outside: what it looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom.
 #                         The arm stands left of the middle: the cameras' pictures are at the right
 CLOSE = (365.0, -15.0, 125.0), 680.0, 168.0, -14.0        # and at the print: closer, and from the side, so that the pipe is seen to bend
 JUMP = 0.5              # degrees: more than a joint is behind its plan as it comes to rest
@@ -53,23 +56,23 @@ AS_A_RULE = 0.4         # share of the most that another joint can sit beside th
 
 # ---- the run
 def run():
-    from holders import AtHolder
     import by_hand
-    import by_probe
     import first_zeros
     import limits_check as limits
     import marks_check as marks
     import planner
-    import plate
+    import situations
     from tool_change import REST_DEG, TOOLS
 
-    there = AtHolder("touch probe", beside=("hotend",))
+    there = situations.bench(start=np.array(LOW, float))
     arm, board, rows, now = there.arm, there.board, [], {"piece": None}
-    arm.power(48.0)
-    arm.clock.run(2.2)
+    situations.meanwhile(there, lambda: situations.other_joints(arm, {name: count for name, (count, _) in OTHER.items()}))
+    for magnet in (b.magnet for b in board.own.all if b.magnet):
+        magnet.stray *= -1
+        magnet.stands += AS_A_RULE * marks.moved(magnet.joint, True) * OTHER[magnet.joint][1]
     link = board.link
     link.first_zeros = first_zeros.FirstZeros(None)
-    hand = by_hand.ByHand(link, plate=plate.Plate(None))
+    hand = by_hand.ByHand(link, plate=there.plate)
     arm.clock.every(0.005, hand.tick)
 
     def look():
@@ -108,39 +111,27 @@ def run():
             why = why or verdict.words
         raise SystemExit(f"no way to {np.round(to)}: {why}")
 
-    def beside_mark(joint):
-        """At rest, but this joint where it stands before it looks for its mark."""
-        to = REST_DEG.copy()
-        to[by_hand.NAMES.index(joint)] = by_hand.MARKED[joint]["stands"] + OTHER[joint][1]
-        return to
+    def off():
+        return (np.array([x.pulses() for x in arm.joints]) * 360 / by_hand.links.PULSES - arm.angles()).round(3)
 
-    asks("switch on")
-    asks("learn marks")
-    asks("set zeros fine")
-    magnets = {b.magnet.joint: b.magnet for b in board.own.all if b.magnet}
-    names = dict(zip(OTHER, ("1 base", "1 shoulder", "1 elbow")))
-    goes(beside_mark("J1"))
     arm.clock.every(1 / FPS, look)
-    for joint, after in zip(OTHER, [*list(OTHER)[1:], None]):
-        j, (count, beside) = by_hand.NAMES.index(joint), OTHER[joint]
-        asks("stop")
-        limits.meanwhile(arm, j, zero=count, spare=True)
-        magnets[joint].stray *= -1
-        magnets[joint].stands += np.copysign(AS_A_RULE * marks.moved(joint, True), beside)
-        asks("set up")
-        if not hand.do("switch on"):
-            raise SystemExit(f"{joint} is another one, and the arm does not see it")
-        now["piece"] = names[joint]
-        asks("find zero", joint=joint, tool_is_off=True)
-        asks("switch on")
-        goes(beside_mark(after) if after else REST_DEG)
-        now["piece"] = None
-    print("after the marks the joints are off by", (np.array([x.pulses() for x in arm.joints]) * 360 / by_hand.links.PULSES - arm.angles()).round(3))
+    at = {"piece": "1 up"}
 
-    at = {"piece": "2 take the probe"}
+    def up_first(says):
+        """What is asked for as one thing, in five pieces."""
+        for words, piece in (("magnet mark of J1", "1 base"), ("room to fold", "1 elbow"), ("magnet mark of J2", "1 shoulder"), ("its rest pose", "1 rest")):
+            if words in says:
+                at["piece"] = piece
+        return at["piece"]
+    now["piece"] = up_first
+    asks("find zeros")
+    now["piece"] = None
+    print("after the marks the joints are off by", off())
+    asks("switch on")
+    at["piece"] = "2 take the probe"
 
     def stage(says):
-        """The fine zero is one thing that is asked for; the film has it in four pieces."""
+        """The fine zero is one thing that is asked for as well; the film has it in four."""
         if "touching the base plate" in says:
             at["piece"] = "2 touches"
         elif at["piece"] == "2 touches" and "touch" not in says.replace("touch probe", ""):
@@ -154,7 +145,7 @@ def run():
     if board.state != "on":
         asks("switch on")
     goes(REST_DEG)
-    print("after the probe they are off by", (np.array([x.pulses() for x in arm.joints]) * 360 / by_hand.links.PULSES - arm.angles()).round(3))
+    print("after the probe they are off by", off())
     now["piece"] = "3 take the hot tool"
     asks("take tool", tool="hotend")
     arm.clock.run(0.5)
