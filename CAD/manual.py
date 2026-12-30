@@ -1497,7 +1497,7 @@ def chapter(title, steps):
     printed = {k: n for k, n in parts.items() if k.startswith("PRT")}
     parts.pop("BRD-TIE", None)                      # few of them are drawn: the steps count them
     for sku in [k for k in parts if k.startswith("PLG")]:                   # a cable's own plugs come with it: the page on cables has them
-        parts[sku] = sum(1 for n in named[sku] if re.fullmatch(r"J\d plug, cap", n))
+        parts[sku] = sum(1 for n in named[sku] if re.fullmatch(r"J\d plug, cap|gripper, empty plug", n))
     parts = {sku: n * STACKED.get(sku, 1) for sku, n in parts.items() if n}
     uses.update({k: n for k, n in parts.items() if k.startswith("PLG")})
     made = {k: n for k, n in parts.items() if k not in printed and k not in uses}
