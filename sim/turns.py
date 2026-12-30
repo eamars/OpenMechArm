@@ -44,14 +44,13 @@ def makes(what):
 
 
 def over_the_plate():
-    """The three test paths of the printing job, degrees, each with its seconds."""
+    """The three test paths of the printing job, degrees, each with its seconds at an even speed."""
     import kinematics
-    import motion
     import printer
-    arm = kinematics.load().with_tool(printer.tool_pose())
-    speed = printer.PRINT["speed"] * motion.DT
-    points = (printer.layer_points(printer.PLATE["top_z"] + printer.GAP, speed), printer.layer_points(printer.PLATE["top_z"] + printer.PRINT["height"], speed), printer.dome_points(speed))
-    return [(np.degrees(np.unwrap(np.array([printer.joints_for(arm, pose) for pose in poses]), axis=0)), len(poses) * motion.DT) for poses in points]
+    from engine import answer
+    arm, each = kinematics.load().with_tool(printer.tool_pose()), printer.SPACING
+    points = (printer.layer_points(printer.PLATE["top_z"] + printer.GAP, each), printer.layer_points(printer.PLATE["top_z"] + printer.PRINT["height"], each), printer.dome_points(each))
+    return [(np.unwrap(np.array([answer(pose, printer.HOLDS, arm) for pose in poses]), period=360, axis=0), len(poses) * each / printer.PRINT["speed"]) for poses in points]
 
 
 def main() -> int:

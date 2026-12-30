@@ -24,7 +24,7 @@ import wiring  # noqa: E402
 
 JOINTS = ("J1", "J4", "J5", "J6")
 BACK = 270.0            # degrees in one way through the air: more is a whole turn back
-BIG = 50.0              # degrees: the planner's own mark for a change of posture (toolpath/motion_plan.py)
+BIG = 50.0              # degrees: the planner's own mark for a change of posture (JUMP in moves/engine.py)
 
 
 def full_swings():

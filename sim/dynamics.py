@@ -180,6 +180,36 @@ def placed(m, d, q, items):
     return out
 
 
+def weighed_model(**room):
+    """The arm with what it carries and what stands round it, as sim/model.py takes them, for working out loads: gravity on, the rotors left out as in loads()."""
+    m = mujoco.MjModel.from_xml_string(arm_model.build_xml(**room).replace('gravcomp="1"', 'gravcomp="0"'))
+    m.dof_armature[:] = 0.0
+    m.dof_damping[:] = 0.0
+    m.actuator_gainprm[:] = 0.0
+    m.actuator_biasprm[:] = 0.0
+    return m, mujoco.MjData(m)
+
+
+def sag(m, d, items, tip):
+    """How far the arm's own weight moves a point it carries, by kind of spring (gear, bearing, parts): mm in x, y, z."""
+    out = {"gear": np.zeros(3), "bearing": np.zeros(3), "parts": np.zeros(3)}
+    heavy = []
+    for b in range(1, m.nbody):
+        link = b
+        while link > 6:                 # the tool's body hangs on one of the six links; the hot plate on none
+            link = m.body_parentid[link]
+        if link and m.body_mass[b] > 0:
+            heavy.append((link, d.xipos[b], np.array([0, 0, -9.81 * m.body_mass[b]])))
+    for _, kind, body, p, c in items:
+        load = np.zeros(6)
+        for link, at, w in heavy:
+            if link >= body:            # everything from this spring outward hangs on it
+                load[:3] += w
+                load[3:] += np.cross(at - p, w)
+        out[kind] += 1000 * (carry(tip - p) @ c @ load)[:3]
+    return out
+
+
 def frequencies(m, d, items):
     """Slowest vibrations (Hz) with the motors holding still: seven bodies on the springs between them."""
     nb = 7                                          # body 0 is the base joint's housing and the base top

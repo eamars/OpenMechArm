@@ -2,8 +2,8 @@
 
     python sim/cameras.py <path.npz> <out folder> [every] [fitted,fitted]
 
-<path.npz> is a job's path as planned: "q" holds one row of six joint angles in radians per step and "dt" the seconds from each
-step to the next, as sim/apps/benchy.py saves it. It is the plan, not a simulated motion: the arm stands exactly where it was told.
+<path.npz> is a job's path as planned, as toolpath/generate.py, sim/apps/tool_change.py and the others write it: "t_s" and "J1_deg" to
+"J6_deg", a row for each step. It is the plan, not a simulated motion: the arm stands exactly where it was told.
 `every` keeps each n-th step (default 400). `fitted` is what is on the arm, of arm/bought.toml's options (default: hotend).
 
 The cameras are those of arm/bought.toml: where each stands, what it looks at, its lens. What they see is the simulator's own model,
@@ -47,16 +47,16 @@ def job(path, out, every=400, fitted=("hotend",)):
     m, d = build(fitted)
     cams = bought.cameras(fitted)
     draws = {size: mujoco.Renderer(m, height=size[1], width=size[0]) for size in {tuple(c["pixels"]) for c in cams}}       # each camera in its own size, or its picture is as wide as another's lens
-    since = np.concatenate([[0.0], np.cumsum(saved["dt"])]) if "dt" in saved else np.full(len(saved["q"]), np.nan)
+    since, angles = saved["t_s"], np.column_stack([saved[f"J{j}_deg"] for j in range(1, 7)])
     lines = ["step,seconds,J1,J2,J3,J4,J5,J6"]
-    for i in range(0, len(saved["q"]), every):
-        d.qpos[:6] = saved["q"][i]
+    for i in range(0, len(angles), every):
+        d.qpos[:6] = np.radians(angles[i])
         mujoco.mj_forward(m, d)
         for c in cams:
             r = draws[tuple(c["pixels"])]
             r.update_scene(d, camera=c["name"])
             Image.fromarray(r.render()).save(out / f"{i:06d}, {c['name']}.png")
-        lines.append(f"{i},{since[i]:.3f}," + ",".join(f"{a:.4f}" for a in np.degrees(saved["q"][i])))
+        lines.append(f"{i},{since[i]:.3f}," + ",".join(f"{a:.4f}" for a in angles[i]))
     for r in draws.values():
         r.close()
     (out / "angles.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")

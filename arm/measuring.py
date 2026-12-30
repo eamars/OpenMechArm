@@ -108,13 +108,13 @@ class Shape:
 
 def sags(rows, points):
     """The arm's sag through its bearings and metal, which no encoder sees, at a point it carries: mm."""
-    import benchy
-    m, d = benchy.weighed_model()
+    import printer
+    m, d = dynamics.weighed_model(world=printer.world_xml(), fitted=printer.TOOL)
     joints = dynamics.loaded_model()[2]
     items = [s for s in dynamics.springs(joints) if s[1] != "gear"]
     out = []
     for q, p in zip(rows, points):
-        s = benchy.sag(m, d, dynamics.placed(m, d, q, items), p / 1000.0)
+        s = dynamics.sag(m, d, dynamics.placed(m, d, q, items), p / 1000.0)
         out.append(s["bearing"] + s["parts"])
     return np.array(out)
 
@@ -164,6 +164,7 @@ def touches(shape, balls, count, rng, free):
 def print_poses(half, heights, leans, n=5, middle=MID):
     """Joint angles of the nozzle at n x n places over the plate, as the printing job takes them (sim/apps/printer.py)."""
     import printer
+    from engine import answer
     arm = kinematics.load().with_tool(printer.tool_pose())
     top, rows, goals = printer.PLATE["top_z"], [], []
     for h in heights:
@@ -171,9 +172,9 @@ def print_poses(half, heights, leans, n=5, middle=MID):
             for y in np.linspace(-half, half, n):
                 for lean, way in leans:
                     at = [middle + x, y, top + h]
-                    q = printer.joints_for(arm, printer.nozzle_pose(at, lean, way))
+                    q = answer(printer.nozzle_pose(at, lean, way), printer.HOLDS, arm)
                     if q is not None:
-                        rows.append(q)
+                        rows.append(np.radians(q))
                         goals.append(at)
     return np.array(rows), np.array(goals)
 

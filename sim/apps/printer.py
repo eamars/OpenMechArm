@@ -136,12 +136,6 @@ def nozzle_pose(point, lean_deg=0.0, lean_towards_deg=0.0):
     return kinematics.pose(side - out * (out @ side), out, point)
 
 
-def joints_for(arm, pose):
-    """The engine's answer in radians, for arm/measuring.py, sim/turns.py, sim/apps/benchy.py and ADR-003's steps.py."""
-    found = engine.answer(pose, HOLDS, arm)
-    return None if found is None else np.radians(found)
-
-
 def clear(model, data, q):
     data.qpos[:6] = q
     mujoco.mj_kinematics(model, data)

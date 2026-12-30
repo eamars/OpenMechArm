@@ -1,7 +1,7 @@
 # How true the arm is: tolerances, printing, heat, measuring
 
-The sums behind this page: `python arm/tolerance.py`, `python arm/measuring.py`, `python sim/heat.py`, `python sim/apps/benchy.py <3DBenchy.stl>`. All of them rest on
-EYOU's published figures; no joint has been measured yet.
+The sums behind this page: `python arm/tolerance.py`, `python arm/measuring.py`, `python sim/heat.py`. The boat's figures, its hour and a half among them, were summed along v1's path for it, and are not summed again: the script is in v1's commit,
+`git show bae1334:sim/apps/benchy.py`. All of them rest on EYOU's published figures; no joint has been measured yet.
 
 ## What decides it
 

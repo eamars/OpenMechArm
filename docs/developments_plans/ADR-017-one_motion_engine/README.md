@@ -1,8 +1,15 @@
 # ADR-017: one engine for every motion of the arm
 
-**Status:** open. Decided by the owner on 2026-12-30, for v2. Software builds it.
+**Status:** closed, 2026-12-30. Decided by the owner that day, for v2; built by software.
 
-**What closes it:** every motion of the arm comes out of one engine and passes its one trial: the powder job, the tool changes, the probe's fetch and its touches, the way up to the zeros, moves by hand, and what both slicers print. The makers it replaces are deleted, not wrapped. Every job's check passes, and no job takes more than a fifth longer than before. The powder job may take its 12 % more: its cup is not hurried for a figure.
+**What closed it:**
+
+| Asked for | Found |
+|---|---|
+| Every motion of the arm comes out of one engine and passes its one trial | The powder job, the tool changes, the probe's fetch and its touches, the search for the shells, the way up to the zeros, moves by hand, the way back after a stop, and what both slicers print come out of [`moves/engine.py`](../../../moves/engine.py) and are tried by [`moves/trial.py`](../../../moves/trial.py). Two kinds of slow turn cannot be tried first, as the arm does not know yet where it stands: up to the upright, and the search for the base's mark |
+| The makers it replaces are deleted, not wrapped | Of the table below nothing is left. The last to go were `toolpath/motion_plan.py`, `sim/motion.py` and `sim/apps/benchy.py` |
+| Every job's check passes | The checks of the table "Which checks hold each job" |
+| No job takes more than a fifth longer than before | The powder job takes up to 13 % longer, as its cup is not hurried for a figure. Tool changes and touches are shorter, and the prints take as long as before |
 
 ## The owner's words (2026-12-30)
 
@@ -103,9 +110,9 @@ verdict = tried(path, scene, stands)
 
 **What deleting meets:**
 
-- `sim/apps/printer.py` also holds the hot plate, the hot tool and the build volume, which eleven programs read. That stays. Its rule for the angles was the same as the engine's, to the last digit. Its name is left for `arm/measuring.py`, `sim/turns.py` and ADR-003's sum until those ask the engine, in step 6.
-- `follow` in `arm/kinematics.py` was the powder job's choice of the angles. Nothing calls it any more.
-- `arm/measuring.py` takes the arm's sag from `sim/apps/benchy.py`. Those lines move to `sim/dynamics.py` before that file is deleted.
+- `sim/apps/printer.py` also holds the hot plate, the hot tool and the build volume, which eleven programs read. That stays. Its rule for the angles was the same as the engine's, to the last digit, and has gone.
+- `follow` in `arm/kinematics.py` was the powder job's choice of the angles. Nothing called it any more.
+- `arm/measuring.py` took the arm's sag from `sim/apps/benchy.py`. Those lines are in `sim/dynamics.py` now, and give the same figures.
 - The search for a way through the air is in the engine as it was, as today's prints need it. It is not offered to other jobs.
 
 ## The order of building
@@ -116,8 +123,8 @@ Each step lands whole, with the checks of the jobs it moved, and deletes what no
 2. **Done. The engine, with the tool changes and the probe on it.** Most other motions begin or end there. Their slow and feeling parts keep their own speeds.
 3. **Done. The powder job,** together with what the next reloading film needs: the real scale, the tallest hopper with its cap off, the cup leaning back ([`docs/todo.md`](../../todo.md), "Films of the arm at work").
 4. **Done. Moves by hand, the way back to the path after a stop, and the way up to the zeros.** Their slow moves stay at 5° a second. After a stop the nozzle now leaves the print, and comes back to it, in a straight line. The engine brakes the base harder than the old maker did, and that showed a fault in the control board: it took the braking for a shoulder that no longer stands where it says. Both processors now look at gravity only while the base stands still too.
-5. **Done. Both slicers' prints.** They take as long as before. The trial looks at the way between two points of a print as well, which only the job's own program did before. That showed that the engine's curve could lead the nozzle 0.2 mm off its line where the wrist begins to turn fast, so now it keeps to 0.02 mm for every job.
-6. **What is left is deleted,** `sim/motion.py` and `sim/apps/benchy.py` among it, once its sum of the arm's sag has moved. The figures in [`docs/accuracy.md`](../../accuracy.md) that came from that Benchy come from the slicer's.
+5. **Done. Both slicers' prints.** They take as long as before. The trial looks at the way between two points of a print as well, which only the job's own program did before. That showed that the engine's curve could lead the nozzle 0.2 mm off its line where the wrist begins to turn fast, so now it keeps to 0.02 mm for every job. For the trial a layer stands from the beginning of its first line, not from the end of the layer below, or it would refuse a good path.
+6. **Done. What was left is deleted,** `sim/motion.py` and `sim/apps/benchy.py` among it. The figures in [`docs/accuracy.md`](../../accuracy.md) that came from that Benchy stay as they are, with the place of the script that summed them.
 
 - **When:** after the stop is tried on v2's power box, and before the powder job gets its new moves and the films are drawn again. The other way round both would be made twice.
 - **Whose files:** for this task the parts of `toolpath/` and `sim/apps/` that make, time and try motions are software's. How a part is cut into layers stays with mechanical.

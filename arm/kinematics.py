@@ -95,24 +95,6 @@ class Arm:
         u, e = wrist - self.shoulder, elbow - self.shoulder
         return bool(u @ facing > 0.0 and (u @ facing) * e[2] - u[2] * (e @ facing) > 0.0)
 
-    def follow(self, poses, start=None):
-        """Joint angles for a run of poses, each the working-posture answer nearest the one
-        before it. Raises ValueError naming the first pose that has no answer."""
-        path, previous = [], start
-        for i, pose in enumerate(poses):
-            answers = [q for q in self.ik(pose) if self.working(q)]
-            if not answers:
-                p = pose[:3, 3]
-                raise ValueError(f"pose {i} of {len(poses)} is out of reach or past a joint limit: "
-                                 f"working point at ({p[0]:.0f}, {p[1]:.0f}, {p[2]:.0f}) mm")
-            if previous is None:
-                q = min(answers, key=lambda a: float(np.abs(a).max()))
-            else:
-                q = min(answers, key=lambda a: float(np.abs(a - previous).max()))
-            path.append(q)
-            previous = q
-        return np.array(path)
-
     def within_limits(self, q, slack=1e-9):
         q = np.asarray(q)
         return bool(np.all(q >= self.limits[:, 0] - slack) and np.all(q <= self.limits[:, 1] + slack))
