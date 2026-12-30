@@ -100,7 +100,7 @@
 
 ![The forearm's skin apart](pictures/skin/forearm.png)
 
-**Drawn** (`fore_back`, `fore_rim`, `fore_front`, `fore_frame` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): six pieces, 187 g with solid walls. It is 99 mm wide.
+**Drawn** (`fore_back`, `fore_rim`, `fore_front`, `fore_frame` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): six pieces, 188 g with solid walls. It is 99 mm wide.
 
 ![The deep shell of the forearm's skin from inside](pictures/skin/forearm-inside.png)
 
@@ -111,7 +111,7 @@
 - **Lights:** one board in the upper side, one in the lower, near the wrist: further back the board's edge would catch them as the shell comes off.
 - **Air:** in through five slots in the lower side, beside the board, out through five in the back near the wrist. No more are needed: five more in the back at the elbow would cool the board by 1 degree.
 - **Cables:** three eyes: one beside each light board's plugs, one in the back between the two.
-- **Printed:** without support, but for the frame. The deep shell stands on its flat elbow end, 233 mm high, with a wide brim, as the foot is only 37 x 33 mm. Lying on its back, the falling face would hang in the air. The front lies on its large face, the rim's halves on the face that shows. How the frame lies and what support it needs is on its making sheets, [upper half](making-sheets/skin-forearm-frame-upper.md) and [lower half](making-sheets/skin-forearm-frame-lower.md). Its strip across the face, the floor of the groove, is 1 mm thick, as much as the front shell leaves room for; fitted, it rests on the metal.
+- **Printed:** without support, but for the frame. The deep shell stands on its open end at the wrist, 233 mm high, with a wide brim: its weight lies well inside that edge, which spreads over 74 x 99 mm, and 8 mm outside the small flat end at the elbow. That end closes last, as a bridge; a rib inside, across its middle, halves it to 17 mm a side. Lying on its back, the falling face would hang in the air. The front lies on its large face, the rim's halves on the face that shows. How the frame lies and what support it needs is on its making sheets, [upper half](making-sheets/skin-forearm-frame-upper.md) and [lower half](making-sheets/skin-forearm-frame-lower.md). Its strip across the face, the floor of the groove, is 1 mm thick, as much as the front shell leaves room for; fitted, it rests on the metal.
 
 ## Wrist
 

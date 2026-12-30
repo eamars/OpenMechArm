@@ -431,6 +431,7 @@ F_SIDES = (412.5, 14.5)             # and of its two at the wrist, one in each s
 F_RAIL = 21.6                       # y of the frame's underside: over the legs on the board
 F_RIM_X, F_RIM_Y = [309.2, 318.4], 18.3         # the rim's screws into the frame's ends, on both sides, under the back shell
 F_SKIRT = 19.0                      # y down to which the rim reaches into the back shell's edge
+F_RIB = WALL                        # thickness of the rib inside the back shell, from its back to its flat end, across the middle
 F_FEET = {1: [(430.0, 40.0), (449.0, 40.0)], -1: []}       # the frame's screws into the metal, whose face is at 12.5 there. The lower half has none: the earth wires lie over that thread, and front, rim and back shell tie it to the upper half, right round the metal
 F_LIGHTS = [(439.3, -2.0, 1), (439.3, -2.0, -1)]        # the light boards in the back shell's sides: x, y, side. They just fit between the forearm board's edge, which would catch them as the shell comes off, and the metal's end wall
 F_SLOTS = (364.0, -6.0, 10.0)       # the air's ways, along the arm, five in the lower side beside the board: x and y of their middle, half the length of each;
@@ -503,17 +504,18 @@ def fore_slant(side):
     return (300.0, F_BACK, Z + side * a), (F_END, F_BACK, Z + side * b), (F_END, F_BACK + 31.5, Z + side * (b + 31.5))
 
 
-# The back shell is printed standing on its flat end at the elbow, so that every wall goes up from it at 45 degrees or steeper: "up" on a wall, in the sense of Wall, is towards the elbow
+# The back shell is printed standing on its open end at the wrist, over which its weight lies, and every wall goes up from there at 45 degrees or steeper: "up" on a wall, in the sense of Wall, is towards the wrist.
+# Only the flat end at the elbow is a bridge, between the two slanted faces beside it, and F_RIB halves it
 
 def fore_side(x, y, side):
     """A place on one of the forearm's two sides."""
-    return Wall([x, y, Z + side * F_HALF], [0.0, 0.0, float(side)], [-1.0, 0.0, 0.0])
+    return Wall([x, y, Z + side * F_HALF], [0.0, 0.0, float(side)], [1.0, 0.0, 0.0])
 
 
 def fore_hook(side):
     """The place of a screw in one of the two slanted faces at the elbow's end."""
     k, (y, off) = math.sqrt(0.5), F_HOOK
-    return Wall([X1 - k * (F_TURN[1][1] + off), y, Z + side * k * (F_TURN[1][1] - off)], [-k, 0.0, side * k], [-k, 0.0, -side * k])
+    return Wall([X1 - k * (F_TURN[1][1] + off), y, Z + side * k * (F_TURN[1][1] - off)], [-k, 0.0, side * k], [k, 0.0, side * k])
 
 
 def fore_slanted(x, up, side):
@@ -526,7 +528,7 @@ def fore_slanted(x, up, side):
     down, _ = pf._unit([0.0, 0.0, 0.0], pf._cross(along, out))
     if down[1] > 0:
         down = [-v for v in down]
-    wall = Wall(pf.add(pf.add(a, along, (x - a[0]) / along[0]), down, -up), out, [-v for v in along])
+    wall = Wall(pf.add(pf.add(a, along, (x - a[0]) / along[0]), down, -up), out, along)
     wall.across = True
     return wall
 
@@ -534,16 +536,16 @@ def fore_slanted(x, up, side):
 def fore_slots():
     """The air's ways: the place of each slot, and half its length."""
     (x, y, long), (x_, z, long_), row = F_SLOTS, F_OUT, [5.6 * k for k in (-2, -1, 0, 1, 2)]
-    return [(fore_side(x, y + d, -1), long) for d in row] + [(Wall([x_, F_BACK, Z + z + d], [0.0, -1.0, 0.0], [-1.0, 0.0, 0.0]), long_) for d in row]
+    return [(fore_side(x, y + d, -1), long) for d in row] + [(Wall([x_, F_BACK, Z + z + d], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]), long_) for d in row]
 
 
 def fore_lights():
-    return [(fore_side(*q), "down" if q[2] > 0 else "up") for q in F_LIGHTS]
+    return [(fore_side(*q), "up" if q[2] > 0 else "down") for q in F_LIGHTS]
 
 
 def fore_ties():
     """The eyes for the lights' cables."""
-    (up, x), back = F_EYES, Wall([F_EYES[1], F_BACK, Z], [0.0, -1.0, 0.0], [-1.0, 0.0, 0.0])
+    (up, x), back = F_EYES, Wall([F_EYES[1], F_BACK, Z], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0])
     back.across = True
     return [fore_slanted(eye_by(*q).at[0], up, side) for q, (*_, side) in zip(fore_lights(), F_LIGHTS)] + [back]
 
@@ -561,16 +563,12 @@ def fore_back():
     for side in (1, -1):                            # pockets for the heads of its screws
         hook, wall = fore_hook(side), fore_side(x, y, side)
         s.add_solid(hook.slab((-4.9, 4.9), (-4.4, 4.4), (1.0, 5.4)))
-        round_, keep = pf.Solid(), pf.Solid()       # these begin close to the board's end, with no room for a slope under them: pointed below instead
-        round_.add_cyl(wall.point(0.0, 0.0, 1.0), wall.point(0.0, 0.0, 5.4), 8.0)
-        k = math.sqrt(0.5)
-        round_.add_slab(wall.point(0.0, 0.0, 3.2), [k, k, 0.0], [-k, k, 0.0], 8.0, 8.0, 4.4)
-        keep.add_box([x - 5.0, y - 4.9, 0.0], [x + 4.3, y + 4.9, 400.0])
-        round_.keep_inside(keep)
-        s.add_solid(round_)
+        wall.stands(s, (-4.9, 4.9), (-4.9, 4.3), 5.4)
         for w in (hook, wall):
             w.hole(s, 0.0, 0.0, (-10.0, 14.0), HOLE)
             w.hole(s, 0.0, 0.0, (-10.0, 3.4), HEAD)
+    x = X1 - F_TURN[0][1] + WALL
+    s.add_solid(pf.prism([[x - 1.0, F_LOW, Z - F_RIB / 2], [x, F_LOW, Z - F_RIB / 2], [x + 60.0, F_LOW - 60.0, Z - F_RIB / 2], [x - 1.0, F_LOW - 60.0, Z - F_RIB / 2]], [0.0, 0.0, 1.0], F_RIB))
     s.keep_inside(fore_block(0.0, F_LOW))
     return {"skin, forearm, back": s}
 
@@ -582,6 +580,7 @@ def fore_rim():
     s.keep_inside(disc(X1, F_ELBOW, 0.0, 100.0))
     s.add_solid(fore_turn(WALL + 0.4, F_SKIRT, low + 1.0, end))                 # inside the back shell's edge
     s.cut_solid(fore_turn(thick, 0.0, F_RIM - 8.0, X1 + 0.01))
+    s.cut_box([X1 - F_TURN[0][1], 0.0, Z - F_RIB / 2 - 0.6], [X1 - F_TURN[0][1] + thick + 1.0, low, Z + F_RIB / 2 + 0.6])         # past the back shell's rib
     r_ = F_TURN[1][1] - thick
     s.cut_solid(cone([X1, F_RIM - 2.6 - (r_ - 40.6), Z], 2 * r_, [X1, F_RIM - 2.6, Z], 2 * 40.6))         # leaning inwards over the metal's round end
     s.cut_solid(disc(X1, 40.6, 30.0, 60.0))
