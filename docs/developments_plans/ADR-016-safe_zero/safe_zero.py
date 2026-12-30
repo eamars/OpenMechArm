@@ -858,13 +858,19 @@ def over(many=96):
 
 
 def push():
-    """What a hand in the way gets: the knock as the arm comes, and what the joint presses with if nobody stops it. One joint at a time, the others on their brakes and stiff."""
+    """What a hand in the way gets: the knock as the arm comes, and what the joint presses with if nobody stops it, at the far end of what it turns. One joint at a time, the others on their brakes and stiff.
+    A limit is told to the motor, before the gear, and is reckoned for a gear that passes `passes` of it (arm/buses.toml). One that loses nothing presses harder by that. Down, the weight presses as well."""
+    import buses
     import dynamics
     m, d, _ = dynamics.loaded_model(False)
+    text = buses.load()
+    passes, spare = text["joint"]["passes"], text["push"]["spare"]
     HAND = 75000.0                                  # N/m, the back of a hand (ISO/TS 15066, as a paper quotes it)
-    now = [22.0, 33.0, 27.0, 10.0, 8.0, 9.0]        # N·m, what each joint may do when the arm is switched on weak: arm.toml, the shoulder at its low limit
-    print("pose, joint: inertia it turns, kg·m² | knock on a hand at 5 and at 20 degrees a second, N | weight it holds, N·m | presses at its reach, mm, with today's limits, N; with 5 N·m over what it holds, N")
-    for name, five in (("folded", FOLDED), ("upright", UPRIGHT), ("stretched out", (0, 0, 0, 0, 0))):
+    now = [22.0, 33.0, 27.0]                        # N·m, what each joint may do when the arm is switched on weak: arm.toml, the shoulder at its low limit
+    most = {}
+    print("pose, joint: inertia it turns, kg·m² | knock on a hand at 5 and at 20 degrees a second, N | weight it holds, N·m | its reach, mm | presses, N, lifting or across at the loss we assume and at none, then going down the same: "
+          "with today's limits | with 5 N·m over what it holds")
+    for name, five in (("folded", FOLDED), ("upright", UPRIGHT), ("stretched out", (0, 0, 0, 0, 0)), ("forearm level", (-90, 90, 0, 0, 0)), ("shoulder at its 0", (0, 120, 0, 50.2, 90))):
         d.qpos[:6] = np.radians([0, *five])
         d.qvel[:] = 0
         mujoco.mj_forward(m, d)
@@ -877,7 +883,16 @@ def push():
             reach = np.linalg.norm(v - np.outer(v @ axis, axis), axis=1).max()
             knock = [np.radians(w) * np.sqrt(HAND * turns[i, i]) for w in (5, 20)]
             holds = abs(d.qfrc_bias[i])
-            print(f"  {name:14} J{i + 1}: {turns[i, i]:5.2f} | {knock[0]:4.0f} {knock[1]:5.0f} | {holds:5.1f} | {reach * 1000:4.0f} mm: {(now[i] + holds) / reach:5.0f} going down or across, {5 / reach:4.0f}")
+            columns = []
+            for which, up, down in (("today", now[i], now[i]), ("up first", holds + spare, spare)):
+                four = [max(0.0, up / loses - holds) / reach for loses in (1, passes)] + [(down / loses + holds) / reach for loses in (1, passes)]
+                columns.append(" ".join(f"{n:4.0f}" for n in four))
+                for k, n in enumerate(four):
+                    if k < 2 or i and (which, name) != ("up first", "stretched out"):       # the base goes down nowhere, and up first the arm only rises from there
+                        most.setdefault((which, k), []).append(n)
+            print(f"  {name:17} J{i + 1}: {turns[i, i]:5.2f} | {knock[0]:4.0f} {knock[1]:5.0f} | {holds:5.1f} | {reach * 1000:4.0f} | {columns[0]} | {columns[1]}")
+    for (which, k), all_ in most.items():
+        print(f"  {which:9} {('lifting or across', 'going down')[k // 2]}, {(f'{1 - passes:.0%} lost', 'none lost')[k % 2]}: {min(all_):.0f} to {max(all_):.0f} N")
 
 
 if __name__ == "__main__":

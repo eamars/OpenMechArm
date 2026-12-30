@@ -1,5 +1,5 @@
 """Does the arm find its zeros by itself, with nobody there, from the poses in which a careless move would hit something? Up first, as docs/developments_plans/ADR-016-safe_zero has it and
-Software/up_first.py does it, with the boards' own firmware, among the holders of the tools, as they are drawn. The simulated joints have no friction: a real one has to show the rest.
+Software/up_first.py does it, with the boards' own firmware, among the holders of the tools, as they are drawn. The simulated gears lose just what the limits reckon with: a real one has to show the rest.
 
     python sim/up_first_check.py                    some minutes
     python sim/up_first_check.py low_and_far        only this one

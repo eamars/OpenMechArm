@@ -224,7 +224,7 @@ So the pin is no truer than the mark then: each holds the link at one point some
 
 ## The way up
 
-**On the page:** "Find its zero". One press, and the arm finds the zeros of all of J1, J2 and J3 that have lost theirs. No tool has to come off. Whoever is there stands 1.2 m away and holds the grip until it is done. Nobody has to be there for the arm to find its way; but the grip may only be replaced by the plug with the two bridges ([`electrics.md`](electrics.md)) once a real joint has pressed a scale with less than 65 N.
+**On the page:** "Find its zero". One press, and the arm finds the zeros of all of J1, J2 and J3 that have lost theirs. No tool has to come off. Whoever is there stands 1.2 m away and holds the grip until it is done. Nobody has to be there for the arm to find its way; but the grip may only be replaced by the plug with the two bridges ([`electrics.md`](electrics.md)) once a real joint has pressed a scale with less than 65 N, lifting and going down.
 
 1. **The lights blink blue for 10 seconds,** and nothing moves yet.
 2. **The arm goes upright,** at 5° a second: first the upper arm, then the forearm. The boards on the two links feel which way is up, so this needs no zero. J4, J5 and J6 stay as they are.
@@ -234,7 +234,7 @@ So the pin is no truer than the mark then: each holds the link at one point some
 
 It takes 6 to 6.5 minutes when all three have lost their zeros, 2.4 for the base alone.
 
-**It pushes no harder than it must:** each of the three joints gets what the weight on it asks and 5 N·m more. When something is in its way, the joint falls behind. The arm then goes back by 5°, stands on its brakes, and the page says which joint it was. It does not look for a way round. Clear the way and press again. In the simulator it pressed on a bar over the forearm with 31 N.
+**It pushes no harder than it must:** each of the three joints gets what the weight on it asks and 5 N·m more. When something is in its way, the joint falls behind. The arm then goes back by 5°, stands on its brakes, and the page says which joint it was. It does not look for a way round. Clear the way and press again. In the simulator it pressed on a bar over the forearm with 31 N as it rose. Going down its own weight presses as well: by sum up to 57 N at the far end of what turns, and more nearer to the joint.
 
 **It does not go up by itself, and waits for a person, when:**
 

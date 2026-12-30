@@ -18,7 +18,7 @@ Beside this page: [`sensors.md`](sensors.md), electronics on what a sensor on th
 - **J1 need not be known before the first move.** So no sensor has to be added for it.
 - **On the arm itself nothing has to change for v3.** What the way rests on is there: the motion sensors on three boards, the three magnet marks, the limits on each joint's torque. The rest is program, and v2 could have it too.
 - **Three cameras are enough, where they stand.** They do not make the way safe. They tell J1 as a second witness, and they could show what stands in the way if the front one gets a wider lens. That is on the bench and can wait.
-- **What no sensor here solves is a person in the way.** The answer to that is how hard the arm may press: 34 N at the end of the turning part, not the 150 of today.
+- **What no sensor here solves is a person in the way.** The answer to that is how hard the arm may press. By sum, at the far end of what turns: 34 N at most as it rises or turns, and 51 as it goes down, where today it is 150. If the gear loses nothing, 49 and 57 ([section 3](#3-the-way-step-by-step)).
 
 ## 1. When a zero is in doubt, and what is still known before anything moves
 
@@ -61,7 +61,7 @@ It is not needed for the way up. It is good to have as a witness, and it spares 
 
 Nobody has to be there; the plug with the two bridges is in the grip's place then ([`electrics.md`](../../electrics.md)). Until a real joint has pressed a scale with less than 65 N, a search with somebody at the arm runs with the grip held ([`dfmea.md`](../../dfmea.md), A1). Whoever is there stands 1.2 m away, as always.
 
-**Steps 0 to 4 run in the simulator,** with the boards' own firmware (`Software/up_first.py`; `python sim/up_first_check.py`). From eight poses low over the bench and less than 10 mm from something, bare, with the probe and with the hot tool, with other joints in the base, the shoulder and the elbow, the arm came to rest untouched, each time within 0.1° of its zeros. That took 6 to 6.5 minutes, as each joint also turns to its 0 and takes it there; with only the base changed 2.4. Against a bar over the forearm it pressed with 31 N, went back and waited. Those joints have no friction.
+**Steps 0 to 4 run in the simulator,** with the boards' own firmware (`Software/up_first.py`; `python sim/up_first_check.py`). From eight poses low over the bench and less than 10 mm from something, bare, with the probe and with the hot tool, with other joints in the base, the shoulder and the elbow, the arm came to rest untouched, each time within 0.1° of its zeros. That took 6 to 6.5 minutes, as each joint also turns to its 0 and takes it there; with only the base changed 2.4. Against a bar over the forearm it pressed with 31 N, went back and waited. The simulated gears lose 30 %, just what every limit reckons with; a real one may lose less or more.
 
 | | What moves | How it is watched | Time at most |
 |---|---|---|---|
@@ -98,13 +98,19 @@ Folded at its resting place the bare arm lets J1 turn blind too, 66 mm clear. Up
 
 Today's figures even take J1 as known. If J1 looks for its mark with the arm as it was found, all round, it meets nothing in 85 of 100 poses, and in 35 of those near something.
 
-**How hard it presses,** by sum, one joint moving:
+**How hard it presses,** by sum, one joint moving, at the far end of what it turns; nearer the axis it is more (`python docs/developments_plans/ADR-016-safe_zero/safe_zero.py push`):
 
 | | Today, switched on weak | On this way |
 |---|---|---|
 | The knock on a hand at 5° a second | 25 to 40 N | the same |
-| What the joint goes on pressing with, at the far end of what it turns | 32 to 150 N | 7 to 34 N |
+| Goes on pressing, lifting or across, if the gear loses the 30 % that is assumed | 4 to 150 N | 7 to 34 N |
+| the same, if it loses nothing | up to 215 N | up to 49 N |
+| Goes on pressing, going down, at 30 % | up to 125 N | up to 51 N |
+| the same, at none | up to 167 N | up to 57 N |
 | What ISO/TS 15066 allows for a hand, the face | 140, 65 N | |
+
+- **A limit is told to the motor, before the gear,** and is reckoned for a gear that passes 70 % (`passes` in [`arm/buses.toml`](../../../arm/buses.toml)). A better gear passes more of it on, and the joint presses harder.
+- **Going down the arm's own weight presses as well.** It is most where the shoulder goes level to take its zero, the elbow folded up. With a tool on it is no more than that, as the tool reaches further out.
 
 **What was not counted:** the arm's own skin, whose shells are drawn again; things that somebody left on the bench; another print than the bent pipe; the powder job's things but with the gripper; cables in the air.
 
@@ -124,7 +130,7 @@ Facts only. The figures and the verdicts are the master coordinator's, who weigh
 | T4. Any move | a hand or a head is in the way | a person is pressed with up to 150 N, and held | no joint feels a push | the person there: assumed. The force: by sum | the person, too late; the grip let go ends it | |
 | T5. The elbow | a finger between upper arm and forearm | the finger is sheared off | the two pass each other at 3 mm | the finger there: assumed. The gap: drawn | nothing | no limit on the torque helps here |
 | T6. Any move | a cup or a tool was left on the bench | it is knocked over; powder on the bench | nobody cleared it | assumed | whoever watches, before if they look | |
-| T7. Switched on weak | a tool with a load is still on | the arm sinks until its brake shuts, onto a hand or the bench | weak the shoulder lifts with 40 N·m at the most | simulated: 1 kg on the flange is held in every pose; with 2 kg the shoulder sinks by 7°, 72 mm at the flange. Left on: assumed | the page asks for it, before | |
+| T7. Switched on weak | a tool with a load is still on | the arm sinks until its brake shuts, onto a hand or the bench | weak the shoulder lifts with 40 N·m at the most | simulated: while both boards at the shoulder are heard, 1 kg on the flange is held in every pose, and with 2 kg the shoulder sinks by 7°, 72 mm at the flange. With one of them silent it keeps 33 N·m: level it holds 0.35 kg, and sinks with the hot tool. Left on: assumed | the page asks for it, before | |
 | T8. "This is zero" | the pin is not in, or not all the way | the joint keeps a zero up to 2° wrong without a question, more after one | the arm cannot feel the pin | assumed | asks back from 2° on, before; the probe's fine zero, after | |
 | T9. J4 or J6 | it stands a whole turn off | its wires are wound up and tear in a job | built in or turned without its pin | assumed | the stripe on its wires, if somebody looks, before | |
 | T10. The first fetch of the probe | it misses the holder's mouths | a slow touch, and a stop | links sit a little beside after a repair | by sum: 2 of 1,000 after a change of the elbow's joint, else never ([`zeroing.md`](../../zeroing.md)) | the touch itself, as it happens | |
@@ -139,7 +145,7 @@ Facts only. The figures and the verdicts are the master coordinator's, who weigh
 | U1. The boards say what is upright | one sits loose or feels wrongly | the arm leans, and J1 sweeps a wider circle: it meets a holder at 7 to 34 N | the way takes their word, and no zero is there to hold it against | lean up to 10° is in the counts; by sum 997 of 1,000 arms stay within 8°. A loose board: assumed | raw count against gravity, before, if the joint is the same one | |
 | U2. Shoulder, then elbow | the arm meets a holder or the bench | a push of 7 to 34 N, then it stands | it starts close to something | counted: 2 to 3 of 100 starts within 60 mm, 0.3 of 100 lying low. In a holder: 52 to 62 of 100 | the joint falls behind, as it happens | in a holder it is led out first, as today |
 | U3. J1 all round | the bench is not as drawn: a shelf, a lamp, a taller thing | the same push | the way takes the bench as drawn | counted free in all poses, 120 mm left. Something else there: assumed | the bench's cameras, if a person looks, before | a rule for the bench: nothing within 350 mm of J1's axis, up to 1 m |
-| U4. Any move | somebody came near an arm that nobody watches | a knock of 25 to 40 N, then a push of up to 34 N, also against the bench | nobody is asked whether the place is clear | the person there: assumed. The forces: by sum | the lights blink before; the joint falls behind, as it happens | the limits read for this: 140 N at a hand, 65 at the face |
+| U4. Any move | somebody came near an arm that nobody watches | a knock of 25 to 40 N, then a push of up to 34 N as it rises or turns, 51 as it goes down, also against the bench; 49 and 57 if the gear loses nothing | nobody is asked whether the place is clear | the person there: assumed. The forces: by sum | the lights blink before; the joint falls behind, as it happens | the limits read for this: 140 N at a hand, 65 at the face |
 | U5. The elbow | a finger between upper arm and forearm | the finger is sheared off: near the axis 5 N·m are enough | the two pass each other at 3 mm | the finger there: assumed. The gap: drawn | the lights blink, before | |
 | U6. Any move | a thing left on the bench | a light one is pushed over, a heavy one stops the arm | nobody cleared it | assumed | a light one: nothing | |
 | **U7. The gripper holds a cup** | **the way up turns it upside down** | **all its powder lies on the bench and the arm, with nobody there; near anything hot it burns** | **the forearm ends pointing up, and the wrist cannot make up for it** | **by sum at each moment of the powder job: 108 to 180° of tilt. That a zero is lost just then: assumed** | **the job's record says what it holds, and the motor's current could, before. No program asks either yet** | **it must not go up by itself then. It waits for a person** |
@@ -147,9 +153,9 @@ Facts only. The figures and the verdicts are the master coordinator's, who weigh
 | U9. What is on the flange | the arm takes its flange for bare, and a tool or a load is on it | the shoulder cannot lift it, or sinks until its brake shuts | the limit is the weight it believes in and 5 N·m; the gripper alone takes 4.8 of them | simulated, from 25° over level: 0.7 kg is held, 1 kg sinks by 9° and 96 mm at the flange, 2 kg by 17° and 204 mm. A tool that does not answer: assumed | the joint falls behind, as it happens | |
 | U10. The shoulder's limit by gravity | the board says "in front", and the arm is behind | the rear stops get more than they stand: a bracket bent | the board is loose or wrong | assumed | the board behind the shoulder, before | |
 | U11. J1's mark | the magnet or its sensor is gone | J1 turns all round and finds nothing; a person with the pin | the way has only this one mark | assumed | the search ends without it, at once | |
-| U12. Down past the marks | J4 to J6 are not where they say | the tool meets a holder on the way down, at 7 to 34 N | they are taken at their word from here on | assumed: after a wrist joint was changed | another joint's number, before | |
+| U12. Down past the marks | J4 to J6 are not where they say | the tool meets a holder on the way down, at up to 51 N, 57 if the gear loses nothing | they are taken at their word from here on | assumed: after a wrist joint was changed | another joint's number, before | |
 | U13. Nobody is there | the arm stands somewhere on its brakes, against what stopped it | the job waits until somebody comes | it does not look for a way round | assumed | the page and the lights, after | |
-| U14. *Guard:* a joint that falls behind | it stops with nothing in the way | the zero is not found; a person is needed after all | the gear's friction, cold grease or a cable's pull eat the 5 N·m | **not known.** With the 30 % that [ADR-002](../ADR-002-software_stack/README.md) assumes for the gear, lifting the bare arm from level takes 43 N·m at the motor, where 35 are given | the page, at once | the weakest spot of this way |
+| U14. *Guard:* a joint that falls behind | it stops with nothing in the way | the zero is not found; a person is needed after all | the gear's friction, cold grease or a cable's pull eat the 5 N·m | **not known.** The limits allow for a gear that loses 30 % ([ADR-002](../ADR-002-software_stack/README.md) assumes it). By sum the bare arm still lifts itself from level up to a loss of 40 % | the page, at once | the weakest spot of this way |
 | U15. *Guard:* the lights blink first | nothing | 10 s | | | | |
 
 **Up first, with J1 told by coded magnets.** U3 and U11 lose their weight, as J1 goes the short way and is known without its mark. New lines:
@@ -192,7 +198,8 @@ Before v3 leaves the magnets out for good. Each ends in yes or no.
 | Try | It has to come out | If not |
 |---|---|---|
 | Two T boards on a bar that is turned by hand through a full circle | both feel upright to within 5°, at 20 and at 60 °C | the way up needs a kept reading |
-| A joint with a bar and a weight, at 5° a second, its limit at the weight held plus 5 N·m; then the bar comes against a kitchen scale | it moves without sticking, and the scale stays under 65 N | the limit goes up by what the gear loses, and so does the shoulder's 40: with 30 % lost to 48 for the bare arm and 55 with the gripper. Set higher than the gear really asks, the rest reaches a hand too |
+| A joint lifts a bar with a weight and lowers it again, at 5° a second, and the motor's torque is read both ways | the two together give what the gear passes: 70 % or more | that figure goes into `passes`, whichever it is, and every limit follows it. Under 60 % the arm does not lift itself from level with today's |
+| The same joint, its limit at the weight held plus 5 N·m; then the bar comes against a kitchen scale, once lifting and once going down | it moves without sticking, and the scale stays under 65 N both ways | the 5 N·m are set anew. Until then the grip stays in the hand |
 | The same joint: does it take a new limit every 20 ms while it moves? | yes, by the papers | the limit is set once for each step |
 | Raw count and angle read together, a new zero set in between ([`todo.md`](../../todo.md) has it) | the raw count stays | the lights are J1's only witness. The way up is the same |
 | One light board behind a printed wall, a bench camera 1 m away, the room lit, a picture with the light and one without | the light is found in the difference, seen straight and from 45° aside | a person's look, or the magnets if J1 has to be known |
