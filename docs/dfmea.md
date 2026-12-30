@@ -4,7 +4,7 @@ What can go wrong while every part does what it was built for, how bad that is, 
 
 It is written by the master coordinator as the second pair of eyes. Whoever designed a thing gives the facts of a line. The figures and the verdict are set here, before the designer's own are read.
 
-**So far it holds the search for the zeros.** The guards already in v2 follow after v2's cut ([`todo.md`](todo.md)).
+**So far it holds the search for the zeros, and the hot tool after a stop.** The guards already in v2 follow after v2's cut ([`todo.md`](todo.md)).
 
 ## How a line is weighed
 
@@ -65,3 +65,16 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 - **Coded magnets at J1** would mend N7 and one line of S 2, touch none of the alarming ones, and bring a new line: their field at the shoulder joint's own sensor, 1.7 mT by sum where 0.2 is kept today. Not taken.
 - **For the guards' table after v2's cut:** today's check of gravity against the joint, 8°, doubts a zero that is right in 3 of 1,000 arms, by the study's sum. That is its line against itself.
 - **To the bench:** a joint says where it stands when its power comes back, which the bench's list in [`todo.md`](todo.md) has; what the gear loses, from the motor's torque while a joint lifts a weight and while it lowers it; and from ADR-016, section 6: the scale under 65 N both ways, a new limit every 20 ms, two boards feel upright alike.
+
+## The hot tool after a stop
+
+**What the circuit is to do:** the emergency stop takes the arm's drive away, and the hot tool's 24 V with it. Software tried it on v2's power box with every part and every thin wire broken in turn (`python sim/stop.py`, 2026-12-30). The arm's half holds with any one part broken. The hot tool's half does not in eight cases, and nothing is added for them.
+
+| | What goes wrong | What follows | S | Why | O | What shows it | D | SxOxD | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| H1 | The hot tool's 24 V go 1.6 to 3.6 s after the button, not at once | its board goes on holding the temperature that it was told, for so long. The nozzle stays hot for minutes after any stop | 2 | contact 23-24 of the safety relay stuck shut, or one of six pairs of thin wires to the control board touching | 2 (a) | three of the seven cases the control board finds at the next start; the other four nobody | 8 | 32 | none. One more condition in the watch would take five of the eight away and change nothing for anybody |
+| H2 | The hot tool's relay K4 has welded: its 24 V stay on until the main switch | its board stays awake, and stops heating 1 s after nobody tells it a temperature | 3 | the tool's board takes 60 to 100 A for 0.1 ms each time K4 closes; its contact stands 80 A for 5 ms (paper) | 2 | the control board tries K4 before each start with a hot tool, and does not heat | 3 | 18 | none |
+
+- **Why S is low:** on its own board the heater has two more switches, one after the other. One regulates. The other opens without any program, above 320 °C or when the program's beat stops ([its page](../Hardware/boards/hotend-board/README.md)). So one broken part in the power box leaves a heater that is still held.
+- **That board's program is not written yet.** The 1 s of H2 is one of the things it has to keep, on that page.
+- **A heater that nobody holds any more,** as with its sensor slipped out, is another line, of S 9. It is weighed with the guards after v2's cut, and K4 is one of them.
