@@ -184,7 +184,7 @@ STALK_FOOT = [(41.9, 2.6), (45.5, 6.2), (56.4, 6.2), (56.4, -26.75), (37.6, -18.
 STALK_SHELF = [(57.6, 6.2), (75.4, 6.2), (75.4, -16.0), (72.5, -25.0), (63.0, -29.5), (57.6, -27.25)]       # with J5 bent to its limit the forearm passes 3 mm behind what hangs under it. So the shelf stands higher than the foot
 STALK_RISER = [(51.4, -0.3), (56.4, -0.3), (56.4, 13.84), (51.4, 6.9)], [(56.3, 9.7), (58.4, 11.8), (58.4, 15.5), (57.6, 15.5), (56.3, 13.7)]       # x and z of what joins the two, slanted at its top beside the hotend's wires
 STALK_SLIT = (59.4, 62.4), (-14.6, -4.6)    # x and y of the way for the head's flat cable, down to the board
-STALK_WINDOW = [((45.0, -12.0, -1.3), (48.3, -7.0, 4.7)), ((48.2, -14.3, -1.3), (51.5, -4.7, 4.7)), ((51.3, -14.3, 1.5), (56.5, -4.7, 8.2))]        # the way for the camera's wires, up out of the slot through the foot, before the ear's sharp edge;
+STALK_WINDOW = [((45.0, -12.0, -1.3), (48.3, -7.0, 4.7)), ((47.3, -14.3, -1.3), (51.5, -4.7, 4.7)), ((51.3, -14.3, 1.5), (56.5, -4.7, 8.2))]        # the way for the camera's wires, up out of the slot through the foot, before the ear's sharp edge;
                                             # for their plug to come out; and through the riser to the board's socket
 STALK_GUSSET = [(46.0, 3.6), (51.5, 3.6), (51.5, 9.1)], [(53.5, 9.8), (57.6, 15.4), (62.6, 15.4), (62.6, 25.6)], [(66.9, 15.4), (75.4, 15.4), (66.9, 23.9)]         # x and z, on the printer's bed: foot to riser, and that one again at the other end; from there to the wall, and behind it
 EAR_SCREWS = [(44.0, -7.5), (44.0, 7.5)]    # in the frame "camera foot"
