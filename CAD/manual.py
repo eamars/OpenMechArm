@@ -269,6 +269,14 @@ def things():
     return every_thing() | {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in every_screw().items()}
 
 
+def balls():
+    """The tool plate's three balls, where they sit on the flange's pins: the model has them only as the lobes' weight."""
+    import dims
+    import mounts
+    import tool_mount
+    return {f"tool plate, ball {k}": [solids.BRepPrimAPI_MakeSphere(solids.pnt(mounts.on_flange(dims.MOUNT_AT, angle, tool_mount.BALL_UP)), dims.BALL / 2).Shape()] for k, angle in enumerate(dims.MOUNT_SEATS, 1)}
+
+
 @lru_cache
 def every_thing():
     """All that can be drawn but the screws: name -> its solids, or for one of our own boards and printed parts (which, where, how it lies). A printed part that arm/bought.toml knows as
@@ -284,7 +292,7 @@ def every_thing():
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
     (x, y), d = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["bench"]["hole"]                      # the arm's wires come up there: the piece of the top round it
     wide = solids.cut(solids.box([x - 35, y - 45, -BENCH_TOP], [-165, y + 45, 0]), solids.cylinder(np.array([x, y, -BENCH_TOP - 1.0]), np.array([x, y, 1.0]), d))
-    return out | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])], "wide hole through the bench top": [wide]}      # pieces of it
+    return out | balls() | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])], "wide hole through the bench top": [wide]}      # pieces of it
 
 
 def laid_wire(n):
@@ -339,7 +347,7 @@ def records():
         old += [n for n in hang if not about(n)]
         put |= {n: w for n, w in hang.items() if n not in old or w.any()}
         cables += [n for x in drawn if x["laid"] and not x["held"] for n in x["names"]]
-        blue = [n for n in (put | shows) if n != "bench top" and not (n in hang and n in old) and (n not in shows or shows[n].any()) and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
+        blue = [n for n in (put | shows) if n != "bench top" and not (n in hang and n in old) and (n not in shows or shows[n].any()) and (unit or n in shows or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
         ghost = [t for t in dict.fromkeys(harness.owner(e["thing"]) for x in drawn for e in x["ends"] if e["points"] and not e["state"].startswith("through")) if t in things() and t not in old and t not in put and t not in shows]
         p = dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], wires=wires, old=old, new=put | shows, blue=blue, ghost=ghost,
                  screws=held, adds=now, fixed=fixed, label=step.get("label", {}), name=f"{number:02d}-" + "-".join("".join(c if c.isalnum() else " " for c in step["do"].lower()).split()[:5]))
@@ -357,10 +365,11 @@ def records():
         out.append(p)
         seen = seen or "see" in step
         if seen:                                                            # what hangs under the bench before the first picture is not drawn
-            unit += [n for n in new if n not in unit and n in draw] + [n for n in shows if n not in unit and n.startswith(("holder", "bench"))]
+            unit += [n for n in new if n not in unit and n in draw] + [n for n in shows if n not in unit and n.startswith(("holder", "bench", "tool plate, ball"))]
     return out
 
 
+@lru_cache
 def pictures():
     """Every picture: a step has one, or two if it fits a part and lays or plugs in wires too."""
     return [in_sight(p | shot) for p in records() if "see" in p["step"] for shot in p["shots"]]
@@ -515,10 +524,44 @@ def labelled_plugs(p):
     return out
 
 
+@lru_cache(maxsize=None)
+def bodies(name):
+    """A thing's solids as solid() has them, a joint as a plain cylinder: each to be asked, and the middle of its box."""
+    return [(solids.Probe(s), np.mean([[getattr(q, c)() for c in "XYZ"] for q in (b.CornerMin(), b.CornerMax())], axis=0)) for s in solid(name) for b in (fit._box(s),)]
+
+
+def on_it(name, point, see):
+    """Whether one who looks from there sees the thing at this point, or before or behind it."""
+    d = np.array(see, float) / np.linalg.norm(see)
+    return any(not probe.free(point + 1000.0 * d, -d) for probe, _ in bodies(name))
+
+
+@lru_cache(maxsize=None)
+def _aim(picture, name):
+    p = next(p for p in pictures() if p["name"] == picture)
+    base, see, drawn = name.partition(", room for")[0], p["step"]["see"], {*p["old"], *p["new"], *p["ghost"]}
+    off = p["new"].get(base, sum(legs(p["step"]["way"][k])) if (k := order.like(name, p["step"].get("way", {}))) else np.zeros(3))         # the room beside a plug goes along with its board, a piece of a part with that
+    middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0)
+    if base != name:                                                        # beside the end of the light where its plug goes in, not in the air
+        its = corners(base)
+        near = its[np.argsort(np.linalg.norm(its - middle, axis=1))[:4]].mean(axis=0)
+        return near + .04 * (its.mean(axis=0) - near) + off if base in drawn else None
+    if name in drawn:
+        there = [middle] if on_it(name, middle, see) else [q for _, q in bodies(name) if on_it(name, q, see)] or points_of(name)       # beside its middle, where it bends or is a ring
+        return min(there, key=lambda q: np.linalg.norm(q - middle)) + off
+    return middle + off if any(on_it(n, middle + off - p["new"].get(n, np.zeros(3)), see) for n in drawn if not n.startswith("screws, ")) else None       # a piece of what is drawn
+
+
+def aim(p, name):
+    """Where the line of a thing's label ends: on the thing. None where nothing is drawn there."""
+    return _aim(p["name"], name)
+
+
 def told_apart(p):
-    """What a picture would tell wrongly, in words: a plug that stands in its socket before it is plugged in."""
+    """What a picture would tell wrongly, in words: a plug that stands in its socket before it is plugged in, a label for what is not there."""
     out = [f"{n} stands in its socket, and is not plugged in yet" for n, q in board_plugs().items() if n in p["new"] and q["thing"] in {*p["old"], *p["new"]} and not plugged_in(n, p["number"]) and gap(n) + p["new"][n] @ q["out"] < CLEARS - .1]
     out += [f"{n} stands in its socket, and is not plugged in yet" for n, q in board_plugs().items() if n in p["old"] and n not in p["new"] and q["thing"] in {*p["old"], *p["new"]} and not plugged_in(n, p["number"])]
+    out += [f"the label {said!r} ends on no part" for n, said in p["label"].items() if aim(p, n) is None]
     return out
 
 
@@ -964,14 +1007,7 @@ def over(picture, p, cam):
         if "end" in g:
             disc(d, g["tips"][0], 6, fill=edge)
     for name, said in p["label"].items():                                   # a thing's name, at its middle
-        middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0) + p["new"].get(name.partition(", room for")[0], sum(legs(p["step"]["way"][k])) if (k := order.like(name, p["step"].get("way", {}))) else np.zeros(3))         # the room beside a plug goes along with its board, a piece of a printed part with that part
-        if ", room for" in name:                                            # beside the end of the light where its plug goes in, not in the air
-            its = corners(name.partition(", room for")[0])
-            near = its[np.argsort(np.linalg.norm(its - np.mean([corners(name).min(0), corners(name).max(0)], axis=0), axis=1))[:4]]
-            middle = middle + np.mean(near, axis=0) + .04 * (its.mean(axis=0) - near.mean(axis=0)) - np.mean([corners(name).min(0), corners(name).max(0)], axis=0)
-        if "wires" in name and ", room for" not in name:                     # its middle lies beside it where it bends
-            its = points_of(name) + (middle - np.mean([corners(name).min(0), corners(name).max(0)], axis=0))
-            middle = its[np.argmin(np.linalg.norm(its - middle, axis=1))]
+        middle = aim(p, name)
         signs.append(dict(rows=[(r, True, None, k == 0) for k, r in enumerate(wrap(said, 26))], tips=[tuple(px(middle))]))
         x, y = px(middle)
         on.ellipse((x - AROUND / 2, y - AROUND / 2, x + AROUND / 2, y + AROUND / 2), fill=1)
@@ -1595,7 +1631,7 @@ def draw_pictures(first=""):
     import manual_draw
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, empties, plug_at, short, together, also, soldered, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, empties, plug_at, short, together, also, soldered, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading, on_it, _aim)).encode()).hexdigest()
     drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, camera_of = OUT / "ready.png", lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
     if lost := [f"step {p['number']}: {w}" for p in pictures() for w in loose(p)]:
