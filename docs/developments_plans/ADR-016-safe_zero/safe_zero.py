@@ -9,6 +9,8 @@
                             see. low: only poses that begin within 60 mm of something
     ... outline [poses]     how far a drawing of the arm laid over the picture is off when J1 is believed wrong
     ... hard [poses]        the same way up from the hard starts: lying low and stretched out, with each tool on, stopped in the middle of a job
+    ... over [moments]      the same way up from the print of the bent pipe, with what stands of it by then
+    ... circle              the smallest circle that the arm folds to, with each tool, and what is left beside it as J1 turns all round
     ... upright [poses] [tool]      whether anything touches when upper arm and forearm stand upright and all other joints anywhere
     ... picture             draws the way, way.png
     ... push                with what force the arm presses on something in its way
@@ -17,6 +19,7 @@ A pose is drawn evenly from each joint's whole travel and kept when nothing touc
 """
 from __future__ import annotations
 
+import json
 import sys
 import tomllib
 from pathlib import Path
@@ -762,6 +765,98 @@ def hard(many=240):
         print("   what the first order met:", {m: met.count(m) for m in sorted(set(met), key=met.count, reverse=True)[:4]}, "| the least room as J1 turns, mm:", round(min(r[1] for r in rows)))
 
 
+def circle():
+    """The smallest circle round J1's axis that the arm folds to, with each tool and with none, and what stands nearest to it as J1 turns all round."""
+    all_round = np.arange(-155, 155.1, 3)
+    for tool in tool_change.TOOLS:
+        bench = Bench(tool="" if tool == "nothing" else tool)
+        w = Ways(bench)
+        wide = lambda five: float(np.hypot(*w.arm(five)[:, :2].T).max())
+        best = min(((wide((two, three, 0, five, 0)), two, three, five) for two in range(-105, -64, 5) for three in range(-150, 151, 10) for five in range(-100, 101, 20)), key=lambda v: v[0] if w.alone((*v[1:3], 0, v[3], 0)) else 9999)
+        for name, five in (("smallest", (best[1], best[2], 0, best[3], 0)), ("upright, wrist straight", UPRIGHT), ("folded at rest", FOLDED)):
+            p = w.arm(five)
+            print(f"{tool:12} {name:24} J2 {five[0]:5.0f}, J3 {five[1]:5.0f}, J5 {five[3]:4.0f}: circle of {wide(five):4.0f} mm, up to {p[:, 2].max():4.0f} high; as J1 turns, {w.room(p, all_round).min():4.0f} mm left; touches itself: {not w.alone(five)}")
+
+
+def _over(job):
+    """Up from a print: whether the hot tool runs into the plastic that stands by then. Its points are tried against each convex piece of the arm and its tool."""
+    many, part, parts, plastic = job
+    bench = Bench(tool="hotend")
+    m = bench.m
+    pipe = np.load(REPO / "out/toolpath/pipe/path.npz")
+    solid = [g for g in range(m.ngeom) if m.geom_contype[g] and bench.link[m.geom_bodyid[g]] >= 6 and m.geom_type[g] in (mujoco.mjtGeom.mjGEOM_MESH, mujoco.mjtGeom.mjGEOM_BOX, mujoco.mjtGeom.mjGEOM_CYLINDER)]
+    planes = {}
+    for g in solid:                                 # each piece as the planes that bound it, in its own frame, mm
+        size = m.geom_size[g] * 1000
+        if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH:
+            a = m.geom_dataid[g]
+            v = m.mesh_vert[m.mesh_vertadr[a]:m.mesh_vertadr[a] + m.mesh_vertnum[a]] * 1000
+            t = v[m.mesh_face[m.mesh_faceadr[a]:m.mesh_faceadr[a] + m.mesh_facenum[a]]]
+            n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+            t, n = t[np.linalg.norm(n, axis=1) > 1e-6], n[np.linalg.norm(n, axis=1) > 1e-6]
+            n /= np.linalg.norm(n, axis=1)[:, None]
+            out = np.sign(((t[:, 0] - v.mean(0)) * n).sum(1))
+            planes[g] = n * out[:, None], (t[:, 0] * n).sum(1) * out
+        elif m.geom_type[g] == mujoco.mjtGeom.mjGEOM_BOX:
+            planes[g] = np.vstack([np.eye(3), -np.eye(3)]), np.concatenate([size, size])
+        else:
+            a = np.arange(0, 360, 15)
+            n = np.stack([np.cos(np.radians(a)), np.sin(np.radians(a)), 0 * a], -1)
+            planes[g] = np.vstack([n, [[0, 0, 1], [0, 0, -1]]]), np.concatenate([np.full(len(a), size[0]), [size[1], size[1]]])
+
+    def deepest(five, j1, stands):
+        """How deep the plastic is inside the arm, mm, and in which piece."""
+        bench.pose([j1, *five])
+        best = 0.0, ""
+        for g in solid:
+            c = bench.d.geom_xpos[g] * 1000
+            x = stands.data[stands.query_ball_point(c, m.geom_rbound[g] * 1000)]
+            if len(x):
+                n, o = planes[g]
+                deep = (o - ((x - c) @ bench.d.geom_xmat[g].reshape(3, 3)) @ n.T).min(1).max()
+                if deep > best[0]:
+                    best = float(deep), bench.names[g]
+        return best
+    rows = []
+    for i in np.linspace(len(pipe["t_s"]) * 0.05, len(pipe["t_s"]) - 1, many).astype(int)[part::parts]:
+        q = np.array([pipe[f"J{k}_deg"][i] for k in range(1, 7)], float)
+        stands = cKDTree(np.vstack([x for since, x in plastic if since <= pipe["t_s"][i]]))
+        at0, way = deepest(q[1:], q[0], stands)[0], {}
+        for name, ends in (("shoulder, then elbow", [[-90, q[2]], [-90, 0]]), ("elbow, then shoulder", [[q[1], 0], [-90, 0]])):
+            at, worst = q[1:].copy(), (0.0, "")
+            for two in ends:
+                e = np.array([*two, *at[2:]], float)
+                n = max(2, int(np.abs(e - at).max() / 0.25) + 1)
+                for k, p in enumerate(np.linspace(at, e, n)[1:]):
+                    if k < 60 and k % 2 == 0 or k % 12 == 0:
+                        worst = max(worst, deepest(p, q[0], stands))
+                at = e
+            way[name] = worst
+        way["to see that the count sees: J1 swung by 25 to either side"] = max(deepest(q[1:], q[0] + x, stands) for x in np.arange(-25, 25.1, 0.5))
+        rows.append((float(pipe["t_s"][i]), at0, way))
+    return rows
+
+
+def over(many=96):
+    import meshes
+    import solids
+    bands = json.loads((REPO / "out/toolpath/pipe/bands.json").read_text(encoding="utf-8"))["bands"]
+    rng, plastic = np.random.default_rng(0), []
+    for b in bands:                                 # where the bent pipe stands, layer band by layer band, as points some 1.5 mm apart
+        t = np.asarray(meshes.triangles(solids.step(REPO / "out/toolpath/pipe" / b["file"]), 0.3, 0.4), float).reshape(-1, 3, 3)
+        area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
+        n = int(area.sum() * 0.5)
+        plastic.append(((b["from_s"] + b["to_s"]) / 2, (t[rng.choice(len(t), n, p=area / area.sum())] * rng.dirichlet((1, 1, 1), n)[..., None]).sum(1)))
+    with side_by_side(8) as pool:
+        rows = [r for part in pool.map(_over, [(int(many), k, 8, plastic) for k in range(8)]) for r in part]
+    print(f"{len(rows)} moments of printing the bent pipe. In the print itself the plastic is up to {max(r[1] for r in rows):.1f} mm inside the nozzle's drawn shape, middling {np.median([r[1] for r in rows]):.1f}: that is not counted as met")
+    for name in rows[0][2]:
+        deep = np.array([r[2][name][0] - r[1] for r in rows])
+        say(f"  {name}: the plastic no more than 0.5 mm further inside", deep <= 0.5)
+        met = [r[2][name][1].split(",")[0] for r, x in zip(rows, deep) if x > 0.5]
+        print(f"     deepest {deep.max():.1f} mm, middling {np.median(deep):.1f};", {m: met.count(m) for m in set(met)}, "from second", round(min([r[0] for r, x in zip(rows, deep) if x > 0.5], default=0)))
+
+
 def push():
     """What a hand in the way gets: the knock as the arm comes, and what the joint presses with if nobody stops it. One joint at a time, the others on their brakes and stiff."""
     import dynamics
@@ -787,7 +882,7 @@ def push():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    does = {"lights": lights, "places": places, "mark": mark, "ways": ways, "push": push, "outline": outline, "upright": upright, "picture": picture, "hard": hard}
+    does = {"lights": lights, "places": places, "mark": mark, "ways": ways, "push": push, "outline": outline, "upright": upright, "picture": picture, "hard": hard, "circle": circle, "over": over}
     if len(sys.argv) < 2 or sys.argv[1] not in does:
         print(__doc__)
         raise SystemExit(2)

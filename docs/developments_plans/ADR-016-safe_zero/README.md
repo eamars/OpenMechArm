@@ -10,11 +10,11 @@ Beside this page: [`sensors.md`](sensors.md), electronics on what a sensor on th
 
 ## The short answer
 
-**Up first.** The shoulder turns until the upper arm stands upright, then the elbow until the forearm does. The motion sensors on their boards feel both, whatever the joints say of themselves. Standing like that the arm needs a circle of 350 mm and nothing else, so J1 may look for its mark blind, any way round.
+**Up first.** The shoulder turns until the upper arm stands upright, then the elbow until the forearm does. The motion sensors on their boards feel both, whatever the joints say of themselves. Standing like that, with the wrist as it was found, the arm needs a circle of 350 mm and nothing else, so J1 may look for its mark blind, any way round.
 
 ![As it was found; both links upright; the base to its mark; down to the resting place](way.png)
 
-- **It works from the hard starts.** Lying low and stretched out, or within 60 mm of something, with or without a tool: the way up meets nothing in 97 to 100 of 100 poses. After it J1 is free in all of them, 120 mm clear. Two exceptions: stopped inside a tool's holder the arm is led out first, as today, and with the powder cup in its gripper it brushes the cup in 14 of 100.
+- **It works from the hard starts.** Lying low and stretched out, or within 60 mm of something, with or without a tool: the way up meets nothing in 97 to 100 of 100 poses. After it J1 is free in all of them, 120 mm clear. Two exceptions: stopped inside a tool's holder it is led out first, as today. **And with a cup in its gripper it waits for a person,** as the way up would turn the cup upside down.
 - **J1 need not be known before the first move.** So no sensor has to be added for it.
 - **On the arm itself nothing has to change for v3.** What the way rests on is there: the motion sensors on three boards, the three magnet marks, the limits on each joint's torque. The rest is program, and v2 could have it too.
 - **Three cameras are enough, where they stand.** They do not make the way safe. They tell J1 as a second witness, and they could show what stands in the way if the front one gets a wider lens. That is on the bench and can wait.
@@ -39,18 +39,18 @@ Beside this page: [`sensors.md`](sensors.md), electronics on what a sensor on th
 
 It is not needed for the way up. It is good to have as a witness, and it spares J1 turning the wrong way round first.
 
-| Way | How well | Asks for | Verdict |
-|---|---|---|---|
-| **J1's own raw count** | 0.1° | nothing | first, once a joint has shown it |
-| **The two bench cameras and the lights in the skin** | to 10° in 81 to 83 of 100 poses | a program: the lights come on one after another, so each is known by name | second witness |
-| The same with one more light board, on the shoulder's open side | 97 to 99 of 100 | a seat in the shoulder's shell, a cable | good to have |
-| The same with a third camera instead | sees a light in 100 of 100 from the best places | camera, post, cable, and the USB hub back | no: the board does the same |
-| **A person** looks at the live picture with the arm drawn over it | every pose shows the arm; 10° wrong moves the drawing by 12 of 1280 pixels or more in 99 of 100 | a program | the way back |
-| The wrist's camera sees a mark on the base plate | 9 of 100 poses | a mark | no |
-| J1's stops, felt weakly | about 1° | nothing | only after the way up, and then the mark has come by |
-| Coded magnets round the base | about 1° in every pose, by sum | a printed ring with some 30 magnets, six sensors, a new T board | not needed. It stays the way back |
-| A ring that is north on one half and south on the other | which way to turn, not how far | 36 magnets, one sensor, a new T board | not needed: either way round is free |
-| A magnetometer | ±50° in 19 of 20, and a wrong reading does not show | one part a board | no |
+| Way | How well | With nobody there | Asks for | Verdict |
+|---|---|---|---|---|
+| **J1's own raw count** | 0.1° | yes, for the same joint | nothing | first, once a joint has shown it |
+| **The two bench cameras and the lights in the skin** | to 10° in 81 to 83 of 100 poses | yes | a program: the lights come on one after another, so each is known by name | second witness |
+| The same with one more light board, on the shoulder's open side | 97 to 99 of 100 | yes | a seat in the shoulder's shell, a cable | good to have |
+| The same with a third camera instead | sees a light in 100 of 100 from the best places | yes | camera, post, cable, and the USB hub back | no: the board does the same |
+| **A person** looks at the live picture with the arm drawn over it | every pose shows the arm; 10° wrong moves the drawing by 12 of 1280 pixels or more in 99 of 100 | **no** | a program | the way back |
+| The wrist's camera sees a mark on the base plate | 9 of 100 poses | yes | a mark | no |
+| J1's stops, felt weakly | about 1° | yes | nothing | only after the way up, and then the mark has come by |
+| Coded magnets round the base | about 1° in every pose, by sum | yes | a printed ring with some 30 magnets, six sensors, a new T board | not needed. It stays the way back |
+| A ring that is north on one half and south on the other | which way to turn, not how far | yes | 36 magnets, one sensor, a new T board | not needed: either way round is free |
+| A magnetometer | ±50° in 19 of 20, and a wrong reading does not show | yes | one part a board | no |
 
 - **Where the cameras fail today is one place:** with J1 between 93 and 124° the shoulder's open side faces the front camera, and that side has no lights. There J1 is told in 0 of 100 poses. In six of ten equal parts of its travel it is told in all.
 - **The cameras prove themselves:** a light of the base, which stands still, is seen in all but 2 of 1000 poses.
@@ -73,6 +73,8 @@ Nobody has to be there; the plug with the two bridges is in the grip's place the
 - **J4, J5 and J6 do not turn before step 4.** They need not be known until then: upright, the arm is free with those three anywhere, 1,600 poses with each tool and without. If one of them is another joint, its pin is asked for there.
 - **When something is in the way** the joint falls behind its command, as it may not push harder. It stops, goes back 5°, shuts its brake and waits for a person. The page shows the picture and which joint it was. The arm does not look for a way round.
 - **An arm that stopped inside a tool's holder** is led out the way it came, as today. Up first would push against the holder in more than half of those cases.
+- **An arm with a cup in its gripper stays where it is** until a person has taken the cup. The forearm ends pointing up, so what stood upright in the grip ends 108 to 180° over. The gripper knows that it is closed on something.
+- **An arm that stopped in a print** warms its nozzle first, or it pulls at the plastic it is frozen into. The print itself is not in the way: at 96 moments of the bent pipe's print the way up met nothing of what stood by then.
 - **With a tool on it goes all the same.** Stretched out the shoulder holds 30 N·m with a bare flange and 33 to 35 with a tool, and today's weak limit is 33. That limit guards the rear stops against a wrong zero. If it hangs on the upper arm's board instead of the joint's zero, the shoulder may lift with up to 40 as long as the board feels that it is well in front of upright, and falls back to 33 before that. The stops ask for no more ([ADR-005](../ADR-005-shoulder_stop/README.md)).
 - **Room above the bench:** nothing hangs or stands within 350 mm of J1's axis, up to 1 m high.
 
@@ -85,10 +87,12 @@ Nobody has to be there; the plug with the two bridges is in the grip's place the
 | lying low and stretched out | not counted | 99.7 | 99.7 | 100 |
 | near something, with the hot tool, the probe, the gripper | not counted | 98, 98, 97 | 99 to 100 | 100 |
 | stopped at work: bare, hot tool, probe | not counted | 100 | 100 | 100 |
-| stopped at work with the gripper | not counted | 86: the powder cup's handle | 86 | 100 |
+| stopped at work with the gripper | not counted | 86: the powder cup's handle. With the cup in its grip it does not go | 86 | 100 |
 | stopped in a holder: hot tool, gripper | not counted | 38, 48 | the same | 100 |
 
 Folded at its resting place the bare arm lets J1 turn blind too, 66 mm clear. Upright is taken because it is reached safely and takes half the room.
+
+**The smallest circle round J1's axis,** wrist straight: 145 mm with a bare flange and with each of the three tools, and the holder nearest to it stays 120 mm away. That is upright too: no fold is smaller. Folded at the resting place it is 302 mm, and there 66 mm are left with a bare flange, 15 with the hot tool, 21 with the probe and none with the gripper.
 
 Today's figures even take J1 as known. If J1 looks for its mark with the arm as it was found, all round, it meets nothing in 85 of 100 poses, and in 35 of those near something.
 
@@ -100,52 +104,57 @@ Today's figures even take J1 as known. If J1 looks for its mark with the arm as 
 | What the joint goes on pressing with, at the far end of what it turns | 32 to 150 N | 7 to 34 N |
 | What ISO/TS 15066 allows for a hand, the face | 140, 65 N | |
 
-**What was not counted:** things that somebody left on the bench; a print on the plate, which the nozzle may scrape on its way up; the powder job's things but with the gripper; cables in the air.
+**What was not counted:** things that somebody left on the bench; another print than the bent pipe; the powder job's things but with the gripper; cables in the air.
 
-## 4. The risks, as in a DFMEA
+## 4. The risks: the facts for the DFMEA
 
-S, O and D from 1 to 10 as in [`todo.md`](../../todo.md), section 0. O counts for one search for the zeros, which happens at a new arm's first start and after a repair. **A line with S 9 stands apart, whatever its product.** The figures are software's judgement on the counts above.
+Facts only. The figures and the verdicts are the master coordinator's, who weighs them as the second pair of eyes. **"What O rests on"** says where the likelihood comes from: a count on the simulated arm, a sum, a paper, or "assumed". A search for the zeros comes at a new arm's first start and after a repair or a hard knock, not at every start.
 
-**Today**
+**Today:** each doubted joint turns to its mark from where it was found, weak, a person at the page with the grip in hand.
 
-| Step | What goes wrong | What follows | S | Why it happens | O | What shows it today | D | SxOxD | Verdict |
-|---|---|---|---|---|---|---|---|---|---|
-| 1. Before a move | J1 stands elsewhere than the arm believes | the simulator tries another arm's way | 5 | another joint, its pin step left out | 3 | nothing at J1 | 9 | 135 | answered by up first |
-| 2. Each joint to its mark | the arm meets a holder, the bench or itself | a holder bent, a link slipped | 5 | the order was made for a pose chosen for it | 7 | whoever watches | 5 | 175 | answered by up first |
-| 3. J1 looks for its mark | it turns the wrong way round, stretched out | it sweeps the bench | 5 | nothing says on which side the mark is | 5 | whoever watches | 5 | 125 | answered by up first |
-| **4. Any move** | **a hand or a head is in the way** | **pressed with up to 150 N, and held** | **9** | the arm feels no push | 2 | nothing; the grip, if somebody holds it | 8 | 144 | **guard: the lower limit** |
-| **5. Elbow** | **a finger between upper arm and forearm** | **sheared off** | **9** | the two pass each other at 3 mm | 1 | nothing | 8 | 72 | **stay 1.2 m away; the lights blink first** |
-| 6. Any move | a cup or a tool was left on the bench | knocked over | 4 | nobody cleared it | 4 | whoever watches | 5 | 80 | lower limit |
-| 7. Switched on weak | a tool is still on | the shoulder sinks up to 7.5° | 5 | it holds hardly more than itself | 3 | the page asks | 3 | 45 | the limit by gravity |
-| 8. Zero pin | "this is zero" without the pin in | up to 10° wrong | 5 | the arm cannot feel the pin | 3 | asks from 2° off | 6 | 90 | marks and probe for J1 to J3 |
-| 9. Wires | J4 or J6 a whole turn off | wires twisted | 6 | built in without its pin | 2 | the stripe, by eye | 4 | 48 | none |
-| 10. Probe's fetch | it misses the holder's mouths | a slow touch, and a stop | 3 | links sit a little beside | 3 | the touch itself | 2 | 18 | none |
+| Step or part | What goes wrong | What follows, at its worst and to whom or what | Why it happens | What O rests on | What shows it today, and when | The designer's note |
+|---|---|---|---|---|---|---|
+| T1. The simulator tries the move first | it tries it with the very zero that is in doubt | a move called free meets a holder or the bench: a holder bent, a link slipped | the try takes the joint's word for where it stands | assumed: whenever J1's zero is the wrong one | nothing at J1; for shoulder and elbow gravity, before | |
+| T2. Shoulder, elbow, base go straight to their marks | the arm meets a holder, the bench or itself | the same | the order suits the pose it was made for | counted: 2 to 37 of 100 poses anywhere, 19 to 78 of 100 near something, by the order | whoever watches, as it happens | |
+| T3. J1 looks for its mark as the arm was found | it sweeps the bench, stretched out | the same, and what stands there is thrown down | nothing says on which side the mark is | counted, all the way round: 15 of 100 anywhere, 65 of 100 near something | whoever watches, as it happens | this is the owner's example |
+| T4. Any move | a hand or a head is in the way | a person is pressed with up to 150 N, and held | no joint feels a push | the person there: assumed. The force: by sum | the person, too late; the grip let go ends it | |
+| T5. The elbow | a finger between upper arm and forearm | the finger is sheared off | the two pass each other at 3 mm | the finger there: assumed. The gap: drawn | nothing | no limit on the torque helps here |
+| T6. Any move | a cup or a tool was left on the bench | it is knocked over; powder on the bench | nobody cleared it | assumed | whoever watches, before if they look | |
+| T7. Switched on weak | a tool is still on | the shoulder sinks up to 7.5° with the gripper, onto a hand or the bench | weak it holds hardly more than itself | the sinking: by sum. The tool left on: assumed | the page asks for it, before | |
+| T8. "This is zero" | the pin is not in, or not all the way | the joint keeps a zero up to 2° wrong without a question, more after one | the arm cannot feel the pin | assumed | asks back from 2° on, before; the probe's fine zero, after | |
+| T9. J4 or J6 | it stands a whole turn off | its wires are wound up and tear in a job | built in or turned without its pin | assumed | the stripe on its wires, if somebody looks, before | |
+| T10. The first fetch of the probe | it misses the holder's mouths | a slow touch, and a stop | links sit a little beside after a repair | counted for the shoulder's and the elbow's mark: 4 and 16 of 100 ([`zeroing.md`](../../zeroing.md)) | the touch itself, as it happens | |
+| T11. *Guard:* the grip in the hand | the hand lets go with nothing wrong | the arm stops; it is switched on again | a hand tires | assumed | seen at once | with nobody there a plug takes its place, and this guard is gone |
+| T12. *Guard:* gravity against the joint, 8° | it doubts a zero that is right | no job until that joint's pin has been in: a cover off, a person needed | boards sit askew by more than counted on | by sum: 3 of 1,000 arms | the page says it, before | |
+| T13. *Guard:* no mark with a second joint in doubt | the marks would have done | both pins by hand | the marks' search takes the other joints as known | assumed | the page says it, before | up first does not need it |
 
-**Up first (recommended)**
+**Up first:** nobody there, the plug in the grip's place. T9, T10 and T12 stay as above.
 
-| Step | What goes wrong | What follows | S | Why it happens | O | What shows it | D | SxOxD | Verdict |
-|---|---|---|---|---|---|---|---|---|---|
-| 1. Before a move | J1 stands elsewhere than believed | nothing: the way up does not ask | 2 | as today | 3 | the lights | 3 | 18 | none |
-| 2. Up | the arm meets a holder | a touch of 7 to 34 N | 4 | 2 or 3 of 100 starts near something | 2 | the joint falls behind and stops | 2 | 16 | none |
-| 3. J1 looks for its mark | it turns the wrong way round | nothing: it comes to its rubber softly | 1 | nothing says which side | 5 | the stop | 1 | 5 | none |
-| 4. Any move | a hand or a head is in the way | a knock of 25 to 40 N, then up to 34 | 4 | as today | 2 | the joint falls behind and stops | 3 | 24 | the limit is the guard |
-| **5. Elbow** | **a finger between upper arm and forearm** | **still sheared: at an edge near the axis 5 N·m are enough** | **9** | as today | 1 | nothing | 8 | 72 | **stay 1.2 m away; the lights blink first** |
-| 6. Any move | a cup was left on the bench | pushed, seldom knocked over | 3 | as today | 4 | the joint falls behind, if the thing is heavy | 5 | 60 | the wide lens, later |
-| 7. Shoulder's limit by gravity | the board says "in front", and it is not | the rear stops get more than they stand | 6 | board loose, sensor wrong | 1 | the board behind the shoulder feels another angle | 3 | 18 | none |
-| 8. Upright | a board sits more than 10° askew | the arm leans, J1 sweeps wider | 3 | a screw left out | 1 | the joint's own angle, when it is known | 5 | 15 | none |
-| 9. Zero pin | without the pin in, at J4 to J6 | up to 10° wrong, 3 to 16 mm at the holder | 4 | as today | 2 | asks from 2° off; the probe's fetch | 5 | 40 | none |
-| 10, 11. Wires; fetch | as today's 9 and 10 | | 6; 3 | | 2; 3 | | 4; 2 | 48; 18 | none |
+| Step or part | What goes wrong | What follows, at its worst and to whom or what | Why it happens | What O rests on | What shows it, and when | The designer's note |
+|---|---|---|---|---|---|---|
+| U1. The boards say what is upright | one sits loose or feels wrongly | the arm leans, and J1 sweeps a wider circle: it meets a holder at 7 to 34 N | the way takes their word, and no zero is there to hold it against | lean up to 10° is in the counts; by sum 997 of 1,000 arms stay within 8°. A loose board: assumed | raw count against gravity, before, if the joint is the same one | |
+| U2. Shoulder, then elbow | the arm meets a holder or the bench | a push of 7 to 34 N, then it stands | it starts close to something | counted: 2 to 3 of 100 starts within 60 mm, 0.3 of 100 lying low. In a holder: 52 to 62 of 100 | the joint falls behind, as it happens | in a holder it is led out first, as today |
+| U3. J1 all round | the bench is not as drawn: a shelf, a lamp, a taller thing | the same push | the way takes the bench as drawn | counted free in all poses, 120 mm left. Something else there: assumed | the bench's cameras, if a person looks, before | a rule for the bench: nothing within 350 mm of J1's axis, up to 1 m |
+| U4. Any move | somebody came near an arm that nobody watches | a knock of 25 to 40 N, then a push of up to 34 N, also against the bench | nobody is asked whether the place is clear | the person there: assumed. The forces: by sum | the lights blink before; the joint falls behind, as it happens | the limits read for this: 140 N at a hand, 65 at the face |
+| U5. The elbow | a finger between upper arm and forearm | the finger is sheared off: near the axis 5 N·m are enough | the two pass each other at 3 mm | the finger there: assumed. The gap: drawn | the lights blink, before | |
+| U6. Any move | a thing left on the bench | a light one is pushed over, a heavy one stops the arm | nobody cleared it | assumed | a light one: nothing | |
+| **U7. The gripper holds a cup** | **the way up turns it upside down** | **all its powder lies on the bench and the arm, with nobody there; near anything hot it burns** | **the forearm ends pointing up, and the wrist cannot make up for it** | **by sum at each moment of the powder job: 108 to 180° of tilt. That a zero is lost just then: assumed** | **the gripper knows that it is closed on something, before** | **it must not go up by itself then. It waits for a person** |
+| U8. It stopped in the middle of a print | the nozzle is frozen into the plastic | the arm pulls at the print, or stands still at once | the hotend went cold where it stood | assumed. The standing print itself is not met: counted at 96 moments of one print | the joint falls behind, as it happens | warm the nozzle first |
+| U9. What is on the flange | the arm takes its flange for bare, and the gripper is on | the shoulder cannot lift it, or sinks | the limit is the weight it believes in and 5 N·m; the gripper takes 4.8 of them | the figures: by sum. A tool that does not answer: assumed | the joint falls behind, as it happens | |
+| U10. The shoulder's limit by gravity | the board says "in front", and the arm is behind | the rear stops get more than they stand: a bracket bent | the board is loose or wrong | assumed | the board behind the shoulder, before | |
+| U11. J1's mark | the magnet or its sensor is gone | J1 turns all round and finds nothing; a person with the pin | the way has only this one mark | assumed | the search ends without it, at once | |
+| U12. Down past the marks | J4 to J6 are not where they say | the tool meets a holder on the way down, at 7 to 34 N | they are taken at their word from here on | assumed: after a wrist joint was changed | another joint's number, before | |
+| U13. Nobody is there | the arm stands somewhere on its brakes, against what stopped it | the job waits until somebody comes | it does not look for a way round | assumed | the page and the lights, after | |
+| U14. *Guard:* a joint that falls behind | it stops with nothing in the way | the zero is not found; a person is needed after all | the gear's friction, cold grease or a cable's pull eat the 5 N·m | **not known.** A bench has to show it | the page, at once | the weakest spot of this way |
+| U15. *Guard:* the lights blink first | nothing | 10 s | | | | |
 
-**Up first, with J1 told by coded magnets.** All lines as above but these:
+**Up first, with J1 told by coded magnets.** U3 and U11 lose their weight, as J1 goes the short way and is known without its mark. New lines:
 
-| Step | What goes wrong | What follows | S | Why it happens | O | What shows it | D | SxOxD | Verdict |
-|---|---|---|---|---|---|---|---|---|---|
-| 1. Before a move | J1 stands elsewhere than believed | nothing | 2 | two sensors wrong at once | 1 | the raw count | 2 | 4 | |
-| 3. J1 looks for its mark | it turns the wrong way round | nothing | 1 | | 1 | | 1 | 1 | |
-| 12. The ring | a magnet lost, a sensor's wire off | J1 is unknown again, as in the table above | 2 | some 30 magnets glued in, a cable more | 2 | no code fits | 2 | 8 | |
-| 13. The ring | its field reaches J2's own sensor | the shoulder's angle is off, and all rests on it | 5 | up to 1.7 mT there by electronics' sum, 0.2 today; no paper says what it stands | 3 | the probe's fine zero, later | 6 | 90 | a trial on a bare joint first |
-
-So the magnets better two lines that are small already, touch neither of the two with S 9, and bring one that is worse than any they mend.
+| Step or part | What goes wrong | What follows, at its worst and to whom or what | Why it happens | What O rests on | What shows it, and when | The designer's note |
+|---|---|---|---|---|---|---|
+| M1. The ring | a magnet falls out, a sensor's wire comes off | J1 is not known, as without the ring | some 30 magnets glued into printed plastic, a cable more | assumed | no code fits, before | |
+| M2. The ring's field | it reaches the shoulder's own sensor | the shoulder's angle is off, in every job, not only in the search | up to 1.7 mT there, where 0.2 is kept today | the field: by electronics' sum. What the sensor stands: no paper says | the probe's fine zero, after | |
+| M3. *Guard:* the ring against the raw count | they disagree with nothing wrong | J1 in doubt, a person needed | the ring's shell was off and sits elsewhere | assumed | the page, before | |
 
 ## 5. The hardware for v3
 
@@ -179,7 +188,7 @@ Before v3 leaves the magnets out for good. Each ends in yes or no.
 | Try | It has to come out | If not |
 |---|---|---|
 | Two T boards on a bar that is turned by hand through a full circle | both feel upright to within 5°, at 20 and at 60 °C | the way up needs a kept reading |
-| A joint with a bar and a weight, at 5° a second, its limit at the weight held plus 5 N·m; then the bar comes against a kitchen scale | it moves without sticking, and the scale stays under 65 N | the limit goes up, and with it line 4 of the table. What the gear's own friction eats is not known |
+| A joint with a bar and a weight, at 5° a second, its limit at the weight held plus 5 N·m; then the bar comes against a kitchen scale | it moves without sticking, and the scale stays under 65 N | the limit goes up, and with it the forces in U2 to U4. What the gear's own friction eats is not known |
 | The same joint: does it take a new limit every 20 ms while it moves? | yes, by the papers | the limit is set once for each step |
 | Raw count and angle read together, a new zero set in between ([`todo.md`](../../todo.md) has it) | the raw count stays | the lights are J1's only witness. The way up is the same |
 | One light board behind a printed wall, a bench camera 1 m away, the room lit, a picture with the light and one without | the light is found in the difference, seen straight and from 45° aside | a person's look, or the magnets if J1 has to be known |
@@ -190,3 +199,21 @@ Before v3 leaves the magnets out for good. Each ends in yes or no.
 - Labbé and others, [joint angles from a single picture](https://arxiv.org/abs/2104.09359), table 3
 - The limits of ISO/TS 15066 as [another paper](https://arxiv.org/abs/2311.13814) lists them, table 1. The standard itself was not read
 - Our own: [`sensors.md`](sensors.md), [`joints.md`](../../joints.md), [`zeroing.md`](../../zeroing.md), [`safety.md`](../../safety.md), [ADR-012](../ADR-012-zeros/README.md)
+
+## Software's own figures
+
+For after the master coordinator has set theirs. S, O, D from 1 to 10, O for one search and not for a year.
+
+| | S, O, D | | S, O, D | | S, O, D |
+|---|---|---|---|---|---|
+| T1 | 5, 3, 9 | T12 | 3, 1, 2 | U10 | 6, 1, 3 |
+| T2 | 5, 7, 5 | T13 | 3, 2, 1 | U11 | 2, 2, 1 |
+| T3 | 5, 5, 5 | U1 | 4, 1, 5 | U12 | 4, 2, 5 |
+| T4 | 9, 2, 8 | U2 | 4, 2, 2 | U13 | 2, 2, 2 |
+| T5 | 9, 1, 8 | U3 | 4, 2, 3 | U14 | 2, 4, 1 |
+| T6 | 4, 4, 5 | U4 | 4, 2, 3 | U15 | 1, 1, 1 |
+| T7 | 5, 3, 3 | U5 | 9, 1, 8 | M1 | 2, 2, 2 |
+| T8 | 5, 3, 6 | U6 | 3, 4, 5 | M2 | 5, 3, 6 |
+| T9 | 6, 2, 4 | U7 | 9, 1, 5 | M3 | 2, 2, 2 |
+| T10 | 3, 3, 2 | U8 | 4, 2, 3 | | |
+| T11 | 2, 4, 1 | U9 | 4, 2, 4 | | |
