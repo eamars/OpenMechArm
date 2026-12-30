@@ -3,15 +3,15 @@
 **Decided: the PHU20 for this run** (owner, 2026-12-27: "On the selection of motors, PHU-20 will become the top candidate as the PHU-25 is hard to source. We may going to switch to PHU-25 later but not in this run."). It is the motor that is drawn, and the one in
 the parts list and in `arm/arm.toml`: two of them, at base and shoulder. All six motors can be bought as listed. **Ordered (owner, 2026-12-30):** all six joints as the parts list names them, the two PHU20 among them.
 
-**What would open it again:** a realistic date for a PHU25 from a shop, for a later run. The shoulder is then drawn again; what that takes stands below, under "What a PHU25 costs". This page keeps the comparison for that day. **The owner, 2026-12-30, with all six joints ordered:** "PHU-20 is decided for now, but I also quoted the availability for PHU-25 so the option is still on the table."
+**What would open it again:** a realistic date for a PHU25 from a shop, for a later run; a brake that holds less than 50 N·m while the PHU25's holds more; a load over 2 kg; or a longer arm. The shoulder is then drawn again; what that takes stands below, under "What a PHU25 costs". This page keeps the comparison for that day. **The owner, 2026-12-30, with all six joints ordered:** "PHU-20 is decided for now, but I also quoted the availability for PHU-25 so the option is still on the table."
 
-**Weighed again under load, 2026-12-31,** as the owner asked whether the risk is high enough to cancel it for a PHU25: it is not, by the master coordinator's weighing. [The risks of both](../../dfmea.md#the-shoulders-motor-phu20-or-phu25), and [the facts](under-load/README.md): friction, warmth, starting, creeping and the brakes.
+**Weighed again under load, and kept (owner, 2026-12-31):** "Yes, keep the PHU-20 at the shoulder at this stage." They had asked whether the risk is high enough to cancel it for a PHU25. It is not, by the master coordinator's weighing. [The risks of both](../../dfmea.md#the-shoulders-motor-phu20-or-phu25), and [the facts](under-load/README.md): friction, warmth, starting, creeping and the brakes.
 
 **What the choice means for the arm**
 
 - **For the jobs on record the PHU20 is enough,** at about half of what EYOU allows.
 - **At the 2 kg the arm promises it has no torque to spare.** With a 2 kg part in the gripper and the arm stretched out, the shoulder stands at its rated torque; with all the weight the skin may add, at 107 %. That rating is for turning without a pause. Standing still, the motor's warmth
-  counts, and there it has 23 degrees in hand with the skin's fans.
+  counts, and there it has 25 degrees in hand after [a small step down](under-load/README.md#with-the-brake-open), and none without it.
 - **So weight counts on the upper arm, the forearm and the tools.** Margin at a joint cannot be added later without a new motor and two milled parts.
 - **The load stays at 2 kg** (owner, 2026-12-26).
 

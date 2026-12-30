@@ -24,7 +24,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 
 **The brake is the last resort** (owner, 2026-12-31), so no line here counts it as its answer. It is asked for after an emergency stop, a fault or a power cut, and while the arm is off.
 
-**Verdict: the risk is not too high, keep the PHU20.**
+**Verdict: the risk is not too high, keep the PHU20.** The owner keeps it at this stage (2026-12-31).
 
 - **Leaving out the brake's own line, M1, nothing alarming is left for either motor.** The highest S is then 7, for meeting something hard at speed (M5), and it is the same for both.
 - **What a PHU25 would make rarer is a nuisance, not a danger:** a motor that switches itself off while it holds the arm stretched out (M3). A small step down at the end of the move does more, for either motor, and costs nothing.
