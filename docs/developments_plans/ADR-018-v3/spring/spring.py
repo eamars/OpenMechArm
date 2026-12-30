@@ -1,6 +1,7 @@
-"""A spring at the shoulder: what it takes off the brake, where it finds room, what the metal feels. For v3; changes nothing in the repo.
+"""A spring at the shoulder that can be taken off: what it takes off the brake, what holds it on the metal, where it finds room. For v3; changes nothing in the repo.
 
 Run:  python docs/developments_plans/ADR-018-v3/spring/spring.py sums      a quarter of a minute: the kinds of spring against the arm's load in every pose
+      python docs/developments_plans/ADR-018-v3/spring/spring.py holds     some seconds: how many times each end stands the chain's pull before it slips
       python docs/developments_plans/ADR-018-v3/spring/spring.py room      some minutes: the parts in the simulated arm, with skin, wires, holders and tools; `random` only its second half
       python docs/developments_plans/ADR-018-v3/spring/spring.py picture   writes spring.png
       python docs/developments_plans/ADR-018-v3/spring/spring.py warmth    some minutes: sim/heat.py's jobs with and without it
@@ -116,21 +117,98 @@ def sums():
 Z, MID = 191.0, 70.0                # MID: the tube's middle, along the shoulder's axis: so far out that the tube passes the rubber of the upper stop
 a_ = np.radians(PIN_AT)
 PIN_X, PIN_Z = PIN * np.cos(a_), Z + PIN * np.sin(a_)
+EDGE, BEHIND, OUTER, END, HALF = -55.0, 20.5, 77.0, 48.0, 26.0     # the metal: the bracket's rear edge, its upright's back; the upper arm's outer face, the radius of its round end, half its width
+SCREW = -46.5, 164.0                # x and z of the block's one screw, M8 x 25 from behind: midway between the edge and the joint's pocket
+TABS = 71.0, 128.0, 185.0           # x of the three M3 of the upper arm's upper row that neither the skin nor a board uses
+LIP = 80, 90, 100, 110              # where the gate leans on the round end's edge: degrees about the shoulder's axis, each piece 10 wide
+FRONT = 45.0                        # y of the block's front: the tube passes it with 5
 ON_ARM = {"spring's tube": ("cylinder", (18, MID, Z + GATE[1]), (274, MID, Z + GATE[1]), 20.0),
           "gate, cheek inside": ("box", (-32, 56, Z + 55), (20, 61, Z + 83)), "gate, cheek outside": ("box", (-32, 79, Z + 55), (20, 84, Z + 83)),
-          "gate, foot": ("box", (-32, 77, Z + 34), (4, 84, Z + 55)), "tube's foot": ("box", (121, 77, Z + 9), (135, 82, Z + 50)),
+          "gate, plate": ("box", (-20, OUTER + .1, Z + END - .3), (12, 84, Z + 55)),
+          **{f"gate, lip {i}": ("turned", ((END + 2.6) * np.cos(np.radians(t)), 74.5, Z + (END + 2.6) * np.sin(np.radians(t))), (4.8, 4.8, 8.8), t) for i, t in enumerate(LIP)},
+          **{f"tab {x:.0f}": ("box", (x - 6, OUTER + .1, Z + 10), (x + 6, 82, Z + 52)) for x in TABS}, **{f"tab {x:.0f}, screw": ("cylinder", (x, 82, Z + 15), (x, 85, Z + 15), 2.75) for x in TABS},
+          "tab 185, lip": ("box", (179, 72, Z + HALF + .1), (191, OUTER + .1, Z + 31)),
           **{f"gate, roller {n}": ("cylinder", (GATE[0], 61, Z + GATE[1] + s * ROLLER), (GATE[0], 79, Z + GATE[1] + s * ROLLER), ROLLER) for n, s in (("below", -1), ("above", 1))}}
-ON_BRACKET = {"spring's ear": ("box", (PIN_X - 12, 20.5, PIN_Z - 11), (-55, 37.5, PIN_Z + 11)), "spring's pin": ("cylinder", (PIN_X, 37.5, PIN_Z), (PIN_X, 77, PIN_Z), 6.0)}
-COLOUR = {"tube": "0.93 0.45 0.1 1", "gate": "0.93 0.45 0.1 1", "roller": "0.2 0.2 0.22 1", "ear": "0.1 0.55 0.75 1", "pin": "0.2 0.2 0.22 1"}
+ON_BRACKET = {"block, cheek below": ("box", (EDGE, BEHIND - 10, 157), (-41.5, BEHIND - .1, 168)), "block, cheek above": ("box", (EDGE, BEHIND - 10, 168), (-47.2, BEHIND - .1, 188)),
+              "block, over the edge": ("box", (-67, BEHIND - 10, 157), (EDGE - .1, 37, 188)), "block, in front": ("box", (-74, BEHIND, 157), (-59, FRONT, 188)),
+              "block, its arm": ("box", (PIN_X - 11, 28, PIN_Z - 11), (-67, FRONT, 175)), "block, its screw": ("cylinder", (SCREW[0], BEHIND - 18, SCREW[1]), (SCREW[0], BEHIND - 10, SCREW[1]), 6.5),
+              "spring's pin": ("cylinder", (PIN_X, FRONT, PIN_Z), (PIN_X, 77, PIN_Z), 6.0)}
+COLOUR = {"tube": "0.93 0.45 0.1 1", "gate": "0.93 0.45 0.1 1", "tab": "0.93 0.45 0.1 1", "roller": "0.2 0.2 0.22 1", "block": "0.1 0.55 0.75 1", "pin": "0.2 0.2 0.22 1", "screw": "0.1 0.1 0.12 1"}
 
 
 def xml(shapes):
     out, v = "", lambda p: " ".join(f"{x / 1000:.5f}" for x in p)
     for name, (kind, a, b, *r) in shapes.items():
         colour = [c for w, c in COLOUR.items() if w in name][-1]
-        where = f'type="cylinder" fromto="{v(a)} {v(b)}" size="{r[0] / 1000}"' if r else f'type="box" pos="{v(np.add(a, b) / 2)}" size="{v(np.subtract(b, a) / 2)}"'
+        where = f'type="cylinder" fromto="{v(a)} {v(b)}" size="{r[0] / 1000}"' if kind == "cylinder" else f'type="box" pos="{v(np.add(a, b) / 2)}" size="{v(np.subtract(b, a) / 2)}"'
+        if kind == "turned":        # its middle, its size, and how far it is turned about the shoulder's axis
+            t = np.radians(r[0]) / 2
+            where = f'type="box" pos="{v(a)}" size="{v(np.divide(b, 2))}" quat="{np.cos(t):.6f} 0 {-np.sin(t):.6f} 0"'
         out += f'<geom name="{name}" {where} rgba="{colour}" mass="0"/>\n'
     return out
+
+
+# ---- what holds the two ends
+AREA = {"M3": 5.03, "M6": 20.1, "M8": 36.6}         # mm2
+draws = lambda thread: AREA[thread] * 580 * .75     # N, class 8.8 to three quarters of its proof load, and its friction 0.15: as CAD/loads.py takes the screws that only clamp our own parts
+grips = lambda thread: .15 * draws(thread)
+
+
+def stands(at, force, leans, screws):
+    """How many times this force at this place, in the arm's plane, before the part slips as a whole: where it leans the metal can only push, `leans` = (x, z, and which way it pushes);
+    a screw holds with its friction in any direction, `screws` = (x, z, N). The best that both can do together, as CAD/loads.py judges a joint at its stop."""
+    from scipy.optimize import linprog
+    ways = np.radians(np.arange(0, 360, 10))
+    each = [(nx, nz, x * nz - z * nx) for x, z, nx, nz in leans] + [(np.cos(w), np.sin(w), x * np.sin(w) - z * np.cos(w)) for x, z, _ in screws for w in ways]
+    a = np.array(each + [(*force, at[0] * force[1] - at[1] * force[0])]).T / np.array([[1], [1], [50]])
+    most = np.zeros((len(screws), len(each) + 1))
+    for i in range(len(screws)):
+        most[i, len(leans) + i * len(ways):len(leans) + (i + 1) * len(ways)] = 1
+    r = linprog([0] * len(each) + [-1], A_ub=most, b_ub=[n for *_, n in screws], A_eq=a, b_eq=[0, 0, 0], bounds=[(0, None)] * len(each) + [(0, 50)], method="highs")
+    return r.x[-1] if r.status == 0 else 0.0
+
+
+def on_bracket(up):
+    """Where the chain pulls the pin and with what, N; from the shoulder's axis, x forwards, z up."""
+    _, _, _, pin, leaves = chain(up)
+    c, s = np.cos(np.radians(up)), np.sin(np.radians(up))
+    turn = np.array([[c, -s], [s, c]])
+    return turn @ pin, turn @ (leaves - pin) / np.linalg.norm(leaves - pin) * pull(up)
+
+
+def on_arm(up):
+    """The same for gate and tube, along the upper arm and square to it."""
+    _, _, _, pin, leaves = chain(up)
+    return leaves, (pin - leaves) / np.linalg.norm(leaves - pin) * pull(up)
+
+
+def holds():
+    print("The chain's pull on the pin, N, forwards and up: " + "; ".join(f"{u}° {f[0]:.0f}, {f[1]:.0f}" for u in (0, 30, 60, 90, 110) for f in [on_bracket(u)[1]]))
+    print("On gate and tube, N, towards the elbow and away from the bar: " + "; ".join(f"{u}° {f[0]:.0f}, {f[1]:.0f}" for u in (0, 30, 60, 90, 110) for f in [on_arm(u)[1]]) + "\n")
+
+    def tell(name, load, leans, screws):
+        x = [stands(*load(u), leans, screws) for u in UP]
+        i = int(np.argmin(x))
+        print(f"{name:<92} x{x[i]:.1f} with the arm {UP[i]:.0f}° up; level x{x[3]:.1f}")
+    edge = [(EDGE, z - Z, -1, 0) for z in np.arange(158, 188, 2.0)]
+    at = lambda thread: [(SCREW[0], SCREW[1] - Z, grips(thread))]
+    print("Before it slips:")
+    for thread in ("M8", "M6"):
+        tell(f"block: one {thread}, leaning on the rear edge", on_bracket, edge, at(thread))
+    tell("block: one M8, nothing to lean on", on_bracket, [], at("M8"))
+    lip = [(END * np.cos(t), END * np.sin(t), np.cos(t), np.sin(t)) for t in np.radians([d + e for d in LIP for e in (-4, 0, 4)])]
+    m3, last = lambda *xs: [(x, 15, grips("M3")) for x in xs], [(x, HALF, 0, 1) for x in (180, 190)]
+    tell("gate and tube: three M3 that are there, leaning on the round end and on the bar's edge at 185", on_arm, lip + last, m3(*TABS))
+    tell("  leaning on the round end only", on_arm, lip, m3(*TABS))
+    tell("  two of the three", on_arm, lip + last, m3(TABS[0], TABS[2]))
+    tell("  the three without anything to lean on", on_arm, [], m3(*TABS))
+    tell("  four new M3 40 from the axis, nothing to lean on, as first thought", on_arm, [], [(40 * np.cos(t), 40 * np.sin(t), grips("M3")) for t in np.radians((72, 108, 125, 142))])
+    pulls, out = np.array([on_bracket(u)[1] for u in UP]), (MID - BEHIND) / 1000
+    tilt = np.hypot(*pulls.T).max() * out
+    print(f"\nOut of the arm's plane the chain, {1000 * out:.1f} in front of the block's seat, tilts it with {tilt:.0f} N·m at most; the M8's {draws('M8') / 1000:.1f} kN stand {SCREW[0] - EDGE:.1f} from the edge and give way at {draws('M8') * (SCREW[0] - EDGE) / 1000:.0f}")
+    most, long = np.hypot(*pulls.T).max(), (MID - FRONT) / 1000
+    print(f"Pin of 12: {most:.0f} N, {1000 * long:.0f} in front of the block: {most * long / (np.pi * .012 ** 3 / 32) / 1e6:.0f} N/mm2")
+    print(f"Block about {sum(np.prod(np.subtract(b, a)) for k, a, b, *_ in ON_BRACKET.values() if k == 'box') * 2.7e-6 - 10 * 15 * 31 * 2.7e-6:.2f} kg of aluminium, as plain blocks")
 
 
 def scene(tools, plate, skin="touched"):
@@ -200,15 +278,30 @@ def room(only_random=False):
         return found
     if only_random:
         return at_random(rng, all_)
+    at()
+    print("On its own link: the nearest that is not skin, and the pieces of skin that have to give way, by how much")
+    for name, mine, own, seat in (("block and pin", bracket, of("link1"), "shoulder bracket"), ("gate, tube and tabs", arm, of("link2"), "upper arm")):
+        met = {}
+        for i in mine:
+            for k in own:
+                if m.geom(k).name.split(", piece")[0] != seat:
+                    x = nearest(m, d, [i], [k], .02)
+                    if x[1]:
+                        met[x[2]] = min(met.get(x[2], (99, "")), (x[0], x[1]))
+        far = sorted((v, n) for n, v in met.items())
+        print(f"  {name}: " + ", ".join(f"{n} {v:.1f} ({w})" for (v, w), n in [f for f in far if "skin" not in f[1]][:5]))
+        print("    skin: " + (", ".join(f"{n[6:]} {-v:.1f} ({w})" for (v, w), n in far if "skin" in n and v < .3) or "none"))
     print("Nearest that anything comes, one joint turned at a time through its whole travel:")
     lift = [(0.0, u) for u in np.arange(-3.0, 110.1, 2.0)]
     worst("shoulder: what is on the arm, to the bracket's side", lift, arm, of("link1"))
-    worst("shoulder: what is on the arm, to the new ear and pin", lift, arm, bracket)
-    worst("shoulder: ear and pin, to the arm's side", lift, bracket, of("link2"))
+    worst("shoulder: what is on the arm, to block and pin", lift, arm, bracket)
+    worst("shoulder: block and pin, to the arm's side", lift, bracket, of("link2"))
     worst("shoulder: the chain, to the bracket's side", lift, link, of("link1"))
     worst("shoulder: the chain, to the arm's metal, skin and wires", lift, link, of("link2"))
+    worst("shoulder: the chain, to the gate's plate and lip", lift, link, [g for g in arm if "plate" in m.geom(g).name or "lip" in m.geom(g).name])
+    worst("shoulder: the chain, to the block", lift, link, [g for g in bracket if "pin" not in m.geom(g).name or "block" in m.geom(g).name])
     round_ = [(j, u) for j in np.arange(-155.0, 155.1, 5.0) for u in (0.0, 60.0, 110.0)]
-    worst("base: ear and pin, to all that stands", round_, bracket, stands)
+    worst("base: block and pin, to all that stands", round_, bracket, stands)
     worst("base: what is on the arm, to all that stands", [(j, u) for j in np.arange(-155.0, 155.1, 5.0) for u in (-3.0, 20.0, 60.0, 90.0, 110.0)], arm, stands)
     folds = worst("elbow: what is on the arm, to forearm and wrist", [(0.0, 60.0, e) for e in np.arange(-150.0, 150.1, 2.0)], arm, beyond)
     hit = [w[2] for x, *_, w in folds if x <= 0]
@@ -259,60 +352,54 @@ def at_random(rng, all_):
 
 
 def picture():
+    """The same three views with the spring on and with it off."""
     import mujoco
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    ON_BRACKET["cover"] = ("box", (-58.3, 9.5, 156.5), (-55.5, 36.9, 189))      # the piece of the shoulder's shell that closes the block's place
+    COLOUR["cover"] = "0.45 0.72 0.42 1"
     m, d, T = scene((), False, "seen")
-    m.vis.global_.offwidth, m.vis.global_.offheight = 1500, 1250
+    wide, high = 1000, 900
+    m.vis.global_.offwidth, m.vis.global_.offheight = wide, high
     m.vis.map.znear = .005
-    look = mujoco.Renderer(m, 1250, 1500)
-    show = mujoco.MjvOption()
+    look, show, colours = mujoco.Renderer(m, high, wide), mujoco.MjvOption(), m.geom_rgba.copy()
     show.geomgroup[:] = [1, 0, 1, 0, 0, 0]
-    fig, axes = plt.subplots(1, 3, figsize=(19, 6.9), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
-    views = ((axes[0], 0.0, 60.0, "level", ([.03, .06, .215], .62, -62, -22), {"spring in its tube": ("arm", (190, 90, 258), (40, 470)), "gate: the chain between four small bearings": ("arm", (-20, 84, 268), (-430, -330)),
-                                                                             "new ear on the bracket, with the pin": ("bracket", (PIN_X, 60, PIN_Z), (-300, 300))}),
-             (axes[1], 90.0, 100.0, "upright", ([-.03, .06, .23], .62, -62, -14), {"chain": ("chain", None, (-330, -160)), "pin and gate pass each other with 7 mm": ("bracket", (PIN_X, 74, PIN_Z), (-330, 260))}))
-    for ax, up, elbow, words, (at, far, round_, high), names in views:
-        T.place(m, d, [0, -up, elbow, 0, 0, 0], 0, 0.0)
-        mujoco.mj_forward(m, d)
-        lay(m, d)
-        cam = mujoco.MjvCamera()
-        cam.lookat[:], cam.distance, cam.azimuth, cam.elevation = at, far, round_, high
-        look.update_scene(d, cam, show)
-        ax.imshow(look.render())
-        eye = [np.mean([getattr(c, k) for c in look.scene.camera], 0) for k in ("pos", "forward", "up")]
-        side, tall = np.cross(eye[1], eye[2]), 625 / np.tan(np.radians(m.vis.global_.fovy / 2))
-        for text, (on, p, (dx, dy)) in names.items():
-            if on == "chain":
-                w = d.geom_xpos[m.geom("chain").id]
-            else:
-                b = m.body("link2" if on == "arm" else "link1").id
-                w = d.xpos[b] + d.xmat[b].reshape(3, 3) @ (np.array(p) / 1000)
-            v = w - eye[0]
-            x, y = 750 + tall * (v @ side) / (v @ eye[1]), 625 - tall * (v @ eye[2]) / (v @ eye[1])
-            ax.annotate(text, (x, y), (x + dx, y + dy), fontsize=9.5, color="#111", ha="center", arrowprops=dict(arrowstyle="-", color="#111", lw=1), bbox=dict(fc="white", ec="none", alpha=.85, pad=2))
-        ax.set_axis_off()
-        ax.set_title(f"Upper arm {words}: the spring pulls with {pull(up):.0f} N, lifts with {max(lifts(up), 0):.0f} N·m", fontsize=11, loc="left", color="#222")
-    ax, rows = axes[2], loads()
-    ups = np.unique(rows[:, 0])
-    most, least = (np.array([f(rows[rows[:, 0] == u][:, 3]) for u in ups]) for f in (np.max, np.min))
-    s = np.array([lifts(u) for u in ups])
-    ax.fill_between(ups, least, most, color="#c9d6e2", lw=0, label="the shoulder carries today, every pose, 0 to 2 kg")
-    ax.fill_between(ups, least - s, most - s, color="#ee7a30", alpha=.55, lw=0, label="what the spring leaves")
-    ax.plot(ups, s, color="#222", lw=1.8, label="the spring lifts")
-    for y in (-25, 25):
-        ax.axhline(y, color="#777", lw=1, dashes=(4, 3))
-    ax.text(109, 26, "25", ha="right", color="#555")
-    ax.axhline(0, color="#999", lw=.8)
-    ax.set_xlim(0, 110)
-    ax.set_xlabel("upper arm, degrees up from level", color="#444")
-    ax.set_ylabel("N·m at the shoulder, + holds the arm up from the front", color="#444")
-    ax.legend(frameon=False, fontsize=9.5, loc="upper right")
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
+    metal = ("shoulder bracket", "upper arm", "base", "J1", "J2", "J3", "stop ring", "screws", "forearm")
+    views = [("As it stands", False, ([.06, .05, .235], .60, -62, -20)), ("From behind", False, ([-.045, .035, .205], .36, 18, -26)), ("The metal", True, ([-.005, .05, .222], .40, -48, -24))]
+    said = {(True, 0): {"spring in its tube": ("link2", (190, 88, 262), (230, -200))},
+            (True, 1): {"block": ("link1", (-66, 22, 180), (330, -60)), "pin": ("link1", (PIN_X, 66, PIN_Z), (40, 190)), "chain": ("chain", None, (-230, 40))},
+            (True, 2): {"one M8, from behind": ("link1", (-52, 24, 187), (170, -330)), "the block leans on\nthe bracket's rear edge": ("link1", (-55, 37, 172), (150, 300)),
+                        "a lip leans on\nthe round end": ("link2", (-6, 77, 240), (-260, 370)), "three M3 in threads\nthat are there": ("link2", (71, 82, 206), (-180, 170))},
+            (False, 1): {"a small printed cover": ("link1", (-58, 24, 172), (270, 130))},
+            (False, 2): {"the only new thread is\nbehind this corner": ("link1", (-52, 37.5, 164), (180, 230))}}
+    fig, axes = plt.subplots(2, 3, figsize=(19, 11.9))
+    for row, on in zip(axes, (True, False)):
+        for i, (ax, (words, bare, view)) in enumerate(zip(row, views)):
+            m.geom_rgba[:] = colours
+            for g in range(m.ngeom):
+                n = m.geom(g).name
+                ours = n == "chain" or n in ON_ARM or n in ON_BRACKET
+                if (n == "cover" and (on or bare)) or (ours and n != "cover" and not on) or (bare and not ours and m.geom_bodyid[g] and (n.startswith("skin") or not n.startswith(metal) or "carrier" in n or "wire" in n or "lug" in n)):
+                    m.geom_rgba[g, 3] = 0
+            T.place(m, d, [0, -30, 70, 0, 0, 0], 0, 0.0)
+            mujoco.mj_forward(m, d)
+            lay(m, d)
+            cam = mujoco.MjvCamera()
+            cam.lookat[:], cam.distance, cam.azimuth, cam.elevation = view
+            look.update_scene(d, cam, show)
+            ax.imshow(look.render())
+            eye = [np.mean([getattr(c, k) for c in look.scene.camera], 0) for k in ("pos", "forward", "up")]
+            side, tall = np.cross(eye[1], eye[2]), high / 2 / np.tan(np.radians(m.vis.global_.fovy / 2))
+            for text, (body, p, (dx, dy)) in said.get((on, i), {}).items():
+                w = d.geom_xpos[m.geom("chain").id] if body == "chain" else d.xpos[m.body(body).id] + d.xmat[m.body(body).id].reshape(3, 3) @ (np.array(p) / 1000)
+                v = w - eye[0]
+                x, y = wide / 2 + tall * (v @ side) / (v @ eye[1]), high / 2 - tall * (v @ eye[2]) / (v @ eye[1])
+                ax.annotate(text, (x, y), (x + dx, y + dy), fontsize=13, color="#111", ha="center", va="center", arrowprops=dict(arrowstyle="-", color="#111", lw=1.2), bbox=dict(fc="white", ec="none", alpha=.88, pad=3))
+            ax.set_axis_off()
+            ax.set_title(("Spring on" if on else "Spring off") + (f". {words}" if i else ""), fontsize=15, loc="left", color="#222")
     fig.tight_layout()
-    fig.savefig(HERE / "spring.png", dpi=95)
+    fig.savefig(HERE / "spring.png", dpi=80)
     print("written: spring.png")
 
 
@@ -338,4 +425,4 @@ def warmth():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    {"sums": sums, "room": room, "random": lambda: room(True), "picture": picture, "warmth": warmth}[sys.argv[1]]()
+    {"sums": sums, "holds": holds, "room": room, "random": lambda: room(True), "picture": picture, "warmth": warmth}[sys.argv[1]]()

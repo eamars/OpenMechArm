@@ -1,10 +1,10 @@
-# A spring at the shoulder that carries a part of the arm's weight
+# A spring at the shoulder that carries a part of the arm's weight, and comes off again
 
-**Verdict: make the metal ready for it, do not build it now.** A spring that does the job exists in a catalogue and finds room. It leaves the brake 24 N·m at most in every pose, instead of 50. But it costs a chain under 500 N in the open at the back of the shoulder, a pinch point, and a tube along the upper arm's edge. The metal for it costs one longer ear and five threads, with no other clamping. **Decided once the first arm has stood stretched out for an hour with 2 kg on its brake (M1 in `docs/dfmea.md`):** if the mark holds, it is never built; if it moves, the spring goes on without a new metal part from the shop but the small ones of the spring itself.
+**Verdict: it can be made to come off, and the metal needs one thread for it.** The chain's pin sits in a block that one M8 screw holds at the shoulder bracket's rear edge. The spring in its tube sits on the upper arm with three M3 screws, in threads that are there already. With both off, the arm is as it is today. The thread is an M8 in the place of an M3 that holds nothing and was to go anyway.
 
-**Two threads alone are not enough,** see "What it asks of the metal".
+**What the spring does:** it leaves the brake 24 N·m at most in every pose, instead of 50. **What it costs:** a chain under 500 N in the open at the back of the shoulder, a pinch point, and a tube along the upper arm's edge. **So the metal gets the thread now, and the spring is decided once the first arm has stood stretched out for an hour with 2 kg on its brake** (M1 in `docs/dfmea.md`): if the mark holds, it is not needed; if it moves, the spring goes on, and no part of the arm is made again.
 
-![The spring on the arm, level and upright, and what it leaves](spring.png)
+![The same three views of the shoulder, with the spring on and with it off](spring.png)
 
 All of it is by sum and in the simulated arm. The parts are plain blocks there, not drawn. Script: [`spring.py`](spring.py).
 
@@ -15,12 +15,33 @@ All of it is by sum and in the simulated arm. The parts are plain blocks there, 
 | No spring | 50 N·m | | | |
 | The cosine itself, 29 N·m at level | 21.5 | 0 | | the best that any spring can do |
 | **Coil spring in a tube on the upper arm, by a chain to a pin on the bracket** | **23.7** | **2.3** | **Schmid, like DIN 2098: wire 4, 36 across, 250 long, 4.30 N/mm, 650 N at most. 0.20 kg** | **does it** |
-| Torsion spring round the shoulder's axis, 34.5 N·m at level | 24.2 | 4.1 | wire about 7.5, 82 across, 50 long, about 0.5 kg. My sum: not looked for in a catalogue | does it, but the joint's wires come out through its middle and would have to pass its coils. It also needs a longer pin on the same ear, and a cap 50 mm deeper or so |
+| Torsion spring round the shoulder's axis, 34.5 N·m at level | 24.2 | 4.1 | wire about 7.5, 82 across, 50 long, about 0.5 kg. My sum: not looked for in a catalogue | does it, but the joint's wires come out through its middle and would have to pass its coils. It also needs a longer pin, and a cap 50 mm deeper or so |
 | Gas spring that pulls, on the same chain | 31.9 | 10.7 | ACE GZ-19-100: 19 across, 182 to 282 long, 350 N at most | no: its pull hardly changes, so it lifts too little at level. Good for 2,000 m by its page, some 10,000 times up and down, and 3.4 % more force for each 10 °C |
 
 - **A strut straight from bracket to upper arm** does not go: to give nothing upright, its line has to cross the shoulder's axis there, through the joint.
 - **How the coil spring lifts:** the chain comes out between four small bearings on the upper arm, 70 mm from the axis, and ends on a pin 102 mm from it. The more it is drawn out, the harder the spring pulls; together that is nearly the cosine. The pull is 490 N at level and 80 upright. The spring stays between 135 and 231 mm long, and is solid at 82.
-- **Its weight with tube, bearings, chain and pin:** about 0.9 kg, estimated, 130 mm from the axis. That takes back 1 N·m, not counted above.
+- **Its weight with tube, bearings, chain and pin:** about 0.9 kg, estimated, 130 mm from the axis. That takes back 1 N·m, not counted above. The block is 0.11 kg of aluminium more, on the bracket.
+
+## What holds it
+
+| | The block, with the chain's pin | The tube, with the gate that the chain comes out of |
+|---|---|---|
+| **Sits** | round the bracket's rear edge, over the ear that is there: a cheek of 10 mm behind the upright, and an arm out to the pin | along the upper arm's upper edge, on three tabs that reach 5 mm thick over its outer face |
+| **Leans on metal** | on the rear edge, x -55, z 157 to 188. The chain pulls it against that in every pose | with a lip on the round end, over the shoulder's axis, and with another on the bar's edge at x 185 |
+| **Screws** | one M8 x 25 from behind, x -46.5, z 164: 15 mm in metal | three M3 x 10 in the upper row, x 71, 128 and 185. Neither the skin nor a board uses them |
+| **Most that pulls on it** | 496 N, up and forwards | the same, down and to the rear; past 75° away from the arm |
+| **Before it slips** | **x3.4** | **x2.1,** with the arm furthest back; x4 at level. x1.6 if only the lip on the round end touches |
+| Without the leaning | one screw alone lets it turn | x0.5 |
+
+- **How that is reckoned:** as at the stops, by the whole part moving, not by its first screw. Screws of class 8.8 to three quarters of what they stand, friction 0.15; where a part leans, the metal only pushes and does not rub.
+- **Out of the arm's plane:** the pin stands 25 mm out of the block, the chain runs 50 mm in front of the cheek's seat. That tilts the block with 25 N·m. The screw's pull gives way at 135. The pin, 12 mm of steel, carries 73 N/mm².
+- **The block's screw is an M8,** as the bracket has two of them cut from the same side, and an M8 x 25 is on the parts list. An M6 would keep x1.9 and ask for a drill and a tap more.
+
+**Other ways looked at:**
+
+- **A longer ear on the bracket,** the first version: out, as it stays on the arm for good, and the bracket's plate would be 169 mm wide instead of 126.
+- **No thread at all at the bracket:** screws through the upright find no room for a head or a nut in front, where the stop's key passes with 1.5 mm. A clamp round the ear would hold, by a rough sum, but sits where the shoulder's shell has its third foot.
+- **Four new M3 in the upper arm,** the first version: x1.4 once the turning is counted. The x2.3 that stood here was for the push alone.
 
 ## Where it finds room
 
@@ -29,28 +50,46 @@ Checked with skin, laid wires, stops, boards, holders and the hot plate. The nea
 | | Air |
 |---|---|
 | Tube to the rubber of the shoulder's upper stop | 3.4 mm |
-| Bearings' cheeks to the new pin, as they pass each other upright | 7 mm |
+| Bearings' cheeks to the pin, as they pass each other upright | 7 mm |
+| Tube to the block, the upper arm furthest back | 5.0 mm |
+| Block to the key of the shoulder's stop | 2.0 mm, where the bracket itself has 1.5 |
+| Block and pin to the base's stop, as the base turns | 11.5 mm |
 | Cheeks to the base's skin, the upper arm furthest back | 4.5 mm |
-| New ear to the screws of the base's stop, as the base turns | 9.9 mm |
-| Chain to the black band round the upper arm, at level | 0.4 mm: the band gives way by 2 there |
+| Chain to the black band round the upper arm, at level | 0.4 mm: the band gives way there |
 | Tube to the forearm, over the elbow's whole travel | 5.4 mm |
+| Block's screw to the motor | 2.5 mm |
+| Tabs to the camera's plug, the elbow's stop screw, the T board's carrier | 2.9, 3.6 and 7.0 mm |
 
-- **The T board, the wires, the zero pins and the magnets are not touched.** It lies on the other side of the upper arm's bar from the forearm, and outside the skin.
-- **Skin to draw again if it is built:** the band and the frame's shoulder end, where tube and feet stand.
+- **T boards, wires, zero pins and magnets are not touched.**
 - **All joints at random, poses that the arm can stand in today:** 1 in 100 is lost, bare, with the hotend and with the gripper, 3,000 poses each. It is mostly the wrist's skin that would meet the new parts.
 
-## What it asks of the metal
+## What the metal needs now
 
-| Place | Load | What is there | Asked for |
-|---|---|---|---|
-| **Shoulder bracket:** the pin, at x -96, z 156, on the side away from the work | 496 N, 32 mm in front of the bracket's face: 16 N·m on the pin, 20 N·m on the ear | an ear that ends at x -65 with one M3, which holds the skin | **the ear longer: to x -108, z 145 to 167, 17 thick as today, with one M8 right through.** 53 g more. The ear carries 29 of 275 N/mm², the pin of 12 mm 95 |
-| **Upper arm:** foot of the bearings | 574 N | nothing | **four M3 in the outer face,** in a row about 40 mm from the axis, between the joint's screws and the frame. They hold 1.3 kN before they slip: x2.3 |
-| **Upper arm:** the tube's second foot | 84 N | the free M3 of the upper row, 128 mm from the axis | nothing |
+| Part | What | What it changes |
+|---|---|---|
+| **Shoulder bracket** | **one M8, right through, from behind, at x -46.5, z 164** | takes the place of the M3 at x -48, z 172, which holds nothing. The two stop screws' M8 are cut from the same side, so no tool and, by my reading, no clamping is added; making has to say so. The plate stays 126 mm wide |
+| **Upper arm** | **nothing** | |
 
-- **Why not two threads in the corner as it is:** beside the skin's screw there is room for two M6, 16 mm apart, and the pin stands 45 mm away. Each would get 1.3 kN and slips at 1.35: x1.0, where the stops have to keep x1.3.
-- **What it costs now:** the bracket's block is 169 mm wide instead of 126, 1.25 kg more plate. Same clampings, by my reading: the ear is cut from the front as today's is, and the arm's four threads lie beside others in the same face. Making has to say so. The skin's lower edge goes round the longer ear: it would cut 3 mm into the shell as drawn.
-- **Not bent by finite elements:** the 10 mm of metal between the ear's root and the joint's pocket. That is to be done with the drawing.
+- **Round the thread** stay 4.5 mm of metal, to the edge and to the joint's pocket alike. That corner was not bent by finite elements: it is done with the drawing.
 - **The shoulder's bearing** gets 496 N more, of 2,826, and 17 N·m across its axis, of 141.
+
+## On and off
+
+| To put it on | Screws | Tool |
+|---|---|---|
+| 1. The shoulder's shell off, with its one plug | 3 M3 | 2.5 mm key |
+| 2. The block pushed against the bracket's rear edge, and screwed on. The key's short arm goes in between the motor and the T board; the thin wires of a sensor are pushed 3 mm aside | 1 M8, with thread glue | 6 mm key |
+| 3. Off the upper arm: cap, body with its plug, then band and frame at the shoulder's end | 12 M3 | 2.5 mm key |
+| 4. The other band and frame on, the tube pushed against the round end and the bar, and screwed on | 3 M3, with thread glue | 2.5 mm key |
+| 5. The shells back on; the arm upright, the chain hung on the pin and drawn by the nut at the elbow's end | | |
+
+**Off** goes the other way round, and begins with the arm upright and the nut let go.
+
+**The skin:**
+
+- **Shoulder's shell: a cut of 33 x 27 mm in its side,** open to the front, where the block comes out. With the spring off a small printed cover fills it: it slides in from the front before the shell goes on, and an edge behind the bracket's upright keeps it there, without a screw. It carries the six slots for the air that are there today. With the spring on, those six are gone and the six on the other side are left; not reckoned yet.
+- **Upper arm, shoulder's end: band and frame are exchanged,** two prints. The tube lies up to 5 mm deep in the band, too much to leave open while the spring is off.
+- **Upper arm, elbow's end: one notch in frame and band** for the tab at 185. It can stay, as it lies in the black groove.
 
 ## Facts for the DFMEA
 
@@ -59,8 +98,9 @@ Checked with skin, laid wires, stops, boards, holders and the hot plate. The nea
 | **The spring breaks** | it is pressed, not drawn, and sits in a tube on a rod: its halves still push, and a part of the lift is lost | a noise perhaps. After that only the motor's current |
 | **Chain, pin or bearing breaks** | the brake gets back what it has today, up to 50 N·m. If the motor is holding, it gets up to 28 N·m more at once. That is within its limit of 66. The rod shoots back into the tube with up to 29 J, and the chain's end whips | yes: the chain hangs |
 | **It grows weak** | the brake gets as much more as is lost: 10 % is 3 N·m | no. The motor's current while it holds would tell, and nothing reads that today |
+| **The block's screw comes loose** | the block turns and climbs, and the chain comes off the pin, as if it had broken. Thread glue is all that keeps the screw | no: it sits under the shell |
 | **It wears out** | the catalogue's force is for a load that rests or seldom changes. Here it goes from 120 to 745 N/mm² at each full travel. I have not summed for how many it lasts | see above |
-| **It pinches** | behind the shoulder, where the cheeks pass the pin with 7 mm as the arm comes upright, at up to 90 mm a second, and where the chain runs in between the bearings. Today nothing stands there. A cover needs a slot over 110° | it lies open |
+| **It pinches** | behind the shoulder, where the cheeks pass the pin with 7 mm as the arm comes upright, at up to 90 mm a second, where the tube comes down to 5 mm from the block, and where the chain runs in between the bearings. Today nothing stands there. A cover needs a slot over 110° | it lies open |
 | **It pushes with the power off** | with nothing in the hand and the elbow folded, it pushes the arm up with 21 N·m at most. The gear's friction, 23 by assumption, just holds that. Who opens the brake by hand has to expect the arm to go up, not down | only who knows |
 | **Somebody takes the joint or the upper arm off** | at level 29 J are in it. It has to be let go first, by the nut at the elbow's end; upright 80 N are still in it | only who reads the manual |
 
