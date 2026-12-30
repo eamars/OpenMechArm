@@ -1,0 +1,60 @@
+# What can go wrong, weighed (DFMEA)
+
+What can go wrong while every part does what it was built for, how bad that is, how likely, whether one would see it, and what is done about it. The rules for running the arm are in [`safety.md`](safety.md); this page says which of them, and which guards in the design, earn their place.
+
+It is written by the master coordinator as the second pair of eyes. Whoever designed a thing gives the facts of a line. The figures and the verdict are set here, before the designer's own are read.
+
+**So far it holds the search for the zeros.** The guards already in v2 follow after v2's cut ([`todo.md`](todo.md)).
+
+## How a line is weighed
+
+- **From what the arm is to do, not part by part.** Each thing a step takes for granted, turned round, is a line.
+- **Three figures, 1 to 10:**
+  - **S, how bad:** 1 nobody notices; 4 the job is lost; 7 a part is broken and replaced; 9 to 10 a person is hurt or something burns. S is set by what the arm can do in that step, and comes down only for something that was shown, not for a sum.
+  - **O, how likely,** in the arm's life: 1 hardly ever; 4 a few times a year; 7 every week; 10 at every use. Each O says what it rests on: a count, a paper, or **(a)** for assumed.
+  - **D, whether one would see it:** 1 anybody sees it at once; 5 only somebody who looks for it; 10 not seen until the harm is done.
+- **Alarming lines: S of 9 or 10,** whatever O and D (owner, 2026-12-30). They stand first. Their O may not stay assumed. Their answer is that the design shuts the cause out, with what shows that, or a guard in hardware.
+- **Normal lines** are ordered by S x O x D, which decides nothing. The verdict is the owner's rule ([`AGENTS.md`](../AGENTS.md), "The stage"): a guard or a look for what breaks a part and is not seen before the harm; none for the rest, which is seen and replaced.
+- **A guard gets a line against itself:** it trips when nothing is wrong, and what that costs.
+- **An assumed figure that decides a verdict** goes onto the bench's list.
+
+## The search for the zeros
+
+**What it is to do:** find every joint's zero from any pose, with nobody needed, and meet nothing on the way.
+
+**The way weighed** is "up first" of [ADR-016](developments_plans/ADR-016-safe_zero/README.md), software's study: the shoulder turns until the upper arm feels upright, then the elbow until the forearm does, then J1 looks for its mark, then down past the marks of shoulder and elbow. Each joint may use the weight it holds plus 5 N·m. The facts and counts below are that study's; I ran its count from the hard starts again on 100 poses each, and it agrees.
+
+**How often it runs.** By EYOU's papers a joint keeps its angle through power off. Then a search runs only after a joint or a control board was changed: a few times in the arm's life, and somebody is at the arm then. No real joint has shown it. If it does not hold, the search runs at every start, and every O below goes to 10. That reading is first on the bench's list.
+
+### Alarming
+
+| | What goes wrong | What follows | S | Why | O | What shows it | D | Answer |
+|---|---|---|---|---|---|---|---|---|
+| A1 | A person is at the arm while it searches, and a joint presses on what is in its way | today's way: up to 150 N, and held. Up first: 7 to 34 N by sum, where 65 N are allowed for a face | **9** | the arm feels no push; after a repair the person who did it stands at the arm | 2, from how often a search runs | nothing before the push; after it the joint falls behind and stops | 8 | **the grip, which is there in hardware:** a search with somebody at the arm runs with the grip held. S comes down to 4 once a real joint has pressed a scale with less than 65 N. Only then the plug with the two bridges may take the grip's place |
+| A2 | A joint's torque limit is not what the program believes | A1 with the full push, and nothing to show it | **9** | the joint does not take a new limit while it moves; the limit was reckoned from a wrong pose or load; a fault in our firmware | 3 (a) | nothing | 9 | the same grip. Its O comes from two trials on the bench: the scale, and a new limit taken every 20 ms |
+| A3 | A finger lies between upper arm and forearm as the elbow turns | sheared: at an edge near the axis 5 N·m are enough | **9** | the two pass each other at 3 mm | 1 | nothing | 8 | **not the search's own:** every job does this, with more torque. It goes to the arm's own table, where distance, the grip and those edges are weighed. Here: the lights blink before the first move |
+
+### Normal
+
+| | What goes wrong | What follows | S | Why | O | What shows it | D | SxOxD | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| N1 | J4 or J6 was built in a whole turn off | its wires are twisted and wear out early, inside the arm | 6 | built in without its pin | 2 (a) | the stripe on the earth wire, to whoever looks | 6 | 72 | **a look, which is there:** the stripe is read after any wrist joint is built in |
+| N2 | Something stands in the arm's circle that the drawing does not have: a shelf, a lamp, a print on the plate, a thing left there | pushed or scraped with up to 34 N | 4 | the way was counted against the bench as drawn | 3 (a) | the joint falls behind and stops | 3 | 36 | none. The room goes into the set-up page: 350 mm round J1's axis, 1 m high, kept free |
+| N3 | A motion sensor is wrong or its board askew, or two of the three alike T boards are taken for each other | another pose is taken for upright; the shoulder's limit opens when it should not, and its rear stops get more than they stand | 7 | a screw left out, a part gone, a board set up for the wrong place | 1 (a) | the board behind the shoulder feels another angle | 3 | 21 | none new. But the two boards are compared before the first move, and a difference keeps the arm on its brakes, as today's rule does against the joint. The study writes such a difference down and goes on: not for these two |
+| N4 | A wrist joint was built in without its pin | up to 10° wrong, 3 to 16 mm at the probe's holder | 3 | the arm cannot feel the pin | 2 (a) | the probe's slow fetch touches and stops | 3 | 18 | none |
+| N5 | The way up meets a holder or the bench | a touch of 7 to 34 N; the joint goes back 5°, shuts its brake and waits | 3 | 2 or 3 of 100 starts within 60 mm of something | 2, counted | the joint falls behind | 2 | 12 | none |
+| N6 | The arm holds a load that the program does not know of | the shoulder cannot lift it, or sinks as its brake opens; it stops and waits | 4 | stopped in the middle of a job with something in the gripper | 2 (a) | the joint falls behind | 1 | 8 | none. How far it sinks before the brake shuts is still to be counted |
+| N7 | J1 turns the wrong way round to its mark | it comes to its rubber stop softly and turns back | 1 | nothing says on which side the mark is | 5 | the stop | 1 | 5 | none |
+| N8 | The way up meets the arm's own skin | a shell is touched with up to 34 N | 3 | the counts leave the skin out; without it 2 of 320 poses met the shoulder's board | **(a)** | the joint falls behind | 2 | | none, but counted again with the skin once its shells are drawn again |
+| N9 | **The limit against itself:** 5 N·m over the load are less than the gear's own friction | the joint does not move, and every search ends waiting for a person | 4 | the friction is not known | **(a)** | at once | 1 | | the bench sets the 5 N·m |
+
+### What the weighing changed
+
+- **Where I differ from the designer:**
+  - **A1:** the study takes the low limit as the guard and S as 4. A sum does not bring S down. Until the scale has shown it, the guard is the grip.
+  - **A2, N6, N8 and N9** were not in the study's table.
+  - **N3:** a difference between the two boards that the way rests on has to stop the arm.
+  - **N1:** the study has "none"; it is silent and inside the arm, so it gets its look.
+- **Against today's way,** each joint straight to its mark: that meets something in 19 to 78 of 100 starts near something, and J1 sweeps the bench stretched out. Up first takes these lines away without a new part.
+- **Coded magnets at J1** would mend N7 and one line of S 2, touch none of the alarming ones, and bring a new line: their field at the shoulder joint's own sensor, 1.7 mT by sum where 0.2 is kept today. Not taken.
+- **To the bench:** a joint says where it stands when its power comes back, which the bench's list in [`todo.md`](todo.md) has; and from ADR-016, section 6: the scale under 65 N, a new limit every 20 ms, two boards feel upright alike.
