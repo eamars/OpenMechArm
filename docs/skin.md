@@ -14,7 +14,7 @@
 
 | | As drawn | The other way |
 |---|---|---|
-| **Shoulder, the bay behind the motor: new** | over the last 42 mm of its depth, away from the upper arm, the arch becomes a flat box: 76 mm from the shoulder's axis to the front and 70 above it, where the arch has 58. In it are the T board, its plugs and the loops of the wires ([picture](#shoulder)) | none with the T board there: its power plug and the wires' turn reach that far out |
+| **Shoulder, the bay behind the motor: new** | over the last 55 mm of its depth, away from the upper arm, the arch becomes a flat box towards the rear: 79 mm from the shoulder's axis to its rear face and to the slanted one above that, where the arch has 58. The front and the top keep the arch. In the box are the T board, its plugs and the loops of the wires ([picture](#shoulder)) | none with the T board there: its corner and the wires' turn reach that far out |
 | **Base, a cover of its own on the open side: new** | 54 mm high, over the T board and the clamp, which stand outside the base's front piece ([picture](#base)) | one large front piece round all of it: it could not come off past the wires and the posts |
 | Base, top | flat, and the four black M8 heads show in it | none: the shoulder bracket turns 8 mm above it, too close for a cover over them |
 | Base, back | an opening 126 mm wide and 58 high for the control board; its plugs and USB are used there | none: the board cannot move back |
@@ -36,6 +36,8 @@
   | Upper arm | 65 (+10), 71 (+11) | 64 (+10), 69 (+11) |
   | Forearm | 66 (+8), 63 (+8) | 65 (+8), 62 (+8) |
   | Base | 60 (+9), 66 (+9) | 58 (+8), 64 (+9) |
+
+  **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2.
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
@@ -63,16 +65,16 @@
 
 **Drawn for the PHU20,** the motor of this run (owner, 2026-12-27). If a PHU25 comes in a later one, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
-**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 102 g with solid walls.
+**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 103 g with solid walls.
 
 ![The shoulder's skin from inside](pictures/skin/shoulder-inside.png)
 
-- **The bay behind the motor** gives the T board room for its plugs and for the wires that turn round over it. It is as wide as they need on each side: 76 mm from the axis to the front, 50 to the rear, and 70 above.
-- **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright, with the long key.
-- **Off,** the upper arm level: 42 mm up, 9 mm back, then up. Straight up it would catch the head of the upper stop's screw with its lowest foot.
+- **The bay behind the motor** gives the T board room for its plugs and for the wires that turn round beside it. It reaches 79 mm from the axis to the rear; to the front and above it is no wider than the arch.
+- **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright, with the long key: two at the top, one low at the rear in the ear that was spare. The key to the upper one at the rear goes in between thin wires.
+- **Off,** the upper arm level: straight up.
 - **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the ear on the bracket's upright.
-- **Lights:** one board upright in the bay's front, one askew in the slanted face at the rear.
-- **Fan,** in the back wall beside the T board, blowing on the shoulder's motor, the warmest place of the arm. The air leaves through five slots in each side beside the motor's front, and below.
+- **Lights:** the first board upright in the bay's rear face, the second in the slanted face at the front.
+- **Fan,** in the back wall in front of the T board, over the sockets of the shoulder's motor, the warmest place of the arm. One of its screws is above it and one below: beside it the wires come up. The plugs and wires behind it stay 3 mm away. The air leaves through five slots in each side beside the motor's front, and below.
 - **Cables:** four eyes: one beside each light board's plugs, one at the very top for the cable between the two, and one for the fan's wires.
 - **Printed** standing on its back wall, without support.
 
@@ -130,7 +132,7 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 
 | Part | New | Where (x, y, z) | Cut from | Holds |
 |---|---|---|---|---|
-| Shoulder bracket | 3 | -19, 20.5, 238 · 19, 20.5, 238 · -48, 20.5, 172 | behind | the shoulder's shell |
+| Shoulder bracket | 3 | -19, 20.5, 238 · 19, 20.5, 238 · -48, 20.5, 172 | behind | the shoulder's shell, with the spare thread in the bracket's ear at -60.5, 20.5, 141. The third of these holds nothing since the T board stands before it. It goes when the part is next drawn |
 | Forearm | 1 | 405, 22.5, 160 | the wires' side | nothing since v2: the frame's lower half did, before the earth wires lay there. It goes when the part is next drawn |
 | Wrist bracket 1 | 2 | 518, -64, 160 · 518, -64, 220 | J5's side | the first half's body |
 | Wrist bracket 2 | 2 | 546, -38, 166 · 546, -38, 219 | J6's side | the second half's shell |
@@ -157,7 +159,7 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 All on the drawn shapes, nothing on a printed part.
 
 - **At rest and with one joint turned:** nothing touched, neither by what stands on the same link nor by what a joint turns past, through every joint's whole travel (`python CAD/skin/try_skin.py`). All laid cables lie clear of the shells (`python Hardware/cables/check.py`).
-- **With all joints turned at random,** bare, with the hotend and with the gripper, 466,000 poses that the bare arm can stand in: the skin takes away 1.7 to 1.9 in 100, mostly where the wrist's cap comes to the shoulder's bay with the elbow folded. Without the wrist's covers it is 0.8.
+- **With all joints turned at random,** bare, with the hotend and with the gripper, 469,000 poses that the bare arm can stand in: the skin takes away 1.8 to 1.9 in 100, mostly with the elbow folded, where the wrist's cap comes to the shoulder's shell.
 - **Every piece comes off** the way it is said above, moved in small steps past metal, boards, plugs and holds.
 - **Every screw** has the skin under its head and at least 3.5 mm of its thread in metal, in an insert or in plastic, and no head stands in a wire: 63 of the skin, 16 of the light boards, 2 of the fan.
 - **Eyes and electrics:** each of the 14 eyes for a tie is whole; light boards, fan and sensors lie inside with all their plugs and wires, and every plug is held within 30 mm.
