@@ -404,10 +404,12 @@ JOINING = ["to the print", "from the print"]
 MEETS = 0.05                    # mm that two things which are meant to meet may go into each other
 
 
-def meant(tool):
-    """What this tool is meant to meet: its plate its own holder, the lock ring that holder's studs, and the probe what it feels. The beginning of one name, and what is in the other."""
+def meant(tool, name=""):
+    """What this tool is meant to meet: its plate its own holder, the lock ring that holder's studs, the probe what it feels, and the nozzle the print that it comes to or leaves. The beginning
+    of one name, and what is in the other."""
     own = f"holder, {TOOLS[tool]}, plate"
-    return [(own, "lock ring"), (own, "tool plate"), *([("hot plate", "touch probe")] if tool == 2 else [])]
+    return [(own, "lock ring"), (own, "tool plate"), *([("hot plate", "touch probe")] if tool == 2 else []),
+            *([("nozzle", "hot plate"), ("nozzle", "finished print")] if name in JOINING else [])]
 
 
 class Room(trial.Scene):
@@ -449,7 +451,7 @@ def check(path, name="", of=None, may_touch=()):
     tool = int(path.columns["tool"].max())
     if name == "from the print":
         of = lambda: scene(finished_print(), "touched")
-    verdict = trial.tried(path, Room(tool, may_touch=[*meant(tool), *may_touch], of=of))
+    verdict = trial.tried(path, Room(tool, may_touch=[*meant(tool, name), *may_touch], of=of))
     return [] if verdict.ok else [verdict.words], verdict.words
 
 

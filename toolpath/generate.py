@@ -207,21 +207,22 @@ def dislike(rows):
 
 def motion_of(stands, way, kind, layer, speed, tip, **columns):
     """A print's points as one motion: layer after layer, each from rest to rest, and none quicker than the one below takes to set. way = six angles or a pose for each point, kind = places in
-    slicing.KINDS, speed = the settings' [speed]. Its column `grown` says up to which layer the print stands."""
+    slicing.KINDS, speed = the settings' [speed]. Its column `grown` says up to which layer the print stands: a layer is there from the beginning of its first line."""
     wanted = np.array([speed["travel"], speed["outer"], speed["inner"], speed["skin"], speed["infill"]])[kind]
     wanted = np.where((layer == layer[0]) & (kind > 0), np.minimum(wanted, speed["first"]), wanted)
     motion, begins = engine.Motion(stands, tip, grown=int(layer[0]), **columns), 0
     for ends in [*(np.nonzero(np.diff(layer))[0]).tolist(), len(layer) - 1]:
         if ends > begins:
-            motion.has(grown=int(layer[ends])).along(way[begins:ends + 1], wanted[begins + 1:ends + 1], gentle=speed["acceleration"], seconds=speed["layer_time"])
+            motion.along(way[begins:ends + 1], wanted[begins + 1:ends + 1], gentle=speed["acceleration"], seconds=speed["layer_time"])
         begins = ends
-    return motion
+    motion.columns["grown"] = np.maximum.accumulate(np.where(kind > 0, layer, layer[0])).tolist()
+    return motion.has(grown=int(layer[-1]))
 
 
 def pieces(path, most=2000):
-    """A print's path cut where a layer ends and the arm stands, so that many can try it side by side."""
+    """A print's path cut where the arm stands, as at the end of each layer, so that many can try it side by side."""
     out, begins = [], 0
-    for ends in [*(np.nonzero(np.diff(path.columns["grown"]))[0]).tolist(), len(path) - 1]:
+    for ends in (np.nonzero(~path.rates[:, 1].any(1))[0] + 1).tolist():
         if ends - begins >= most or ends == len(path) - 1:
             out.append(path.part(begins, ends))
             begins = ends
