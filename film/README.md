@@ -63,7 +63,7 @@ The page's what-ifs, one picture each, come from [`what_if.py`](what_if.py). [`w
 
 1. `python arm/noted.py film/what_if.py run`, or `python film/what_if.py run <case>` for one alone, then `python arm/noted.py film/what_if.py scene`. `try` draws them coarsely without Fusion, to see whether the eye stands well.
 2. In Fusion the same calls with `use("out/software/lock/what-if")`. Its scene uses the blocks of the lock's own as well: bring those first, then its own. 58 pictures take 11 seconds, bringing the blocks a minute.
-3. `python arm/noted.py film/what_if.py pictures`. A change of words alone needs only this.
+3. `python arm/noted.py film/what_if.py pictures`. A change of words alone needs steps 1 and 3, some five minutes, and not Fusion.
 
 ## The arm's picture
 

@@ -137,7 +137,7 @@ def slipped_a_little():
 
 @case(UNSEEN, "A holder stands 1 mm too low",
       "The ring lies that much higher between the studs. They still cover 1.8 mm of its edge, and hold it.",
-      "Nothing.", "Changes the tool as usual. What this does to the hotend's filament tube waits for the hotend.",
+      "Nothing.", "Changes the tool as usual. The hotend's holder may be 0.5 mm too low at most: its filament tube rubs along the plate.",
       shows=(("open", [("the holder, 1 mm too low", "holder edge", "below")]), ("stud", [("so much of the ring is held", "ring edge")])))
 def holder_too_low():
     there = ready(on=True, off=(0, 0, -1.0))
@@ -234,7 +234,7 @@ def lever_on_a_stud():
 
 
 @case(HELP, "A holder is 3 mm too high",
-      "The tool meets the holder's plate as it slides in, with up to 220 N. It leaves a nick.",
+      "The tool meets the holder's plate as it slides in, with up to 240 N. It leaves a nick.",
       "A joint falls behind, or the tool's sensor feels a knock.",
       "Stops there with the tool on. At this height “lead out” stops as well, and somebody has to help. Up to 2.5 mm it brings the tool along.",
       shows=(("open", [("3 mm too high", "holder edge", "below")]), ("knock", [("the tool meets the plate", "touching")])))
@@ -441,7 +441,7 @@ def lies_too_high():
 
 @case(ITSELF, "The arm comes with its ring shut",
       "The ring meets the heads 7 mm over the tool's place, before a lever end can meet a stud.",
-      "Something is in the way, and no tool is felt.", "Goes up again, having pressed with 130 N, and with 280 at the touch probe's holder.",
+      "Something is in the way, and no tool is felt.", "Goes up again, having pressed with 65 N, and with 165 at the touch probe's holder.",
       shows=(("open", [("no way through for the head", "head top")]), ("above", [("the ring is shut", "ring lever")])))
 def comes_shut():
     there = ready()
