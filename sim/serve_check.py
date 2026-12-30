@@ -78,6 +78,15 @@ class Client:
         status, got = self.sends("POST", f"{ARM}/{what}", how)
         return got["error"]["message"] if status != 200 else self.ended()["went_wrong"]
 
+    def loses_power(self, arm, after=0.0):
+        """The arm's power goes in so many seconds, and is back 1 s later. Two threads may not run one clock, so the server waits meanwhile."""
+        with self.server.lock:
+            arm.clock.run(after)
+            arm.power(0.0)
+            arm.clock.run(1.0)
+            arm.power(48.0)
+            arm.clock.run(3.0)
+
     def ends(self):
         self.server.ends = True
         self.runs.join(20)
@@ -425,10 +434,7 @@ def boards_that_speak_otherwise():
         f"three have their own then and one has not: not switched on either. {no}")
     one = there.board.own["T board at J3"]
     one.program = one.new()                                     # and one that speaks as the control board does, though it is not the computer's: known by what it says of itself, not by its sum
-    there.arm.power(0.0)
-    there.arm.clock.run(1.0)
-    there.arm.power(48.0)
-    there.arm.clock.run(2.0)
+    client.loses_power(there.arm)
     client.asks("set-up")
     other, on = client.arm(), switched_on(client)
     client.ends()
@@ -455,14 +461,7 @@ def stopped_while_a_program_comes():
         ended = client.ended()
         at_once = client.asks("switch-on")
         if goes:
-            client.stands = lambda: True
-            time.sleep(0.05)
-            there.arm.clock.run(1.0)
-            there.arm.power(0.0)
-            there.arm.clock.run(1.0)
-            there.arm.power(48.0)
-            there.arm.clock.run(3.0)
-            client.stands = lambda: False
+            client.loses_power(there.arm, after=1.0)
             client.asks("set-up")
         on = switched_on(client)
         has = ["old" if b.program is old else "new" if b.program.which == there.programs[b.kind].which else "neither" for b, old in zip(there.board.own.all, was)]
