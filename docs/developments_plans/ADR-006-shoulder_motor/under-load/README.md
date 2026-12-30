@@ -122,6 +122,7 @@ What it costs stands in [the decision's own page](../README.md#what-a-phu25-cost
 |---|---|
 | [`poses.py`](poses.py) | the weight by pose, what each limit lifts, the friction table; draws `lifting.png` |
 | [`warm.py`](warm.py) | the warmth with friction, by the sum in `sim/heat.py`, which has the friction too since 2026-12-31; the metal as a heatsink; friction that falls with warmth; how long either motor holds with the brake open |
+| [`balance.py`](balance.py) | what a balance spring at the shoulder would take off motor and brake |
 | [`creep.py`](creep.py) with [`joint.c`](joint.c) | the drive's loops, creeping, standstill, the small step down, the brake opening; draws `creeping.png` |
 
 The swing was reckoned a second time by the master coordinator, without friction, with the same result.
