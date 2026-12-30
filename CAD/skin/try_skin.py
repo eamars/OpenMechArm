@@ -68,7 +68,7 @@ IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "
 ONE_LINE, TWO_LINES = 0.5, 0.95      # mm: a wall thinner than one line of the printer drops out; thinner than two (1.0) it is weak, and a large one breaks
 MEANT = {"skin, forearm, front": (0.75, "four layers, on the bed, over the frame's strip")}     # a large thin place that is meant: how thin, and why it holds
 SHOWS = {6.0: ("a light's hole", 6.0), 6.2: ("a screw's hole", 3.0), 10.0: ("a zero pin's hole", 3.0)}     # by its width, mm: what it is, and how far from the edge of its face. A slot: 3
-BY_RULE = ("skin, forearm", "skin, shoulder")         # the shells that are drawn so; the others follow (docs/todo.md)
+BY_RULE = ("skin, forearm", "skin, shoulder", "skin, upper arm")         # the shells that are drawn so; the others follow (docs/todo.md)
 OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))

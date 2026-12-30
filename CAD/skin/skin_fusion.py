@@ -90,9 +90,9 @@ UNDER = 4.0                 # plastic under the heads that hold the frame on the
 SIDE = [103.0, 213.5]       # x of the body's screws, on both sides: past the T board's plugs
 SIDE_Y = 95.0
 TUNNEL = 91.0               # y of its roof: the wires come over the frame here, out from under the cap
-U_LIGHTS = ((170.0, 114.0), (150.0, 191.0, -20.0), 94.2)         # the two light boards: in the lower side, x and y; in the main face, x, z and the degrees it lies askew. And y of the eye below the first, between the air's slots
-U_SLOTS = [([84.0], [101.0, 106.6, 112.2, 117.8], 11.0), ([125.5, 158.5, 191.5], [98.5, 104.1], 14.5)]       # the air's ways through the lower side: x of their middles, y of each, half their length;
-U_OUT = (212.0, [190.8, 196.4, 202.0, 207.6, 213.2], 20.0)      # and through the main face near the elbow: x, z of each. So there is a low and a high way however the arm stands, and none looks up
+U_LIGHTS = ((180.0, 112.0), (153.5, 191.0), 94.2)         # the two light boards: in the lower side, x and y; in the main face, x and z. And y of the eye below the first
+U_SLOTS = [127.2, 235.9], [92.2, 97.8, 103.4, 109.0, 114.6], 11.6         # the air's ways through the lower side, five on either side of its lights: x of their middles, y of each, half their length;
+U_OUT = (214.0, [179.8, 185.4, 191.0, 196.6, 202.2], 20.0)      # and through the main face near the elbow, in one row with its lights: x, z of each. So there is a low and a high way however the arm stands, and none looks up
 U_PIN = 10.0                # the way through the skin for a long zero pin: the cap for the shoulder's, the wrist's second half for J4's
 
 
@@ -287,8 +287,8 @@ def cut_corners(x, top, table):
     return faces
 
 
-CAP_FACES = [(0, 42.0), (-58, 41.0), (58, 45.0), (122, 50.0), (-125, 47.0)]
-DRUM_FACES = [(15, 36.0), (78, 41.0), (-52, 39.0), (-112, 43.0), (132, 45.5)]
+CAP_FACES = [(a, 38.0) for a in (30, 150, 270)]                 # each of the cap's screws lies whole in the outer face, between two of them, and J2's zero pin in the first one's middle
+DRUM_FACES = [(a, 39.4) for a in (0, 60, 120, 240, 300)]        # each of the drum's screws lies in the middle of one. None looks at the body, where the wires come in
 
 
 def cap():
@@ -358,33 +358,30 @@ def body():
     return {"skin, upper arm, body": s}
 
 
-# The body is printed standing on its end at the shoulder, so "up" on its walls, in the sense of Wall, is towards the shoulder. They lean inwards as they go up, by 4.5 degrees at most
-STEEP = 1.2
+# The body is printed standing on its end at the elbow, over which its weight lies, so "up" on its walls, in the sense of Wall, is towards the elbow. They lean outwards as they go up from there
 
 def side_wall(x, y, side):
     """A place on one of the body's two sides."""
     (a, wa), (b, wb) = WIDE
     lean = (wb - wa) / (b - a)
     n = math.hypot(1.0, lean)
-    return Wall([x, y, Z + side * half(x)], [-lean / n, 0.0, side / n], [-1.0 / n, 0.0, -side * lean / n], STEEP)
+    return Wall([x, y, Z + side * half(x)], [-lean / n, 0.0, side / n], [1.0 / n, 0.0, side * lean / n])
 
 
-def main_wall(x, z, askew=0.0):
-    """A place on its main face, `askew` degrees out of the arm's own way."""
+def main_wall(x, z):
+    """A place on its main face."""
     n = math.hypot(1.0, 0.068)
-    out, way, across = [0.068 / n, 1.0 / n, 0.0], [-1.0 / n, 0.068 / n, 0.0], [0.0, 0.0, 1.0]
-    c, d = math.cos(math.radians(askew)), math.sin(math.radians(askew))
-    return Wall([x, top(x), z], out, [c * p + d * q for p, q in zip(way, across)], STEEP)
+    return Wall([x, top(x), z], [0.068 / n, 1.0 / n, 0.0], [1.0 / n, -0.068 / n, 0.0])
 
 
 def body_slots():
     """The air's ways: the place of each slot, and half its length."""
-    x, rows, long = U_OUT
-    return [(side_wall(a, y, -1), half_) for xs, ys, half_ in U_SLOTS for a in xs for y in ys] + [(main_wall(x, z), long) for z in rows]
+    (xs, ys, half_), (x, rows, long) = U_SLOTS, U_OUT
+    return [(side_wall(a, y, -1), half_) for a in xs for y in ys] + [(main_wall(x, z), long) for z in rows]
 
 
 def body_lights():
-    return [(main_wall(*U_LIGHTS[1]), "up"), (side_wall(*U_LIGHTS[0], -1), "up")]
+    return [(main_wall(*U_LIGHTS[1]), "down"), (side_wall(*U_LIGHTS[0], -1), "down")]
 
 
 def body_ties():
