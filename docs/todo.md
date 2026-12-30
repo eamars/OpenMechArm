@@ -238,3 +238,22 @@ Taken up again when the owner says so, one at a time. Gone through on 2026-12-30
 - **The printed trial build.** It needs a print set of the parts, dummy joints that turn by hand but stay where they are left, and the upper arm in two halves. Since 2026-12-30 all six joints are on order, so real ones may stand in for the dummies.
 - **Who on the network may move the arm** (owner, 2026-12-26: software security is not this stage's). Its interface answers only on the arm's own computer. Any other device, a phone at the bench or an agent on another machine, needs it opened, and then the question is whether being on the home network is enough or a key is wanted.
 - **Not looked at yet:** how the arm is taught (gears of 100 to 1 do not follow a hand); lifting and moving the arm. **How long joints and wires live in printing is no question for this stage** (owner, 2026-12-30): printing is a use that is explored to find what does not work. If it is built: "I will likely to print PLA only in the open environment with heated bed only, and the temperature stress will be a lesser of a concern."
+
+## 7. v3, after v2 is cut: the metal (owner, 2026-12-30)
+
+"v3 will focus on metal work machining and optimization". Ideas so far. The scope is written down once v2 is cut, and nothing of it begins before. The owner gave another agent's checklist with them, as reference only.
+
+- [ ] **Every milled part with more than one clamping gone through, clamping by clamping** (making and assembly, with mechanical). The owner's words: "setup-by-setup datum and tolerance-decoupling audit across all multi-setup CNC milled parts". For each clamping: what it takes its place from, which is a milled face or bore and never raw stock, and which features it makes. Both go onto the shop drawing.
+- [ ] **No error between two clampings adds up** (the same). The owner's words: "Machining and re-clamping errors between setups must NOT compound in ways that prevent assembly or make calibration intractable. Instead, every setup shift should collapse into an independent, calibratable rigid-body offset." Closed when each clamping has been shifted and leaned on the computer by as much as a shop may be off, every part still goes together, and measuring the arm once takes away what that does to the tool.
+
+A first look at the parts as v2 has them (master coordinator, 2026-12-30; sums, nothing measured):
+
+- **Most of it holds already.** Of the twelve places where a part meets a joint, ten get their centre and their screw holes in one clamping.
+- **Two do not.** The shoulder bracket's pocket for J2 and wrist bracket 2's pocket for J6 are milled from one side, their screw holes are drilled from the other. With 0.1 mm between the two every screw goes in, with 0.15 one binds in about one part of six (our holes within 0.03 of their pattern and the joint's threads within 0.05, both assumed). Holes of 3.6 mm would take that. Wrist bracket 2 is the first to look at: it takes four clampings, and the one that drills those holes has a jaw on raw stock.
+- **Between a part's two seats an error does no harm once the arm is measured.** With the seats true to each other within 0.05 mm, as the drawings ask, or within 0.4, the nozzle ends 0.03 mm off over the plate. Before measuring it is 1.0 or 2.0 mm off. So the tightest thing the drawings ask may be loosened, as far as an arm that is not measured yet can bear it.
+- **Some errors no measuring takes away,** and these stay tight in the metal: the shoulder's pair of stops, where the errors of two parts add up; the lock of the tool mount; and how well a part finds its place again after a repair, as the centring plug has up to 0.08 mm of play.
+
+To be settled with it:
+
+- **The measuring itself.** The second idea rests on it, and it is parked (section 6, the ball plate and the stick). v2's touch probe may do the stick's work.
+- **The order.** The master coordinator's recommendation: this comes before the metal is ordered. The joints come first, and their bores and threads, for which EYOU gives no tolerance, are measured for it.
