@@ -11,8 +11,9 @@ Run:  python CAD/skin/try_skin.py                    (two minutes)
   eyes      each eye for a cable tie is whole: a tie holds on to it
   inside    the light boards, the fan and the sensors with their plugs and wires lie in the skin, not on its outside, which nothing else here would notice
   edges     what shows on a flat face lies whole in it: a light's hole its own width from the face's edge, a slot too, a screw's or a pin's hole 3 mm, as the metal
-            says where it is; in a strip too narrow for that, in its middle. The shells that are not drawn by this rule yet are only named
+            says where it is; in a strip too narrow for that, in its middle
   walls     none is thinner than it prints. So a hole that nobody meant is found as well: the wall round it runs out to nothing
+  stands    on the printer, the way up that CAD/printing.toml gives, a tall piece has its weight over its foot; a low one may lean on its support
   turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
             the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
   off       a piece comes off its link the way pieces.toml gives, past metal, boards, plugs in their places and holds, once what comes off before it is gone.
@@ -39,7 +40,9 @@ from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.BRepGProp import BRepGProp
 from OCP.BRepTools import BRepTools
+from OCP.GProp import GProp_GProps
 from OCP.GeomAbs import GeomAbs_Cylinder, GeomAbs_Plane
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FORWARD, TopAbs_REVERSED, TopAbs_WIRE
 from OCP.TopExp import TopExp_Explorer
@@ -47,7 +50,7 @@ from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS, TopoDS_Compound
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, cKDTree
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / p) for p in ("", "trials")]
 import looked  # noqa: E402
@@ -68,6 +71,7 @@ IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "
 ONE_LINE, TWO_LINES = 0.5, 0.95      # mm: a wall thinner than one line of the printer drops out; thinner than two (1.0) it is weak, and a large one breaks
 MEANT = {"skin, forearm, front": (0.75, "four layers, on the bed, over the frame's strip")}     # a large thin place that is meant: how thin, and why it holds
 SHOWS = {6.0: ("a light's hole", 6.0), 6.2: ("a screw's hole", 3.0), 10.0: ("a zero pin's hole", 3.0)}     # by its width, mm: what it is, and how far from the edge of its face. A slot: 3
+TALL = 50.0                 # mm: a piece no higher than this on the printer may lean on its support
 OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
@@ -514,6 +518,22 @@ def walls(name):
     return wrong
 
 
+def stands(name):
+    """How far a tall piece's weight lies inside its foot on the printer, mm, less than nought outside it. None for a low one."""
+    way = next((p["up"] for p in tomllib.loads((solids.CAD / "printing.toml").read_text(encoding="utf-8")).values() if p.get("name") == name), None)
+    if way is None:
+        return -math.inf
+    k, side, shape = "xyz".index(way[1]), 1 if way[0] == "+" else -1, pieces()[name][1]
+    t, flat, of = mill.triangles(shape), [i for i in range(3) if i != k], GProp_GProps()
+    up = t[..., k] * side
+    if up.max() - up.min() < TALL:
+        return None
+    BRepGProp.VolumeProperties_s(shape, of)
+    middle = np.array(of.CentreOfMass().Coord())[flat]
+    foot = ConvexHull(t[up.max(1) < up.min() + 0.02].reshape(-1, 3)[:, flat])
+    return float(-(foot.equations[:, :2] @ middle + foot.equations[:, 2]).max())
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     words, bad = sys.argv[1:], 0
@@ -528,6 +548,7 @@ def main() -> int:
         thin = {n: pool.submit(walls, n) for n in listed}
         offs = {n: pool.submit(coming_off, n) for n in listed}
         near = {n: pool.submit(edges, n) for n in listed}
+        foot = {n: pool.submit(stands, n) for n in listed}
         whole = [(pool.submit(eyes), "eyes for cable ties", "whole"), (pool.submit(inside), "light boards, fan, sensors, their plugs and wires", "inside the skin")] if not words else []
         for n in listed:
             bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
@@ -545,6 +566,13 @@ def main() -> int:
             for w in wrong:
                 print(f"        FAIL  {n}: {w}")
     print(f"  look  {sum(near[n].result()[1] for n in listed)} holes and slots that show, {sum(len(near[n].result()[0]) for n in listed)} of them too near an edge of their face")
+    tall = {n: d for n in listed if (d := foot[n].result()) is not None}
+    if tall:
+        tips, least = [n for n, d in tall.items() if d < 0], min(tall, key=tall.get)
+        bad += len(tips)
+        print(f"  {'FAIL' if tips else 'pass'}  {len(tall)} tall pieces on the printer" + ("" if tips else f": each has its weight over its foot, the nearest to its edge {least}, {tall[least]:.1f} mm"))
+        for n in tips:
+            print(f"        FAIL  {n}: " + ("CAD/printing.toml does not say how it lies" if tall[n] == -math.inf else f"its weight lies {-tall[n]:.0f} mm outside its foot, as CAD/printing.toml lays it"))
     if screws:
         found = [s.result() for s in screws.values()]
         loose = [w for wrong, *_ in found for w in wrong]

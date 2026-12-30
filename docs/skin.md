@@ -42,6 +42,7 @@
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
 - **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. It fails if one lies nearer.
+- **On the printer a tall piece has its weight over its foot.** The same check measures it, for the way up in `CAD/printing.toml`. A piece up to 50 mm high may lean on its support.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
 - **Printing:** ABS on the X2D, wall 2 mm. A few pieces need a little support; it says so at each.
 
