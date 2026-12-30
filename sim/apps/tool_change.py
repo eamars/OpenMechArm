@@ -274,8 +274,8 @@ ARM = engine.ARM
 
 def solve(pose):
     """The arm's angles for a pose, radians: elbow up, with the wrist on the side the printing job keeps. None if it is out of reach."""
-    found = [q for q in ARM.ik(pose) if ARM.working(q) and q[4] * printer.PRINT["wrist"] > 0]
-    return min(found, key=lambda q: abs(q[5])) if found else None
+    found = engine.answer(pose, printer.HOLDS)
+    return None if found is None else np.radians(found)
 
 
 REST_DEG = np.degrees(solve(face_pose(REST["at"], REST["radius"], REST["face"], REST["turn"]))).round(3)

@@ -18,8 +18,9 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / n) for n in ("sim/apps", "toolpath", "Software", "sim", "arm")]
+sys.path[:0] = [str(REPO / n) for n in ("sim/apps", "toolpath", "Software", "moves", "sim", "arm")]
 
+import engine  # noqa: E402
 import generate  # noqa: E402
 import job as jobs  # noqa: E402
 import kinematics  # noqa: E402
@@ -58,31 +59,40 @@ def small_block():
 
 
 def planned(settings, made):
-    """The whole job from rest to rest, tried; and the scene it was tried in."""
-    scene, rows = machine.Machine(settings, made.grid), np.degrees(made.q)
-    above = [planner.off(rows[k], TIP, LIFT).stands for k in (0, -1)]
-    first = planner.joined(planner.way(REST, above[0]), planner.way(above[0], rows[0], 0.2))
-    path = planner.joined(first, planner.timed(made.t, rows), planner.way(rows[-1], above[1], 0.2), planner.way(above[1], REST))
-    begins = lambda layer: len(first) - 1 + int(math.ceil(made.t[np.argmax(made.path.layer == layer)] / planner.PERIOD))
-    stages = [(begins(k), made.grown[k]) for k in np.unique(made.path.layer)]
-    return scene, path, stages, slice(len(first), len(first) + int(made.t[-1] / planner.PERIOD))
+    """The whole job from rest to rest, a row for each of the board's cycles; the scene it is tried in; and which rows are the print."""
+    scene, its = machine.Machine(settings, made.grid), made.way.angles
+    scene.stages = made.grown
+    on, away = planner.off(its[0], TIP, LIFT).path().backwards(), planner.off(its[-1], TIP, LIFT).path()
+    motion = engine.Motion(REST, TIP, 0.6, grown=-1).joints(on.angles[0]).then(on).mark("begins").then(made.way).mark("ends").then(away).joints(REST)
+    path = motion.path().every(planner.PERIOD)
+    return scene, path, slice(path.marks["begins"], path.marks["ends"])
 
 
-def what_the_test_finds(settings, made, scene, path, stages):
+def stages(path, heights):
+    """For Job.kept(): from which point on the print stands how high."""
+    grown = path.columns["grown"]
+    return [(int(at), heights[grown[at]]) for at in np.nonzero(np.diff(grown, prepend=-1))[0]]
+
+
+def what_the_test_finds(settings, made, scene, path):
     post = {"name": "post", "box": [[325.0, -30.0, 0.0], [345.0, -10.0, 120.0]]}
-    verdict = planner.tried(path, machine.Machine({**settings, "obstacle": [post]}, made.grid), stages)
+    beside = machine.Machine({**settings, "obstacle": [post]}, made.grid)
+    beside.stages = made.grown
+    verdict = planner.tried(path, beside)
     say(not verdict.ok and "post" in verdict.words, f"a post beside the print: the path is refused {verdict.words}")
     upright, turn = planner.off(np.degrees(made.q[0]), TIP, LIFT).stands, np.array([1.0, 0, 0, 0, 0, 0])
     tip = scene.arm.fk(np.radians(upright + 26.0 * turn))[:3, 3]
     wire = {"name": "wire", "box": [[tip[0] - 0.5, tip[1] - 0.5, 0.0], [tip[0] + 0.5, tip[1] + 0.5, tip[2] + 0.5]]}
     verdict = planner.tried(planner.way(upright, upright + 60.0 * turn), machine.Machine({**settings, "obstacle": [wire]}, made.grid))
     say(not verdict.ok and "wire" in verdict.words, f"a wire 1 mm thick that only the nozzle's end would meet, at speed: refused {verdict.words}")
-    higher = [(at, heights + 8.0 * (heights > 0)) for at, heights in stages]
-    verdict = planner.tried(path, scene, higher)
+    scene.stages = [heights + 8.0 * (heights > 0) for heights in made.grown]
+    verdict = planner.tried(path, scene)
     say(not verdict.ok and "print" in verdict.words, f"a print 8 mm higher than planned: refused {verdict.words}")
-    hasty = planner.tried(REST + np.maximum(np.arange(200) - 50, 0)[:, None] * planner.PERIOD * planner.SPEEDS * np.array([0, 0.95, 0, 0, 0, 0]), scene, [(0, None)])
+    scene.stages = made.grown
+    scene.printed(None)
+    hasty = planner.tried(REST + np.maximum(np.arange(200) - 50, 0)[:, None] * planner.PERIOD * planner.SPEEDS * np.array([0, 0.95, 0, 0, 0, 0]), scene)
     say(not hasty.ok and "torque" in hasty.words, f"a path that is at J2's full speed from one moment to the next: refused {hasty.words}")
-    say(planner.tried(path, scene, stages, stands=REST + 1.0).at == 0, "a path that begins elsewhere than the arm stands is refused")
+    say(planner.tried(path, scene, stands=REST + 1.0).at == 0, "a path that begins elsewhere than the arm stands is refused")
 
 
 class Chain:
@@ -206,16 +216,17 @@ def nozzle_lies_level(settings):
     for y in line:
         at = min(scene.arm.ik(kinematics.pose(side, out, scene.origin + [-0.5, y, 90.0])), key=lambda q: np.abs(q - at).max())
         rows.append(np.degrees(at))
-    away = [planner.off(rows[k], TIP, LIFT).stands for k in (0, -1)]
-    line = planner.timed(2.0 / math.pi * np.arccos(np.clip(-line / 25.0, -1.0, 1.0)), rows)         # two seconds, 39 mm/s in the middle
-    first = planner.joined(planner.way(REST, away[0]), planner.way(away[0], rows[0], 0.2))
-    path = planner.joined(first, line, planner.way(rows[-1], away[1], 0.2), planner.way(away[1], REST))
-    verdict = planner.tried(path, scene, [(0, heights)], stands=REST)
+    scene.stages = [heights]
+    on, away = planner.off(rows[0], TIP, LIFT).path().backwards(), planner.off(rows[-1], TIP, LIFT).path()
+    line = engine.Motion(rows[0], TIP).along(rows, 39.0, gentle=1000.0).path()
+    motion = engine.Motion(REST, TIP, 0.6, grown=0).joints(on.angles[0]).then(on).mark("begins").then(line).mark("ends").then(away).joints(REST)
+    path = motion.path().every(planner.PERIOD)
+    verdict = planner.tried(path, scene, stands=REST)
     say(verdict.ok, f"a line on an upright face, the nozzle level: {verdict.words}")
     if not verdict.ok:
         return
     with tempfile.TemporaryDirectory() as folder:
-        jobs.Job.kept(folder, verdict.path, printer.tool_pose()[:3, 3], [(0, heights)], "hotend")
+        jobs.Job.kept(folder, verdict.path, TIP[:3, 3], stages(path, [heights]), "hotend")
         tips, stood = [], []
 
         def stops_there(chain, words):
@@ -224,7 +235,8 @@ def nozzle_lies_level(settings):
             chain.arm.clock.every(0.01, lambda: stood.append(tip()) if chain.board.state == "stopped" and not stood else None)
             stops(chain, words)
 
-        chain = through_the_chain(folder, scene, path, slice(len(first), len(first) + len(line)), [(len(first) + len(line) // 2, stops_there, "J4 gets too hot with the nozzle level")])
+        line = slice(path.marks["begins"], path.marks["ends"])
+        chain = through_the_chain(folder, scene, path.angles, line, [((line.start + line.stop) // 2, stops_there, "J4 gets too hot with the nozzle level")])
         face, off = scene.origin[0] - 0.5, np.array(tips)
         near = off[face - off[:, 0] < 2.0]
         across = min(np.abs(off[:, 0] - face).max(), LIFT), max(min(np.linalg.norm((t - s)[1:]) for s in (stood[0], off[-1])) for t in near)
@@ -234,16 +246,16 @@ def nozzle_lies_level(settings):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     settings, made = small_block()
-    scene, path, stages, printing = planned(settings, made)
-    verdict = planner.tried(path, scene, stages, stands=REST)
+    scene, path, printing = planned(settings, made)
+    verdict = planner.tried(path, scene, stands=REST)
     say(verdict.ok, f"the job, {len(made.path.rows)} rows from the path generator with the ways there and back, tried: {verdict.words}")
     if verdict.ok:
-        what_the_test_finds(settings, made, scene, path, stages)
+        what_the_test_finds(settings, made, scene, path)
         with tempfile.TemporaryDirectory() as folder:
-            jobs.Job.kept(folder, verdict.path, printer.tool_pose()[:3, 3], stages, "hotend")
-            speed = np.abs(np.diff(path, axis=0)).max(1)
+            jobs.Job.kept(folder, verdict.path, TIP[:3, 3], stages(path, made.grown), "hotend")
+            speed = np.abs(np.diff(path.angles, axis=0)).max(1)
             at = [k + int(speed[k:k + 1000].argmax()) for k in np.linspace(printing.start, printing.stop, 5).astype(int)[1:4]]      # where it is in full motion
-            chain = through_the_chain(folder, scene, path, printing, [(at[0], both_go, "computer and control board lose their power together"),
+            chain = through_the_chain(folder, scene, path.angles, printing, [(at[0], both_go, "computer and control board lose their power together"),
                                                                       (at[1], restarts, "the computer's program dies in the middle of a line"),
                                                                       (at[2], stops, "J4 gets too hot in the middle of a line")])
             say(chain.runner.done and np.abs(chain.arm.angles() - REST).max() < 0.05, f"the job comes to its end, {chain.arm.clock.now:.0f} s after the power came on for {verdict.path.length * planner.PERIOD:.0f} s of path, and the arm waits where it began: {chain.runner.says}")

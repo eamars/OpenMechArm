@@ -5,7 +5,7 @@ and y says it all. The nozzle's own end is not tested against it, as it has to t
 
 A nozzle may turn about itself without changing the print. That turn, its "bearing", decides where the wrist sits, and it is the first
 thing used to get round what is in the way. The second is a lean off square to the layer. Between two lines the arm may also leave the
-print, go through the free air and come back held another way: such a detour is searched for in the joints' own space.
+print, go through the free air and come back held another way: moves/around.py finds such a detour.
 """
 
 from __future__ import annotations
@@ -19,12 +19,15 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [p for p in (str(REPO / n) for n in ("arm", "sim", "sim/apps")) if p not in sys.path]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("arm", "sim", "sim/apps", "moves")) if p not in sys.path]
 
+import around  # noqa: E402
+import engine  # noqa: E402
 import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
 import printer  # noqa: E402
 import shapes  # noqa: E402
+import trial  # noqa: E402
 
 
 def _shapes(things, text=""):
@@ -70,7 +73,7 @@ class Machine:
         else:
             printer.check_tool()
             pose, fitted, text = printer.tool_pose(), printer.TOOL, ""
-        self.arm = kinematics.load().with_tool(pose)
+        self.tip, self.arm = pose, kinematics.load().with_tool(pose)
         if compiled:
             self.model = mujoco.MjModel.from_binary_path(str(compiled))
             self.data = mujoco.MjData(self.model)
@@ -130,16 +133,8 @@ class Machine:
         return kinematics.pose(side - out * (out @ side), out, self.origin + point)
 
     def joints(self, point, up, bearing):
-        return printer.joints_for(self.arm, self.pose(point, up, bearing))
-
-    def tips(self, q):
-        """Where the nozzle's tip is, in the arm's frame, for many rows of joint angles at once."""
-        p = np.tile(self.arm.home[:3, 3], (len(q), 1))
-        for axis, point, angle in reversed(list(zip(self.arm.axes, self.arm.points, np.asarray(q).T))):
-            axis, v = np.asarray(axis, float), p - point
-            c, s = np.cos(angle)[:, None], np.sin(angle)[:, None]
-            p = point + v * c + np.cross(axis, v) * s + axis * (v @ axis)[:, None] * (1 - c)
-        return p
+        found = engine.answer(self.pose(point, up, bearing), printer.HOLDS, self.arm)
+        return None if found is None else np.radians(found)
 
     def blocker(self, q, obstacles=True):
         """The first thing that is too near something it should not touch, in words, or None. Without obstacles: as if there were none.
@@ -213,7 +208,7 @@ def options(job):
             if found:
                 break
         things = {what: n for what, n in seen.items() if what != REACH} or seen
-        out.append((np.array(found), None if found else max(things, key=things.get)))
+        out.append((np.array(found).reshape(len(found), 10), None if found else max(things, key=things.get)))
     return out
 
 
@@ -232,84 +227,13 @@ def confirm(job):
     return q, seen
 
 
-LEVERS = np.array([700.0, 700.0, 500.0, 250.0, 250.0, 200.0])       # mm the farthest part of the arm moves, at most, for each radian of a joint
+def tries(job):
+    """A stretch of the finished path, tried as the arm will go it. stages = {layer: the print's heights by then}."""
+    _here.stages, path = job
+    return trial.tried(path, _here)
+
+
 LIFTS = (5.0, 2.0)              # mm: a detour starts and ends straight over its line, this high
-NEAR = 2.0                      # mm: on a detour nothing moves farther between two postures that were looked at
-LOOKS = 30000                   # how many postures are looked at before a detour is given up
-
-
-def _between(a, b, step):
-    n = max(int(math.ceil((LEVERS * np.abs(b - a)).max() / step)), 1)
-    return a + (b - a) * np.linspace(0, 1, n + 1)[1:, None]
-
-
-class _Air:
-    """The search for a way from one posture to another."""
-
-    def __init__(self, a, b, rng):
-        self.a, self.b, self.rng, self.looks = a, b, rng, 0
-        limits = _here.arm.limits
-        reach = np.radians([40.0, 40.0, 40.0, 360.0, 360.0, 360.0])
-        self.low = np.maximum(np.minimum(a, b) - reach, limits[:, 0])
-        self.high = np.minimum(np.maximum(a, b) + reach, limits[:, 1])
-
-    def free(self, a, b):
-        between = _between(a, b, NEAR)
-        for first in (3, 1, 0, 2):                              # every fourth of them first: what is blocked shows sooner
-            for q in between[first::4]:
-                self.looks += 1
-                if _here.blocker(q) is not None:
-                    return False
-        return True
-
-    def search(self, rises):
-        """Two trees of free postures, grown towards each other. The way, or None and which end has less room."""
-        trees = [[self.a], [self.b]]
-        parents = [[-1], [-1]]
-        for side, rise in enumerate(rises):                     # straight up is most often the way out
-            for q in rise:
-                trees[side].append(q)
-                parents[side].append(len(trees[side]) - 2)
-
-        def grow(side, aim):
-            have = np.array(trees[side])
-            near = int((LEVERS * np.abs(have - aim)).max(1).argmin())
-            far = (LEVERS * np.abs(aim - have[near])).max()
-            q = aim if far <= 80.0 else have[near] + (aim - have[near]) * 80.0 / far
-            if not self.free(have[near], q):
-                return None, False
-            trees[side].append(q)
-            parents[side].append(near)
-            return q, far <= 80.0
-
-        turn = 0
-        while self.looks < LOOKS:
-            turn += 1
-            side = turn % 2
-            q, _ = grow(side, self.rng.uniform(self.low, self.high))
-            while q is not None:
-                got, there = grow(1 - side, q)
-                if got is None:
-                    break
-                if there:
-                    ends = []
-                    for s in (0, 1):
-                        i, chain = len(trees[s]) - 1, []
-                        while i >= 0:
-                            chain.append(trees[s][i])
-                            i = parents[s][i]
-                        ends.append(chain)
-                    return ends[0][::-1] + ends[1][1:], None
-        return None, 0 if len(trees[0]) - len(rises[0]) <= len(trees[1]) - len(rises[1]) else 1
-
-    def shorter(self, way):
-        for _ in range(40):
-            if len(way) < 3:
-                break
-            i, j = sorted(self.rng.choice(len(way), 2, replace=False))
-            if j - i > 1 and self.free(way[i], way[j]):
-                way = way[:i + 1] + way[j:]
-        return way
 
 
 def _risen(point, up, bearing):
@@ -320,7 +244,7 @@ def _risen(point, up, bearing):
         for h in (0.0, *range(15, 301, 15)):
             q = _here.joints(point + [0.0, 0.0, lift + h], up, bearing)
             seen = REACH if q is None else _here.blocker(q)
-            if seen or (out and any(_here.blocker(v) for v in _between(out[-1], q, NEAR))):
+            if seen or (out and any(_here.blocker(v) for v in around.steps(out[-1], q))):
                 what = what or seen
                 break
             out.append(q)
@@ -343,17 +267,9 @@ def detour(job):
                 return None, side, what
             ends.append((lift, rise))
         (lift_a, rise_a), (lift_b, rise_b) = ends
-        air, way = _Air(rise_a[0], rise_b[0], np.random.default_rng(0)), None
-        for h in (0, 1, 2, 4, 8, 12, 20):                       # as low as it goes: straight over, else from higher up
-            if h < min(len(rise_a), len(rise_b)) and air.free(rise_a[h], rise_b[h]):
-                way = rise_a[:h + 1] + rise_b[h::-1]
-                break
-        else:
-            way, shut = air.search((rise_a[1:], rise_b[1:]))
-            if way is None:
-                return None, shut, "no way out through the air"
-        way = air.shorter(way)
-        fine = np.concatenate([way[0][None], *(_between(a, b, NEAR) for a, b in zip(way, way[1:]))])
+        fine, shut = around.around((rise_a, rise_b), _here.blocker)
+        if fine is None:
+            return None, shut, "no way out through the air"
         _here.nozzle_meets_print(False)
         steps = lambda end, lift: [_here.joints(end[0] + [0.0, 0.0, z], *end[1:]) for z in np.arange(1.0, lift)]
         up, down = steps(start, lift_a), steps(goal, lift_b)[::-1]

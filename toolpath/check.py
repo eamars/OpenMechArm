@@ -19,8 +19,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import generate  # noqa: E402
+import generate  # noqa: E402  (it knows the way to the rest)
+import engine  # noqa: E402
 import machine  # noqa: E402
+import trial  # noqa: E402
 
 POST = {"name": "post", "box": [[340.0, 62.0, 0.0], [360.0, 80.0, 250.0]]}
 
@@ -65,16 +67,15 @@ def main() -> int:
     share = report["plastic_mm3"] / volume
     found.append((f"printed solid, the plastic is {100 * share:.1f} % of the part", 0.96 < share < 1.03))
     found.append((f"the layers follow the slope: the nozzle leans {report['lean_deg']:.0f} degrees", report["lean_deg"] > 5))
-    q, laid = job.q, job.path.kind[1:] > 0
-    m = machine.Machine(settings, job.grid)
-    off = np.linalg.norm(m.tips((q[1:] + q[:-1]) / 2) - (m.tips(q[1:]) + m.tips(q[:-1])) / 2, axis=1)[laid].max()
+    tips = lambda angles: engine.points(angles, job.machine.arm)
+    goes = job.way.every(trial.PERIOD)
+    rows, its = tips(job.way.angles), np.clip(np.searchsorted(job.t, goes.t, "right") - 1, 0, len(job.t) - 2)
+    line, away = (rows[1:] - rows[:-1])[its], tips(goes.angles) - rows[its]
+    away = away - line * np.clip((away * line).sum(1) / np.maximum((line ** 2).sum(1), 1e-12), 0.0, 1.0)[:, None]
+    off = np.linalg.norm(away, axis=1)[(job.path.kind[1:] > 0)[its]].max()
     found.append((f"between two rows the nozzle stays within {off:.3f} mm of its line", off < 0.05))
     found.append(("the whole block comes out beside the post", not report["left_out"]))
-    touching = set()
-    for k in np.unique(job.path.layer):
-        m.printed(job.grown[k])
-        touching |= {m.blocker(angles) for angles in q[job.path.layer == k][::3]} - {None}
-    found.append((f"tried again row by row, {', '.join(sorted(touching)) or 'nothing'} touches", not touching))
+    found.append((f"tried as the arm will go it: {job.wrong or 'nothing against it'}", not job.wrong))
     for what, good in found:
         print(f"{'ok  ' if good else 'FAIL'}  {what}")
     return 0 if all(good for _, good in found) else 1

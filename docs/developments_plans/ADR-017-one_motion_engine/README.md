@@ -42,7 +42,7 @@ Inside are four things, each of them once: the kinds of way (all joints together
 
 ## The engine's face
 
-**Where it lives:** `moves/`, a folder at the root, with two files. (Not `motion/`: as long as `sim/motion.py` is there, a program could take the one for the other.) `engine.py` makes a motion, `trial.py` tries one. They read the arm from `arm/`: its shape, how far, how fast and how hard each joint may turn. They import nothing from `sim/apps/`, `toolpath/`, `Software/` or `film/`.
+**Where it lives:** `moves/`, a folder at the root. (Not `motion/`: as long as `sim/motion.py` is there, a program could take the one for the other.) `engine.py` makes a motion, `trial.py` tries one, and `around.py` finds the few ways of a print through the free air where the straight one is blocked. They read the arm from `arm/`: its shape, how far, how fast and how hard each joint may turn. They import nothing from `sim/apps/`, `toolpath/`, `Software/` or `film/`.
 
 **What a job asks:**
 
@@ -58,17 +58,17 @@ verdict = tried(path, scene, stands)
 ```
 
 - **Three limits a stretch may be given, and no other:** `speed`, mm/s of the tip; `gentle`, mm/s² of the tip (the cup of powder, the nozzle); `seconds`, at least (the lock ring, the pour, a small layer). `share`, how much of what the joints may do is used, holds for the whole motion (moves by hand, tool changes). Every stretch begins and ends at rest. Inside `along` nothing stops.
-- **For prints, `along` also takes places and directions** in place of poses. The tool may then turn about itself, and lean as far as the slicer allows. That comes with step 5, not before.
+- **For prints `along` also takes six angles for each place.** A slicer does not know from the start how the nozzle is held, as it may turn about itself and lean a little. It asks for a few places along the path which ways of holding it are free, says what it likes less, and `choose()` picks for all of them together. Then it looks at what lies between, cuts out what is blocked, and asks again.
 - **`scene`** is the simulator's model of what stands round the arm. The job builds it, and it knows what is meant to meet: a tool and its holder, the cup and its base, the probe and what it feels.
 - **What else changes on the way** goes along in the path as columns of the job's own: which tool is on the arm, how the lock ring stands, how far the print has grown. Before each look the trial tells the scene what they say.
 
-**What it gets:** a `Path`: times, six angles for each, and the marks. From row to row each joint follows a curve that has its speed at both. `path.every(period)` gives the rows for the board's cycle. It is kept in the `path.npz` of today, and a job adds columns of its own, such as the plastic. Where the arm cannot go, the engine says at which place, and what is in the way. The verdict is the planner's of today.
+**What it gets:** a `Path`: times, six angles for each, and the marks. From row to row each joint follows a curve that has its speed at both. Where that curve would lead the tool more than 0.02 mm off the straight way, as at a corner of a print, it goes straight. `path.every(period)` gives the rows for the board's cycle. It is kept in the `path.npz` of today, and a job adds columns of its own, such as the plastic. Where the arm cannot go, the engine says at which place, and what is in the way. The verdict is the planner's of today.
 
 **What is taken, and the little that has to change in it:**
 
 | Inside | From | Change |
 |---|---|---|
-| choice of the angles | `motion_plan.py`, `choose`, in step 5 | Where a job gives whole poses there is nothing to choose: elbow up and J5 on the side where the arm stands leave one set of angles for each. So that one rule takes the place of today's three, and the choice comes in with the prints, whose nozzle may turn. What a print dislikes, a lean or little room to turn, comes with its answers and not from inside |
+| choice of the angles | `motion_plan.py`, `choose` | Where a job gives whole poses there is nothing to choose: elbow up and J5 on the side where the arm stands leave one set of angles for each. So that one rule takes the place of today's three, and the choice comes in with the prints, whose nozzle may turn. What a print dislikes, a lean or little room to turn, comes with its answers and not from inside |
 | time | `motion_plan.py`, `timed` | It counts along the tip's way in mm. When J6 turns the lock ring, or the cup tips over its lip, the tip stands still and there is no way to count. So it counts along the rows |
 | trial | `Software/planner.py`, `tried` | What is meant to meet, and what changes on the way, both from the tool change's own check. The planner knew only the growing print |
 | the joints' acceleration | `arm/sizing.py`, 180°/s² | The tool change's own 150 goes |
@@ -103,10 +103,10 @@ verdict = tried(path, scene, stands)
 
 **What deleting meets:**
 
-- `sim/apps/printer.py` also holds the hot plate, the hot tool and the build volume, which eleven programs read. Its test paths go onto the engine in step 5, and its rule for the angles goes. The rest stays.
+- `sim/apps/printer.py` also holds the hot plate, the hot tool and the build volume, which eleven programs read. That stays. Its rule for the angles was the same as the engine's, to the last digit. Its name is left for `arm/measuring.py`, `sim/turns.py` and ADR-003's sum until those ask the engine, in step 6.
 - `follow` in `arm/kinematics.py` was the powder job's choice of the angles. Nothing calls it any more.
 - `arm/measuring.py` takes the arm's sag from `sim/apps/benchy.py`. Those lines move to `sim/dynamics.py` before that file is deleted.
-- `detour` moves into the engine in step 5 as it is, as today's prints need it. It is not offered to other jobs.
+- The search for a way through the air is in the engine as it was, as today's prints need it. It is not offered to other jobs.
 
 ## The order of building
 
@@ -116,7 +116,7 @@ Each step lands whole, with the checks of the jobs it moved, and deletes what no
 2. **Done. The engine, with the tool changes and the probe on it.** Most other motions begin or end there. Their slow and feeling parts keep their own speeds.
 3. **Done. The powder job,** together with what the next reloading film needs: the real scale, the tallest hopper with its cap off, the cup leaning back ([`docs/todo.md`](../../todo.md), "Films of the arm at work").
 4. **Done. Moves by hand, the way back to the path after a stop, and the way up to the zeros.** Their slow moves stay at 5° a second. After a stop the nozzle now leaves the print, and comes back to it, in a straight line. The engine brakes the base harder than the old maker did, and that showed a fault in the control board: it took the braking for a shoulder that no longer stands where it says. Both processors now look at gravity only while the base stands still too.
-5. **Both slicers' prints.**
+5. **Done. Both slicers' prints.** They take as long as before. The trial looks at the way between two points of a print as well, which only the job's own program did before. That showed that the engine's curve could lead the nozzle 0.2 mm off its line where the wrist begins to turn fast, so now it keeps to 0.02 mm for every job.
 6. **What is left is deleted,** `sim/motion.py` and `sim/apps/benchy.py` among it, once its sum of the arm's sag has moved. The figures in [`docs/accuracy.md`](../../accuracy.md) that came from that Benchy come from the slicer's.
 
 - **When:** after the stop is tried on v2's power box, and before the powder job gets its new moves and the films are drawn again. The other way round both would be made twice.

@@ -38,21 +38,6 @@ def way(start, end, share=0.6):
     return cycles(engine.Motion(start, share=share).joints(end))
 
 
-def timed(seconds, rows):
-    """Rows of angles at their times, as a tool path has them, for every cycle of the board. Between two rows each joint turns evenly."""
-    seconds, rows = np.asarray(seconds, float) - seconds[0], np.asarray(rows, float)
-    at = np.minimum(np.arange(int(np.ceil(seconds[-1] / PERIOD)) + 1) * PERIOD, seconds[-1])
-    return np.column_stack([np.interp(at, seconds, column) for column in rows.T])
-
-
-def joined(*parts):
-    """Paths one after the other; each has to begin where the one before ends."""
-    for a, b in zip(parts, parts[1:]):
-        if np.abs(a[-1] - b[0]).max() > 0.01:
-            raise ValueError(f"a part of the path begins {np.abs(a[-1] - b[0]).max():.2f} degrees from where the one before ends")
-    return np.vstack([parts[0], *(p[1:] for p in parts[1:])])
-
-
 def off(stands, tip, by=30.0, share=0.2, **columns):
     """A motion straight back along the nozzle. With a nozzle that points down that is up; one that lies level leaves the part sideways. tip = the nozzle's, seen from the tool face."""
     motion = engine.Motion(stands, tip, share, **columns)
@@ -76,14 +61,10 @@ def led_back(stands, point, scene, tip, heights=None):
 
 
 # ---- trying it
-def tried(path, scene, stages=(), stands=None):
-    """path = degrees, a row for each cycle, or a Path of moves/engine.py. scene = a Scene, or toolpath's Machine, which knows the growing print. stages = [(from which point on, the print's
-    height map)] for that one. stands = where the arm is, if it is known: the path has to begin there. The verdict is moves/trial.py's, with the path for Software/link.py in it."""
+def tried(path, scene, stands=None):
+    """path = degrees, a row for each cycle, or a Path of moves/engine.py. scene = a Scene, or toolpath's Machine, which knows the growing print: a path among one says in its column `grown` which
+    of the scene's stages it has reached. stands = where the arm is, if it is known: the path has to begin there. The verdict is moves/trial.py's, with the path for Software/link.py in it."""
     path = path.every(PERIOD) if isinstance(path, engine.Path) else engine.Path(np.arange(len(path)) * PERIOD, path)
-    stages = sorted(stages, key=lambda s: s[0])
-    if stages:
-        scene.stages = [heights for _, heights in stages]
-        path.columns["grown"] = np.searchsorted([at for at, _ in stages], np.arange(len(path)), "right") - 1             # which of these it is by then; -1: none yet
     verdict = trial.tried(path, scene, stands)
     verdict.path = link.Path_(pulses(path.angles), tested=True) if verdict.ok else None
     return verdict

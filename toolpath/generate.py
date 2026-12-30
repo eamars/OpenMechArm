@@ -47,7 +47,6 @@ sys.path[:0] = [p for p in (str(HERE), *(str(REPO / n) for n in ("arm", "sim", "
 import engine  # noqa: E402
 import layers  # noqa: E402
 import machine  # noqa: E402
-import motion_plan  # noqa: E402
 import part as parts  # noqa: E402
 import slicing  # noqa: E402
 from workers import side_by_side  # noqa: E402
@@ -57,7 +56,8 @@ COLUMNS = ("t_s", "x_mm", "y_mm", "z_mm", "nozzle_x", "nozzle_y", "nozzle_z", "J
 ABOUT = ("t_s: seconds from the start. x, y, z: the nozzle's tip in the arm's frame (origin on the bench under J1, z up). nozzle: the way it points. J1 to J6: joint "
          "angles as in arm/arm.toml. plastic_mm3: laid on the way from the row before to this one, 0 on a travel. width and thickness: the line's. layer: from 0. "
          "kind: the way from the row before to this one")
-TRUE = 0.02             # mm: as near as the tip keeps to its line between two rows, where each joint turns evenly from the one's angle to the other's
+DETOUR = 4.0            # s: what a way through the free air costs, on which the arm may change its posture
+PARTING = 12.0          # s: the same in the middle of a line, which is parted for it
 CUBE = 4.0              # mm: how finely the arm's room is explored before the path itself is tried
 
 
@@ -195,6 +195,37 @@ def _by_layer(layer, most):
     """Stretches of the path that lie in one layer and are no longer than `most`."""
     cuts = np.concatenate([[0], np.nonzero(np.diff(layer))[0] + 1, [len(layer)]])
     return [(a, min(a + most, end)) for start, end in zip(cuts, cuts[1:]) for a in range(start, end, most)]
+
+
+def dislike(rows):
+    """How little a print likes these ways to hold the nozzle, as seconds for 100 mm of path, so that a change of hold is only made when it lasts."""
+    limits = engine.ARM.limits
+    near_end = np.maximum(np.abs(rows[:, :6] - limits.mean(1)) / (np.ptp(limits, axis=1) / 2) - 0.7, 0.0).max(1)
+    straight = np.maximum(math.radians(12.0) - np.abs(rows[:, 4]), 0.0)                     # J4 and J6 in one line
+    return 10.0 * near_end + 2.0 * straight + 2.0 * np.linalg.norm(rows[:, 7:9], axis=1) + np.maximum(2.0 - rows[:, 9], 0.0)
+
+
+def motion_of(stands, way, kind, layer, speed, tip, **columns):
+    """A print's points as one motion: layer after layer, each from rest to rest, and none quicker than the one below takes to set. way = six angles or a pose for each point, kind = places in
+    slicing.KINDS, speed = the settings' [speed]. Its column `grown` says up to which layer the print stands."""
+    wanted = np.array([speed["travel"], speed["outer"], speed["inner"], speed["skin"], speed["infill"]])[kind]
+    wanted = np.where((layer == layer[0]) & (kind > 0), np.minimum(wanted, speed["first"]), wanted)
+    motion, begins = engine.Motion(stands, tip, grown=int(layer[0]), **columns), 0
+    for ends in [*(np.nonzero(np.diff(layer))[0]).tolist(), len(layer) - 1]:
+        if ends > begins:
+            motion.has(grown=int(layer[ends])).along(way[begins:ends + 1], wanted[begins + 1:ends + 1], gentle=speed["acceleration"], seconds=speed["layer_time"])
+        begins = ends
+    return motion
+
+
+def pieces(path, most=2000):
+    """A print's path cut where a layer ends and the arm stands, so that many can try it side by side."""
+    out, begins = [], 0
+    for ends in [*(np.nonzero(np.diff(path.columns["grown"]))[0]).tolist(), len(path) - 1]:
+        if ends - begins >= most or ends == len(path) - 1:
+            out.append(path.part(begins, ends))
+            begins = ends
+    return out
 
 
 class Job:
@@ -431,11 +462,10 @@ class Job:
     def _choose(self, path, run, poses, taken, leaps, near):
         """Choose a pose for each row in `poses`, or only round the rows `near`, the rest staying as it is: into taken, {row: pose}, and leaps, {row the arm
         comes to through the air: the row it comes from}."""
-        speeds, limits = np.radians(engine.SPEEDS), engine.ARM.limits
         rows = np.array(sorted(poses))
         on, number, count = path.place[rows] >= 0, path.line[rows], np.arange(len(rows))
         leap = np.where(on, np.concatenate([[-1], np.maximum.accumulate(np.where(on, count, -1))[:-1]]), -1)
-        price = np.where(number[leap] == number, motion_plan.PARTING, motion_plan.DETOUR)
+        price = np.where(number[leap] == number, PARTING, DETOUR)
         fixed = np.nonzero(on & np.isin(rows, list(taken)) & ~np.isin(rows, [] if near is None else near))[0]
         todo = [(0, len(rows), None)] if near is None else [(i, i + 1, 30) for i in np.searchsorted(rows, near).tolist()]
         while todo:
@@ -450,8 +480,9 @@ class Job:
                 options[0] = taken[int(rows[a])][None]
             if b < len(rows):
                 options[-1] = taken[int(rows[b - 1])][None]
-            states, over = motion_plan.choose(options, np.diff(run[rows[a:b]]), speeds, limits, np.where(leap[a:b] >= a, leap[a:b] - a, -1), price[a:b])
-            if wide and wide < 1000 and any(price[a + i] == motion_plan.PARTING and int(rows[a + i]) not in leaps for i in over):
+            far = np.diff(run[rows[a:b]], prepend=run[rows[a]]) / 100.0
+            states, over = engine.choose([np.degrees(o[:, :6]) for o in options], [f * dislike(o) for f, o in zip(far, options)], far[1:], np.where(leap[a:b] >= a, leap[a:b] - a, -1), price[a:b])
+            if wide and wide < 1000 and any(price[a + i] == PARTING and int(rows[a + i]) not in leaps for i in over):
                 todo.insert(0, (a, b, wide * 6))                    # before a line is parted: does it help to change more?
                 continue
             for i, state in enumerate(states):
@@ -472,9 +503,9 @@ class Job:
             bounds.append((before + i + 1) // 2 if path.line[before] == path.line[i] else int(np.searchsorted(path.line, path.line[i])))
         for a, b in zip(bounds, [*bounds[1:], len(run)]):
             i, j = np.searchsorted(rows, [a, b])
-            bearing[a:b] = np.interp(run[a:b], run[rows[i:j]], motion_plan.smoothed(np.unwrap(states[i:j, 6]), softly))
+            bearing[a:b] = np.interp(run[a:b], run[rows[i:j]], engine.smoothed(np.unwrap(states[i:j, 6]), softly))
             for c in (0, 1):
-                by[a:b, c] = np.interp(run[a:b], run[rows[i:j]], motion_plan.smoothed(states[i:j, 7 + c], min(softly, 1)))
+                by[a:b, c] = np.interp(run[a:b], run[rows[i:j]], engine.smoothed(states[i:j, 7 + c], min(softly, 1)))
         return bearing, by, bounds
 
     def _finer(self, path, q, bearing, by, given, bounds):
@@ -484,9 +515,10 @@ class Job:
         apart = given[1:] | given[:-1]
         apart[np.array(bounds[1:], int) - 1] = True                  # held another way from there on
         a, b = angles[:-1][~apart], angles[1:][~apart]
-        off = np.linalg.norm(self.machine.tips((a + b) / 2) - (self.machine.tips(a) + self.machine.tips(b)) / 2, axis=1)
+        tips = lambda q: engine.points(np.degrees(q), self.machine.arm)
+        off = np.linalg.norm(tips((a + b) / 2) - (tips(a) + tips(b)) / 2, axis=1)
         n = np.ones(len(given), int)                                # each row, and those put in before it
-        n[1:][~apart] = np.maximum(np.ceil(np.sqrt(off / TRUE)), 1).astype(int)
+        n[1:][~apart] = np.maximum(np.ceil(np.sqrt(off / engine.TRUE)), 1).astype(int)
         to, last = np.repeat(np.arange(len(n)), n), np.cumsum(n) - 1
         part = ((np.arange(len(to)) - last[to]) / n[to] + 1)[:, None]
         mixed = lambda v: v[np.maximum(to - 1, 0)] * (1 - part) + v[to] * part
@@ -590,6 +622,10 @@ class Job:
                 raise RuntimeError(f"nothing can be printed here: everything is blocked by {next(iter(places.values()))}")
         self.told("every point of the path tried with the print as it is then: nothing touches")
         self._finish(len(spots))
+        stages = lambda piece: {int(k): self.grown[k] for k in np.unique(piece.columns["grown"])}
+        self.wrong = next((v.words for v in self.pool.map(machine.tries, [(stages(p), p) for p in pieces(self.way)]) if not v.ok), "")
+        self.report["wrong"] = self.wrong
+        self.told(f"tried as the arm will go it: {self.wrong or 'nothing against it'}")
         self.pool.shutdown()
         return self.report
 
@@ -632,13 +668,10 @@ class Job:
 
     def _finish(self, flattened):
         path, set_ = self.path, self.set
-        sp = set_["speed"]
-        wanted = np.array([sp["travel"], sp["outer"], sp["inner"], sp["skin"], sp["infill"]])[path.kind]
-        wanted = np.where((path.layer == 0) & (path.kind > 0), np.minimum(wanted, sp["first"]), wanted)
-        dt = engine.timed(np.degrees(self.q), path.points, wanted[1:], engine.SPEEDS, engine.HARDEST, sp["acceleration"])[0]
-        spent = np.bincount(path.layer[1:], dt)
-        dt *= np.maximum(sp["layer_time"] / np.maximum(spent, 1e-9), 1.0)[path.layer[1:]]
-        self.t = np.concatenate([[0.0], np.cumsum(dt)])
+        angles = np.degrees(self.q)
+        self.way = motion_of(angles[0], angles, path.kind, path.layer, set_["speed"], self.machine.tip).path()
+        self.t = self.way.t
+        dt = np.diff(self.t)
         run = np.linalg.norm(np.diff(path.points, axis=0), axis=1)
         laying = path.kind[1:] > 0
         thick = path.rows[1:, 7][laying]
@@ -703,8 +736,10 @@ def main() -> int:
         print(f"  Too thin for a line, and not printed: {r['too_thin_mm3']} mm3.")
     for f in r["left_out"]:
         print(f"  LEFT OUT: {f['mm3']} mm3 between {f['from_mm']} and {f['to_mm']} (from the part's middle on the plate). In the way: {f['in_the_way']}.")
-    print(f"  Verdict: {'the whole part, nothing touches' if not r['left_out'] else 'NOT the whole part'}. Written to {out}")
-    return 1 if r["left_out"] else 0
+    if job.wrong:
+        print(f"  The arm must not run this: {job.wrong}")
+    print(f"  Verdict: {'FAIL' if job.wrong else 'NOT the whole part' if r['left_out'] else 'the whole part, nothing touches'}. Written to {out}")
+    return 1 if job.wrong or r["left_out"] else 0
 
 
 if __name__ == "__main__":

@@ -12,14 +12,13 @@ It writes
 Walls only: rings, the inner one first. Each ring lies in the plane of its layer and the nozzle points square into that plane, so the arm holds the tool still while it goes round and only
 turns it from layer to layer. In the bend a layer is thicker outside than inside; how thick is what limits the bend.
 
-The nozzle's turn about itself is free. It is chosen once for each layer: every turn is tried all round a ring, and out of those that are free a way is led through the layers that changes
-gently and keeps the most room. Then every point of the path is tried, in the room that sim/apps/tool_change.py prints in: the arm in its skin with its camera and its wires, the hot plate, the
+The nozzle's turn about itself is free. It is chosen once for each layer: every turn is tried all round a ring, and out of those that are free moves/engine.py picks for all layers together,
+so that the turn changes gently and keeps the most room. Then the whole path is tried by moves/trial.py, in the room that sim/apps/tool_change.py prints in: the arm in its skin with its camera and its wires, the hot plate, the
 tools' holders, the mast, and the pipe as far as it stands by then. The way in and out: python sim/apps/tool_change.py --print=out/toolpath/pipe
 """
 
 from __future__ import annotations
 
-import itertools
 import json
 import math
 import os
@@ -41,10 +40,10 @@ import engine  # noqa: E402
 import generate  # noqa: E402
 import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
-import motion_plan  # noqa: E402
 import printer  # noqa: E402
 import slicing  # noqa: E402
 import tool_change  # noqa: E402
+import trial  # noqa: E402
 from workers import side_by_side  # noqa: E402
 
 HOTEND = tool_change.TOOLS.index("hotend")
@@ -103,11 +102,12 @@ class Pipe:
 _room = None
 
 
-class Room:
+class Room(trial.Scene):
     """The printing bench with the arm, and the pipe as it grows: slabs that are switched on once they stand, and one more that is moved to end at the layer being laid."""
 
     def __init__(self, pipe, clear):
-        self.pipe, self.clear = pipe, clear
+        super().__init__(fitted=(*arm_model.bought.AS_DRAWN, "hotend"))                             # its model has the weights
+        self.pipe, self.clear, self.lays = pipe, clear, True
         corners = np.linspace(0, 2 * math.pi, ROUND, endpoint=False)
         # as wide as laid, and out to the corners between
         rim = lambda away, r: r / math.cos(math.pi / ROUND) * (np.cos(corners)[:, None] * away + np.sin(corners)[:, None] * pipe.aside)
@@ -146,9 +146,14 @@ class Room:
         m.body_conaffinity[:] = -1
         self.grown(0)
 
+    def becomes(self, row):
+        if row["grown"] != self.laid:
+            self.grown(row["grown"])
+        self.lays = bool(row["lays"])
+
     def grown(self, k):
         """The pipe with k layers laid."""
-        p, m = self.pipe, self.m
+        p, m, self.laid = self.pipe, self.m, k
         angle = p.level(k)[3]
         for i in range(self.slabs):
             self._there(f"print, slab {i}", (i + 1) * SLAB <= angle + 1e-9)
@@ -177,29 +182,21 @@ class Room:
         self.m.geom_contype[g] = self.on[0][g] if yes else 0
         self.m.geom_conaffinity[g] = self.on[1][g] if yes else 0
 
-    def meets(self, q, laying=True):
-        """What touches with the arm like this, or comes nearer to the print than `clear`: (what, how far apart), or None. The nozzle may touch the print where it lays."""
-        tool_change.place(self.m, self.d, np.degrees(q), HOTEND, 0.0)
+    def blocker(self, radians):
+        """What touches with the arm like this, or comes nearer to the print than `clear`, in words, or None. The nozzle may touch the print as long as it lays."""
+        tool_change.place(self.m, self.d, np.degrees(radians), HOTEND, 0.0)
         mujoco.mj_collision(self.m, self.d)
         for c in self.d.contact[:self.d.ncon]:
             a, b = c.geom1, c.geom2
             if self.still[a] and self.still[b]:
                 continue
             if self.print[a] or self.print[b]:
-                if laying and (self.nozzle[a] or self.nozzle[b]):
+                if self.lays and (self.nozzle[a] or self.nozzle[b]):
                     continue
             elif c.dist > 0:
                 continue
-            return " / ".join(sorted(arm_model.thing(self.names[g]) for g in (a, b))), c.dist * 1000
+            return " / ".join(sorted(arm_model.thing(self.names[g]) for g in (a, b)))
         return None
-
-    def angles(self, point, held, near=None):
-        pose = np.eye(4)
-        pose[:3, :3], pose[:3, 3] = held, point
-        if near is None:
-            return printer.joints_for(self.arm, pose)
-        found = engine.answer(pose, np.degrees(near), self.arm, engine.OVER)
-        return None if found is None else np.radians(found)
 
 
 def begin(pipe, clear):
@@ -208,20 +205,19 @@ def begin(pipe, clear):
 
 
 def turns_free(k, every=1, points=12):
-    """For layer k: each turn of the nozzle about itself -> the arm's angles where the ring begins, or what is in the way somewhere round it."""
+    """For layer k: each turn of the nozzle about itself -> the arm's angles where the ring begins, degrees, or what is in the way somewhere round it."""
     _room.grown(k)
     out, ring = [], _room.pipe.ring(k, _room.pipe.radii[-1], 2 * math.pi * _room.pipe.radii[-1] / points)[0][:-1]
     for turn in range(0, TURNS, every):
         held, first, near, what = _room.pipe.held(k, 2 * math.pi * turn / TURNS), None, None, None
         for p in ring:
-            q = _room.angles(p, held)
+            q = engine.answer(posed(p, held), printer.HOLDS, _room.arm)
             if q is None:
                 what = "out of the arm's reach"
-            elif near is not None and np.abs(q - near).max() > math.radians(60):
+            elif near is not None and np.abs(q - near).max() > 60:
                 what = "the wrist would turn over"
             else:
-                hit = _room.meets(q)
-                what = hit and hit[0]
+                what = _room.blocker(np.radians(q))
             if what:
                 break
             first, near = q if first is None else first, q
@@ -229,31 +225,24 @@ def turns_free(k, every=1, points=12):
     return out
 
 
-def led(found, every, layers):
-    """The turns, one for each layer in `layers`, that lead from the first to the last without a jump, as far from what is blocked as they can and as still: indices into found's, or None and how far it gets."""
-    n, speed = len(found[0]), engine.SPEEDS
-    free = np.array([[not isinstance(o, str) for o in row] for row in found])
-    room = np.array([[next((d for d in range(n // 2) if not (row[(i - d) % n] and row[(i + d) % n])), n // 2) for i in range(n)] for row in free])
-    cost, back = np.where(free[0], 6.0 / np.maximum(room[0], 1), np.inf), []
-    for a, b in zip(range(len(found)), range(1, len(found))):
-        new, way = np.full(n, np.inf), np.zeros(n, int)
-        for i in np.nonzero(free[b])[0]:
-            for s in (0, -1, 1, -2, 2):
-                j = (i + s) % n
-                if np.isfinite(cost[j]):
-                    turned = np.degrees(np.abs(found[b][i] - found[a][j]))
-                    c = cost[j] + 0.5 * abs(s) + (turned / speed).max() + 6.0 / room[b][i]
-                    if turned.max() < 45 and c < new[i]:
-                        new[i], way[i] = c, j
-        if not np.isfinite(new).any():
-            return None, layers[a]
-        cost = new
-        back.append(way)
-    i = int(cost.argmin())
-    out = [i]
-    for way in reversed(back):
-        out.append(int(way[out[-1]]))
-    return out[::-1], float(cost.min())
+def tries(path):
+    return trial.tried(path, _room)
+
+
+def posed(points, held):
+    """The nozzle's tip at a point or at many, held like this."""
+    pose = np.zeros((*np.shape(points)[:-1], 4, 4))
+    pose[..., :3, :3], pose[..., :3, 3], pose[..., 3, 3] = held, points, 1.0
+    return pose
+
+
+def led(found):
+    """The turn for each of these layers, as indices into found's. Between two layers the arm has time enough, so what counts is that it keeps away from what is blocked, and stays as still as it can."""
+    n, free = len(found[0]), [[not isinstance(o, str) for o in row] for row in found]
+    room = [[next((d for d in range(n // 2) if not (row[(i - d) % n] and row[(i + d) % n])), n // 2) for i in range(n) if row[i]] for row in free]
+    ways = [np.reshape([o for o in row if not isinstance(o, str)], (-1, 6)) for row in found]
+    taken, _ = engine.choose(ways, [6.0 / np.maximum(np.array(r, float), 1) for r in room], np.full(len(found) - 1, np.inf))
+    return [int(np.nonzero(row)[0][k]) for row, k in zip(free, taken)]
 
 
 # ---- where it can stand
@@ -264,13 +253,16 @@ def at_a_place(job):
     p = _room.pipe
     layers = [1, p.upright // 2, *np.linspace(p.upright, p.layers, 10).astype(int).tolist()]
     found = [turns_free(k, 2, 8) for k in layers]
-    way, how = led(found, 2, layers)
+    try:
+        way = np.unwrap(led(found), period=TURNS // 2)
+    except engine.NoWay:
+        way = None
     seen = {}
     for row in found:
         for o in row:
             if isinstance(o, str):
                 seen[o] = seen.get(o, 0) + 1
-    return sizes["at"], sizes["towards"], way is not None, how, [sum(not isinstance(o, str) for o in row) for row in found], sorted(seen, key=seen.get, reverse=True)[:3]
+    return sizes["at"], sizes["towards"], way is not None, None if way is None else float(np.ptp(way)), [sum(not isinstance(o, str) for o in row) for row in found], sorted(seen, key=seen.get, reverse=True)[:3]
 
 
 def where(sizes, line, clear, say=print):
@@ -291,31 +283,6 @@ def fits(sizes):
 
 # ---- the path
 
-def laid(job):
-    """The rows of layers a to b: points, held, angles, and what touches."""
-    a, b, turns, points, places, laying = job
-    q, wrong, near = np.zeros((len(points), 6)), {}, None
-    k = None
-    for i, (p, layer, turn, lays) in enumerate(zip(points, places, turns, laying)):
-        if layer != k:
-            k = layer
-            _room.grown(k)
-        got = _room.angles(p, _held(layer, turn), near)
-        if got is None and near is not None:
-            got = _room.angles(p, _held(layer, turn))
-        if got is None:
-            wrong[i] = "out of the arm's reach", 0.0
-            continue
-        q[i] = near = got
-        if hit := _room.meets(got, lays):
-            wrong[i] = hit
-    return q, wrong
-
-
-def _held(layer, turn):
-    return _room.pipe.held(layer, turn)
-
-
 def rows_of(pipe, turn_of):
     """Every point of the print, in order: x, y, z, the layer (from 1), the turn of the nozzle, plastic, width, thickness, kind."""
     out, travel = [], slicing.KINDS.index("travel")
@@ -328,52 +295,40 @@ def rows_of(pipe, turn_of):
             what = np.full(len(p), kind)
             what[0] = travel
             out.append(np.column_stack([p, np.full(len(p), k), np.full(len(p), turn_of[k - 1]), plastic, np.full(len(p), pipe.width), thick, what]))
-    middle, away, *_ = pipe.level(pipe.layers)
-    back = np.repeat(out[-1][-1:], int(LAST), 0)
-    back[:, :3] += np.arange(1, len(back) + 1)[:, None] * away
-    back[:, 5], back[:, 8] = 0.0, travel
-    return np.concatenate([*out, back])
+    return np.concatenate(out)
 
 
 def path_of(pipe, set_, pool, say):
     every = max(pipe.layers // 90, 1)
     layers = sorted({1, *range(1, pipe.layers, every), pipe.upright, pipe.layers})
     found = list(pool.map(turns_free, layers))
-    way, how = led(found, 1, layers)
-    if way is None:
+    try:
+        way = led(found)
+    except engine.NoWay as no:
         blocked = {}
-        for o in found[layers.index(how) + 1]:
+        for o in found[no.place]:
             blocked[o if isinstance(o, str) else "no gentle way on"] = blocked.get(o if isinstance(o, str) else "no gentle way on", 0) + 1
+        how = layers[no.place]
         raise RuntimeError(f"no way past layer {how} of {pipe.layers}, {math.degrees(pipe.level(how)[3]):.0f} degrees into the bend. In the way: {', '.join(blocked)}")
-    turned = np.unwrap(np.array(way) * 2 * math.pi / TURNS)
-    turned = motion_plan.smoothed(turned, 40)
+    turned = engine.smoothed(np.unwrap(np.array(way) * 2 * math.pi / TURNS), 40)
     turn_of = np.interp(np.arange(1, pipe.layers + 1), layers, turned)
     say(f"the nozzle turns about itself from {math.degrees(turn_of[0]):.0f} to {math.degrees(turn_of[-1]):.0f} degrees; free turns in the narrowest layer: "
         f"{min(sum(not isinstance(o, str) for o in row) for row in found)} of {TURNS}")
     rows = rows_of(pipe, turn_of)
-    cuts = np.searchsorted(rows[:, 3], np.arange(1, pipe.layers + 2, 4))
-    cuts = np.unique(np.append(cuts, len(rows)))
-    travel = slicing.KINDS.index("travel")
-    leaves = np.arange(len(rows)) > len(rows) - int(LAST) + set_["search"]["clear"]                # until then the nozzle is still nearer to the end it leaves
-    jobs = [(a, b, rows[a:b, 4], rows[a:b, :3], rows[a:b, 3].astype(int), ~leaves[a:b]) for a, b in zip(cuts, cuts[1:])]
-    q, wrong = [], {}
-    for (a, *_), (angles, bad) in zip(jobs, pool.map(laid, jobs)):
-        q.append(angles)
-        wrong |= {a + i: w for i, w in bad.items()}
-    q = np.concatenate(q)
-    say(f"{len(rows)} points, each tried with the pipe as far as it stands by then: {'nothing touches' if not wrong else f'{len(wrong)} touch'}")
-    # what the joints do from row to row
-    step = np.degrees(np.abs(np.diff(q, axis=0)).max(1))
-    if step.max() > 10 and not wrong:
-        raise RuntimeError(f"a joint jumps by {step.max():.0f} degrees at row {int(step.argmax())}, layer {rows[int(step.argmax()), 3]:.0f}")
-    sp = set_["speed"]
-    wanted = np.array([sp["travel"], sp["outer"], sp["inner"], sp["skin"], sp["infill"]])[rows[:, 8].astype(int)]
-    wanted = np.where((rows[:, 3] == 1) & (rows[:, 8] != travel), np.minimum(wanted, sp["first"]), wanted)
-    dt = engine.timed(np.degrees(q), rows[:, :3], wanted[1:], engine.SPEEDS, engine.HARDEST, sp["acceleration"])[0]
-    layer = rows[1:, 3].astype(int)
-    spent = np.bincount(layer, dt)
-    dt *= np.maximum(sp["layer_time"] / np.maximum(spent, 1e-9), 1.0)[layer]
-    return rows, q, np.concatenate([[0.0], np.cumsum(dt)]), wrong
+    layer, kind, sp = rows[:, 3].astype(int), rows[:, 8].astype(int), set_["speed"]
+    poses = posed(rows[:, :3], np.array([pipe.held(k, turn_of[k - 1]) for k in range(1, pipe.layers + 1)])[layer - 1])
+    stands = engine.answer(poses[0], printer.HOLDS, engine.ARM.with_tool(printer.tool_pose()))
+    motion = generate.motion_of(stands, poses, kind, layer, sp, printer.tool_pose(), lays=True)
+    # until it is well off the nozzle is still nearer to the end that it leaves
+    off, clear = -motion.pose[:3, 2], set_["search"]["clear"] + engine.STEP
+    motion.line(off * clear, sp["travel"], gentle=sp["acceleration"]).has(lays=False).line(off * (LAST - clear), sp["travel"], gentle=sp["acceleration"])
+    path = motion.path()
+    back = np.repeat(rows[-1:], len(path) - len(rows), 0)
+    back[:, :3] = engine.points(path.angles[len(rows):], motion.arm)
+    back[:, 5], back[:, 8] = 0.0, slicing.KINDS.index("travel")
+    wrong = next((v.words for v in pool.map(tries, generate.pieces(path)) if not v.ok), "")
+    say(f"{len(path)} points, tried as the arm will go them, with the pipe as far as it stands by then: {wrong or 'nothing against it'}")
+    return np.concatenate([rows, back]), path, wrong
 
 
 # ---- for a film
@@ -450,31 +405,27 @@ def main() -> int:
     tool_change.scene_xml()                                     # whatever has to be taken in from the CAD is taken in once, before the others ask for it
     with side_by_side(min(max((os.cpu_count() or 4) // 2, 1), 16), initializer=begin, initargs=(pipe, clear)) as pool:
         try:
-            rows, q, t, wrong = path_of(pipe, set_, pool, say)
-        except RuntimeError as e:
+            rows, path, wrong = path_of(pipe, set_, pool, say)
+        except RuntimeError as e:                               # a NoWay of the engine as well
             print(f"No path: {e}")
             return 1
     share = rows[:, 5].sum() / pipe.volume()
     run, lays = np.linalg.norm(np.diff(rows[:, :3], axis=0), axis=1), rows[1:, 5] > 0
-    seen = {}
-    for i, (what, far) in wrong.items():
-        n, near, first = seen.get(what, (0, 9.0, i))
-        seen[what] = n + 1, min(near, far), first
+    t, q = path.t, path.angles
     out = Path(dict(options).get("out", REPO / "out" / "toolpath" / "pipe"))
     nozzle = np.array([-pipe.level(int(k))[1] for k in range(1, pipe.layers + 1)])[rows[:, 3].astype(int) - 1]
     report = {"part": "pipe", "sizes": sizes, "layers": pipe.layers, "points": len(rows), "plastic_mm3": round(float(rows[:, 5].sum()), 1), "volume_mm3": round(pipe.volume(), 1),
               "metres_laid": round(float(run[lays].sum()) / 1000, 2), "minutes": round(float(t[-1]) / 60, 1), "mm_s_while_laying": round(float(run[lays].sum() / np.diff(t)[lays].sum()), 1),
               "thickness_mm": [round(thin, 3), round(thick, 3)], "lean_deg": round(float(np.degrees(np.arccos(np.clip(-nozzle[:, 2], -1, 1))).max()), 1),
-              "joints_deg": {f"J{j + 1}": [round(float(v), 1) for v in np.degrees([q[:, j].min(), q[:, j].max()])] for j in range(6)},
-              "touching": [{"what": w, "points": n, "nearest_mm": round(near, 2), "first_in_layer": int(rows[i, 3]) - 1} for w, (n, near, i) in seen.items()]}
-    generate.write(out, t, rows[:, :3], nozzle, q, rows[:, 5], rows[:, 6], rows[:, 7], rows[:, 3] - 1, rows[:, 8].astype(int), report, set_)
+              "joints_deg": {f"J{j + 1}": [round(float(v), 1) for v in (q[:, j].min(), q[:, j].max())] for j in range(6)}, "wrong": wrong}
+    generate.write(out, t, rows[:, :3], nozzle, np.radians(q), rows[:, 5], rows[:, 6], rows[:, 7], rows[:, 3] - 1, rows[:, 8].astype(int), report, set_)
     told = bands(pipe, rows, t, out / "bands")
     (out / "bands.json").write_text(json.dumps({"frame": "the arm's: origin on the bench under J1, z up, mm", "seconds": "from the start of path.npz", "bands": told}, indent=1), encoding="utf-8")
     say(f"{report['metres_laid']} m of line, {report['plastic_mm3'] / 1000:.2f} cm3 of plastic ({100 * share:.1f} % of the pipe), {report['minutes']:.0f} minutes at {report['mm_s_while_laying']:.0f} mm/s on average; "
         f"the nozzle leans up to {report['lean_deg']:.0f} degrees; {len(told)} bands")
     print(f"  Joints, degrees: {', '.join(f'{n} {a:.0f} to {b:.0f}' for n, (a, b) in report['joints_deg'].items())}")
-    for w, (n, near, i) in seen.items():
-        print(f"  TOUCHES: {w}, at {n} points, first in layer {int(rows[i, 3]) - 1}, by {near:.2f} mm")
+    if wrong:
+        print(f"  The arm must not run this: {wrong}")
     good = not wrong and 0.99 < share < 1.01
     print(f"  Verdict: {'pass, the whole pipe, nothing touches' if good else 'FAIL'}. Written to {out}")
     return 0 if good else 1

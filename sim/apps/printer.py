@@ -35,17 +35,19 @@ import mujoco.viewer
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "arm"))
-sys.path.insert(0, str(REPO / "sim"))
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("arm", "sim", "moves")) if p not in sys.path]
 
 import bought  # noqa: E402
+import engine  # noqa: E402
 import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
-import motion  # noqa: E402
 import shapes  # noqa: E402
+import trial  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 HOTEND, PLATE, PRINT = CFG["hotend"], CFG["plate"], CFG["print"]
+HOLDS = np.array([0.0, 0.0, 0.0, 0.0, PRINT["wrist"], 0.0])       # for engine.answer(): the side on which J5 stays for the whole print
+SPACING = PRINT["speed"] / 100      # mm between the points of a test path
 GAP = 0.2   # nozzle above the surface on the first layer, mm
 TOOL = {"hotend"}       # from arm/bought.toml. Flat layers are tried with the wrist camera on; for leaning ones it comes off,
 CAMERA = {"wired camera"}     # because it would meet the plate
@@ -135,13 +137,9 @@ def nozzle_pose(point, lean_deg=0.0, lean_towards_deg=0.0):
 
 
 def joints_for(arm, pose):
-    """The joint angles a print uses for a nozzle pose, or None if there are none inside the
-    limits: arm facing the nozzle, elbow up, and J5 on the side it keeps for the whole print
-    (print.wrist). That is one answer per pose, the same whatever came before it."""
-    for q in arm.ik(pose):
-        if arm.working(q) and q[4] * PRINT["wrist"] > 0.0:
-            return q
-    return None
+    """The engine's answer in radians, for arm/measuring.py, sim/turns.py, sim/apps/benchy.py and ADR-003's steps.py."""
+    found = engine.answer(pose, HOLDS, arm)
+    return None if found is None else np.radians(found)
 
 
 def clear(model, data, q):
@@ -152,8 +150,8 @@ def clear(model, data, q):
 
 
 def reachable(arm, model, data, pose):
-    q = joints_for(arm, pose)
-    return q is not None and clear(model, data, q)
+    q = engine.answer(pose, HOLDS, arm)
+    return q is not None and clear(model, data, np.radians(q))
 
 
 def build_volume(arm, model, data):
@@ -239,71 +237,70 @@ def lean_rings(spacing):
             for h in range(50, int(PRINT["height"]) + 1, 50) for name, dx, dy in places]
 
 
-def check_path(arm, model, data, poses):
-    """Reach, limits, speed and contact for one path, and what it asks of the wrist. Returns a
-    dict: ok, words (the result as text) and, if the path is in reach, path, speed (each joint's
-    fastest, deg/s) and touch (points with something touching)."""
-    path = []
-    for i, pose in enumerate(poses):
-        q = joints_for(arm, pose)
-        if q is None:
-            p = pose[:3, 3]
-            return {"ok": False, "words": f"FAIL, pose {i} of {len(poses)} is out of reach or past a joint limit: "
-                                          f"nozzle at ({p[0]:.0f}, {p[1]:.0f}, {p[2]:.0f}) mm"}
-        path.append(q)
-    path = np.array(path)
-    _, speed_ok = motion.speed_report(path, arm.names)
-    speed = np.degrees(np.abs(np.diff(path, axis=0)).max(axis=0)) / motion.DT
-    touch, pairs = 0, {}
-    for q in path[::5]:
-        if not clear(model, data, q):
-            touch += 1
-            for c in data.contact[: data.ncon]:
-                if c.dist < 0:
-                    pair = " / ".join(sorted((arm_model.thing(model.geom(c.geom1).name), arm_model.thing(model.geom(c.geom2).name))))
-                    pairs[pair] = min(pairs.get(pair, 0.0), c.dist * 1000)
-    ok = speed_ok and touch == 0
-    fastest = int(np.argmax(speed / motion.allowed_speeds()))
-    words = (f"{'pass' if ok else 'FAIL'}: {len(path) * motion.DT:.0f} s, in reach and inside limits; "
-             f"fastest joint {arm.names[fastest]} at {speed[fastest]:.0f} of {motion.allowed_speeds()[fastest]:.0f} deg/s; "
-             f"points with something touching: {touch}"
-             + (f" ({', '.join(f'{k} by {-v:.1f} mm' for k, v in sorted(pairs.items(), key=lambda kv: kv[1])[:4])})" if pairs else "")
-             + f"; {wrist_words([path])}")
-    return {"ok": ok, "words": words, "path": path, "speed": speed, "touch": touch}
+class Bench(trial.Scene):
+    """The tool may come as near as it likes to what it prints on, but for touching it."""
+
+    def __init__(self, **more):
+        super().__init__(world=world_xml(with_dome=more.pop("with_dome", False)), fitted=TOOL | more.pop("besides", set()))
+
+    def blocker(self, radians):
+        self.data.qpos[:6] = radians
+        mujoco.mj_kinematics(self.model, self.data)
+        mujoco.mj_collision(self.model, self.data)
+        near = min((c for c in self.data.contact[: self.data.ncon] if c.dist < 0.0), key=lambda c: c.dist, default=None)
+        return None if near is None else " / ".join(sorted(arm_model.thing(self.model.geom(g).name) for g in near.geom))
+
+
+def path_of(poses):
+    """The nozzle led along these at printing speed."""
+    arm = engine.ARM.with_tool(tool_pose())
+    stands = engine.answer(poses[0], HOLDS, arm)
+    if stands is None:
+        raise engine.NoWay("the arm cannot reach where it begins", 0)
+    return engine.Motion(stands, tool_pose()).along(poses, speed=PRINT["speed"]).path()
+
+
+def check_path(scene, poses):
+    """One path made and tried: ok, the result in words, and the path if there is one."""
+    try:
+        path = path_of(poses)
+    except engine.NoWay as no:
+        return {"ok": False, "words": f"FAIL: {no}"}
+    verdict = trial.tried(path, scene)
+    return {"ok": verdict.ok, "words": f"{'pass' if verdict.ok else 'FAIL'}: {verdict.words}; {wrist_words([path.angles])}", "path": path}
 
 
 def wrist_words(paths):
-    deg = np.degrees(np.vstack(paths))
+    deg = np.vstack(paths)
     return (f"J5 from {deg[:, 4].min():.0f} to {deg[:, 4].max():.0f} deg, J4 from {deg[:, 3].min():.0f} to {deg[:, 3].max():.0f}, "
             f"J6 from {deg[:, 5].min():.0f} to {deg[:, 5].max():.0f}")
 
 
-def test_paths(arm, model, data):
+def test_paths():
     """Returns (paths for the viewer, flat layers passed, leaning paths passed)."""
-    spacing = PRINT["speed"] * motion.DT
     print(f"2. Test paths at {PRINT['speed']:.0f} mm/s:")
     paths, planar_ok, leaning_ok = [], True, True
-    flat_model, flat_data = arm_model.load_model(world=world_xml(), fitted=TOOL | CAMERA)
+    flat = Bench(besides=CAMERA)
     for name, poses in (
-        ("first layer, outline and zigzag", layer_points(PLATE["top_z"] + GAP, spacing)),
-        (f"layer at {PRINT['height']:.0f} mm", layer_points(PLATE["top_z"] + PRINT["height"], spacing)),
+        ("first layer, outline and zigzag", layer_points(PLATE["top_z"] + GAP, SPACING)),
+        (f"layer at {PRINT['height']:.0f} mm", layer_points(PLATE["top_z"] + PRINT["height"], SPACING)),
     ):
-        result = check_path(arm, flat_model, flat_data, poses)
+        result = check_path(flat, poses)
         print(f"   {name}, camera on: {result['words']}")
         planar_ok &= result["ok"]
         if "path" in result:
             paths.append((result["path"], poses))
     # The dome is checked with the finished dome standing on the plate, in the way.
-    dome_model, dome_data = arm_model.load_model(world=world_xml(with_dome=True), fitted=TOOL)
-    poses = dome_points(spacing)
-    result = check_path(arm, dome_model, dome_data, poses)
+    poses = dome_points(SPACING)
+    result = check_path(Bench(with_dome=True), poses)
     print(f"   dome on {PRINT['flat_base']:.0f} mm of flat layers, in rings all the same way round, nozzle square to it up to "
           f"{PRINT['lean']:.0f} deg, camera off: {result['words']}")
     leaning_ok &= result["ok"]
     if "path" in result:
         paths.append((result["path"], poses))
 
-    rings = [(name, check_path(arm, model, data, poses)) for name, poses in lean_rings(spacing)]
+    bench = Bench()
+    rings = [(name, check_path(bench, poses)) for name, poses in lean_rings(SPACING)]
     print(f"3. Rings of {PRINT['ring']:.0f} mm radius, the nozzle leaning {PRINT['lean']:.0f} deg inwards, at {PRINT['speed']:.0f} mm/s, "
           f"at five places on the plate and {len(rings) // 5} heights:")
     print(f"   {sum(r['ok'] for _, r in rings)} of {len(rings)} pass")
@@ -311,13 +308,10 @@ def test_paths(arm, model, data):
         if not result["ok"]:
             print(f"   {name}: {result['words']}")
         leaning_ok &= result["ok"]
-    reached = [(name, r) for name, r in rings if "path" in r]
+    reached = [(name, r["path"]) for name, r in rings if "path" in r]
     if reached:
-        rated = motion.allowed_speeds()
-        name, worst = max(reached, key=lambda nr: float((nr[1]["speed"] / rated).max()))
-        fastest = int(np.argmax(worst["speed"] / rated))
-        print(f"   fastest joint {arm.names[fastest]} at {worst['speed'][fastest]:.0f} of {rated[fastest]:.0f} deg/s ({name}); "
-              f"points with something touching: {sum(r['touch'] for _, r in reached)}; {wrist_words([r['path'] for _, r in reached])}")
+        name, longest = max(reached, key=lambda its: its[1].seconds)
+        print(f"   the slowest takes {longest.seconds:.1f} s ({name}), at an even {PRINT['speed']:.0f} mm/s it would be {2 * math.pi * PRINT['ring'] / PRINT['speed']:.1f}; {wrist_words([p.angles for _, p in reached])}")
     return paths, planar_ok, leaning_ok
 
 
@@ -356,10 +350,10 @@ def show(model, data, paths):
         while viewer.is_running():
             viewer.user_scn.ngeom = 0
             for path, poses in paths:
-                for i, q in enumerate(path):
+                for i, q in enumerate(path.angles):
                     if not viewer.is_running():
                         return
-                    data.qpos[:6] = q
+                    data.qpos[:6] = np.radians(q)
                     mujoco.mj_forward(model, data)
                     if i % 8 == 0 and viewer.user_scn.ngeom < viewer.user_scn.maxgeom:
                         g = viewer.user_scn.geoms[viewer.user_scn.ngeom]
@@ -368,7 +362,7 @@ def show(model, data, paths):
                                             np.array([0.9, 0.3, 0.1, 1.0], dtype=np.float32))
                         viewer.user_scn.ngeom += 1
                     viewer.sync()
-                    time.sleep(motion.DT / 4)
+                    time.sleep(0.0025)
 
 
 def main() -> int:
@@ -379,7 +373,7 @@ def main() -> int:
     arm = kinematics.load().with_tool(tool_pose())
     model, data = arm_model.load_model(world=world_xml(), fitted=TOOL)
     volume_ok = build_volume(arm, model, data)
-    paths, planar_ok, leaning_ok = test_paths(arm, model, data)
+    paths, planar_ok, leaning_ok = test_paths()
     print(f"Verdict, printing in flat layers: {'pass' if volume_ok and planar_ok else 'FAIL'}")
     print(f"Verdict, printing with a leaning nozzle (the dome and the rings): {'pass' if leaning_ok else 'FAIL'}")
     if "--view" in sys.argv:

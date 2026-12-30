@@ -103,7 +103,7 @@ def tried(path, scene, stands=None):
     path = path.every(PERIOD)
     angles = path.angles
     whole, seconds = pulses(angles), (len(angles) - 1) * PERIOD
-    said = lambda at, words: Verdict(False, f"after {at * PERIOD:.2f} s of {seconds:.1f}: {words}", int(at), words)
+    said = lambda at, words: Verdict(False, f"after {path.t[0] + at * PERIOD:.2f} s of {path.t[0] + seconds:.1f}: {words}", int(at), words)
     if stands is not None and np.abs(angles[0] - stands).max() > 0.05:
         return said(0, f"it begins {np.abs(angles[0] - stands).max():.1f} degrees from where the arm stands")
     for bad, words in (((whole < pulses(LIMITS[:, 0])) | (whole > pulses(LIMITS[:, 1])), "goes past its turning limit"),
@@ -125,4 +125,4 @@ def tried(path, scene, stands=None):
         if what:
             return said(at, f"too near: {what}")
     fastest = (np.abs(np.diff(angles, axis=0)).max(0) / PERIOD / engine.SPEEDS).max() if len(angles) > 1 else 0.0
-    return Verdict(True, f"{seconds:.1f} s, {len(looks)} postures looked at, nothing nearer than {NEAR:.0f} mm; at most {100 * pull.max():.0f} % of a joint's torque and {100 * fastest:.0f} % of its speed")
+    return Verdict(True, f"{seconds:.1f} s, {len(looks)} postures looked at, nothing in the way; at most {100 * pull.max():.0f} % of a joint's torque and {100 * fastest:.0f} % of its speed")
