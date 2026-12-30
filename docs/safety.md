@@ -30,7 +30,7 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 ## The emergency stop, in two steps
 
 1. The button, the hold-to-run grip and the heat switch on the braking module each open the safety relay's two quick contacts. The control board reads them and brakes the arm to a stand under power, onto its brakes.
-2. Half a second later the relay cuts the 48 V, by two contactors in a row, whatever the software does. The hot tool's 24 V go already in step 1.
+2. Half a second later the relay cuts the 48 V, by two contactors in a row, whatever the software does. The hot tool's 24 V go already in step 1, if nothing in their circuit is broken ([what if](electrics.md#the-power-box)).
 
 The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks each of its parts in turn: within 0.7 s of the button the arm has lost its drive, every time, and it never starts again by itself.
 
