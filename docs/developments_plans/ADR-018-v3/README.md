@@ -1,6 +1,6 @@
 # ADR-018: what v3 is
 
-**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is being drawn since 2026-12-31, on the owner's word. Open is how far the shoulder has to turn: the owner asks what more than its 113° would be for, and that is being studied. It could move the stops on the shoulder bracket and the upper arm, so what follows from the metal is made after that answer.
+**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is being drawn since 2026-12-31, on the owner's word. How far the shoulder has to turn is [studied](shoulder-range/README.md) for the owner: from -110° to +3°, as drawn, is enough for work on a table 330 mm or more from the base's axis. More would move the stops on the shoulder bracket and the upper arm, so what follows from the metal is made once the owner has taken that.
 
 **What closes it:** the metal can be ordered. That is so when what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut.
 
