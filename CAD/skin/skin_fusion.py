@@ -720,8 +720,8 @@ def fore_screws():
 
 W_X, W_BACK = 552.0, 490.4          # the bend's axis, and where the wrist's skin begins
 W_HALF = 41.5                       # half the body's width
-W_FACES = [(0, 43.0, 1.0), (45, 44.5, 1.0), (-45, 44.5, 1.0), (90, W_HALF, 1.0), (-90, W_HALF, 1.0), (180, W_X - 490.4, 1.0), (135, 74.0, 4.23), (-135, 74.0, 4.23)]       # its flat faces: which way each looks about
-                                    # that axis, how far out it is where the body begins, and how many times W_LEAN it leans in. The last two begin at nothing beside the metal's corners
+W_FACES = [(0, 43.0, 1.0), (45, 44.5, 1.84), (-45, 44.5, 1.84), (90, W_HALF, 1.0), (-90, W_HALF, 1.0), (180, W_X - 490.4, 1.0), (135, 74.0, 5.78), (-135, 74.0, 5.78)]       # its flat faces: which way each looks about
+                                    # that axis, how far out it is where the body begins, and how many times W_LEAN it leans in. The four corners lean in so far that they end where the cap's begin; the last two begin at nothing beside the metal's corners
 W_TOP = -55.0                       # y where the body begins
 W_SEAM, W_CAP, W_END = -130.0, -134.0, -149.0       # y: the body's outer end, the cap's beginning, its face
 W_LEAN = 0.035                      # how much the flat sides lean in, for each mm outwards
