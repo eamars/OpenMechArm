@@ -27,6 +27,6 @@ for shoulder in np.arange(-110.0, 3.1, 5.0):
                         load[name].append((np.cos(np.radians(shoulder)), poses.lift(m, d, joints, q)))
 sys.stdout.reconfigure(encoding="utf-8")
 print(f"The shoulder's load over {sum(map(len, load.values()))} poses. A spring that lifts with so many N·m at level, and what is left for motor and brake at the most, N·m, whichever way:")
-for spring in (0, 10, 15, 20, 25, 30):
+for spring in range(0, 51, 5):
     left = {name: max(abs(w - spring * c) for c, w in rows) for name, rows in load.items()}
     print(f"  {spring:3d}:   " + "   ".join(f"{name} {most:4.1f}" for name, most in left.items()))
