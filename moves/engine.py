@@ -209,16 +209,17 @@ class Motion:
         return self
 
     def then(self, path):
-        """A path that begins where the arm stands, as it is."""
+        """A path that begins where the arm stands, as it is. What it changed on the way stays so; of its marks those stay that have no name in this one yet."""
         apart = np.abs(path.angles[0] - self.rows[-1]).max()
         if apart > 0.01:
             raise ValueError(f"the next part begins {apart:.2f} degrees from where the one before ends")
+        self.marks = {**{n: k + len(self.rows) - 1 for n, k in path.marks.items()}, **self.marks}
         self.t += (self.t[-1] + path.t[1:] - path.t[0]).tolist()
         self.rows += list(path.angles[1:])
         self.rates += list(path.rates[1:])
         for k in self.now:
             self.columns[k] += list(path.columns[k][1:]) if k in path.columns else [self.now[k]] * (len(path) - 1)
-        return self
+        return self.has(**{k: path.columns[k][-1] for k in self.now if k in path.columns})
 
     def path(self):
         return Path(self.t, self.rows, np.array(self.rates), self.marks, self.columns)

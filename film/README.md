@@ -12,7 +12,7 @@ The same moments are drawn from outside and from each of the arm's three cameras
 
 Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every few minutes. The arm's own assembly in Fusion is neither opened nor changed: the film has a document of its own, which is thrown away.
 
-1. `python film/scene.py <the job's path.npz> --machine=<the powder machine's STEP file>` writes the scene. The job's own script writes the `path.npz`: `python sim/apps/trickler.py 8 --out=out/software/film` is one charge, 29.5 seconds. `--bare` leaves the printed skin off, so that the cables are seen: the film of a job is made with the skin and without it, each from a scene of its own, `--out=<folder>`, which `use("<folder>")` in Fusion and `--scene=<folder>` of `compose.py` then name. `--strand` takes the pictures from outside and from close by the cables at elbow and wrist, riding with the arm, instead of by its cameras.
+1. `python film/scene.py <the job's path.npz> --machine=<the powder machine's STEP file> --scale=<the scale's>` writes the scene. The job's own script writes the `path.npz`: `python sim/apps/trickler.py 8 --out=out/software/film` is one charge, 31 seconds. `--bare` leaves the printed skin off, so that the cables are seen: the film of a job is made with the skin and without it, each from a scene of its own, `--out=<folder>`, which `use("<folder>")` in Fusion and `--scene=<folder>` of `compose.py` then name. `--strand` takes the pictures from outside and from close by the cables at elbow and wrist, riding with the arm, instead of by its cameras.
 2. In Fusion, one short call after the other: `new`, `bring` for the blocks, `dress`, `held`, then `shots` until none are left, then `close`. The top of [`film_fusion.py`](film_fusion.py) says what each does. After a `close` the same begins again, and `shots` goes on where it stopped.
 3. `python film/compose.py check` tells whether the arm stands in every view where the simulator has it, `python film/compose.py beside <file.png>` puts each camera's picture beside the simulator's own, `python film/compose.py films <folder>` makes a film of each view, and `python film/compose.py together <film.mp4>` one film of them all, the cameras' as small pictures in the one from outside.
 
@@ -21,7 +21,7 @@ Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every
 The reloading job's film has four pieces: the arm takes the gripper, charges a shell, pours a charge that came out too big back into the hopper, and puts the gripper back. [`job.py`](job.py) joins them; each begins where the one before it ends, and `job.py` stops if a joint would jump there. Each is a motion with pictures of its own, drawn once; all share the same blocks.
 
 1. `python film/job.py run` lets the simulator run them all, in about two minutes.
-2. `python film/job.py things --machine=<...>`, then `python film/job.py scene`; both with `--bare` for the version without the skin.
+2. `python film/job.py things --machine=<...> --scale=<...>`, then `python film/job.py scene`; both with `--bare` for the version without the skin.
 3. In Fusion as above, all pieces in one document: `use("out/software/film/job/with-skin/take gripper")`, `new`, `bring`, `dress`, `held`, `shots` until none are left, then `use` the next piece, `dress`, `held` and `shots` again.
 4. `python film/compose.py check --scene=<the piece's folder>` for each, then `python film/job.py film <film.mp4>`.
 
@@ -73,7 +73,7 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 
 ## Real models and stand-ins
 
-`python film/scene.py list --machine=<...>` names every single thing in the reloading scene. In short, for both films:
+`python film/scene.py list --machine=<...> --scale=<...>` names every single thing in the reloading scene. In short, for both films:
 
 | Reloading | Today | A real model |
 |---|---|---|
@@ -81,9 +81,10 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | Six joints | real | `Hardware/vendor/models/` |
 | Our boards, with their parts | real | `Hardware/boards/` |
 | Powder machine and its shield, controller and display | real | the OpenTrickler project, `A&D FX Shield v3.step`. The shield's front cover is off |
+| Powder hopper, the 200 mm one, its cap off | real | a plain tube, drawn by the sizes of that project's `hopper_body_200mm.stl`. The machine's file has the 100 mm one with a cap on it: both are left out |
 | Powder cup | real, 3 mm too high | the job uses the lower one, of which there is only a print file |
 | Shells, their block and the funnels | real, a proposal | `sim/apps/shell_tray.py` |
-| **Scale**, A&D FX-120i | a box, its size assumed | A&D's [product page](https://aandd.jp/products/weighing/balance/toploader/fz-i_fx-i.htm) gives one only to who fills in a form about themselves. It names the size, 193 x 262.5 x 85.5 mm |
+| Scale, A&D FX-123i | real, where its file is given | A&D's own model, `and_fx123i_scale.step`, lies in the OpenTrickler project beside the machine's. It is A&D's and not in this repository. Without it the scale is a few boxes of its outer sizes, those the simulator has |
 | **Computer** and what is plugged into it | left out, its tray is there | the kit: [NVIDIA's download centre](https://developer.nvidia.com/embedded/downloads). The isolator is not chosen as a product |
 | **Cameras** and their lenses | left out; the wrist's bracket is there. What they see is drawn all the same | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
 | Gripper's motor, DM-J4310-2EC | real, where the file was fetched | [`DM-J4310-2EC-3D-20261130.stp`](https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d) from its maker's repository, no licence stated. It goes to `out/software/film/makers/motor/`; without it the motor is a stand-in |

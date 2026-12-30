@@ -1,11 +1,12 @@
 """Makes the scene of a film for Fusion: the real models as a few rigid blocks, and where each block stands in every picture, as the simulator runs the job.
 
-    python film/scene.py <path.npz> --machine=<the powder machine's STEP file> [--from=11.5 --to=16.5] [--out=out/software/film/scene] [--bare] [--strand]
+    python film/scene.py <path.npz> --machine=<the powder machine's STEP file> [--scale=<the scale's>] [--from=11.5 --to=16.5] [--out=out/software/film/scene] [--bare] [--strand]
     python film/scene.py <path.npz> --of=<a scene's folder> --out=<folder> [--after=<path.npz>;...] [--wide]       another motion with the same things: only its pictures
     python film/scene.py list --machine=<...>          every thing in the scene: the real model of it or a stand-in, and where it comes from
 
 <path.npz> is what a job writes with --out=, today the powder job: python sim/apps/trickler.py 8 --out=out/software/film
-The powder machine is the OpenTrickler project's "A&D FX Shield v3.step", which is not in this repository.
+The powder machine is the OpenTrickler project's "A&D FX Shield v3.step", which is not in this repository, and neither is the scale's own model, A&D's
+"and_fx123i_scale.step" in the same project. Without that one the scale is a few boxes of its outer sizes.
 
 --bare leaves the printed skin off, so that the cables are seen. --strand takes the pictures from outside and from close by the cables at elbow and wrist, instead of by the cameras.
 --wide turns the eye outside up and to the tool holders, and sees more: for where the arm stands upright, reaches high or changes its tool.
@@ -69,11 +70,13 @@ import tool_change  # noqa: E402
 import trickler  # noqa: E402
 
 FPS = 25
-MACHINE_AT = np.array([[0, -1, 0, 66.0], [1, 0, 0, -80.0], [0, 0, 1, 167.0], [0, 0, 0, 1.0]])         # its file's frame in the machine's frame of trickler.toml
+DECK = next(b for b in trickler.CFG["machine"] if b["name"] == "trickler, deck")["box"][1][2]
+MACHINE_AT = np.array([[0, -1, 0, 66.0], [1, 0, 0, -80.0], [0, 0, 1, DECK], [0, 0, 0, 1.0]])          # its file's frame, and that of the scale's, in the machine's frame of trickler.toml
 CUP_BEYOND = 200.0              # in that file the cup stands beside the machine, further out than this
 # of the machine: what no eye reaches, and what is in the file twice, in the same place
 UNSEEN = re.compile(r"Threaded Insert|Bearing|NSK|Rotary_?Tube|gt2_|front_body_led_mod|front_shutter_blank|RaspBerryPi|TMC2209", re.I)
 OFF = re.compile(r"pan_cover_assembly")         # the shield's front cover with its lid: the arm takes the cup out through that window, so the job has it off
+HOPPER, HOPPER_TOP = re.compile(r"/ hopper$"), 150.0     # the hopper it comes with and that one's cap, both of this name; its foot, of the same name, ends lower than this and stays
 ELECTRONICS, SMALL = re.compile(r"pico_expansion_board_v2|Mini12864 V|fly-mini"), 10.0      # and of its circuit boards the parts smaller than this, mm
 OUTSIDE = "outside"
 ON = ["bench", *(f"J{k}" for k in range(1, 7))]                # what the arm's sections are called in arm/, in the order of the blocks they are in
@@ -415,18 +418,21 @@ def probe(blocks, body="world", there=np.eye(4)):
     plugs_of(blocks, "touch probe", body, there)
 
 
-def bench(blocks, m, d, machine):
-    """What stands beside the arm. The powder machine and its cup are the owner's own model."""
+def bench(blocks, m, d, machine, scale=None):
+    """What stands beside the arm. The powder machine and its cup are the owner's own model, the scale A&D's, where its file is given."""
     in_machine = np.eye(4)
     in_machine[:3, 0], in_machine[:3, 1], in_machine[:3, 3] = trickler.AWAY, trickler.LEFT, [*trickler.PAN["centre"], 0.0]
     place, cup = (in_machine @ MACHINE_AT)[:3], np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0.0]])
-    left, off, inside = 0, 0, []
+    left, off, high, inside = 0, 0, 0, []
     for name, piece, faces in leaves(machine):
         p = corners(piece)
         if not len(p):
             continue
         if OFF.search(name):
             off += 1
+            continue
+        if HOPPER.search(name) and p[:, 2].max() > HOPPER_TOP:
+            high += 1
             continue
         colour = main_colour(faces, (0.6, 0.6, 0.6))
         if p[:, 1].min() > CUP_BEYOND:
@@ -437,6 +443,12 @@ def bench(blocks, m, d, machine):
             blocks.add("world", colour, [solids.placed(piece, place)])
     if not off:
         raise SystemExit(f"the front cover that has to be off is not found in {machine.name}: has it got another name?")
+    if high != 2:
+        raise SystemExit(f"the hopper and its cap, which the tall one takes the place of, are not found in {machine.name}: {high} shapes instead of 2")
+    tube, foot = trickler.HOPPER, trickler.on_bench([trickler.HOPPER["behind"], 0.0, trickler.HOPPER["bottom_z"]])
+    top = foot + [0.0, 0.0, tube["height"]]
+    blocks.add("world", (0.80, 0.86, 0.92), [solids.cut(solids.cylinder(foot, top, tube["outer_d"]), solids.cylinder(foot - [0, 0, 1], top + [0, 0, 1], tube["inner_d"]))], "powder hopper, the 200 mm one, its cap off",
+               True, "sim/apps/trickler.toml: a plain tube, by the sizes of the OpenTrickler project's hopper_body_200mm.stl")
     body = max(inside, key=lambda i: np.ptp(i[3][:, 1]))[3]
     middle = (body[:, 1].min() + body[:, 1].max()) / 2
     axis = body[:, 0].max() - np.ptp(body[:, 1]) / 2                          # a ring of the same width both ways; its handle's side may stand out
@@ -444,10 +456,15 @@ def bench(blocks, m, d, machine):
     for _, piece, colour, _ in inside:
         blocks.add("cup", colour, [solids.placed(piece, cup)])
     where = f"the OpenTrickler project, {machine.name}"
-    blocks.told += [("powder machine on its shield, with controller and display", "real", f"{where}; its front cover is off, as in the job, and {left} parts inside it that nobody sees are left out"),
+    blocks.told += [("powder machine on its shield, with controller and display", "real", f"{where}; its front cover, its own hopper and the hopper's cap are off, as in the job, and {left} parts inside it that nobody sees are left out"),
                     ("powder cup with handle", "real", f"{where}: 50 high. The job uses the one 3 lower, of which there is only a print file (cup_base_3mm_Shorter.3mf)")]
-    scale = next(s for s in trickler.CFG["machine"] if s["name"] == "scale")
-    blocks.add("world", (0.82, 0.82, 0.85), [solids.placed(solids.box(*scale["box"]), in_machine[:3])], "scale, A&D FX-120i", False, "sim/apps/trickler.toml, a box; its size is assumed")
+    if scale:
+        for _, piece, faces in leaves(scale):
+            blocks.add("world", main_colour(faces, (0.82, 0.82, 0.85)), [solids.placed(piece, place)])
+        blocks.told.append(("scale, A&D FX-123i", "real", f"A&D's own model, {scale.name}"))
+    else:
+        boxes = [solids.placed(solids.box(*b["box"]), in_machine[:3]) for b in trickler.CFG["machine"] if b["name"].startswith("scale")]
+        blocks.add("world", (0.82, 0.82, 0.85), boxes, "scale, A&D FX-123i", False, "sim/apps/trickler.toml: boxes, by the outer sizes of A&D's own model")
     o, x, y = shell_tray.frame()
     tray, stands = np.column_stack([[*x, 0], [*y, 0], [0, 0, 1], [*o, 0]]), shell_tray.TRAY["plate"]
     drawn = shell_tray.drawn()
@@ -561,13 +578,13 @@ def seen_from(m, d, view, wide=False):
     return [eye.tolist(), (eye - 300.0 * turn[:, 2]).tolist(), turn[:, 1].tolist()]
 
 
-def made(m, d, machine, bare=False):
+def made(m, d, machine, bare=False, scale=None):
     order = ["world", *(f"link{k}" for k in range(1, 7))]
     blocks = Blocks(bare)
     laid(blocks, order, arm(blocks, order))
     joints(blocks, order)
     gripper(blocks)
-    bench(blocks, m, d, machine)
+    bench(blocks, m, d, machine, scale)
     return blocks
 
 
@@ -592,7 +609,10 @@ def main() -> int:
     if not machine.is_file():
         print(f"the powder machine's model is not there: '{machine}'. Say where it lies, --machine=<file>; the top of this file says which it is")
         return 2
-    blocks = made(m, d, machine, "bare" in options)
+    if "scale" in options and not Path(options["scale"]).is_file():
+        print(f"the scale's model is not there: '{options['scale']}'")
+        return 2
+    blocks = made(m, d, machine, "bare" in options, Path(options["scale"]) if "scale" in options else None)
     if words[0] == "list":
         for what, kind, source in dict.fromkeys(blocks.told):
             print(f"{kind:9} {what}: {source}")

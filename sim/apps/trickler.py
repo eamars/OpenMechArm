@@ -14,8 +14,8 @@ into the powder hopper, puts the cup back and lets go.
 The bench is described in trickler.toml, the shells and their funnels in shell_tray.toml, next to this file. Change positions there.
 
 Two layers:
-  1. The plan: the path as joint angles, checked for reach, joint limits, joint speed and for anything touching anything. As exact as the
-     simulator's shapes are. Here the cup is drawn fixed in the gripper.
+  1. The plan: the arm's motion, made by moves/engine.py and tried by moves/trial.py, with everything that stands on the bench and the cup on the scale or
+     fixed in the grip. As exact as the simulator's shapes are.
   2. The run: the same joint targets sent to the simulated joints. The cup is a loose object standing on the scale; loose balls fall into it for
      powder; the gripper's two fingers close on its handle and hold it by friction. Counted at the end: where the balls are, how far the cup
      slipped in the fingers, and how far from its place it was put back.
@@ -41,16 +41,17 @@ import mujoco.viewer
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm", "moves")) if p not in sys.path]
 
 import bought  # noqa: E402
+import engine  # noqa: E402
 import kinematics  # noqa: E402
 from looked import until  # noqa: E402
 import model as arm_model  # noqa: E402
-import motion  # noqa: E402
 import shapes  # noqa: E402
 import shell_tray  # noqa: E402
 import tool_change  # noqa: E402
+import trial  # noqa: E402
 from workers import side_by_side  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
@@ -70,12 +71,16 @@ RIM = np.array([CUP["height"] / 2, 0.0, CUP_OUT])   # centre of the held cup's r
 HOPPER_RIM_Z = HOPPER["bottom_z"] + HOPPER["height"]
 SHELLS = {s.number: s for s in shell_tray.SHELLS}
 SIM_STEP = 0.001
+SOFTLY = 0.2                        # of the cup's height: how softly its way down ends as it passes level. The lip is a tenth of that height higher there
 STILL = 0.2                         # mm: a kernel that moves less in a tenth of a second lies where it is counted
 AT_ONCE = 10                                # processes
 ROW = 0.02                                  # seconds from row to row in a path.npz
 DARK, ORANGE = "0.25 0.25 0.28 1", "0.85 0.5 0.1 1"
 PAN_AT = math.atan2(PAN["centre"][1], PAN["centre"][0])       # the way from J1 to the cup
 AWAY, LEFT = np.array([math.cos(PAN_AT), math.sin(PAN_AT), 0.0]), np.array([-math.sin(PAN_AT), math.cos(PAN_AT), 0.0])
+GRIPPER = tool_change.TOOLS.index("gripper")
+POSTURE = tool_change.REST_DEG * [1, 1, 1, 1, -1, 1]       # the arm reaches level into the bench with J5 bent the other way than at rest, where the tool points down
+CARRY = {"speed": POUR["carry_speed"], "gentle": POUR["gentle"]}
 GRIPPY = f'friction="{GRIP["friction"]} 0.02 0.001" condim="4"'
 
 
@@ -92,6 +97,9 @@ def tool_pose():
     t = np.eye(4)
     t[:3, 3] = RIM
     return TURNED @ t
+
+
+ARM = engine.ARM.with_tool(tool_pose())
 
 
 def turned(text):
@@ -154,7 +162,8 @@ def world_xml():
     text = "".join(shapes.box(b["name"], *b["box"], rgba=b["colour"]) for b in CFG["machine"])
     foot = CUP["outer_d"] - 2 * CUP["foot"] + 2 * PAN["air"]
     text += shapes.wall("cup base, rim", [0, 0, PAN["cup_bottom_z"]], [0, 0, 1], PAN["recess"], foot, foot + 2 * PAN["recess"], 1.0, sides=24, rgba="0.3 0.3 0.33 1")
-    text += shapes.wall("hopper", [HOPPER["behind"], 0, HOPPER["bottom_z"]], [0, 0, 1], HOPPER["height"], HOPPER["inner_d"], HOPPER["inner_d"], 2.0, rgba="0.6 0.75 0.9 0.4")
+    inside = HOPPER["outer_d"] - 4.0                                   # its wall is thicker here than it is, or a kernel would go through it in one step
+    text += shapes.wall("hopper", [HOPPER["behind"], 0, HOPPER["bottom_z"]], [0, 0, 1], HOPPER["height"], inside, inside, 2.0, rgba="0.6 0.75 0.9 0.4")
     return f'<body name="stations" {machine_frame(0.0)}>\n{text}</body>\n' + shell_tray.xml()
 
 
@@ -177,10 +186,6 @@ def kernels_waiting(count):
     return [on_bench(p) for p in grid[:count]]
 
 
-def heading(xy):
-    return math.degrees(math.atan2(xy[1], xy[0]))
-
-
 def pour_start_z(target_rim_z):
     """Height of the cup's rim when it stands upright over a target, about to pour: the cup's
     bottom clears the target's rim."""
@@ -192,9 +197,10 @@ def goal(target):
     has found them by touch. It reaches square to their rows: then the powder falls along the row, and the fingers come in between the same
     neighbours for all of a row."""
     if target == "hopper":
-        return np.array(HOPPER_AT), HOPPER_RIM_Z, heading(HOPPER_AT)
+        return np.array(HOPPER_AT), HOPPER_RIM_Z, math.degrees(math.atan2(HOPPER_AT[1], HOPPER_AT[0]))
     shell = shell_tray.found()[target - 1]
-    return np.array([shell.x, shell.y]), shell.rim, heading(shell_tray.found_frame()[2])
+    away = shell_tray.found_frame()[2]
+    return np.array([shell.x, shell.y]), shell.rim, math.degrees(math.atan2(away[1], away[0]))
 
 
 def pour_station(target):
@@ -207,141 +213,112 @@ def pour_station(target):
     return np.array([rim[0], rim[1], pour_start_z(rim_z)]), math.degrees(h)
 
 
+def held(point, bearing, lean=0.0):
+    """The pose in which the cup's rim has its middle at `point`, the arm reaching in at `bearing`, degrees from X. lean = degrees it leans back towards the arm, about the level line across that way."""
+    out = np.array([math.cos(math.radians(bearing)), math.sin(math.radians(bearing)), 0.0])
+    pose = kinematics.pose([0.0, 0.0, 1.0], out, point)
+    pose[:3, :3] = kinematics.rotation(np.array([-out[1], out[0], 0.0]), math.radians(-lean)) @ pose[:3, :3]
+    return pose
+
+
 def tilted(carry_pose, angle_deg):
     """The carry pose turned about the cup's lip (the point of the rim on the pouring side), and
     lowered as it turns, so that the cup's lowest point stays the same height above the target:
-    upright, that point is the cup's bottom; past level, it is the lip."""
+    upright, that point is the cup's bottom; past level, it is the lip. From the one to the other it goes softly."""
     pivot = np.array([0.0, POUR["side"] * CUP_R, 0.0])
     turn = np.eye(4)
     turn[:3, :3] = kinematics.rotation(np.array([0.0, 0.0, 1.0]), math.radians(POUR["side"] * angle_deg))
     turn[:3, 3] = pivot - turn[:3, :3] @ pivot
     pose = carry_pose @ turn
-    pose[2, 3] -= CUP["height"] * (1.0 - max(0.0, math.cos(math.radians(angle_deg))))
+    under = lambda c: (c + math.hypot(c, SOFTLY)) / 2                  # of the cup's height, how much of it is below the lip
+    pose[2, 3] -= CUP["height"] * (under(1.0) - under(math.cos(math.radians(angle_deg))))
     return pose
 
 
-def plan(target):
-    """The whole cycle as poses of the held cup's rim centre, every motion.DT seconds.
-    Returns (poses, marks) where marks names the index at which each phase starts."""
-    pan_rim = np.array([*PAN["centre"], PAN["cup_bottom_z"] + CUP["height"]])
-    pour_rim, pour_heading = pour_station(target)
-    pan_heading = math.degrees(PAN_AT)
-    speed = POUR["carry_speed"]
-    poses, marks = [], {}
+def carried(one, other):
+    """Poses from one place of the cup to another, each as held() takes it: radius, bearing and height go evenly, and with them which way the arm reaches in and how the cup leans."""
+    (p0, h0, l0), (p1, h1, l1) = one, other
+    r0, r1, b0, b1 = math.hypot(*p0[:2]), math.hypot(*p1[:2]), math.atan2(p0[1], p0[0]), math.atan2(p1[1], p1[0])
+    for s in np.linspace(0.0, 1.0, max(8, math.ceil(max(np.linalg.norm(p1 - p0), abs(b1 - b0) * max(r0, r1)))) + 1):
+        r, b = r0 + (r1 - r0) * s, b0 + (b1 - b0) * s
+        yield held([r * math.cos(b), r * math.sin(b), p0[2] + (p1[2] - p0[2]) * s], h0 + (h1 - h0) * s, l0 + (l1 - l0) * s)
 
-    def hold(name, point, head, seconds):
-        marks[name] = len(poses)
-        poses.extend(motion.upright_poses([point] * motion.steps(seconds), [head] * motion.steps(seconds)))
 
-    def move(name, p0, h0, p1, h1, speed=speed):
-        """Carry the cup upright from p0 to p1: radius, bearing and height each go evenly."""
-        r0, r1 = math.hypot(p0[0], p0[1]), math.hypot(p1[0], p1[1])
-        b0, b1 = math.atan2(p0[1], p0[0]), math.atan2(p1[1], p1[0])
-        length = max(np.linalg.norm(np.array(p1) - p0), abs(b1 - b0) * max(r0, r1), 1.0)
-        marks[name] = len(poses)
-        pts, heads = [], []
-        for s in motion.ease(motion.steps(1.5 * length / speed)):
-            r, b = r0 + (r1 - r0) * s, b0 + (b1 - b0) * s
-            pts.append([r * math.cos(b), r * math.sin(b), p0[2] + (p1[2] - p0[2]) * s])
-            heads.append(h0 + (h1 - h0) * s)
-        poses.extend(motion.upright_poses(pts, heads))
-
-    up = np.array([0.0, 0.0, PAN["up"]])
-    clear_of_handle = pan_rim - GRIP["retreat"] * AWAY
-    outside = pan_rim + up - PAN["out"] * AWAY                          # in front of the trickler: from here the cup can go anywhere
-    above = np.array([*outside[:2], max(outside[2], pour_rim[2])])
+def to_the_pour(target):
+    """From in front of the cup until it is poured out over `target`: the fingers close on the handle, the cup goes up, out, over there and is tilted. A Path; after "lift" the cup is off
+    its base, from "tilt" on it is tilted. Its columns: how far the fingers stand off the handle, and whether they hold it."""
+    pan = np.array([*PAN["centre"], PAN["cup_bottom_z"] + CUP["height"]])
+    (rim, bearing), pan_bearing = pour_station(target), math.degrees(PAN_AT)
+    lean = HOPPER["lean"] if target == "hopper" else 0.0
+    outside = pan + [0.0, 0.0, PAN["up"]] - PAN["out"] * AWAY                          # in front of the trickler: from here the cup can go anywhere
+    stops = [(outside, pan_bearing, 0.0), (np.array([*outside[:2], max(outside[2], rim[2])]), pan_bearing, lean)]
     if target != "hopper":                              # past the front of the block and in from there: a kernel that hangs on the cup's outside
         o, across, away = shell_tray.found_frame()            # must not fall into a shell on the way
         front = -shell_tray.TRAY["rows"] * shell_tray.TRAY["pitch"] / 2 - CUP_R - POUR["front"]
-        before = np.array([*(o + ((pour_rim[:2] - o) @ across) * across + front * away), pour_rim[2]])
-
-    hold("trickle", clear_of_handle, pan_heading, TRICKLE["seconds"] + TRICKLE["settle"])
-    move("approach", clear_of_handle, pan_heading, pan_rim, pan_heading)
-    hold("close", pan_rim, pan_heading, 0.8)
-    move("lift", pan_rim, pan_heading, pan_rim + up, pan_heading, POUR["seat_speed"])
-    hold("lifted", pan_rim + up, pan_heading, POUR["pause"])
-    move("out", pan_rim + up, pan_heading, outside, pan_heading)
-    if above[2] > outside[2] + 1.0:
-        move("rise", outside, pan_heading, above, pan_heading)
-    if target == "hopper":
-        move("carry", above, pan_heading, pour_rim, pour_heading)
-    else:
-        move("carry", above, pan_heading, before, pour_heading)
-        move("over", before, pour_heading, pour_rim, pour_heading)
-    carry = motion.upright_poses([pour_rim], [pour_heading])[0]
-    marks["tilt"] = len(poses)
-    poses.extend(tilted(carry, POUR["tilt"] * s) for s in motion.ease(motion.steps(POUR["tilt_seconds"])))
-    marks["hold"] = len(poses)
-    poses.extend([tilted(carry, POUR["tilt"])] * motion.steps(POUR["hold_seconds"]))
-    marks["untilt"] = len(poses)
-    poses.extend(tilted(carry, POUR["tilt"] * (1 - s)) for s in motion.ease(motion.steps(POUR["tilt_seconds"])))
-    if target == "hopper":
-        move("carry back", pour_rim, pour_heading, above, pan_heading)
-    else:
-        move("back", pour_rim, pour_heading, before, pour_heading)
-        move("carry back", before, pour_heading, above, pan_heading)
-    if above[2] > outside[2] + 1.0:
-        move("sink", above, pan_heading, outside, pan_heading)
-    move("in", outside, pan_heading, pan_rim + up, pan_heading)
-    hold("inside", pan_rim + up, pan_heading, POUR["pause"])
-    move("set down", pan_rim + up, pan_heading, pan_rim, pan_heading, POUR["seat_speed"])
-    hold("standing", pan_rim, pan_heading, POUR["pause"])
-    hold("open", pan_rim, pan_heading, 0.8)
-    move("retreat", pan_rim, pan_heading, clear_of_handle, pan_heading)
-    hold("end", clear_of_handle, pan_heading, 0.5)
-    return poses, marks
+        stops.append((np.array([*(o + ((rim[:2] - o) @ across) * across + front * away), rim[2]]), bearing, lean))
+    stops.append((rim, bearing, lean))
+    stands = engine.answer(held(pan - GRIP["retreat"] * AWAY, pan_bearing), POSTURE, ARM)
+    if stands is None:
+        raise engine.NoWay("the arm cannot stand in front of the cup")
+    way = engine.Motion(stands, tool_pose(), tool=GRIPPER, ring_deg=0.0, opening_mm=GRIP["opening"], holds=False)
+    way.line(GRIP["retreat"] * AWAY, **CARRY)
+    way.has(opening_mm=0.0).wait(GRIP["closes"]).has(holds=True).wait(POUR["pause"]).wait(POUR["pause"]).mark("lift")
+    way.line([0.0, 0.0, PAN["up"]], POUR["seat_speed"]).wait(POUR["pause"]).line(-PAN["out"] * AWAY, **CARRY)
+    for one, other in zip(stops, stops[1:]):
+        if np.linalg.norm(other[0] - one[0]) > 1.0:
+            way.along(list(carried(one, other)), **CARRY)
+    way.mark("tilt").along([tilted(held(*stops[-1]), a) for a in np.linspace(0.0, POUR["tilt"], round(POUR["tilt"]) + 1)], gentle=POUR["gentle"], seconds=POUR["tilt_seconds"])
+    return way.path()
 
 
-def touching(model, data, deeper_than=0.2):
-    """Pairs of shapes overlapping by more than `deeper_than` mm."""
-    pairs = set()
-    for c in data.contact[: data.ncon]:
-        if c.dist * 1000.0 < -deeper_than:
-            pairs.add((arm_model.thing(model.geom(c.geom1).name), arm_model.thing(model.geom(c.geom2).name)))
-    return pairs
+def from_rest(stands):
+    """From where every motion of the arm begins and ends to where the arm stands in front of the cup. At rest the fingers are shut, as the springs keep them without power."""
+    rise = tool_change.begin(stands, GRIPPER, opening_mm=GRIP["opening"], holds=False).line([0.0, 0.0, GRIP["above"]], **CARRY).path()
+    way = tool_change.begin(tool_change.REST_DEG, GRIPPER, opening_mm=0.0, holds=False)
+    return way.has(opening_mm=GRIP["opening"]).wait(GRIP["closes"]).joints(rise.angles[-1]).then(rise.backwards()).path()
 
 
-def from_rest(q):
-    """The way from where every motion of the arm begins and ends to the joint angles `q` in front of the cup."""
-    gripper = tool_change.TOOLS.index("gripper")
-    rise = tool_change.begin(np.degrees(q), gripper).line([0.0, 0.0, GRIP["above"]], POUR["carry_speed"]).path()
-    return tool_change.begin(tool_change.REST_DEG, gripper).joints(rise.angles[-1]).then(rise.backwards()).path()
+def plan(target, first=False, last=False):
+    """The whole cycle, a Path: what comes after the pour is the way there, backwards. `first` and `last`: the arm comes from its resting place, and goes back there."""
+    there = to_the_pour(target)
+    come = from_rest(there.angles[0])
+    way = tool_change.begin(come.angles[0 if first else -1], GRIPPER, opening_mm=0.0 if first else GRIP["opening"], holds=False)
+    if first:
+        way.then(come)
+    way.mark("trickle").wait(TRICKLE["seconds"] + TRICKLE["settle"]).then(there).wait(POUR["hold_seconds"]).then(there.backwards()).wait(POUR["pause"])
+    if last:
+        way.then(come.backwards())
+    return way.path()
+
+
+class Bench(tool_change.Room):
+    """The arm with the gripper at the powder bench, among the tools' holders, and the cup on the scale or in the grip: what a path's column `holds` says."""
+
+    def __init__(self):
+        super().__init__(GRIPPER, may_touch=[*tool_change.meant(GRIPPER), ("cup base", "cup "), ("gripper, finger", "cup handle")], of=lambda: scene("touched"))
+        self.cup = np.array([n.startswith("cup ") and not n.startswith("cup base") for n in self.names])
+
+    def becomes(self, row):
+        super().becomes(row)
+        self.holds = bool(row.get("holds", False))
+        if self.holds:
+            self.tool = self.tool | self.cup
+
+    def blocker(self, radians):
+        if self.holds:                                  # else it stands where it stood last
+            rim = ARM.fk(radians)
+            puts_cup(self.room, self.there, rim[:3, 3] - CUP["height"] * rim[:3, 0], np.column_stack([rim[:3, 2], -rim[:3, 1], rim[:3, 0]]))
+        return super().blocker(radians)
 
 
 def check_plan(target, first=False, last=False):
-    """Layer 1. `first` and `last`: the arm comes from its resting place, and goes back there.
-    Returns (joint path, marks, what is wrong, how near each joint comes to its allowed speed)."""
-    arm = kinematics.load().with_tool(tool_pose())
-    poses, marks = plan(target)
+    """Layer 1. Returns (the Path or None, what is wrong or "", the trial's words)."""
     try:
-        path = arm.follow(poses)
-    except ValueError as e:
-        return None, marks, [f"reach and joint limits: {e}"], ""
-    outside = []
-    if first or last:                                  # it passes the tool holders, which stand in the film's scene only. One way, there and back
-        there = from_rest(path[0])
-        for opening, fingers in ((0.0, "closed"), (GRIP["opening"], "open")):
-            there.columns["opening_mm"] = np.full(len(there), opening)
-            outside += [f"between rest and scale, fingers {fingers}: {w}" for w in tool_change.check(there, "to the scale", lambda: scene("touched"))[0]]
-    if first:
-        way = np.radians(there.every(motion.DT).angles)
-        path, marks = np.vstack([way[:-1], path]), {n: i + len(way) - 1 for n, i in marks.items()}
-    marks["to rest"] = len(path)
-    if last:
-        path = np.vstack([path, np.radians(there.every(motion.DT).angles)[::-1][1:]])
-    lines, speed_ok = motion.speed_report(path, arm.names)
-    wrong = [] if speed_ok else ["a joint turns too fast"]
-    open_fingers = turned(finger_box(1, GRIP["opening"]) + finger_box(-1, GRIP["opening"]))
-    pairs = set()
-    for tool, cup, part in ((tool_xml_fixed_cup(), "", path[marks["close"]: marks["open"]]),            # the cup in the gripper
-                            (open_fingers, standing_cup_xml(), np.vstack((path[: marks["close"]], path[marks["open"]:])))):     # coming and going
-        model, data = arm_model.load_model(tool=tool, world=world_xml() + cup, extra=shell_tray.assets(), fitted=TOOL)
-        for q in part[::2]:
-            data.qpos[:6] = q
-            mujoco.mj_kinematics(model, data)
-            mujoco.mj_collision(model, data)
-            pairs |= touching(model, data)
-    return path, marks, wrong + outside + [f"{a} touches {b}" for a, b in sorted(pairs)], "\n".join(lines)
+        path = plan(target, first, last)
+    except engine.NoWay as no:
+        return None, str(no), str(no)
+    verdict = trial.tried(path, Bench())
+    return path, "" if verdict.ok else verdict.words, verdict.words
 
 
 def where_powder_went(cup, powder):
@@ -359,9 +336,8 @@ def where_powder_went(cup, powder):
     return counts
 
 
-def run(target, path, marks, view=False):
+def run(target, path, view=False):
     """Layer 2. Returns (results, the rows for a path.npz)."""
-    arm = kinematics.load().with_tool(tool_pose())
     count = round(POWDER["count"] * (TRICKLE["over"] if target == "hopper" else 1.0))
     extra = (f'<option timestep="{SIM_STEP}" integrator="implicitfast" solver="CG" cone="elliptic" impratio="10"/>\n' + FINGER_MOTORS + shell_tray.assets())
     world = world_xml() + standing_cup_xml("<freejoint/>") + shapes.loose_balls("powder", kernels_waiting(count), POWDER["diameter"])
@@ -383,16 +359,11 @@ def run(target, path, marks, view=False):
     cup_at = model.jnt_qposadr[model.body_jntadr[model.body("cup").id]]
     jaws_at = [model.jnt_qposadr[model.joint(n).id] for n in ("finger +", "finger -")]
 
-    points = np.arange(len(path))                      # the fingers open and close over half a second: a step would throw them through the handle
-    ramp = lambda mark: np.clip((points - marks[mark]) / 50.0, 0.0, 1.0)
-    on_handle, squeeze = GRIP["opening"] / 1000.0, (GRIP["opening"] + PAST) / 1000.0
-    jaws = squeeze * (ramp("close") - ramp("open"))
-    if marks["trickle"]:                               # without power the springs keep the fingers closed: that is how the arm comes and goes
-        jaws += on_handle * (1.0 - np.clip(points / 50.0, 0.0, 1.0))
-    if len(path) > marks["to rest"]:
-        jaws += on_handle * np.clip((points - len(path) + 51) / 50.0, 0.0, 1.0)
+    path = path.every(SIM_STEP)
+    aims, holds = np.radians(path.angles), path.columns["holds"]
+    jaws = (GRIP["opening"] - path.columns["opening_mm"] + PAST * holds) / 1000.0
 
-    data.qpos[:6] = data.ctrl[:6] = path[0]
+    data.qpos[:6] = data.ctrl[:6] = aims[0]
     data.qpos[jaws_at] = data.ctrl[6:8] = jaws[0]
     mujoco.mj_forward(model, data)
     cup = lambda: np.concatenate([data.qpos[cup_at:cup_at + 3] * 1000.0, data.qpos[cup_at + 3:cup_at + 7]])
@@ -405,10 +376,8 @@ def run(target, path, marks, view=False):
         return cup()[:3] + CUP["height"] * turn[2::3], turn[2::3]
 
     chance = np.random.default_rng(target if target != "hopper" else 0)
-    begins = marks["trickle"] * motion.DT
-    falls = begins + np.sort(chance.uniform(0.0, TRICKLE["seconds"], len(grains)))
-    fallen = 0
-    per_point, per_row = int(round(motion.DT / SIM_STEP)), int(round(ROW / motion.DT))
+    falls = path.t[path.marks["trickle"]] + np.sort(chance.uniform(0.0, TRICKLE["seconds"], len(grains)))
+    fallen, looks, per_row = 0, round(0.01 / SIM_STEP), round(ROW / SIM_STEP)
     viewer = mujoco.viewer.launch_passive(model, data) if view else None
     rim_start, slip_ref = rim()[0], None
     worst_lag = slip = 0.0
@@ -421,26 +390,26 @@ def run(target, path, marks, view=False):
         rows["powder_mm"].append(powder().astype(np.float32))
 
     record()
-    for i in range(len(path) - 1):
-        for k in range(per_point):
-            data.ctrl[:6] = path[i] + (path[i + 1] - path[i]) * (k / per_point)
-            data.ctrl[6:8] = jaws[i] + (jaws[i + 1] - jaws[i]) * (k / per_point)
-            while fallen < len(grains) and data.time >= falls[fallen]:
-                a, r = chance.uniform(0, 2 * math.pi), TRICKLE["wide"] * math.sqrt(chance.uniform())
-                data.qpos[at[fallen]:at[fallen] + 3] = on_bench(np.array(TRICKLE["from"]) + [r * math.cos(a), r * math.sin(a), 0.0]) / 1000.0
-                data.qvel[speed_at[fallen] + 2] = -TRICKLE["fall"]
-                model.body_gravcomp[grains[fallen]] = 0.0
-                model.geom_contype[shape[fallen]] = model.geom_conaffinity[shape[fallen]] = 1
-                fallen += 1
-            mujoco.mj_step(model, data)
-        worst_lag = max(worst_lag, float(np.degrees(np.abs(data.qpos[:6] - path[i + 1]).max())))
-        if marks["lift"] <= i < marks["open"]:           # how far the cup moves in the fingers
-            offset = arm.fk(data.qpos[:6])
+    for i in range(1, len(aims)):
+        data.ctrl[:6], data.ctrl[6:8] = aims[i - 1], jaws[i - 1]
+        while fallen < len(grains) and data.time >= falls[fallen]:
+            a, r = chance.uniform(0, 2 * math.pi), TRICKLE["wide"] * math.sqrt(chance.uniform())
+            data.qpos[at[fallen]:at[fallen] + 3] = on_bench(np.array(TRICKLE["from"]) + [r * math.cos(a), r * math.sin(a), 0.0]) / 1000.0
+            data.qvel[speed_at[fallen] + 2] = -TRICKLE["fall"]
+            model.body_gravcomp[grains[fallen]] = 0.0
+            model.geom_contype[shape[fallen]] = model.geom_conaffinity[shape[fallen]] = 1
+            fallen += 1
+        mujoco.mj_step(model, data)
+        if i % per_row == 0 or i == len(aims) - 1:
+            record()
+        if i % looks:
+            continue
+        worst_lag = max(worst_lag, float(np.degrees(np.abs(data.qpos[:6] - aims[i]).max())))
+        if holds[i] and i >= path.marks["lift"]:         # how far the cup moves in the fingers
+            offset = ARM.fk(data.qpos[:6])
             in_tool = offset[:3, :3].T @ (rim()[0] - offset[:3, 3])
             slip_ref = in_tool if slip_ref is None else slip_ref
             slip = max(slip, float(np.linalg.norm(in_tool - slip_ref)))
-        if (i + 1) % per_row == 0 or i == len(path) - 2:
-            record()
         if viewer:
             if not viewer.is_running():
                 break
@@ -457,7 +426,7 @@ def run(target, path, marks, view=False):
             break
     rim_end, axis_end = rim()
     rows = {n: np.array(v) for n, v in rows.items()}
-    rows["t_s"] = np.minimum(np.arange(len(rows["q"])) * ROW, (len(path) - 1) * motion.DT)
+    rows["t_s"] = np.minimum(np.arange(len(rows["q"])) * ROW, path.seconds)
     counts = where_powder_went(cup(), powder())
     right = "the hopper" if target == "hopper" else f"shell {target}"
     return dict(counts=counts, landed=counts.get(right, 0) / len(grains),
@@ -500,28 +469,29 @@ def scene(skin="seen"):
 def place(model, data, row):
     tool_change.place(model, data, [row[f"J{k}_deg"] for k in range(1, 7)], int(row["tool"]), float(row.get("ring_deg", 0.0)), float(row.get("opening_mm", 0.0)))
     if "cup" in row:                                   # without it the cup stands where the scene has it
-        at = model.jnt_qposadr[model.body_jntadr[model.body("cup").id]]
-        data.qpos[at:at + 3], data.qpos[at + 3:at + 7] = np.asarray(row["cup"][:3]) / 1000.0, row["cup"][3:]
+        puts_cup(model, data, row["cup"][:3], row["cup"][3:])
         mujoco.mj_kinematics(model, data)
+
+
+def puts_cup(model, data, bottom, turn):
+    """The loose cup there: the middle of its underside, mm; its turn as a quaternion or as its three axes."""
+    at = model.jnt_qposadr[model.body_jntadr[model.body("cup").id]]
+    if np.shape(turn) == (3, 3):
+        axes, turn = turn, np.zeros(4)
+        mujoco.mju_mat2Quat(turn, axes.ravel())
+    data.qpos[at:at + 3], data.qpos[at + 3:at + 7] = np.asarray(bottom) / 1000.0, turn
 
 
 def where():
     """How far from J1 each station can stand, on its own, at the heights in trickler.toml."""
-    arm = kinematics.load().with_tool(tool_pose())
-    model, data = arm_model.load_model(tool=tool_xml_fixed_cup(), fitted=TOOL)
+    alone = trial.Scene(tool=tool_xml_fixed_cup(), fitted=TOOL)
 
     def ok(poses):
+        stands = engine.answer(poses[0], POSTURE, ARM)
         try:
-            path = arm.follow(poses)
-        except ValueError:
+            return stands is not None and not any(alone.blocker(np.radians(q)) for q in engine.Motion(stands, tool_pose()).along(poses).rows)
+        except engine.NoWay:
             return False
-        for q in path[:: max(1, len(path) // 40)]:
-            data.qpos[:6] = q
-            mujoco.mj_kinematics(model, data)
-            mujoco.mj_collision(model, data)
-            if touching(model, data):
-                return False
-        return True
 
     def band(poses_at):
         good = [r for r in range(100, 801, 10) if ok(poses_at(float(r)))]
@@ -529,28 +499,26 @@ def where():
 
     def pan_poses(r):
         rim = [r, 0.0, PAN["cup_bottom_z"] + CUP["height"]]
-        return motion.upright_poses([[r - GRIP["retreat"], 0.0, rim[2]], rim, [r - PAN["out"], 0.0, rim[2] + PAN["up"]]], [0.0] * 3)
+        front, inside, outside = [r - GRIP["retreat"], 0.0, rim[2]], [r, 0.0, rim[2] + PAN["up"]], [r - PAN["out"], 0.0, rim[2] + PAN["up"]]
+        return [held(p, 0.0) for a, b in ((front, rim), (rim, inside), (inside, outside)) for p in engine.between(a, b, 5.0)]
 
-    def pour_poses(rim_z):
-        def at(r):
-            carry = motion.upright_poses([[r, 0.0, rim_z]], [0.0])[0]
-            return [tilted(carry, a) for a in np.linspace(0.0, POUR["tilt"], 26)]
-        return at
+    def pour_poses(rim_z, lean):
+        return lambda r: [tilted(held([r, 0.0, rim_z], 0.0, lean), a) for a in np.linspace(0.0, POUR["tilt"], 26)]
 
     print("How far from J1 each station can stand (distance to the cup's centre; no other objects):")
     print(f"  the pan, cup's rim {PAN['cup_bottom_z'] + CUP['height']:.0f} mm up, and {PAN['out']:.0f} mm nearer: {band(pan_poses)}")
-    for name, rim_z in (("the funnels", shell_tray.RIM), ("the hopper", HOPPER_RIM_Z)):
-        print(f"  pouring into {name}, rim {rim_z:.0f} mm up: {band(pour_poses(pour_start_z(rim_z)))}")
+    for name, rim_z, lean in (("the funnels", shell_tray.RIM, 0.0), ("the hopper", HOPPER_RIM_Z, HOPPER["lean"])):
+        print(f"  pouring into {name}, rim {rim_z:.0f} mm up: {band(pour_poses(pour_start_z(rim_z), lean))}")
 
 
 def work(target, first=False, last=False, only_plan=False, view=False, out=None):
     """One cycle. Returns (what is said about it, True if it passes, how many kernels went into another shell)."""
     began = time.time()
-    path, marks, wrong, speeds = check_plan(target, first, last)
+    path, wrong, words = check_plan(target, first, last)
     name = "hopper" if target == "hopper" else f"shell {target}"
     if wrong or only_plan:
-        return f"{name}: the plan {'is good, nothing touches' if not wrong else 'FAILS'}" + "".join(f"\n    {w}" for w in wrong) + (f"\n{speeds}" if speeds else ""), not wrong, 0
-    r, rows = run(target, path, marks, view)
+        return f"{name}: the plan {'FAILS' if wrong else 'is good'}: {words}", not wrong, 0
+    r, rows = run(target, path, view)
     if out:
         save(target, rows, out)
     # a cup that is not back in its base is weighed wrong the next time

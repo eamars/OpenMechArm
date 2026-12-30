@@ -66,7 +66,7 @@ class Simulator:
         if outlines:
             self.m.vis.quality.offsamples = 0
         same = scene.meshes.parts()
-        self.same = [g for g in range(self.m.ngeom) if (n := self.m.geom(g).name) in same or n == "scale" or n.startswith(("shell tray", "skin"))]
+        self.same = [g for g in range(self.m.ngeom) if (n := self.m.geom(g).name) in same or n.startswith(("shell tray", "skin"))]
         self.bench = self.m.geom("bench").id
 
     def body(self, view):

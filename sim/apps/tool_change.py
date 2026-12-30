@@ -24,7 +24,7 @@ For other programs:
     m, d = scene(tools=("gripper",), plate=False)   the arm with only the gripper and its holder, no hot plate: powder and a hot hotend never share the bench
     place(m, d, q_deg, tool, ring_deg)              arm, lock ring and the tools where they are in one row of a motion; tool = 0 nothing, 1 hotend, 2 touch probe,
                                                     3 gripper. opening = how far each of its fingers stands off a cup's handle, mm
-    begin(stands, tool)                             a motion of moves/engine.py from there, as slow as all of these, with this tool on the arm
+    begin(stands, tool, **columns)                  a motion of moves/engine.py from there, as slow as all of these, with this tool on the arm
     Room(tool)                                      that scene for moves/trial.py
     REST_DEG                                        the pose in which every motion begins and ends
 
@@ -291,9 +291,9 @@ def play():
     return float(np.degrees(turned[np.argmax(np.hypot(out - middle * np.cos(turned), side - middle * np.sin(turned)) < apart + .02)]))
 
 
-def begin(stands, tool):
-    """A motion from where the arm stands, with this tool on it, or 0: none."""
-    return engine.Motion(stands, share=MOVE["share"], tool=tool, ring_deg=0.0 if tool else -float(dims.MOUNT_TURN))
+def begin(stands, tool, **more):
+    """A motion from where the arm stands, with this tool on it, or 0: none. more = further columns."""
+    return engine.Motion(stands, share=MOVE["share"], tool=tool, ring_deg=0.0 if tool else -float(dims.MOUNT_TURN), **more)
 
 
 def turn_ring(m, way):

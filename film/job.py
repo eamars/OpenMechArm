@@ -58,10 +58,10 @@ def joins():
             raise SystemExit(f"between \"{one}\" and \"{other}\" a joint jumps by {jump:.1f} degrees. Make them anew: python film/job.py run")
 
 
-def things(version, machine, bare):
+def things(version, machine, bare, *more):
     if drawn := [n for n in PIECES if (version / n / "pictures").exists()]:
         raise SystemExit(f"{version} has pictures of the things as they were: {', '.join(drawn)}. Take those folders away first, and draw all of them again")
-    python("film/scene.py", motion(CHARGE), f"--machine={machine}", f"--out={version / 'things'}", *bare)
+    python("film/scene.py", motion(CHARGE), f"--machine={machine}", f"--out={version / 'things'}", *bare, *more)
 
 
 def scene(version):
@@ -102,7 +102,7 @@ def main() -> int:
     if what == "run":
         run()
     elif what == "things" and "machine" in options:
-        things(version, options["machine"], bare)
+        things(version, options["machine"], bare, *([f"--scale={options['scale']}"] if "scale" in options else []))
     elif what == "scene":
         scene(version)
     elif what == "film" and len(words) == 2:

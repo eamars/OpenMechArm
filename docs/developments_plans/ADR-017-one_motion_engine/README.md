@@ -86,7 +86,7 @@ verdict = tried(path, scene, stands)
 | the shells found by touch | 37.3 | 30.6 |
 | powder to shell 1, shell 10, hopper | 26.9, 31.6, 25.5 | 27.6, 31.6, 26.1 |
 
-- **The powder job keeps its time only if `gentle` is, in each stretch, twice the most it asks of the cup today,** as the engine keeps half for bends. With just today's most it takes 11 to 12 % longer. Whether the cup and the powder stand it, its simulation says in step 3.
+- **The powder job, as it goes by the engine: shell 1, shell 10 and the hopper take 29, 32 and 29 s,** up to 13 % longer than before. One figure holds for every way of the cup, 600 mm/s² at most. Before, the shortest way asked 1,200 of it, and the long ones began more softly than now. It tilts no faster than before. In the simulation the cup slips 1.7 mm at most, of 3 allowed.
 - **Nothing in the powder job comes nearer than 1 mm** but the cup to its base, so the planner's rule can hold it (tried for shells 1, 5 and 10 and the hopper).
 - **Today's pour has a jolt that no check sees:** as the cup passes level its way down ends at once, from 46 mm/s to nothing. The engine slows down for it.
 
@@ -104,6 +104,7 @@ verdict = tried(path, scene, stands)
 **What deleting meets:**
 
 - `sim/apps/printer.py` also holds the hot plate, the hot tool and the build volume, which eleven programs read. Its test paths go onto the engine in step 5, and its rule for the angles goes. The rest stays.
+- `follow` in `arm/kinematics.py` was the powder job's choice of the angles. Nothing calls it any more.
 - `arm/measuring.py` takes the arm's sag from `sim/apps/benchy.py`. Those lines move to `sim/dynamics.py` before that file is deleted.
 - `detour` moves into the engine in step 5 as it is, as today's prints need it. It is not offered to other jobs.
 
@@ -113,7 +114,7 @@ Each step lands whole, with the checks of the jobs it moved, and deletes what no
 
 1. **Done. The engine's face, written into this page:** what a job asks and what it gets, where the engine lives, and which of today's checks hold each job. The master coordinator reads it before any code moves. Recommended: a folder of its own at the root, as `toolpath/`, `sim/` and `Software/` all stand on it.
 2. **Done. The engine, with the tool changes and the probe on it.** Most other motions begin or end there. Their slow and feeling parts keep their own speeds.
-3. **The powder job,** together with what the next reloading film needs: the real scale, the tallest hopper with its cap off, the cup leaning back ([`docs/todo.md`](../../todo.md), "Films of the arm at work").
+3. **Done. The powder job,** together with what the next reloading film needs: the real scale, the tallest hopper with its cap off, the cup leaning back ([`docs/todo.md`](../../todo.md), "Films of the arm at work").
 4. **Moves by hand and the way up to the zeros.**
 5. **Both slicers' prints.**
 6. **What is left is deleted,** `sim/motion.py` and `sim/apps/benchy.py` among it, once its sum of the arm's sag has moved. The figures in [`docs/accuracy.md`](../../accuracy.md) that came from that Benchy come from the slicer's.

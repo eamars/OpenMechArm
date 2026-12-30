@@ -1,10 +1,11 @@
 # The powder bench, as the simulation sees it. Millimetres; origin on the bench under J1, Z up.
 #
-# MEASURED from the OpenTrickler project's CAD: the cup, the hopper, and the trickler on its shield round the scale's pan (the one for an A&D FX scale).
-# ASSUMED until measured on the real bench: where the machine stands, the scale's own size, and what the kernels are like.
+# MEASURED from the OpenTrickler project's CAD: the cup, the hopper, and the trickler on its shield round the scale's pan (the one for an A&D FX scale); and from
+# A&D's own model of that scale its outer sizes and how high the shield stands on it.
+# ASSUMED until measured on the real bench: where the machine stands, and what the kernels are like.
 #
 # The shield's small front cover is off: the arm takes the cup out through that window. The rest of the machine is as it is drawn.
-# With this gripper the pan must stand at least 490 mm from J1. Here it is 503: backed off from the cup, J5 is then bent to 103 of its
+# With this gripper the pan must stand at least 493 mm from J1. Here it is 503: backed off from the cup, J5 is then bent to 104 of its
 # 107 degrees (python sim/apps/trickler.py where).
 # The ten shells and their funnels: shell_tray.toml.
 
@@ -26,12 +27,13 @@ force = 12.9            # N on each side: the springs alone, as when the power g
 friction = 0.6          # rubber on a printed handle (a guess)
 opening = 8.0           # each finger stands this far off the handle when open
 hold = 4.0              # what carries the jaws stays this far off the handle's end: the jaws still lie on it with their whole length
+closes = 0.5            # seconds until they stand at the handle, or open again
 retreat = 50.0          # the gripper backs off this far along the handle to let go
 above = 100.0           # and from there it goes this far straight up, or comes down, on its way from and to its resting place
 
 [pan]                   # where the cup stands on the scale, its handle pointing at J1
 centre = [462.0, -200.0]
-cup_bottom_z = 105.0
+cup_bottom_z = 93.1
 recess = 1.6            # it stands this deep in its base, whose edge is cut at 45 degrees as well: a cup put down 2 off slides into its place
 air = 0.5               # all round the cup's foot
 friction = 0.35         # cup on base, plastic on plastic (a guess)
@@ -39,60 +41,83 @@ up = 3.8                # so the cup goes up this far: over the rim, and under t
 out = 50.0              # and then this far towards the arm: the trickler's deck ends 15 in front of the cup's middle
 
 # The machine as boxes, turned to face J1: x from the cup's middle away from the arm, y to the left of that way, z above the bench
+[[machine]]             # the scale itself, A&D's FX-123i, by its outer sizes. Its front slopes: here in steps
+name = "scale, front 1"
+box = [[-139.0, -92.0, 0.0], [-125.0, 92.0, 41.5]]
+colour = "0.82 0.82 0.85 1"
+[[machine]]
+name = "scale, front 2"
+box = [[-125.0, -95.0, 0.0], [-105.0, 95.0, 49.0]]
+colour = "0.82 0.82 0.85 1"
+[[machine]]
+name = "scale, front 3"
+box = [[-105.0, -98.0, 0.0], [-85.0, 98.0, 56.0]]
+colour = "0.82 0.82 0.85 1"
+[[machine]]
+name = "scale, front 4"
+box = [[-85.0, -99.0, 0.0], [-60.0, 99.0, 65.0]]
+colour = "0.82 0.82 0.85 1"
 [[machine]]
 name = "scale"
-box = [[-80.0, -95.0, 0.0], [240.0, 95.0, 83.0]]
+box = [[-60.0, -96.5, 0.0], [124.0, 96.5, 71.5]]
+colour = "0.82 0.82 0.85 1"
+[[machine]]
+name = "scale, rim"
+box = [[-55.0, -84.0, 71.5], [115.0, 84.0, 80.0]]
 colour = "0.82 0.82 0.85 1"
 [[machine]]
 name = "shield, floor"
-box = [[-52.0, -74.0, 83.0], [116.0, 74.0, 98.0]]
+box = [[-52.0, -74.0, 71.1], [116.0, 74.0, 86.1]]
 colour = "0.16 0.17 0.36 1"
 [[machine]]
 name = "cup base"
-box = [[-26.0, -26.0, 98.0], [26.0, 26.0, 105.0]]
+box = [[-26.0, -26.0, 86.1], [26.0, 26.0, 93.1]]
 colour = "0.3 0.3 0.33 1"
 [[machine]]
 name = "shield, left"
-box = [[-15.0, 28.0, 98.0], [100.0, 76.0, 163.0]]
+box = [[-15.0, 28.0, 86.1], [100.0, 76.0, 151.1]]
 colour = "0.86 0.84 0.77 1"
 [[machine]]
 name = "shield, right"
-box = [[-15.0, -76.0, 98.0], [100.0, -28.0, 163.0]]
+box = [[-15.0, -76.0, 86.1], [100.0, -28.0, 151.1]]
 colour = "0.86 0.84 0.77 1"
 [[machine]]
 name = "shield, behind the cup"
-box = [[28.0, -28.0, 98.0], [116.0, 28.0, 163.0]]
+box = [[28.0, -28.0, 86.1], [116.0, 28.0, 151.1]]
 colour = "0.86 0.84 0.77 1"
 [[machine]]
 name = "trickler, over the cup"
-box = [[-15.0, -28.0, 158.0], [28.0, 28.0, 163.0]]
+box = [[-15.0, -28.0, 146.1], [28.0, 28.0, 151.1]]
 colour = "0.16 0.17 0.36 1"
 [[machine]]
 name = "trickler, deck"
-box = [[-15.0, -80.0, 163.0], [116.0, 80.0, 167.0]]
+box = [[-15.0, -80.0, 151.1], [116.0, 80.0, 155.1]]
 colour = "0.16 0.17 0.36 1"
 [[machine]]
 name = "trickler, front body"
-box = [[1.0, -37.5, 167.0], [36.0, 37.5, 236.0]]
+box = [[1.0, -37.5, 155.1], [36.0, 37.5, 224.1]]
 colour = "0.86 0.84 0.77 1"
 [[machine]]
 name = "trickler, motors"
-box = [[56.0, -80.0, 167.0], [86.0, 80.0, 232.0]]
+box = [[56.0, -80.0, 155.1], [86.0, 80.0, 220.1]]
 colour = "0.3 0.3 0.33 1"
 [[machine]]
 name = "trickler, under the hopper"
-box = [[36.0, -31.5, 167.0], [95.5, 31.5, 257.0]]
+box = [[36.0, -31.5, 155.1], [95.5, 31.5, 245.1]]
 colour = "0.16 0.17 0.36 1"
 [[machine]]
 name = "trickler, controller"
-box = [[29.0, -132.0, 103.0], [104.0, -88.0, 201.0]]
+box = [[29.0, -132.0, 91.1], [104.0, -88.0, 189.1]]
 colour = "0.86 0.84 0.77 1"
 
-[hopper]                # hopper_body_100mm.stl. Its cap has to be off when the arm pours into it
+[hopper]                # the tallest one, hopper_body_200mm.stl. Its cap is off: the arm pours into it
 behind = 64.0           # the cup's middle
-bottom_z = 257.0
-height = 100.0
-inner_d = 56.0
+bottom_z = 245.1
+height = 200.0
+outer_d = 60.0
+inner_d = 58.4
+lean = 15.0             # degrees: so far the cup leans back towards the arm as it goes up there, pours and comes back. Upright, the wrist would stand as high as the elbow with this
+                        # hopper: J4 and J6 come into one line then and would have to turn at 670 degrees/s
 
 [pour]
 side = 1                # +1 pours to the right of the direction the arm reaches in, -1 to the left
@@ -100,9 +125,10 @@ clearance = 15.0        # the cup's lip above the rim it pours into
 front = 6.0             # the cup passes the shells' block this far in front of it
 lead = 8.0              # the lip stops this far short of the target's centre
 tilt = 125.0            # degrees
-tilt_seconds = 2.5
+tilt_seconds = 3.3      # so the cup turns at 75 degrees/s at most
 hold_seconds = 2.0
 carry_speed = 150.0     # mm/s
+gentle = 600.0          # mm/s2, the most the cup feels: half of it as it gets faster or slower, half in a bend
 seat_speed = 10.0       # mm/s, up out of the cup's base and down into it
 pause = 0.3             # seconds, after that way: a joint runs a little behind its target, and the cup must be clear of the rim before it goes sideways
 
@@ -112,7 +138,7 @@ count = 200
 diameter = 2.0
 
 [trickle]               # how the kernels come into the cup. The real machine takes far longer for the last of them: here it is shortened
-from = [16.0, 0.0, 156.0]       # out of the trickler, in the machine's own frame
+from = [16.0, 0.0, 144.1]       # out of the trickler, in the machine's own frame
 wide = 3.0              # they come this far off that point
 fall = 0.7              # m/s, as they come out
 seconds = 4.0

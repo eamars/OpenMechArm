@@ -381,23 +381,21 @@ def find_all(out=None):
 def pour(number, count=200):
     """One cup poured over one funnel: where its powder ends, as {place of where(): kernels}, with -1 for what stayed in the cup;
     and how near the stream came to the funnel's edge where it fell past the rim, mm: on the far side, on the near side, sideways."""
-    import motion
     import mujoco
     import shapes
     import trickler as job
     shell = SHELLS[number - 1]
-    centre, (rim, bearing) = np.array([shell.x, shell.y]), job.pour_station(number)
+    centre, (_, bearing), path = np.array([shell.x, shell.y]), job.pour_station(number), job.to_the_pour(number).every(job.SIM_STEP)
     side = job.POUR["side"] * np.array([math.sin(math.radians(bearing)), -math.cos(math.radians(bearing))])
-    upright = motion.upright_poses([rim], [bearing])[0]
+    poses = [job.ARM.fk(np.radians(q)) for q in path.angles[path.marks["tilt"]:]]
 
-    def cup_pose(angle):
-        p = job.tilted(upright, angle)
+    def cup_pose(p):
         turn = np.column_stack([p[:3, 2], -p[:3, 1], p[:3, 0]])                 # the cup's own axes: up its height is z
         quat = np.zeros(4)
         mujoco.mju_mat2Quat(quat, turn.ravel())
         return (p[:3, 3] - job.CUP["height"] * p[:3, 0]) / 1000, quat
 
-    size, low = job.POWDER["diameter"], upright[:3, 3] - [0, 0, job.CUP["height"] - job.CUP["wall"] - 0.5]
+    size, low = job.POWDER["diameter"], poses[0][:3, 3] - [0, 0, job.CUP["height"] - job.CUP["wall"] - 0.5]
     reach, pitch, grains = job.CUP_R - job.CUP["wall"] - size, size * 1.15, []
     for layer in range(99):
         for a in np.arange(-reach, reach, pitch):
@@ -411,12 +409,11 @@ def pour(number, count=200):
     for g in range(m.ngeom):
         if m.geom_bodyid[g] in powder:
             m.geom_solref[g], m.geom_priority[g] = [4 * job.SIM_STEP, 1.0], 1
-    settle, hold, after = 0.3, job.POUR["hold_seconds"], 1.0
-    steps = int((settle + job.POUR["tilt_seconds"] + hold + after) / job.SIM_STEP)
+    settle, after = 0.3, job.POUR["hold_seconds"] + 1.0
+    steps = int((settle + after) / job.SIM_STEP) + len(poses)
     passed = []
     for i in range(steps):
-        part = np.clip((i * job.SIM_STEP - settle) / job.POUR["tilt_seconds"], 0, 1)
-        d.mocap_pos[0], d.mocap_quat[0] = cup_pose(job.POUR["tilt"] * (3 * part ** 2 - 2 * part ** 3))
+        d.mocap_pos[0], d.mocap_quat[0] = cup_pose(poses[min(max(0, i - round(settle / job.SIM_STEP)), len(poses) - 1)])
         above = d.xpos[powder, 2] * 1000 > shell.rim
         mujoco.mj_step(m, d)
         for p in d.xpos[powder[above & (d.xpos[powder, 2] * 1000 <= shell.rim)]] * 1000:
