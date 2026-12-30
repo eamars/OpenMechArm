@@ -7,7 +7,7 @@ With a broken contact of the grip or of the heat switch, it is that one that ope
 - the arm has lost its drive within 0.7 s of the button
 - letting the button go never starts it again
 - reset is refused while K1, K2 or K3 has not let go
-- the hot tool's 24 V are gone at once, and stay away until reset
+- the hot tool's 24 V are gone within 4 s and stay away until reset, or else the control board finds it before the next start and nothing is heated; with nothing broken they are gone at once
 - with nothing broken, the contactors close on a dead line
 - the control board sets the arm up when nothing is broken, and not when the 48 V supply runs on by itself
 Shown besides: which failures the circuit finds by itself, by refusing the next reset; and which of the others the control board finds then, by its rule for the box's three signals
@@ -41,7 +41,8 @@ RESTS = 2.0                 # s: and so long the line still has more than the 2.
 COMES, FALLS = 1.0, 1.0     # s: the diode module's DC OK contact, "48 V is there": so long after the supply is told to run, and to stop (docs/electrics.md, the power box alone)
 HEARD = 3.0                 # s: the control board's watch holds the hot tool's contact shut so long after it last heard the forearm board, which goes silent with the 48 V (arm/buses.toml, [tube_power])
 LATEST = 0.7                # s: button to no drive. The relay's, a contactor's and the arm's own capacitors: 0.67
-DARK = 0.1                  # s: button to no 24 V at the hot tool. The relay's and K4's: 0.07
+DARK = 0.1                  # s: button to no 24 V at the hot tool, with nothing broken. The relay's and K4's: 0.07
+DARK_AT_LAST = 4.0          # s: and with one part broken (docs/dfmea.md, "The hot tool after a stop")
 
 # every contact: between which two points of the circuit, or None where the program below asks for it by name; and the state it is in when nothing holds it.
 # "24": the stop circuit's plus. "24 fused": behind its 0.25 A. A wire that leaves the box is called by what it says
@@ -212,7 +213,7 @@ def tried(failure):
             taken = any(r[5] for r in rows if r[0] > RESET[1][1])
             finds = board(rows) if failure[0] != "computer" else "-"
             wrong |= {words for so, words in (
-                (late, "the arm drives on"), (again and not late, "it starts by itself"), (dark > DARK, "the hot tool keeps its 24 V"),
+                (late, "the arm drives on"), (again and not late, "it starts by itself"), (dark > (DARK if failure[0] == "nothing" else DARK_AT_LAST) and not finds.endswith("does not heat"), "the hot tool keeps its 24 V"),
                 (failure in [(MAIN[n], True) for n in ("K1", "K2", "K3")] and taken, "reset is not refused"),
                 (failure[0] == "nothing" and (spark or not starts or not runs or finds != "sets it up"), "it does not start, or sparks"),
                 (failure[0] == "always on" and finds != "refuses: 48 V unasked", "the control board does not see it")) if so}
@@ -237,6 +238,8 @@ def main() -> int:
         print(f"{text:<78}{('starts, sparks' if spark else 'starts') if starts else 'no 48 V' if took else 'refused':<18}{then:<44}{button:<20}{f'{dark:.2f} s' if dark < RESET[1][0] - PRESSED[0] - 0.01 else 'never':<15}"
               f"{f"{'runs':<12}{finds}" if runs else 'no 48 V' if taken else 'refused'}{'   WRONG: ' + ', '.join(sorted(wrong)) if wrong else ''}")
         bad += [(text, wrong)] if wrong else []
+    print("The hot tool may stay lit for some seconds with one part broken: its own board goes on regulating the heater, and a second switch there cuts it above 320 °C without any program."
+          " The nozzle is hot for minutes after any stop.")
     for text, wrong in bad:
         print(f"FAIL  {text}: {', '.join(sorted(wrong))}")
     print("Verdict:", "FAIL" if bad else "pass")
