@@ -1,6 +1,6 @@
 # Spare threads
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 7a62b447a7314413e798fd510745bda0 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 094be45dba6f1f46c2c86ebed3fc3be2 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -14,11 +14,11 @@ Under the skin some are covered. [This table](../skin.md#spare-threads-under-the
 
 ## The base plate
 
-In a band along three sides, 38 mm apart both ways. Over the two beside the touch probe's posts its holder leaves 84 mm. A foot of the skin takes a fixture on top as well, with a screw that is longer by as much as the fixture is thick. The two pairs right at the front corners, not marked here, are 36 mm apart: they fit the post of a low camera.
+In a band along three sides, 38 mm apart both ways. Over the two beside the touch probe's posts its holder leaves 84 mm. A foot of the skin takes a fixture on top as well, with a screw that is longer by as much as the fixture is thick. The two pairs right at the front corners, not marked here, are 36 mm apart.
 
 ![The base plate, its spare threads](spare-threads-base-plate.png)
 
-*Seen from above, the front of the arm at the top. Blue: 21 free threads. White with a blue ring: 4 more that a foot of the skin sits on.*
+*Seen from above, the front of the arm at the top. Blue: 15 free threads. White with a blue ring: 7 more that a foot of the skin sits on.*
 
 ## The upper arm, outer face
 
