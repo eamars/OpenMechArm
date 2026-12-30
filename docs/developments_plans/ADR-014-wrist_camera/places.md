@@ -17,7 +17,8 @@ Software's scan of places for [the smaller camera at the wrist](README.md), of 2
 |---|---|---|---|---|---|---|---|
 | **Today's camera** | 107 | 1.9 / 11.5 | 11 | 12 | 12 | 5° | 74 / 65 / 90 |
 | **1. Small head at B, aimed anew** | 78 | 0.9 / 5.9 | 16 | 6 | 21 | 12° | 74 / 68 / 90 |
-| **1, as drawn** ([below](#place-1-as-drawn)) | 79 | 1.3 / 5.8 | 17 | 15 | 12 | 13° | 74 / 68 / 90 |
+| **1, as drawn** ([below](#place-1-as-drawn)) | 79 | 0.8 / 5.7 | 17 | 15 | 12 | 13° | 74 / 68 / 90 |
+| 1, as first drawn, its board 12 mm lower | 79 | 1.3 / 5.8 | 17 | 15 | 12 | 13° | 74 / 68 / 90 |
 | **2. Small head at A** | 72 | 0.9 / 5.7 | 11 | 9 | 20 | 10° | 72 / 70 / 95 |
 | **3. Small head, tucked in** | 69 | 0.6 / 3.9 | 17 | 11 | 20 | 14° | 64 / 51 / 90 |
 | Small head lying on the flange's ear | 57, its board 69 | 0.4 / 2.3 | over 16 | its board touches the base | 13 | 29° | 4 / 15 / 42 |
@@ -32,14 +33,13 @@ Software's scan of places for [the smaller camera at the wrist](README.md), of 2
 
 ## Place 1 as drawn
 
-Counted the same day on the mount as it is in the arm's data: a printed shelf on the flange's ear, a wall on it with the head at its top, and the head's own board flat under the shelf, on the arm's side. The camera it replaced is the one called today's on this page.
+Counted on the mount as it is in the arm's data: a printed foot on the flange's ear, a shelf 12 mm above it, a wall on the shelf with the head at its top, and the head's own board flat under the shelf, level with the flange. The camera it replaced is the one called today's on this page.
 
-- **As good as counted** low over the bench, in every job and in what it sees. Its picture is turned by 10° about its own axis, so the work asks for 62 x 43° of the lens, which has 105 x 59° at the least.
-- **A little worse in poses anywhere:** in the way in 1.3 of 100, not 0.9. That comes from the board: under the shelf it is behind the flange, where the forearm comes near when J5 is bent far.
-- **With J5 bent by more than 101° the board can run into the forearm.** At 101° 0.9 mm are left; at the limit of 107° it would be 8 mm inside. It happens where J6 brings the board to the forearm's side, in 3 of 100 settings of J4 and J6 at that limit. No joint's own limit prevents it. The jobs bend J5 by 101.4° at most, and there J6 stands elsewhere: the board stays 13 mm from the forearm.
-- **The shelf and the wall are not the cause.** The shelf stays 1 mm clear of the forearm at 107°, just enough. Whatever hangs lower than the shelf's underside touches. With the board on the shelf's other side, or upright in front of the flange as it was counted, this is gone.
-- **Nearest to a holder, 12 mm,** is the shelf's foot on the ear, which was left out for the assumed stalks. The rest of the mount stays 17 mm clear.
-- **Nearest of all in the jobs, 8 mm,** is the board to the arm's own wrist, which it passes as J6 turns.
+- **Clear of the arm in every pose its joints allow.** Over all of J4 and J6 and both ways of J5 the forearm comes no nearer than 2.8 mm with J5 at its limit of 107°, 7.9 at 104° and 12.8 at 101°. What is nearest is the bend of the head's flat cable, at the board's outer side. Mechanical's own sum says the same.
+- **As good as counted,** in poses anywhere, low over the bench, in every job and in what it sees. Its picture is turned by 10° about its own axis, so the work asks for 62 x 43° of the lens, which has 105 x 59° at the least.
+- **In the jobs** the board stays 20 mm from everything. Nearest are its wires, 15 mm from the screws that hold J6, which they pass as J6 turns.
+- **Nearest to a holder, 12 mm,** is the mount's foot on the ear, which was left out for the assumed stalks. The rest of the mount stays 15 mm clear.
+- **Why the shelf stands higher than its foot:** first the board hung 12 mm lower, behind the flange. With J5 bent by more than 101° it could run into the forearm, 8 mm deep at the limit, and in the jobs it passed the wrist at 8 mm.
 
 ## The best three, and what each gives up
 
