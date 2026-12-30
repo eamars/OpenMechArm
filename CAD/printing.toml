@@ -160,7 +160,7 @@ up = "-y"
 
 [skin-upper-arm-body]
 name = "skin, upper arm, body"
-up = "+x"
+up = "-x"
 
 [skin-upper-arm-drum]
 name = "skin, upper arm, drum"
