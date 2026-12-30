@@ -5,6 +5,8 @@ the parts list and in `arm/arm.toml`: two of them, at base and shoulder. All six
 
 **What would open it again:** a realistic date for a PHU25 from a shop, for a later run. The shoulder is then drawn again; what that takes stands below, under "What a PHU25 costs". This page keeps the comparison for that day. **The owner, 2026-12-30, with all six joints ordered:** "PHU-20 is decided for now, but I also quoted the availability for PHU-25 so the option is still on the table."
 
+**Weighed again under load, 2026-12-31,** as the owner asked whether the risk is high enough to cancel it for a PHU25: it is not, by the master coordinator's weighing. [The risks of both](../../dfmea.md#the-shoulders-motor-phu20-or-phu25), and [the facts](under-load/README.md): friction, warmth, starting, creeping and the brakes.
+
 **What the choice means for the arm**
 
 - **For the jobs on record the PHU20 is enough,** at about half of what EYOU allows.
@@ -51,7 +53,7 @@ Sums and simulation; nothing is measured.
 | until the rated torque | 3.4 or 1.2 kg | 26 or 9 kg |
 
 - **Warmth no longer speaks for the PHU25.** These are the figures of the corrected sum ([`accuracy.md`](../../accuracy.md#heat)). The older one had 55 and 66 °C for the PHU20 under a skin and 38 and 43 for the PHU25: it took 40 W for the PHU20's winding, where the maker's rating of the motor inside gives some 16.
-  The PHU25 is reckoned here with its own motor in a housing no larger than the PHU20's, so it is a little cooler still.
+  The PHU25 is reckoned here with its own motor in a housing no larger than the PHU20's, so it is a little cooler still. **All of them leave the gear's friction out:** with it the PHU20's motor may switch itself off in a long stretched hold, a PHU25's not ([under load](under-load/README.md#holding-and-the-arm-as-a-heatsink)).
 - **What speaks for it is the torque:** the lines above on what the stretched arm holds stand as they are.
 - **A long stretched hold goes onto the brakes all the same,** as the shoulder's own board likes it better: 59 °C and not 68.
 - **On the forearm the elbow ends the growth long before the shoulder:** it leaves 0.1 kg for forearm and wrist ([`mechanics.md`](../../mechanics.md)). A PHU25 does not change that.

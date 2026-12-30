@@ -1,0 +1,110 @@
+# The shoulder under load: is the PHU20 enough?
+
+Can the PHU20 at the shoulder hold the stretched arm with 2 kg, start from there and move very slowly, or is the risk so high that a PHU25 has to take its place? Asked by the owner on 2026-12-31, after a reader of the project had pointed at the 90 % of its rated torque that it holds.
+
+**This page holds the facts. The risks are weighed, for both motors, in [`dfmea.md`](../../../dfmea.md#the-shoulders-motor-phu20-or-phu25), and the verdict there is to keep the PHU20.** All of it is reckoned or simulated; nothing is measured on an EYOU joint.
+
+**In short**
+
+- **It lifts 2 kg, whatever its friction.** That asks 73 to 85 N·m of its motor, counted at the output. The motor gives 258 at its peak, and 94 as we limit it.
+- **What its size decides is how long it can hold the arm stretched out.** After lifting, the motor may stand at 78 to 98 % of what it gives for good. A long hold like that goes onto the brakes.
+- **EYOU publishes neither the friction inside its joints nor what their brakes hold.** For both, Harmonic Drive's own joints of the same sizes are the guide.
+- **Two settings are wrong for either motor.** Our limits count the friction as a share, where most of it is a fixed amount: the low ones would not lift the arm off the bench. And with the gain as shipped the loaded arm swings by itself.
+
+## Friction
+
+At the output, for a gear of size 20 and ratio 100. EYOU's ratings are 95 % of those of Harmonic Drive's gear of this size.
+
+| | N·m | From |
+|---|---|---|
+| The bare gear | 1.5 to 2, at most 4 | Harmonic Drive's table: at most 0.043 at the motor, usually a third to a half of it [1] |
+| **A whole joint,** Harmonic Drive's SHA20A-101 | **23** (20 to 26 with the rounding of its figures) | its ratings and its own formula: 33 N·m per ampere x 2.0 A, less the 43 N·m that come out [3] |
+| A closed unit with seals, the most | 32, and 2.5 more under the load | 0.32 at the motor [2] |
+| What EYOU's own ratings leave room for at 20 turns a minute | 33 to 36 | the motor's 0.85 N·m for good, less what the joint gives for good, at ratios 81 and 101 [5] |
+
+**It changes with warmth, and to our side.** Turning fast it falls steeply as the joint warms: to 42 % between 24 and 50 °C in one measurement [4]. In the cold it rises: turning without load 1.4 times at 10 °C, 2.2 times at 0 [1]. Near standstill, where the arm holds and starts, it changes much less. So a cold arm still starts, but its fastest moves may fall behind until it has warmed up.
+
+## Holding, and the arm as a heatsink
+
+EYOU's 50 N·m are for turning at 20 turns a minute for 10,000 hours. A joint that stands still does not wear its gear, so 44 of 50 says nothing about standing still. The motor's warmth does.
+
+Friction works both ways: after lifting, the motor may go on pushing with the weight and the friction; after lowering, the friction carries a part of the weight.
+
+| 2 kg on the flange, stretched out for good. Degrees over the room | Motor, of its rating | Housing, bare | Housing under the skin, without its fan / with it | Winding, on top of that |
+|---|---|---|---|---|
+| without friction, as `sim/heat.py` has it | 51 % | 27 | 48 / 35 | 10 |
+| after lifting, with 23 N·m of friction | 78 % | 42 (21 to 71) | 70 / 53 | 23 |
+| after lowering, the same | 25 % | 19 | 34 / 25 | 2 |
+| the hardest job on record | 47 % | 26 | – / 34 | 8 |
+
+In brackets every assumption at its good end and every one at its bad end.
+
+- **The aluminium arm is in this sum, as six joints and seven groups of metal that pass heat to each other,** and it counts: of the 38 W that the shoulder's joint makes after lifting, 17 go into the shoulder bracket and 6 into the upper arm. Without them its housing would be 79 degrees over the room, not 42. Under the skin the metal gives its heat to the air inside, so the skin costs a good part of that.
+- **The friction in the table is one figure, whatever the warmth.** If it falls from 23 N·m at 20 °C as Harmonic Drive's losses do, the motor stays 8 to 11 degrees cooler. If it is 32 at 20 °C and falls, the table is right as it stands.
+- **The winding is reckoned on the warm side.** `sim/heat.py` takes 47 W at the motor's rating; a published motor of this size makes 24 to 30. With that one the motor stays about 20 degrees cooler.
+- **The joint switches itself off at 86 °C.** Held stretched out under the skin with its fan, in a room of 25 °C, the motor comes to 75 to 102 °C. So it may or may not, and a long stretched hold belongs to the brakes, as [`accuracy.md`](../../../accuracy.md#heat) has it already. In the hardest job it stays near 67 °C.
+
+## Starting
+
+![What the shoulder's motor has to give to lift the arm, against the limits in force](lifting.png)
+
+| Limit in force, N·m | It lifts, with 23 N·m of friction / with the most published | The stretched arm needs | So, with 23 |
+|---|---|---|---|
+| 66, ordinary work | 71 / 59 | 44 with 2 kg on the flange, 50 in the gripper | it starts |
+| 40, zero in doubt, near level | 34 / 24 | 30 bare, 33 with the hot tool, 35 with the gripper | the bare arm starts, the hot tool only just, the gripper not |
+| 33, zero in doubt otherwise | 24 / 14 | the same; bare, at 45°: 21 | it does not start from level |
+| the weight and 5 more, while it looks for its zeros | | | a joint may have 7 N·m of friction at most, or it does not move |
+| 22 at J1, the same joint, ordinary work | 8 / none | 15 for its hardest move | it falls behind, and the arm stops |
+
+The elbow has nothing to spare either: its hardest move takes 27 N·m of the 27 that its limit gives, with 30 % for the gear already in.
+
+**The cure is one figure for each size of joint:** its friction, and every limit goes up by it. That presses no harder on anything, as the friction takes it away again. It is read on the bare joint, turned slowly both ways, and warm, when it is least.
+
+## Creeping
+
+![Starting to creep; and the swing with the gains as shipped](creeping.png)
+
+How far the target is ahead at the most / how far the tool jumps, in mm at the tool, simulated with 23 N·m of friction. 1° is 12.6 mm.
+
+| Speed at the tool | Position from the motor's encoder, all as shipped | From the output's encoder, gain 20 a second, speed feed forward |
+|---|---|---|
+| 0.25 mm/s | 0.08 / 0.09 | 0.12 / 0.01 |
+| 2.5 mm/s | 0.36 / 0.06 | 0.47 / 0.06 |
+| 6.3 mm/s | 0.63 / 0.08 | 0.59 / 0.03 |
+| 63 mm/s | 2.5 / 0.5 | 1.2 / 0.8 |
+
+- **The 7° of the reader's robot are not to be expected.** Up to 0.5° a second the target runs 0.06° ahead at the most, at 5° a second 0.24°. A hobby servo pushes in proportion to how far it is off, and no more. This drive's speed loop goes on adding torque until the joint moves.
+- **At standstill it is quiet:** less than 0.01 mm in a minute.
+- **The swing.** The gear is a spring between the motor and the output's encoder. `arm/buses.toml` takes the position from that encoder and leaves EYOU's gain, 48 a second, and no feed forward. So set up, the loaded joint swings by 5 to 6 mm at the tool, 12 to 16 times a second, while it moves, and winds J2's gear up to 137 N·m, where EYOU allows 102 at each start. J1 does it too, and J3 a little. A gain of 20 a second with feed forward cures it, as long as the speed loop is not faster than some 40 Hz. **A joint without a load does not show it.**
+
+## What a PHU25 would change
+
+| | PHU20 | PHU25 |
+|---|---|---|
+| Friction, like Harmonic Drive's joint of the size | 23 N·m | 31 |
+| Motor after lifting 2 kg on the flange / in the gripper, of what it gives for good | 78 / 85 % | 47 / 50 % |
+| The limit of 40, zero in doubt: does it lift the bare arm, 30 N·m? | yes, 34 | **no, 26** |
+| The swing at the gain as shipped | yes | only with a fast speed loop, from some 40 Hz on |
+| What the brake adds to the joint's weight | 0.16 kg | 0.19 kg |
+
+What it costs stands in [the decision's own page](../README.md#what-a-phu25-costs).
+
+## The brakes
+
+**EYOU gives no figure for either.** The stretched arm asks at most 50 N·m of the shoulder's, less what the gear's friction holds. Harmonic Drive's own joint of this size has a brake for 61, and its next size one for 101 [3]. EYOU's two brakes weigh almost the same, so a PHU25 may hold little more than a PHU20.
+
+## Where the figures are from
+
+| Script | What it prints |
+|---|---|
+| [`poses.py`](poses.py) | the weight by pose, what each limit lifts, the friction table; draws `lifting.png` |
+| [`warm.py`](warm.py) | the warmth with friction, by `sim/heat.py`; the metal as a heatsink; friction that falls with warmth |
+| [`creep.py`](creep.py) with [`joint.c`](joint.c) | the drive's loops, creeping, standstill, the brake opening; draws `creeping.png` |
+
+The swing was reckoned a second time by the master coordinator, without friction, with the same result.
+
+1. [Harmonic Drive, SHF and SHG catalogue](https://www.electromate.com/media/assets/catalog-library/pdfs/harmonic-drive/harmonic_shf_shg_catalog.pdf), pages 22 and 87 to 91
+2. [Harmonic Drive, an older SHF and SHG catalogue](https://www.slideshare.net/Electromate/harmonic-shf-shgcatalog), tables 38 and 39, read as extracted text only
+3. [Harmonic Drive, SHA manual](https://www.electromate.com/media/assets/catalog-library/pdfs/harmonic-drive/harmoninc_sha_catalog.pdf), pages 1-10, 1-14, 1-15 and 2-12
+4. DLR, friction measured on gears of this kind: [2018](https://elib.dlr.de/120472/), [2019](https://elib.dlr.de/128180/)
+5. EYOU: spec sheet v1.15, page 2; user manual v1.27, pages 26 to 32; communication manual v1.12, pages 186 to 219
