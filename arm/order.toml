@@ -27,6 +27,7 @@
 #           waits until then; every other end is plugged when its cable is laid
 #   ends    the cables whose front end came through a joint's bore and gets its plug or its housing here, though nothing takes it before a later step
 #   through wires come through this joint here, also those that an earlier step laid as far as to it: the pictures before this step show none beyond it
+#   whole   true: the cables it lays lie loose on the bench, so its picture shows them from end to end, though a later step takes them through a joint
 #   links   what the lines of the cables are drawn on: "bench" or the joint whose turning side it is, as in arm/bought.toml. It holds for the steps that follow too
 #   uses    what else goes in, by its line in BOM.csv: how many
 #   holds   the cables that lie in a hold here, though an earlier step laid them; with two holds, a list under the name of each
@@ -859,11 +860,13 @@ see = [0.75, -1, 0.55]
 near = ["switch bridge", "lock switch"]
 tools = ["BLD-SOLDER", "BLD-KEYS"]
 [[step]]
-apart = "wrist"
+apart = "contact block with its wires"
 do = "The contact block with its wires, on the bench beside the wrist: a bare board, whose five large pins are soldered in first, by hand, from the top, each flat on its collar: the four of 7.3 mm in two pairs, left and right, the longest one, 8.1 mm, alone into the large hole beside E, as the earth has to touch first. Then its seven wires, bared for 3 mm, bent into their holes from below and soldered on top, by the names printed on its underside: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. At their other ends the thin ones and the two thick ones get their contacts now, and no housing; the green one stays bare"
 cables = ["tool's 48 V, on to the contact block", ["tool's CAN, on to the contact block", "zero of the tool's CAN, on to the contact block", "tool present, on to the contact block"], "earth, to the tool flange"]
-adds = []
-see = [1, -0.35, 0.4]
+adds = ["contact block"]
+shows = { "contact block, ear*" = [0, 0, 0] }
+whole = true
+see = [-1, 0, -0.5]
 links = ["J5", "J6"]
 mind = ["Measuring a cable"]
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER"]
@@ -871,10 +874,11 @@ uses = { "BRD-PIN-9A" = 4, "BRD-PIN-EARTH" = 1 }
 [[step]]
 apart = "wrist"
 do = "The contact block onto the flange, its two holes marked SW beside the switch, and all wires through J6. First the wrist camera's four, forwards, their Teflon sleeve inside the bore. Then the block's seven wires, backwards, the two thick ones first, until the block stands up in front of the flange like an open lid, on the edge beside its row of small holes. Under the board the two thick wires lie outermost and the thin ones between them; into that hollow go the camera's four, or it all gets too thick for the 5 mm there. A cable tie through the board's two holes round all of them, its head on top: it is J6's hold. From the tie the camera's go back along the wall of the flange's middle to their slot, not straight across the bore, and nothing sharp may be left there. Then the block straight onto its two seats, the wires drawn back behind J6 meanwhile, an M3 x 6 through each ear, thread glue on its end only and none under the ears, which are the flange's earth, and never a longer one: an M3 x 10 comes out behind the metal and presses on J6. The pull test, at the camera's four above all: gripped they last thousands of turns there, loose a few hundred. The two ears are what earths the flange: measure from E to its bare metal, as at every lug. Last the switch's two wires, from its legs under the block and up into the two holes marked SW, not over the bridge, with enough slack that the bridge can slide 1.5 mm each way"
-adds = ["contact block", "contact block, ear 1", "contact block, ear 1, neck", "contact block, ear 2", "contact block, ear 2, neck", "wires, through J6", "wires, J6 to the tool flange", "wires, flat in the tool flange's middle", "wires, earth, on under the contact block",
+takes = ["contact block with its wires"]
+adds = ["contact block, ear 1", "contact block, ear 1, neck", "contact block, ear 2", "contact block, ear 2, neck", "wires, through J6", "wires, J6 to the tool flange", "wires, flat in the tool flange's middle", "wires, earth, on under the contact block",
         "wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera", "wires, flat in the tool flange's slot, to the camera"]
-way = { "contact block*" = [40, 0, 0] }
-plugs = ["contact block"]
+way = { "contact block with its wires" = [40, 0, 0], "contact block, ear*" = [40, 0, 0] }
+plugs = ["contact block: J12, J13"]
 through = "J6"
 see = [1, -0.35, 0.4]
 links = ["J6"]
@@ -1281,6 +1285,11 @@ mind = ["The pad board's glue"]
 apart = "tool"
 do = "The gripper's supply board, on the bench. It makes 24 V for the gripper's motor, which the 48 V at the tool mount would destroy. The converter is soldered on by hand, its case flat on the board, its six pins cut to 1.5 mm behind it. Then four wires from the board's outer side, each into the hole that the first table below names. Into '48 V in' go a blue one for plus and a white one for minus, 20 AWG, 110 mm long. Into 'motor 24 V' go red and black of the motor's own cable, which comes with it: its plug stays on, these two are cut to 80 mm from the plug, its two CAN wires to about 100. Each pair gets a cable tie through the two slots before it. Now the first try, as the second table says: the bench supply on the free ends of blue and white, and **the motor's plug into nothing but the meter until the last row is right**: that also shows whether the two pairs have changed places"
 adds = []
+shows = { "gripper, supply board" = [0, 0, 0], "gripper, wires, 48 V to its supply" = [0, 0, 0], "gripper, wires, 24 V to the motor" = [0, 0, 0] }
+label = { "gripper, supply board, converter" = "the converter", "gripper, wires, 48 V to its supply" = "'48 V in': blue and white", "gripper, wires, 24 V to the motor" = "'motor 24 V': red and black, to the motor's plug" }
+only = []
+near = ["gripper, supply board", "gripper, wires, 24 V to the motor", "gripper, wires, 48 V to its supply"]
+see = [-1, 0.2, -0.5]
 cables = ["gripper's 48 V, to its supply", "gripper motor's 24 V"]
 uses = { "BRD-TIE" = 2, "BRD-GRIPPER-CONVERTER" = 1 }
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER", "BLD-SUPPLY"]

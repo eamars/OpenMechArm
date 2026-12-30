@@ -107,6 +107,14 @@ def places(names, side):
     return list(dict.fromkeys(re.sub(r"\.\d+$", "", w[side]) for n in names for w in harness()[n]["wires"]))
 
 
+def marks(name, side):
+    """What is printed beside the hole or socket of each wire of a cable, at one of its ends: [the words, "" where there are none]."""
+    import cables
+    text = data("cables")
+    board = text["thing"].get(harness()[name]["ends"][side], {}).get("board")
+    return [" ".join(cables.printed(text, board, re.sub(r"\.\d+$", "", w[side]))) if board else "" for w in harness()[name]["wires"]]
+
+
 def spot(thing, place):
     """Where a socket is on the arm, and on which link: (point, link); None if it is not drawn."""
     middle = lambda s: (np.array(s["at"] if "at" in s else np.mean(s["ends"], axis=0), float), s["on"])
@@ -382,7 +390,7 @@ def shown(names, number):
     """The wires of some cables as they lie, as far as they are on the links that the picture of a step shows: [(thickness, points, the joints through which it goes on at its two ends, its colour, its cable)]. Beyond a joint
     through which a later step brings them (`through` in arm/order.toml) they are not there yet."""
     out, links, steps_ = [], linked()[number - 1], order.steps()
-    shut = {LINKS.index(s["through"]) for s in steps_[number:] if "through" in s}      # from the link before it to its own no wire goes yet
+    shut = set() if steps_[number - 1].get("whole") else {LINKS.index(s["through"]) for s in steps_[number:] if "through" in s}      # from the link before it to its own no wire goes yet
     for n in names:
         home = LINKS.index(linked()[history()[0][n][0]][0])                  # where it was laid
         here = [on for i, on in enumerate(LINKS) if on in links and not any(min(home, i) < j <= max(home, i) for j in shut)]
