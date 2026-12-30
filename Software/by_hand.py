@@ -359,7 +359,7 @@ class ByHand(UpFirst, Steps):
         low, high = planner.LIMITS[j]
         if not min(low, stands[j]) <= end[j] <= max(high, stands[j]) and not self._lost(j):
             raise Stuck(f"{joint} goes from {low:g} to {high:g} degrees, and stands at {stands[j]:.1f}")
-        path, blind = planner.way(stands, end, SLOW / planner.SPEEDS[j]), self._untried(stands)
+        path, blind = planner.way(stands, end, SLOW / planner.SPEEDS), self._untried(stands)
         if blind and abs(end[j] - stands[j]) > BLIND + 0.01:
             raise Stuck(f"{BLIND:g} degrees at a time and no more, as it cannot be tried first: {blind}. Look at the arm, and go on if it is well")
         verdict, word = None if blind else planner.tried(path, self._room(name), stands=stands), self.way(joint, end[j] - stands[j])
@@ -506,7 +506,7 @@ class ByHand(UpFirst, Steps):
         stands, off = self._stands(), self._really() - self._is_at()
         off[j] = beside
         end = stands + by * np.eye(len(NAMES))[j]
-        path = planner.way(stands, end, SLOW / planner.SPEEDS[j])
+        path = planner.way(stands, end, SLOW / planner.SPEEDS)
         verdict = planner.tried(path + off, self._room(self._on()), stands=stands + off) if trial else None
         if verdict and not verdict.ok:
             raise Stuck(f"{NAMES[j]} cannot go there. After {abs((path[verdict.at] - stands)[j]):.0f}° of {abs(by):.0f}: {verdict.why}")
@@ -556,7 +556,7 @@ class ByHand(UpFirst, Steps):
         """Raises Stuck when the joint would touch something in what it turns through as it looks for its mark. stands = the arm's angles with this joint before it."""
         j, half = NAMES.index(joint), MARKED[joint]["edges"] * (0.5 + MAGNET["wide"][0]) + 2 * MAGNET["past"]
         ends = [np.array(stands, float) + side * half * np.eye(len(NAMES))[j] for side in (-1, 1)]
-        verdict = planner.tried(planner.way(*ends, SLOW / planner.SPEEDS[j]), self._room(self._on()))
+        verdict = planner.tried(planner.way(*ends, SLOW / planner.SPEEDS), self._room(self._on()))
         if not verdict.ok:
             raise Stuck(f"{joint} has no room to pass its magnet mark as the arm stands now: {verdict.why}")
 
@@ -594,7 +594,7 @@ class ByHand(UpFirst, Steps):
         for other, to in MARKED.get(joint, {}).get("first", []):
             self.says = f"{other} turns to {to:g}°, to make room for {joint}"
             k, stands = NAMES.index(other), self._stands()
-            path, off = planner.way(stands, np.where(np.arange(len(NAMES)) == k, to, stands), SLOW / planner.SPEEDS[k]), beside * np.eye(len(NAMES))[j]
+            path, off = planner.way(stands, np.where(np.arange(len(NAMES)) == k, to, stands), SLOW / planner.SPEEDS), beside * np.eye(len(NAMES))[j]
             verdict = planner.tried(path + off, self._room(self._on()), stands=stands + off)
             if not verdict.ok:
                 raise Stuck(f"{other} cannot make room for {joint}: {verdict.why}")

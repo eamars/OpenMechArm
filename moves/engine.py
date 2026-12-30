@@ -15,7 +15,7 @@ A stretch begins and ends at rest, and takes as long as its limits ask for. The 
     gentle      mm/s2 of the working point
     seconds     it takes at least so long
 
-Motion(stands, share=0.5) lets no joint do more than this share of what it may, all the way. Half of an acceleration is kept for speeding up along the way and half for its bends.
+Motion(stands, share=0.5) lets no joint do more than this share of what it may, all the way; one number, or one for each joint. Half of an acceleration is kept for speeding up along the way and half for its bends.
 
 What else changes on the way goes along as columns of the job's own: Motion(stands, tool=1), and way.has(tool=0) from there on. A number with a point is led along with the arm from row to
 row, anything else changes at once.

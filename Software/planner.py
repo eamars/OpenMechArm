@@ -20,7 +20,6 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim", "m
 
 import engine  # noqa: E402
 import link  # noqa: E402
-import sizing  # noqa: E402
 import trial  # noqa: E402
 from trial import LIMITS, NEAR, PERIOD, PULSES, TEXT, Scene, pulses  # noqa: E402
 
@@ -29,17 +28,14 @@ JOINTS, SPEEDS = engine.JOINTS, engine.SPEEDS
 
 # ---- making a path
 def cycles(motion):
-    """A motion of moves/engine.py as the board wants it: degrees, a row for each of its cycles."""
-    return motion.path().every(PERIOD).angles
+    """A motion of moves/engine.py as the board wants it: degrees, a row for each of its cycles, two at the least."""
+    rows = motion.path().every(PERIOD).angles
+    return rows if len(rows) > 1 else np.repeat(rows, 2, axis=0)
 
 
 def way(start, end, share=0.6):
-    """From a stand to a stand, all joints together, gently: at `share` of what the joints may do."""
-    start, end = np.asarray(start, float), np.asarray(end, float)
-    turn = np.abs(end - start)
-    seconds = max((1.875 * turn / (SPEEDS * share)).max(), np.sqrt(5.774 * turn / (sizing.ACCEL_DEG_S2 * share)).max(), PERIOD)
-    s = np.linspace(0, 1, int(np.ceil(seconds / PERIOD)) + 1)[:, None]
-    return start + (end - start) * s ** 3 * (10 - 15 * s + 6 * s ** 2)                  # speed and acceleration begin and end at 0
+    """From a stand to a stand, all joints together. share = of what the joints may do, one number or one for each."""
+    return cycles(engine.Motion(start, share=share).joints(end))
 
 
 def timed(seconds, rows):
@@ -57,48 +53,39 @@ def joined(*parts):
     return np.vstack([parts[0], *(p[1:] for p in parts[1:])])
 
 
-def lifted(geometry, degrees, by):
-    """The same hold of the tool, `by` mm back along the nozzle, or None where the arm cannot. With a nozzle that points down that is up; one that lies level leaves the part sideways.
-    geometry = arm/kinematics.py's arm with the tool on."""
-    pose = geometry.fk(np.radians(degrees))
-    pose[:3, 3] -= by * pose[:3, 2]
-    answers = geometry.ik(pose)
-    return np.degrees(min(answers, key=lambda q: np.abs(q - np.radians(degrees)).max())) if answers else None
+def off(stands, tip, by=30.0, share=0.2, **columns):
+    """A motion straight back along the nozzle. With a nozzle that points down that is up; one that lies level leaves the part sideways. tip = the nozzle's, seen from the tool face."""
+    motion = engine.Motion(stands, tip, share, **columns)
+    return motion.line(-by * motion.pose[:3, 2])
 
 
-def led_back(stands, point, scene, geometry, heights=None, lift=30.0, share=0.2):
+def led_back(stands, point, scene, tip, heights=None):
     """From where a stop has left the arm to a point of its path: off along the nozzle, over, and on along it, tried with the print as it is by then. A tried path, or None.
-    On the way over the nozzle's end may not touch the print either; going off and on it has to be let near it."""
-    up, over = lifted(geometry, stands, lift), lifted(geometry, point, lift)
-    if up is None or over is None:
-        return None
-    legs = [way(stands, up, share), way(up, over, share), way(over, point, share)]
-    prints = hasattr(scene, "printed")
+    On the way over, the nozzle's end may not touch the print either; going off and on it has to be let near it."""
+    says = {"grown": -1 if heights is None else 0, "over": False}
+    scene.stages = [heights]
     try:
-        for leg, meets in zip(legs, (False, True, False)):
-            if prints:
-                scene.printed(heights)
-                scene.nozzle_meets_print(meets)
-            if not tried(leg, scene).ok:
-                return None
+        on = off(point, tip, **says).path()
+        motion = off(stands, tip, **says).has(over=True).joints(on.angles[-1]).has(over=False).then(on.backwards())
+        verdict = tried(motion.path(), scene, stands=stands)
+    except engine.NoWay:
+        return None
     finally:
-        if prints:
-            scene.nozzle_meets_print(False)
-    verdict = tried(joined(*legs), scene, stands=stands)            # once more as one, for the joints between the legs
+        scene.becomes({**says, "grown": -1})
     return verdict.path if verdict.ok else None
 
 
 # ---- trying it
 def tried(path, scene, stages=(), stands=None):
-    """path = degrees, a row for each cycle. scene = a Scene, or toolpath's Machine, which knows the growing print. stages = [(from which point on, the print's
+    """path = degrees, a row for each cycle, or a Path of moves/engine.py. scene = a Scene, or toolpath's Machine, which knows the growing print. stages = [(from which point on, the print's
     height map)] for that one. stands = where the arm is, if it is known: the path has to begin there. The verdict is moves/trial.py's, with the path for Software/link.py in it."""
-    path, stages = np.asarray(path, float), sorted(stages, key=lambda s: s[0])
-    columns = {}
+    path = path.every(PERIOD) if isinstance(path, engine.Path) else engine.Path(np.arange(len(path)) * PERIOD, path)
+    stages = sorted(stages, key=lambda s: s[0])
     if stages:
         scene.stages = [heights for _, heights in stages]
-        columns["grown"] = np.searchsorted([at for at, _ in stages], np.arange(len(path)), "right") - 1             # which of these it is by then; -1: none yet
-    verdict = trial.tried(engine.Path(np.arange(len(path)) * PERIOD, path, columns=columns), scene, stands)
-    verdict.path = link.Path_(pulses(path), tested=True) if verdict.ok else None
+        path.columns["grown"] = np.searchsorted([at for at, _ in stages], np.arange(len(path)), "right") - 1             # which of these it is by then; -1: none yet
+    verdict = trial.tried(path, scene, stands)
+    verdict.path = link.Path_(pulses(path.angles), tested=True) if verdict.ok else None
     return verdict
 
 

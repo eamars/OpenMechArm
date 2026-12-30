@@ -56,6 +56,9 @@ class Scene:
         self.model, self.data = arm_model.load_model(**{"skin": "touched", **model})
         self.model.geom_margin[:] = NEAR / 1000
 
+    def becomes(self, row):
+        """Nothing of it changes on the way."""
+
     def blocker(self, radians):
         """What is too near to what, in words, or None."""
         m, d = self.model, self.data

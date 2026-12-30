@@ -115,7 +115,7 @@ Each step lands whole, with the checks of the jobs it moved, and deletes what no
 1. **Done. The engine's face, written into this page:** what a job asks and what it gets, where the engine lives, and which of today's checks hold each job. The master coordinator reads it before any code moves. Recommended: a folder of its own at the root, as `toolpath/`, `sim/` and `Software/` all stand on it.
 2. **Done. The engine, with the tool changes and the probe on it.** Most other motions begin or end there. Their slow and feeling parts keep their own speeds.
 3. **Done. The powder job,** together with what the next reloading film needs: the real scale, the tallest hopper with its cap off, the cup leaning back ([`docs/todo.md`](../../todo.md), "Films of the arm at work").
-4. **Moves by hand and the way up to the zeros.**
+4. **Done. Moves by hand, the way back to the path after a stop, and the way up to the zeros.** Their slow moves stay at 5° a second. After a stop the nozzle now leaves the print, and comes back to it, in a straight line. The engine brakes the base harder than the old maker did, and that showed a fault in the control board: it took the braking for a shoulder that no longer stands where it says. Both processors now look at gravity only while the base stands still too.
 5. **Both slicers' prints.**
 6. **What is left is deleted,** `sim/motion.py` and `sim/apps/benchy.py` among it, once its sum of the arm's sag has moved. The figures in [`docs/accuracy.md`](../../accuracy.md) that came from that Benchy come from the slicer's.
 

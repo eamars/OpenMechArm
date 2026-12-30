@@ -24,7 +24,7 @@ NAMES = [j["name"] for j in planner.JOINTS]
 BASE, SHOULDER, ELBOW = range(3)
 UP = {SHOULDER: -90.0, ELBOW: 0.0}      # degrees at which the upper arm stands upright, and the forearm then too
 TURNS = {BASE: "the arm", SHOULDER: "the upper arm", ELBOW: "the forearm"}
-SPEED, RAMP = 5.0, 0.4          # degrees/s; s until it goes so fast
+SLOWLY = 5.0 / planner.SPEEDS    # of what each joint may do: 5 degrees/s
 SOON = 10.0                     # s that the lights blink before anything moves
 BACK = 5.0                      # degrees that the arm goes back on its path when something is in its way
 AGAIN = 0.1                     # s between two times that the joints are told how hard they may push
@@ -33,17 +33,6 @@ BESIDE = 10.0                   # degrees past where a mark should be that it is
 LEANS = planner.TEXT["gravity"]["agrees"]
 GRIPPER, HOTEND = "gripper", "hotend"
 LOST = ("another joint", "set anew", "elsewhere", "in doubt")        # words of [says] zero for which a magnet mark is as good as the pin: the joint's count is gone, and the metal is as it was
-
-
-def steady(start, end, speed=SPEED):
-    """From a stand to a stand, at one speed in between."""
-    start, end = np.asarray(start, float), np.asarray(end, float)
-    far = np.abs(end - start).max()
-    ramp = min(RAMP, np.sqrt(far * RAMP / speed)) if far else RAMP
-    top = speed * ramp / RAMP
-    t = np.arange(0.0, 2 * ramp + max(0.0, far / top - ramp) + planner.PERIOD, planner.PERIOD)
-    gone = np.cumsum(np.clip(np.minimum(t, t[-1] - t) / ramp, 0.0, 1.0))
-    return start + (end - start) * (gone / gone[-1])[:, None]
 
 
 class UpFirst:
@@ -136,7 +125,7 @@ class UpFirst:
         rows, stands = path.pulses / links.PULSES * 360, self._stands()
         been = rows[:np.abs(rows - stands).max(axis=1).argmin() + 1]
         clear = np.flatnonzero(np.abs(been - stands).max(axis=1) >= BACK)
-        yield from super()._run(links.Path_(planner.pulses(steady(stands, been[clear[-1] if len(clear) else 0]))))      # it is still behind as this begins
+        yield from super()._run(links.Path_(planner.pulses(planner.way(stands, been[clear[-1] if len(clear) else 0], SLOWLY))))      # it is still behind as this begins
 
     def _run(self, path):
         """As ever, but under way like this the arm goes back from what is in its way, and waits for a person."""
@@ -153,12 +142,12 @@ class UpFirst:
     def _by(self, j, by):
         """The path of one joint by so many degrees."""
         stands = self._stands()
-        return links.Path_(planner.pulses(steady(stands, stands + by * np.eye(len(NAMES))[j])))
+        return links.Path_(planner.pulses(planner.way(stands, stands + by * np.eye(len(NAMES))[j], SLOWLY)))
 
     def _way(self, to, says):
         """All joints to there, tried first."""
         self.says, off, stands = says, self._really() - self._is_at(), self._stands()
-        path = steady(stands, np.asarray(to, float) - off)
+        path = planner.way(stands, np.asarray(to, float) - off, SLOWLY)
         verdict = planner.tried(path + off, self._room(self._on()), stands=stands + off)
         if not verdict.ok:
             raise Stuck(f"the arm stands upright and cannot go on: {verdict.why}")
@@ -238,7 +227,7 @@ class UpFirst:
     def _can_go(self, j, to):
         """Raises Stuck when this joint would touch something on its way there, by where the arm truly stands."""
         stands = self._really()
-        verdict = planner.tried(steady(stands, np.where(np.arange(len(NAMES)) == j, to, stands)), self._room(self._on()))
+        verdict = planner.tried(planner.way(stands, np.where(np.arange(len(NAMES)) == j, to, stands), SLOWLY), self._room(self._on()))
         if not verdict.ok:
             raise Stuck(f"the arm stands upright, and {TURNS[j]} cannot go down to the magnet mark of {NAMES[j]}: {verdict.why}")
 

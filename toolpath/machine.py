@@ -113,9 +113,10 @@ class Machine:
         self.model.hfield_data[:] = 0.0 if heights is None else (np.asarray(heights).T / self.high).ravel()
 
     def becomes(self, row):
-        """For moves/trial.py: which of its stages the print has reached."""
+        """For moves/trial.py: which of its stages the print has reached, and whether the nozzle is on its way over it."""
         if row["grown"] >= 0:
             self.printed(self.stages[row["grown"]])
+        self.nozzle_meets_print(bool(row.get("over", False)))
 
     def nozzle_meets_print(self, yes):
         """The nozzle's end has to touch the print where it lays a line, but not on a way through the air."""

@@ -89,9 +89,7 @@ class Change(Steps):
 
     def _go(self, motion, until="nothing"):
         """Slowly, at a holder: nobody has tried it."""
-        rows = planner.cycles(motion)
-        if len(rows) > 1:                                       # it may stand there already
-            yield from self._run(links.Path_(planner.pulses(rows), until=until))
+        yield from self._run(links.Path_(planner.pulses(planner.cycles(motion)), until=until))
 
     def _travel(self, motion, tool, on):
         """Where nothing may be touched: tried first."""

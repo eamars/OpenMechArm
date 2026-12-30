@@ -32,6 +32,7 @@ import traced  # noqa: E402
 from control_board import Board  # noqa: E402
 
 LIFT = 30.0                                                     # mm the nozzle comes down onto the print, and goes up from it
+TIP = printer.tool_pose()
 BESIDE = 0.15                                                   # mm the nozzle may be beside its line: a third of the line's width
 bad = 0
 
@@ -59,7 +60,7 @@ def small_block():
 def planned(settings, made):
     """The whole job from rest to rest, tried; and the scene it was tried in."""
     scene, rows = machine.Machine(settings, made.grid), np.degrees(made.q)
-    above = [planner.lifted(scene.arm, rows[k], LIFT) for k in (0, -1)]
+    above = [planner.off(rows[k], TIP, LIFT).stands for k in (0, -1)]
     first = planner.joined(planner.way(REST, above[0]), planner.way(above[0], rows[0], 0.2))
     path = planner.joined(first, planner.timed(made.t, rows), planner.way(rows[-1], above[1], 0.2), planner.way(above[1], REST))
     begins = lambda layer: len(first) - 1 + int(math.ceil(made.t[np.argmax(made.path.layer == layer)] / planner.PERIOD))
@@ -71,7 +72,7 @@ def what_the_test_finds(settings, made, scene, path, stages):
     post = {"name": "post", "box": [[325.0, -30.0, 0.0], [345.0, -10.0, 120.0]]}
     verdict = planner.tried(path, machine.Machine({**settings, "obstacle": [post]}, made.grid), stages)
     say(not verdict.ok and "post" in verdict.words, f"a post beside the print: the path is refused {verdict.words}")
-    upright, turn = planner.lifted(scene.arm, np.degrees(made.q[0]), LIFT), np.array([1.0, 0, 0, 0, 0, 0])
+    upright, turn = planner.off(np.degrees(made.q[0]), TIP, LIFT).stands, np.array([1.0, 0, 0, 0, 0, 0])
     tip = scene.arm.fk(np.radians(upright + 26.0 * turn))[:3, 3]
     wire = {"name": "wire", "box": [[tip[0] - 0.5, tip[1] - 0.5, 0.0], [tip[0] + 0.5, tip[1] + 0.5, tip[2] + 0.5]]}
     verdict = planner.tried(planner.way(upright, upright + 60.0 * turn), machine.Machine({**settings, "obstacle": [wire]}, made.grid))
@@ -104,7 +105,7 @@ class Chain:
 
     def _lead_back(self, stands, point, heights):
         self.backs.append(float(heights.max()))
-        return planner.led_back(stands, point, self.scene, self.geometry, heights)
+        return planner.led_back(stands, point, self.scene, TIP, heights)
 
     def _tick(self):
         if self.runner and self.board.computer:
@@ -205,7 +206,7 @@ def nozzle_lies_level(settings):
     for y in line:
         at = min(scene.arm.ik(kinematics.pose(side, out, scene.origin + [-0.5, y, 90.0])), key=lambda q: np.abs(q - at).max())
         rows.append(np.degrees(at))
-    away = [planner.lifted(scene.arm, rows[k], LIFT) for k in (0, -1)]
+    away = [planner.off(rows[k], TIP, LIFT).stands for k in (0, -1)]
     line = planner.timed(2.0 / math.pi * np.arccos(np.clip(-line / 25.0, -1.0, 1.0)), rows)         # two seconds, 39 mm/s in the middle
     first = planner.joined(planner.way(REST, away[0]), planner.way(away[0], rows[0], 0.2))
     path = planner.joined(first, line, planner.way(rows[-1], away[1], 0.2), planner.way(away[1], REST))
