@@ -40,10 +40,10 @@ def as_drawn():
     """What an arm with true zeros has kept of its base plate, by the drawing. The simulated arm feels each place within 0.03 mm of that."""
     import plate
     from change import PLAY, TURN
-    from tool_change import Motion, TOOLS, solve, waiting
+    from tool_change import begin, TOOLS, solve, waiting
     probe, its = TOOLS.index("touch probe"), plate.Plate()
     stands = np.array([touch["joints"] for touch in plate.TOUCHES])
-    felt = [Motion(q, probe).line(-off * np.array(touch["face"], float), 10.0).rows[-1] for q, touch, off in zip(stands, plate.TOUCHES, plate._over(stands))]
+    felt = [begin(q, probe).line(-off * np.array(touch["face"], float), 10.0).rows[-1] for q, touch, off in zip(stands, plate.TOUCHES, plate._over(stands))]
     open_ = math.degrees(solve(waiting(probe))[5])
     its.learns(felt, {1: open_ + PLAY, -1: open_ - TURN - PLAY - dims.RING_PAST})
     return its

@@ -16,8 +16,7 @@ seat = 15.0             # mm/s, the last way down and the first up
 free = 200.0            # mm/s, with nothing near
 ring = 30.0             # degrees/s, while the ring turns
 wait = 0.4              # seconds: for the switch under the ring and the tool's contacts to answer
-share = 0.7             # of the speed each joint may turn at
-hardest = 150.0         # degrees/s2, any joint
+share = 0.7             # of what each joint may do: its speed, and its acceleration
 
 [rest]                  # where every motion begins and ends: flange down, between the hot plate and the holders
 radius = 240.0

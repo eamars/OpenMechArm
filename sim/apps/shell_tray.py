@@ -22,7 +22,6 @@ For other programs:
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import sys
 import tomllib
@@ -35,7 +34,6 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm", "moves")) if p not in sys.path]
 
-import dims  # noqa: E402
 import engine  # noqa: E402
 import model as arm_model  # noqa: E402
 import probes  # noqa: E402

@@ -8,9 +8,9 @@
 
 "Can you add the task to unify the motion planar before the end of v2? No optimization is needed but only one generator should live, and any optimization shall built on top of the same engine so we will build up the library as we develop. Intrinsically we will build the usable slicer/generator at the end of the project."
 
-## What there is today
+## What there was
 
-Nine places make motions. Each came with its job.
+Nine places made motions when this was decided. Each came with its job. What the order of building below calls done has left this table's makers for the engine.
 
 | Where | Which motions | How a move gets its time | How the joints' angles are chosen | How it is tried |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ verdict = tried(path, scene, stands)
 - **`scene`** is the simulator's model of what stands round the arm. The job builds it, and it knows what is meant to meet: a tool and its holder, the cup and its base, the probe and what it feels.
 - **What else changes on the way** goes along in the path as columns of the job's own: which tool is on the arm, how the lock ring stands, how far the print has grown. Before each look the trial tells the scene what they say.
 
-**What it gets:** a `Path`: times, six angles for each, and the marks. Between two rows each joint turns evenly. `path.every(period)` gives the rows for the board's cycle. It is kept in the `path.npz` of today, and a job adds columns of its own, such as the plastic. Where the arm cannot go, the engine says at which place, and what is in the way. The verdict is the planner's of today.
+**What it gets:** a `Path`: times, six angles for each, and the marks. From row to row each joint follows a curve that has its speed at both. `path.every(period)` gives the rows for the board's cycle. It is kept in the `path.npz` of today, and a job adds columns of its own, such as the plastic. Where the arm cannot go, the engine says at which place, and what is in the way. The verdict is the planner's of today.
 
 **What is taken, and the little that has to change in it:**
 
@@ -111,8 +111,8 @@ verdict = tried(path, scene, stands)
 
 Each step lands whole, with the checks of the jobs it moved, and deletes what nothing needs any more.
 
-1. **The engine's face, written into this page:** what a job asks and what it gets, where the engine lives, and which of today's checks hold each job. The master coordinator reads it before any code moves. Recommended: a folder of its own at the root, as `toolpath/`, `sim/` and `Software/` all stand on it.
-2. **The engine, with the tool changes and the probe on it.** Most other motions begin or end there. Their slow and feeling parts keep their own speeds.
+1. **Done. The engine's face, written into this page:** what a job asks and what it gets, where the engine lives, and which of today's checks hold each job. The master coordinator reads it before any code moves. Recommended: a folder of its own at the root, as `toolpath/`, `sim/` and `Software/` all stand on it.
+2. **Done. The engine, with the tool changes and the probe on it.** Most other motions begin or end there. Their slow and feeling parts keep their own speeds.
 3. **The powder job,** together with what the next reloading film needs: the real scale, the tallest hopper with its cap off, the cup leaning back ([`docs/todo.md`](../../todo.md), "Films of the arm at work").
 4. **Moves by hand and the way up to the zeros.**
 5. **Both slicers' prints.**

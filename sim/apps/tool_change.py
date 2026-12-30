@@ -52,7 +52,6 @@ import kinematics  # noqa: E402
 import looked  # noqa: E402
 import meshes  # noqa: E402
 import model as arm_model  # noqa: E402
-import motion  # noqa: E402
 import printer  # noqa: E402
 import trial  # noqa: E402
 
@@ -270,106 +269,19 @@ def place(m, d, q_deg, tool, ring_deg, opening=0.0):
 
 # the tool face's angles run from up towards its y; seen along the hinge's axis, which points out, that is the positive way
 RING_WAY = 1.0
-ARM = kinematics.load()
+ARM = engine.ARM
 
 
-def solve(pose, near=None, arm=None):
-    """The arm's angles for a pose: the nearest to those before, or, to begin with, elbow up with the wrist on the side the printing job keeps."""
-    found = [np.asarray(q) for q in (arm or ARM).ik(pose)]
-    if near is None:
-        found = [q for q in found if ARM.working(q) and q[4] * printer.PRINT["wrist"] > 0]
-        return min(found, key=lambda q: abs(q[5])) if found else None
-    found = [q for q in found if np.abs(q - near).max() < math.radians(12)]
-    return min(found, key=lambda q: np.abs(q - near).max()) if found else None
+def solve(pose):
+    """The arm's angles for a pose, radians: elbow up, with the wrist on the side the printing job keeps. None if it is out of reach."""
+    found = [q for q in ARM.ik(pose) if ARM.working(q) and q[4] * printer.PRINT["wrist"] > 0]
+    return min(found, key=lambda q: abs(q[5])) if found else None
 
 
 REST_DEG = np.degrees(solve(face_pose(REST["at"], REST["radius"], REST["face"], REST["turn"]))).round(3)
 
 
 # ---- motions
-
-ALLOWED = motion.allowed_speeds()
-
-
-def smooth(u):
-    """0 to 1, starting and stopping without a jerk."""
-    return u ** 3 * (10 - 15 * u + 6 * u * u)
-
-
-class Motion:
-    """Rows of a motion, put together piece by piece. Every piece starts and ends at rest."""
-
-    def __init__(self, start_deg, tool):
-        self.rows, self.tool, self.ring = [np.array(start_deg, float)], tool, 0.0 if tool else -dims.MOUNT_TURN
-        self.tools, self.rings, self.kinds = [tool], [self.ring], ["travel"]
-
-    @property
-    def q(self):
-        return np.radians(self.rows[-1])
-
-    @property
-    def pose(self):
-        return ARM.fk(self.q)
-
-    def _add(self, rows, kind, rings=None):
-        self.rows += list(rows)
-        self.tools += [self.tool] * len(rows)
-        self.rings += list(rings) if rings is not None else [self.ring] * len(rows)
-        self.kinds += [kind] * len(rows)
-
-    def _timed(self, at, seconds):
-        """How long a piece has to take: `at` gives the joints in degrees for shares from 0 to 1 of the way."""
-        n = 200
-        q = at(smooth(np.linspace(0, 1, n + 1)))
-        speed = (np.abs(np.diff(q, axis=0)).max(axis=0) * n / (MOVE["share"] * ALLOWED)).max()
-        hard = math.sqrt(np.abs(np.diff(q, 2, axis=0)).max() * n * n / MOVE["hardest"])
-        return max(seconds, speed, hard, DT)
-
-    def _go(self, at, seconds, kind, ring_by=0.0, even=False):
-        n = max(1, math.ceil(self._timed(at, seconds) / DT))
-        s = np.arange(1, n + 1) / n if even else smooth(np.arange(1, n + 1) / n)
-        self._add(at(s), kind, self.ring + ring_by * s if ring_by else None)
-        self.ring += ring_by
-
-    def joints(self, to_deg, kind="travel", seconds=0.0, ring_by=0.0):
-        a, b = self.rows[-1], np.asarray(to_deg, float)
-        self._go(lambda s: a + np.outer(s, b - a), seconds, kind, ring_by)
-        return self
-
-    def way(self, pose_at, long, speed, kind="travel", even=False):
-        """Along poses of the tool face: pose_at(share), `long` mm, no faster than `speed` at its fastest. even = at that speed all the way: for a slow
-        search that ends at a touch."""
-        near = [self.q]
-        for s in np.linspace(0, 1, max(8, math.ceil(long / 2)) + 1)[1:]:
-            q = solve(pose_at(s), near[-1])
-            if q is None:
-                raise RuntimeError(f"the arm cannot follow a straight way at {pose_at(s)[:3, 3].round()} mm")
-            near.append(q)
-        shares, coarse = np.linspace(0, 1, len(near)), np.array(near)
-
-        def at(share):
-            out = []
-            for s in share:
-                guess = np.array([np.interp(s, shares, c) for c in coarse.T])
-                out.append(solve(pose_at(s), guess))
-            return np.degrees(out)
-        self._go(at, (1.0 if even else 1.875) * long / speed, kind, even=even)
-        return self
-
-    def line(self, by, speed, kind="travel"):
-        """Straight, by so many millimetres in the arm's frame, the tool face keeping its direction."""
-        start, by = self.pose, np.array(by, float)
-
-        def pose_at(s):
-            p = start.copy()
-            p[:3, 3] += s * by
-            return p
-        return self.way(pose_at, float(np.linalg.norm(by)), speed, kind)
-
-    def wait(self, seconds, kind="travel"):
-        self._add([self.rows[-1]] * round(seconds / DT), kind)
-        return self
-
 
 def play():
     """How far J6 turns before a lever end has gone through the air to its stud, degrees."""

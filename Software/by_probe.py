@@ -19,16 +19,17 @@ import numpy as np
 
 import link as links
 import planner
-from change import J6, Change, Room, every_cycle
+from change import J6, Change, Room
 from plate import LOOKS, TOLD, TOUCHES, words
 from steps import Stuck
-from tool_change import ARM, REST_DEG, TOOLS, Motion
+from tool_change import ARM, REST_DEG, TOOLS, begin
 
 PROBE, J2 = "touch probe", 1
 BASE, BARS, WRIST = (0,), (1, 2), (3, 4, 5)
 BACK, UP = 8.0, 40.0                # mm from the plate where a search begins; and so much higher the arm goes from place to place
 FURTHER = 2.0                       # mm it searches on behind where the plate may be at most: it lies up to 1.5 beside the drawing
-FAST, SLOW = 10.0, 2.0              # mm/s: to find the plate, and to feel where it is
+FAST, SLOW = 8.0, 2.0               # mm/s: to find the plate, and to feel where it is. Straight down the elbow goes up to 2.2 times as fast as the probe, and the board lets no part of the arm
+#                                     go faster than 20 towards a touch
 AWAY = 0.7                          # mm back from it before it is felt again
 BY_HAND = "only just got a new zero: then somebody puts the probe on by hand, and asks for the same again"
 TIMES = 3                           # so often each place is felt, and the mean counts: a cheap probe repeats to 0.05 mm
@@ -124,21 +125,21 @@ class FineZero(Change):
 
     def _begins(self, k):
         """Where the search of a touch begins, and a place high over that."""
-        near = Motion(TOUCHES[k]["joints"], TOOLS.index(PROBE)).line(BACK * np.array(TOUCHES[k]["face"], float), 100.0).rows[-1]
+        near = begin(TOUCHES[k]["joints"], TOOLS.index(PROBE)).line(BACK * np.array(TOUCHES[k]["face"], float), 100.0).rows[-1]
         return near, _lifted(near)
 
     def _goes_to(self, *stands, over_rest=True):
         """To one stand of the arm after the other. If something is in the way when all joints turn at once, one part of the arm goes before the others; if then still, it goes over its rest pose."""
         why = ""
         for order in (((*WRIST, *BARS, *BASE),), *itertools.permutations((WRIST, BARS, BASE)), *itertools.permutations(((*WRIST, *BASE), BARS))):
-            motion = Motion(self._stands(), TOOLS.index(PROBE))
+            motion = begin(self._stands(), TOOLS.index(PROBE))
             for part in order:
                 to = motion.rows[-1].copy()
                 to[list(part)] = stands[0][list(part)]
                 motion.joints(to)
             for to in stands[1:]:
                 motion.joints(to)
-            verdict = planner.tried(every_cycle(motion), self._room(), stands=self._stands())
+            verdict = planner.tried(planner.cycles(motion), self._room(), stands=self._stands())
             if verdict.ok:
                 yield from self._run(verdict.path)
                 return
@@ -156,7 +157,7 @@ class FineZero(Change):
         face, kind = np.array(TOUCHES[k]["face"], float), TOOLS.index(PROBE)
         near, high = self._begins(k)
         yield from self._goes_to(high, near)
-        line = lambda by, speed: Motion(self._stands(), kind).line(by * face, speed)
+        line = lambda by, speed: begin(self._stands(), kind).line(by * face, speed)
         past = lambda: float(face @ (at(self._touched()) - at(self._stands())))            # mm: so much further the arm has gone until it stood
         yield from self._go(line(-(BACK + TOUCHES[k]["beside"] + FURTHER), FAST), until="probe")
         its = []
@@ -165,6 +166,6 @@ class FineZero(Change):
             yield from self._go(line(-2 * AWAY, SLOW), until="probe")
             if self.link.touched is not None:
                 its.append(self.link.touched)
-        yield from self._go(Motion(self._stands(), kind).line(BACK * face, FAST * 3))
-        yield from self._travel(Motion(self._stands(), kind).joints(_lifted(self._stands())), PROBE, True)
+        yield from self._go(begin(self._stands(), kind).line(BACK * face, FAST * 3))
+        yield from self._travel(begin(self._stands(), kind).joints(_lifted(self._stands())), PROBE, True)
         return np.mean(its, 0) if len(its) == times else None

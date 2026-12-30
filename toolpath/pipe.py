@@ -198,7 +198,8 @@ class Room:
         pose[:3, :3], pose[:3, 3] = held, point
         if near is None:
             return printer.joints_for(self.arm, pose)
-        return tool_change.solve(pose, near, self.arm)
+        found = engine.answer(pose, np.degrees(near), self.arm, engine.OVER)
+        return None if found is None else np.radians(found)
 
 
 def begin(pipe, clear):

@@ -28,6 +28,11 @@ JOINTS, SPEEDS = engine.JOINTS, engine.SPEEDS
 
 
 # ---- making a path
+def cycles(motion):
+    """A motion of moves/engine.py as the board wants it: degrees, a row for each of its cycles."""
+    return motion.path().every(PERIOD).angles
+
+
 def way(start, end, share=0.6):
     """From a stand to a stand, all joints together, gently: at `share` of what the joints may do."""
     start, end = np.asarray(start, float), np.asarray(end, float)

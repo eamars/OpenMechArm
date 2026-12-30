@@ -178,7 +178,7 @@ def chip_not_noticed():
       "“Lead out” refuses, as the arm no longer stands where a tool belongs.", more=("wrist", "posts"),
       shows=(("side", [("wrist bracket", "wrist edge"), ("holder's plate, on its posts", "plate, this side", "below")]), ("side, close", [("here the flange lands", "landed")])))
 def power_dies_sliding_in():
-    there, since, hit, presses = ready(on=True), [], [], []
+    there, hit, presses = ready(on=True), [], []
 
     def lands():
         presses.append(there.press)
@@ -186,12 +186,12 @@ def power_dies_sliding_in():
         if force > 0:
             hit.append(where)
     import change as changes
-    its = changes.Change(there.board.link, None)
-    while not since or there.arm.clock.now - since[0] < 1.4:
-        its.tick()
-        if not since and its.says.startswith("putting"):
-            since.append(there.arm.clock.now)
+    import change_check as C
+    its, when = changes.Change(there.board.link, None), C.When(there, f"putting the {TOOL} into its holder", "out", 61.0)
+    its.tick()
+    while not when.tells(its):
         there.arm.clock.run(0.005)
+        its.tick()
     there.arm.clock.every(0.001, lands)
     there.arm.power(0.0)
     there.board.restart()

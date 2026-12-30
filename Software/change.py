@@ -18,20 +18,17 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import mujoco
 import numpy as np
-from scipy.interpolate import CubicSpline
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
 
 import dims  # noqa: E402
 import link as links  # noqa: E402
-import model as arm_model  # noqa: E402
 import planner  # noqa: E402
 import tool_change  # noqa: E402
 from steps import POWER, Steps, Stuck  # noqa: E402
-from tool_change import ARM, MOVE, REST_DEG, TIP, TOOLS, Motion  # noqa: E402
+from tool_change import ARM, MOVE, REST_DEG, TIP, TOOLS, begin  # noqa: E402
 
 J6 = 5
 TURN, PLAY = dims.MOUNT_TURN, tool_change.play()        # degrees of the ring from open to locked; and of J6 until a lever end has reached its stud
@@ -53,40 +50,16 @@ OUT = 4.0                       # mm out of its place, and a tool is no longer i
 TURNS = MOVE["drop"] + BESIDE   # mm over a tool's place in its holder: up to here J6 turns the lock ring, wherever the holder stands. An arm that stands higher has not turned it there
 
 
-class Room(planner.Scene):
-    """The arm among the holders, for planner.tried(): with this tool on, or with it in its holder."""
+class Room(tool_change.Room):
+    """The arm among the holders, for planner.tried(): with this tool on, or with it in its holder. Nothing is meant to meet here: at a holder nobody tries."""
 
     def __init__(self, tool, on):
-        super().__init__(fitted=(*arm_model.bought.AS_DRAWN, *((tool,) if on else ())))      # its model has the weights
-        kind = TOOLS.index(tool)
-        self.on, self.ring = (kind, 0.0) if on else (0, -TURN)
-        self.room, self.there = tool_change.scene(skin="touched", tools=(tool,) if tool == "gripper" else tool_change.PRINTING, plate=tool != "gripper")
-        self.room.geom_margin[:] = planner.NEAR / 1000
-        of = self.room.body_rootid[self.room.geom_bodyid]
-        self.arm, self.tool = of == self.room.body("link1").id, (of == self.room.body(tool).id) & on
-
-    def blocker(self, radians):
-        m, d = self.room, self.there
-        tool_change.place(m, d, np.degrees(radians), self.on, self.ring)
-        mujoco.mj_collision(m, d)
-        matters = lambda g: (self.arm[g].any() or self.tool[g].any()) and not self.tool[g].all()        # what stands does not come nearer to what stands, nor a tool to itself
-        near = min((c for c in d.contact[: d.ncon] if c.dist < planner.NEAR / 1000 and matters(c.geom)), key=lambda c: c.dist, default=None)
-        return None if near is None else " / ".join(sorted(arm_model.thing(m.geom(g).name) for g in near.geom))
+        super().__init__(TOOLS.index(tool), on)
 
 
 def height(degrees):
     """mm over the bench: the tool face."""
     return ARM.fk(np.radians(degrees))[2, 3]
-
-
-def every_cycle(motion):
-    """A motion's rows as the board wants them, one for each of its cycles."""
-    rows = np.array(motion.rows)
-    if len(rows) < 3:
-        return rows
-    at = np.arange(len(rows)) * tool_change.DT
-    cycles = np.minimum(np.arange(int(np.ceil(at[-1] / planner.PERIOD)) + 1) * planner.PERIOD, at[-1])
-    return CubicSpline(at, rows, bc_type="clamped")(cycles)
 
 
 class Change(Steps):
@@ -116,12 +89,14 @@ class Change(Steps):
 
     def _go(self, motion, until="nothing"):
         """Slowly, at a holder: nobody has tried it."""
-        yield from self._run(links.Path_(planner.pulses(every_cycle(motion)), until=until))
+        rows = planner.cycles(motion)
+        if len(rows) > 1:                                       # it may stand there already
+            yield from self._run(links.Path_(planner.pulses(rows), until=until))
 
     def _travel(self, motion, tool, on):
         """Where nothing may be touched: tried first."""
         room = self._rooms.get((tool, on)) or self._rooms.setdefault((tool, on), Room(tool, on))
-        verdict = planner.tried(every_cycle(motion), room, stands=self._stands())
+        verdict = planner.tried(planner.cycles(motion), room, stands=self._stands())
         if not verdict.ok:
             raise Stuck(f"finds no way {self.says}: {verdict.words}")
         yield from self._run(verdict.path)
@@ -135,7 +110,7 @@ class Change(Steps):
         begins = self._stands()
         to = begins.copy()
         to[J6] = self._began + way * (2 * PLAY + LATE + far)
-        yield from self._go(Motion(begins, 0).joints(to, seconds=1.875 * abs(to[J6] - begins[J6]) / MOVE["ring"]), until="ring")
+        yield from self._go(begin(begins, 0).joints(to, seconds=1.875 * abs(to[J6] - begins[J6]) / MOVE["ring"]), until="ring")
         if (its := self._touched()) is None:
             return None
         self.ends[way] = self._flange(its)
@@ -157,7 +132,7 @@ class Change(Steps):
         """J6 alone, away from what it presses against, to where the lever ends are free."""
         easy = self._stands()
         easy[J6] = to
-        yield from self._go(Motion(self._stands(), 0).joints(easy))
+        yield from self._go(begin(self._stands(), 0).joints(easy))
 
     def _first(self, way):
         """The end the ring stands at already, by J6 pressing it there: as _turn. Afterwards J6 is free."""
@@ -185,7 +160,7 @@ class Change(Steps):
         for by in (-way * PLAY, 0.0):
             to = self._stands()
             to[J6] = at + by
-            yield from self._go(Motion(self._stands(), 0).joints(to, seconds=1.875 * abs(to[J6] - self._stands()[J6]) / MOVE["ring"]))
+            yield from self._go(begin(self._stands(), 0).joints(to, seconds=1.875 * abs(to[J6] - self._stands()[J6]) / MOVE["ring"]))
         yield from self._ask("lock torque", 0)
 
     def _lock(self, way, tool, began=None):
@@ -262,7 +237,7 @@ class Change(Steps):
     def _to(self, high):
         """So many mm over the tool's place, while the ring is being turned. 0 = onto the tool, as when it is taken: only there do the ring's ramps catch heads that are free, or may be."""
         yield from self._ask("lock torque", 0)
-        yield from self._go(Motion(self._stands(), 0).line([0, 0, self._sits + high - height(self._stands())], MOVE["seat"]))
+        yield from self._go(begin(self._stands(), 0).line([0, 0, self._sits + high - height(self._stands())], MOVE["seat"]))
         yield from self._ask("lock torque", 1)
 
     # ---- the change
@@ -283,7 +258,7 @@ class Change(Steps):
 
     def _to_rest(self, tool, on, motion=None):
         self.says = "going to the rest pose"
-        motion = motion or Motion(self._stands(), TOOLS.index(tool) if on else 0)
+        motion = motion or begin(self._stands(), TOOLS.index(tool) if on else 0)
         yield from self._travel(motion.joints(REST_DEG), tool, on)
 
     def _is_cool(self, tool):
@@ -310,9 +285,9 @@ class Change(Steps):
         before = tool_change.held(tool)
         self._sits = before[2, 3]                               # mm over the bench: the tool face when the tool lies on its recess's floor
         before[:3, 3] += [0, 0, MOVE["lift"]] - MOVE["draw"] * into
-        yield from self._travel(Motion(REST_DEG, kind).joints(np.degrees(tool_change.solve(before))), tool, True)
+        yield from self._travel(begin(REST_DEG, kind).joints(before), tool, True)
         self.says, self._at = f"putting the {tool} into its holder", tool
-        yield from self._go(Motion(self._stands(), kind).line(MOVE["draw"] * into, MOVE["slide"]).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"]))
+        yield from self._go(begin(self._stands(), kind).line(MOVE["draw"] * into, MOVE["slide"]).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"]))
         yield from self._ask("at holder", 1)
         why = (yield from self._is_cool(tool)) or (yield from self._let_go(tool))       # it may have got hotter on the way
         if why:
@@ -332,35 +307,35 @@ class Change(Steps):
         """Up from a tool whose ring is open."""
         self.says = f"leaving the {tool} in its holder"
         yield from self._plan_for(None)
-        yield from self._go(Motion(self._stands(), 0).line([0, 0, LOOK], MOVE["seat"]))
+        yield from self._go(begin(self._stands(), 0).line([0, 0, LOOK], MOVE["seat"]))
         if self.state == "doubt":
             yield from self._over(tool, NEXT - LOOK)
         if not self._sure and self.state == "none":
             yield from self._over(tool, NEXT - LOOK, f"the {tool}'s lock ring does not shut to its end, so nobody can tell whether it is quite open, and it may still hold one of the three heads")
         if not (yield from self._until(lambda: self.state == "none", SOON)):
-            yield from self._go(Motion(self._stands(), 0).line([0, 0, -LOOK], MOVE["seat"]))
+            yield from self._go(begin(self._stands(), 0).line([0, 0, -LOOK], MOVE["seat"]))
             raise Stuck(f"the {tool} hangs on the flange though its lock ring is open: {self.link.tool_words}. The arm holds it over its holder. Take it off by hand")
         yield from self._up(tool)
 
     def _over(self, tool, up, why=None):
         """What tells of a tool cannot be believed any more: the board lets the arm out of the holder, and no further."""
-        yield from self._go(Motion(self._stands(), 0).line([0, 0, up], MOVE["seat"]))
+        yield from self._go(begin(self._stands(), 0).line([0, 0, up], MOVE["seat"]))
         self._at = None
         raise Stuck(f"{why or self.link.tool_words}. The arm stands over the {tool}'s holder. Look whether the tool lies in it")
 
     def _up(self, tool):
         """Away from a holder, without a tool."""
-        yield from self._go(Motion(self._stands(), 0).line([0, 0, NEXT], MOVE["seat"]))
+        yield from self._go(begin(self._stands(), 0).line([0, 0, NEXT], MOVE["seat"]))
         self._at = None
         yield from self._ask("at holder", 0)
         self.says = f"going up slowly over the {tool}"
-        yield from self._travel(Motion(self._stands(), 0).line([0, 0, TIP[TOOLS.index(tool)][2, 3] - NEXT], CLEARS), tool, False)
+        yield from self._travel(begin(self._stands(), 0).line([0, 0, TIP[TOOLS.index(tool)][2, 3] - NEXT], CLEARS), tool, False)
         yield from self._to_rest(tool, False)
 
     def _down(self):
         """Onto a waiting tool until it is felt, and then so far that it sits. "" or what is wrong."""
         expected = height(self._stands()) - NEXT
-        yield from self._go(Motion(self._stands(), 0).line([0, 0, -NEXT - BESIDE], FEELS), until="tool")
+        yield from self._go(begin(self._stands(), 0).line([0, 0, -NEXT - BESIDE], FEELS), until="tool")
         if self._touched() is None:
             return f"there is no {self.wants} in its holder: {self.link.tool_words}"
         self._sits = height(self._touched()) - WIRE
@@ -377,11 +352,11 @@ class Change(Steps):
 
     def _press(self):
         """The flange onto the tool under it, so that the balls lie in their seats before J6 turns."""
-        yield from self._go(Motion(self._stands(), 0).line([0, 0, self._sits - PRESS - height(self._stands())], FEELS))
+        yield from self._go(begin(self._stands(), 0).line([0, 0, self._sits - PRESS - height(self._stands())], FEELS))
         # the seats have drawn the flange to where the holder really stands, and the arm leans against them: it takes over where it is, and keeps its height
         pose = ARM.fk(np.radians(self._is_at()))
         pose[2, 3] = height(self._stands())
-        yield from self._go(Motion(self._stands(), 0).joints(np.degrees(tool_change.solve(pose, np.radians(self._stands())))))
+        yield from self._go(begin(self._stands(), 0).joints(pose))
 
     def _out(self, tool):
         """Away from the holder with the tool on, from wherever it is on its way in or out."""
@@ -389,7 +364,7 @@ class Change(Steps):
         self.says = f"taking the {tool} out of its holder"
         into = tool_change.into(TOOLS.index(tool))
         out = -(MOVE["draw"] + into @ (ARM.fk(np.radians(self._stands()))[:3, 3] - tool_change.held(tool)[:3, 3])) * into
-        yield from self._go(Motion(self._stands(), TOOLS.index(tool)).line([0, 0, self._sits + MOVE["lift"] - height(self._stands())], MOVE["seat"]).line(out, MOVE["slide"]))
+        yield from self._go(begin(self._stands(), TOOLS.index(tool)).line([0, 0, self._sits + MOVE["lift"] - height(self._stands())], MOVE["seat"]).line(out, MOVE["slide"]))
         yield from self._to_rest(tool, True)
 
     def _power(self, tool):
@@ -407,7 +382,7 @@ class Change(Steps):
         self.says = f"going to the {tool}"
         over = tool_change.waiting(TOOLS.index(tool))
         over[2, 3] += MOVE["above"]
-        yield from self._travel(Motion(REST_DEG, 0).joints(np.degrees(tool_change.solve(over))).line([0, 0, NEXT - MOVE["above"]], MOVE["free"]), tool, False)
+        yield from self._travel(begin(REST_DEG, 0).joints(over).line([0, 0, NEXT - MOVE["above"]], MOVE["free"]), tool, False)
         yield from self._ask("at holder", 1)
         self.says, self._at = f"going down onto the {tool}", tool
         wrong = yield from self._down()
@@ -514,11 +489,11 @@ class LeadOut(Change):
         into, before = tool_change.into(TOOLS.index(tool)), tool_change.held(tool)
         before[:3, 3] += [0, 0, MOVE["lift"]] - MOVE["draw"] * into
         yield from self._plan_for(tool)
-        way = Motion(self._stands(), TOOLS.index(tool))
+        way = begin(self._stands(), TOOLS.index(tool))
         if deep < BESIDE + PRESS:
             way.line([0, 0, deep + MOVE["lift"]], MOVE["seat"])
         yield from self._go(way.line(-max(MOVE["draw"] - out, 0.0) * into, MOVE["slide"]))
-        yield from self._go(Motion(self._stands(), TOOLS.index(tool)).joints(np.degrees(tool_change.solve(before))))
+        yield from self._go(begin(self._stands(), TOOLS.index(tool)).joints(before))
         yield from self._power(tool)
         yield from self._to_rest(tool, True)
         self._came_along(tool)
@@ -537,7 +512,7 @@ class LeadOut(Change):
         yield from self._ask("lock torque", 0)
         there = np.degrees(tool_change.solve(tool_change.held(tool)))
         there[J6] = self._stands()[J6]
-        yield from self._go(Motion(self._stands(), 0).joints(there))
+        yield from self._go(begin(self._stands(), 0).joints(there))
         yield from self._press()
         yield from self._ask("lock torque", 1)
 
@@ -549,13 +524,13 @@ class LeadOut(Change):
         yield from self._let_be()
         down = MOVE["drop"] + self._sits - height(self._stands())
         if down < -0.1:                                         # to where the studs reach as far over the lever ends as they are meant to
-            yield from self._go(Motion(self._stands(), TOOLS.index(tool)).line([0, 0, down], MOVE["seat"]))
+            yield from self._go(begin(self._stands(), TOOLS.index(tool)).line([0, 0, down], MOVE["seat"]))
         stood = self._stands()
         yield from self._ask("lock torque", 1)
         if (yield from self._is_shut(tool, (yield from self._turn(-1)))) and self.link.locked == tool:
             yield from self._free(shut, -1)
             return True
-        yield from self._go(Motion(self._stands(), 0).joints(stood))        # there the lever ends were free. Where a shut ring would stand they press
+        yield from self._go(begin(self._stands(), 0).joints(stood))        # there the lever ends were free. Where a shut ring would stand they press
         yield from self._ask("lock torque", 0)
         hot = self.state == "on" and (yield from self._is_cool(tool))
         if hot:

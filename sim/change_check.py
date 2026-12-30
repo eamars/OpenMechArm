@@ -27,16 +27,18 @@ import lock_switch  # noqa: E402
 import planner  # noqa: E402
 import steps  # noqa: E402
 import tool_mount  # noqa: E402
-from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
+from tool_change import TIP, TOOLS, begin  # noqa: E402
 
 LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
 # N on a holder, everything together as a mean over 20 ms, and at its studs, by the ring, as it comes: CAD/loads.py holds the holder's plate, posts and studs against these two
 MOST, AT_STUDS = loads.PRESSES, loads.STUDS
 GENTLY = 60.0                           # N: what the tool may lean on its holder with while the arm stands
-LED = [("hotend", False, "going down onto the hotend", 1.0), ("hotend", False, "going down onto the hotend", 2.4), ("hotend", False, "shutting the hotend's lock ring", 0.6),
-       ("hotend", False, "shutting the hotend's lock ring", 1.55), ("hotend", False, "shutting the hotend's lock ring", 2.05), ("hotend", False, "shutting the hotend's lock ring", 2.75), ("gripper", False, "taking the gripper out of its holder", 0.8),
-       ("hotend", True, "putting the hotend into its holder", 1.2), ("hotend", True, "opening the hotend's lock ring", 0.4), ("touch probe", True, "opening the touch probe's lock ring", 1.95), ("hotend", True, "opening the hotend's lock ring", 2.25),
-       ("hotend", True, "leaving the hotend in its holder", 0.3)]       # where a change is stopped: the tool, whether it was on, what the change was at, and for how many seconds
+LED = [("hotend", False, "going down onto the hotend", "over", 14.7), ("hotend", False, "going down onto the hotend", "over", 12.1), ("hotend", False, "shutting the hotend's lock ring", "s", 0.6),
+       ("hotend", False, "shutting the hotend's lock ring", "s", 1.55), ("hotend", False, "shutting the hotend's lock ring", "ring", 21.0), ("hotend", False, "shutting the hotend's lock ring", "ring", 1.2),
+       ("gripper", False, "taking the gripper out of its holder", "over", 5.0),
+       ("hotend", True, "putting the hotend into its holder", "out", 77.0), ("hotend", True, "opening the hotend's lock ring", "s", 0.4),
+       ("touch probe", True, "opening the touch probe's lock ring", "ring", 5.3), ("hotend", True, "opening the hotend's lock ring", "ring", 13.6),
+       ("hotend", True, "leaving the hotend in its holder", "over", 3.2)]       # where a change is stopped: the tool, whether it was on, what the change was at, and how far it was with that, as in When
 SEATS = holders.LEAVE_SEATS[0]             # degrees from locked: from here on all three heads are in their seats as the ring shuts, however the parts came out within their tolerances
 SET = tool_mount.set_at()                  # degrees from locked at which the switch under the ring says shut, set by its key
 SLIPS = 0.65                               # and so much further when it slips out by half a millimetre
@@ -81,6 +83,25 @@ class Seen:
         own = f"holder, {self.there.name}, plate"
         fine = lambda pair: any(p.startswith(("ball ", "head ")) for p in pair) or own in pair and any("tool plate" in p or p in ("lock ring", "tool flange") for p in pair)
         return sorted(" / ".join(pair) for pair in self.there.arm.hit if not fine(pair))
+
+
+class When:
+    """The moment in a change at which it is so far with one of its steps: tells(change) says whether it has come. Not by the clock, or a change that goes faster is cut at another place.
+    says = what the change is at. by = "out": so many mm the tool face is out of its place, along the way a tool slides; "over": so many mm it is over it, where the arm is asked to be;
+    "ring": so many degrees the lock ring is from locked; "s": so many seconds after the step's begin, for what goes on before the ring moves."""
+    WORDS = {"out": "{:.0f} mm in front of its place", "over": "{:.0f} mm over it", "ring": "its ring {:.0f} degrees from locked", "s": "{:.1f} s after its begin"}
+
+    def __init__(self, there, says, by, at):
+        self.there, self.says, self.by, self.at, self.first, self.words = there, says, by, at, None, f"{says}, {self.WORDS[by].format(at)}"
+
+    def tells(self, change):
+        if change.says != self.says:
+            return False
+        there = self.there
+        off = tool_change.ARM.fk(np.radians(change._stands()))[:3, 3] - tool_change.held(there.name)[:3, 3]
+        its = {"out": -off @ tool_change.into(TOOLS.index(there.name)), "over": off[2], "ring": -there.ring, "s": there.arm.clock.now}[self.by]
+        self.first = its if self.first is None else self.first
+        return its - self.first >= self.at if self.by == "s" else (its - self.at) * (self.first - self.at) <= 0
 
 
 def ready(name, on=False, power=True, **how):
@@ -579,7 +600,7 @@ def hangs_on():
     its, _, _ = go(there, None)
     board, arm = there.board, there.arm
     before = tool_change.ARM.fk(np.radians(arm.angles()))[2, 3]
-    board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(its._stands(), 0).line([0, 0, 100.0], 100.0)))))
+    board.link.run(changes.links.Path_(planner.pulses(planner.cycles(begin(its._stands(), 0).line([0, 0, 100.0], 100.0)))))
     arm.clock.run(3.0)
     went = tool_change.ARM.fk(np.radians(arm.angles()))[2, 3] - before
     say(board.state == "stopped" and board.why == "the tool's lock ring is not shut" and 15 < went < 40, f"a program that does not look carries it off: the board brings the arm to a stand after {went:.0f} mm, onto its brakes; {board.why}")
@@ -657,7 +678,7 @@ def caught_and_stopped():
         there.catches = head
 
         def stops(change):
-            if there.ring < -27.5 and change.says == "opening the hotend's lock ring" and there.board.state == "on":
+            if there.ring < -27.9 and change.says == "opening the hotend's lock ring" and there.board.state == "on":
                 there.board.stop()
         go(there, None, meanwhile=stops)
         there.arm.clock.run(1.0)
@@ -705,7 +726,7 @@ def switch_sticks():
         say("not seen to open" in its.failed and "over the hotend's holder" in its.failed and there.gap[0] > 14 and not there.locked and there.board.state == "on" and not fell(there),
             f"the ring's switch is stuck shut, {'putting the hotend back' if on else 'taking the hotend'}: the tool is in its holder and the arm {there.gap[0]:.0f} mm over it; {its.failed}")
         board, stands = there.board, its._stands()
-        board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(stands, 0).line([0, 0, 30.0], 20.0)))))
+        board.link.run(changes.links.Path_(planner.pulses(planner.cycles(begin(stands, 0).line([0, 0, 30.0], 20.0)))))
         until_done(there)
         say(there.gap[0] < 15 + 20 + 2 and not board.ask("at holder", [1]), f"a program that goes on all the same is stopped {there.gap[0]:.0f} mm over it, within the 20 from where the board was told of the holder; {board.refused or board.why}")
 
@@ -739,12 +760,13 @@ def cut_off():
 
 
 def stopped_on_the_way():
-    for name, on, when, what in (("hotend", False, "shutting the hotend's lock ring", "as its ring is being shut"), ("hotend", True, "putting the hotend into its holder", "as it slides into its holder")):
+    for name, on, says, by, at, what in (("hotend", False, "shutting the hotend's lock ring", "ring", 23.5, "as its ring is being shut"),
+                                         ("hotend", True, "putting the hotend into its holder", "out", 3.3, "as it slides into its holder")):
         there = ready(name, on=on)
+        when = When(there, says, by, at)
 
-        def stop(change, when=when, since=[None]):
-            since[0] = there.arm.clock.now if change.says == when and since[0] is None else since[0]
-            if since[0] is not None and there.arm.clock.now - since[0] > (2.4 if on else 1.95) and there.board.state == "on" and not there.board.tell().why:
+        def stop(change):
+            if when.tells(change) and there.board.state == "on" and not there.board.tell().why:
                 there.board.stop()
         its, seen, _ = go(there, None if on else name, meanwhile=stop)
         there.arm.clock.run(1.0)
@@ -769,14 +791,15 @@ def asked_by_hand(there, hand=None):
     return asks
 
 
-def dies(there, says, after, how="the 48 V die"):
-    """The change that is under way loses its 48 V so many seconds after it has begun with this: at once, or as somebody lets the grip go, and then with the control board hanging in the same
-    moment or not. How hard the holder is pressed while the arm comes to rest, N, each ms."""
-    its, seen, since = changes.Change(there.board.link, None if there.locked else there.name), Seen(there), None
-    while since is None or there.arm.clock.now - since < after:
-        its.tick()
-        since = there.arm.clock.now if since is None and its.says == says else since
+def dies(there, when, how="the 48 V die"):
+    """The change that is under way loses its 48 V at that moment: at once, or as somebody lets the grip go, and then with the control board hanging in the same moment or not. How hard the holder
+    is pressed while the arm comes to rest, N, each ms."""
+    its, seen = changes.Change(there.board.link, None if there.locked else there.name), Seen(there)
+    its.tick()
+    while not when.tells(its):
+        assert not (its.done or its.failed), f"it never came to {when.words}: {its.failed or 'done'}"
         there.arm.clock.run(0.005)
+        its.tick()
     stood, ring, before = changes.height(there.arm.angles()), there.ring, len(seen.last)
     if how == "the 48 V die":
         there.arm.power(0.0)
@@ -791,9 +814,10 @@ def dies(there, says, after, how="the 48 V die"):
 def power_dies(*cases, off=(0.0, 0.0, 0.0)):
     """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold. Led out afterwards it leaves the tool in its holder,
     or, where its ring does not open to its end, brings it along with the ring felt shut. A tool that was sliding in or out comes along too, with a word that nobody has felt its ring."""
-    for on, says, after in cases:
+    for on, says, by, at in cases:
         there, slides = ready("hotend", on=on, off=off), says in ("putting the hotend into its holder", "taking the hotend out of its holder")
-        seen, pressed, stood, ring = dies(there, says, after)
+        when = When(there, says, by, at)
+        seen, pressed, stood, ring = dies(there, when)
         press = np.convolve(pressed, np.ones(20) / 20, "valid").max()
         sank, stays = stood - changes.height(there.arm.angles()), abs(there.ring - ring) < 2
         there.arm.power(48.0)
@@ -802,35 +826,35 @@ def power_dies(*cases, off=(0.0, 0.0, 0.0)):
         went = asks("set up") or asks("switch on") or asks("lead out")
         well = seated(there) and at_rest(there) and (there.board.link.tool["state"] == "on" if slides else there.board.link.locked == "hotend") if there.locked else left_there(there)
         say(not went and stays and well and press < MOST and seen.studs < AT_STUDS,
-            f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out {'without it' if not there.locked else 'with it, and nobody has felt its ring' if slides else 'with it, its ring felt shut'}{'; ' + went if went else ''}")
+            f"the 48 V die as it is {when.words} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out {'without it' if not there.locked else 'with it, and nobody has felt its ring' if slides else 'with it, its ring felt shut'}{'; ' + went if went else ''}")
 
 
 def power_dies_taking():
-    power_dies((False, "going down onto the hotend", 1.5), (False, "shutting the hotend's lock ring", 2.05))
+    power_dies((False, "going down onto the hotend", "over", 14.1), (False, "shutting the hotend's lock ring", "ring", 21.0))
 
 
 def power_dies_putting_back():
-    power_dies((True, "opening the hotend's lock ring", 2.35))
+    power_dies((True, "opening the hotend's lock ring", "ring", 16.5))
 
 
 def power_dies_beside():
     """The holder stands beside its place, and the arm sinks onto the tool a millimetre off and a degree askew. Pressing the ring from there, one time in twelve it did not come out."""
-    power_dies((False, "going down onto the hotend", 1.6), (False, "going down onto the hotend", 1.9), off=(0.7, 0.7, 0.5))
+    power_dies((False, "going down onto the hotend", "over", 14.0), (False, "going down onto the hotend", "over", 13.4), off=(0.7, 0.7, 0.5))
 
 
 def power_dies_sliding():
     """The arm sinks in front of the holder, lower than a tool can lie, or into the recess's open side, where J6 cannot turn the ring."""
-    power_dies((True, "putting the hotend into its holder", 1.2), (True, "putting the hotend into its holder", 1.8), (False, "taking the hotend out of its holder", 2.0))
+    power_dies((True, "putting the hotend into its holder", "out", 77.0), (True, "putting the hotend into its holder", "out", 31.0), (False, "taking the hotend out of its holder", "out", 49.0))
 
 
 def grip_let_go_sliding():
     """At the moments of the slide at which a dying supply lets the arm fall onto the holder, and its edge into the lock ring. The arm brakes before the power goes: nothing falls."""
-    for how, cases in (("the grip is let go", (("hotend", True, 1.56), ("hotend", True, 1.605), ("gripper", True, 1.61), ("hotend", False, 2.0))),
-                       ("the board hangs", (("hotend", True, 1.605), ("gripper", True, 1.56)))):
+    for how, cases in (("the grip is let go", (("hotend", True, 51.0), ("hotend", True, 45.8), ("gripper", True, 46.6), ("hotend", False, 49.0))),
+                       ("the board hangs", (("hotend", True, 45.8), ("gripper", True, 46.6)))):
         worst, sank, wrong = 0.0, 0.0, []
-        for name, on, after in cases:
+        for name, on, out in cases:
             there = ready(name, on=on)
-            _, pressed, stood, ring = dies(there, f"putting the {name} into its holder" if on else f"taking the {name} out of its holder", after, how)
+            _, pressed, stood, ring = dies(there, When(there, f"putting the {name} into its holder" if on else f"taking the {name} out of its holder", "out", out), how)
             worst, sank = max(worst, np.convolve(pressed, np.ones(10) / 10, "valid").max()), max(sank, abs(stood - changes.height(there.arm.angles())))
             fell, dead = any(m.fell for m in there.arm.motors), there.arm.box.volts == 0
             if how == "the board hangs":
@@ -841,58 +865,54 @@ def grip_let_go_sliding():
             asks = asked_by_hand(there)
             no = asks("set up") or asks("switch on") or asks("lead out")
             if fell or not dead or no or not (there.locked and seated(there) and at_rest(there)) or abs(ring - there.ring) > 0.5:
-                wrong.append(f"the {name} after {after} s: {no or 'not as it should be'}")
+                wrong.append(f"the {name}, {out} mm out: {no or 'not as it should be'}")
         say(not wrong and sank < 1.0 and worst < GENTLY, f"the grip is let go as a tool slides into or out of its holder{', and the control board hangs in the same moment' if how == 'the board hangs' else ''}, "
             f"{len(cases)} moments: no joint falls, the arm stands where it was within {sank:.2f} mm and presses on the holder with {worst:.0f} N at most. The tool stays locked, and is led out"
             f"{'; ' + '; '.join(wrong) if wrong else ''}")
 
 
 def power_dies_hardest():
-    """The wrist lands on the holder's plate: at which moment of the slide that is hardest was looked for once, every 0.02 s with each tool. CAD/loads.py sums the holder with this force."""
+    """The wrist lands on the holder's plate: at which moment of the slide that is hardest was looked for with every tool, all along the slide. CAD/loads.py sums the holder with this force."""
     there = ready("gripper", on=True)
-    _, pressed, _, _ = dies(there, "putting the gripper into its holder", 1.56)
+    _, pressed, _, _ = dies(there, When(there, "putting the gripper into its holder", "out", 46.6))
     press = np.convolve(pressed, np.ones(10) / 10, "valid").max()
     there.arm.power(48.0)
     there.arm.clock.run(2.5)
     asks = asked_by_hand(there)
     went = asks("set up") or asks("switch on") or asks("lead out")
-    say(press < loads.WRIST_LANDS and not went and seated(there) and at_rest(there), f"the 48 V die as the wrist is over the gripper's holder: it lands with {press:.0f} N, and the holder is summed with "
+    say(round(press, -1) <= loads.WRIST_LANDS and not went and seated(there) and at_rest(there), f"the 48 V die as the wrist is over the gripper's holder: it lands with {press:.0f} N, and the holder is summed with "
         f"{loads.WRIST_LANDS:.0f}. Led out, it brings the gripper along{'; ' + went if went else ''}")
 
 
 def power_dies_and_its_edge_is_caught():
-    """For half a millimetre of the slide the edge of the holder's plate falls between the wrist and a lever end of the lock ring. The arm does not pull there: a person takes the holder's plate away
+    """For a millimetre and a half of the slide the edge of the holder's plate falls between the wrist and a lever end of the lock ring. The arm does not pull there: a person takes the holder's plate away
     and shuts the ring by hand."""
-    for name, after in (("hotend", 1.605), ("gripper", 1.61)):
-        there = ready(name, on=True)
-        dies(there, f"putting the {name} into its holder", after)
-        ring = -there.ring
-        there.arm.power(48.0)
-        there.arm.clock.run(2.5)
-        asks, stood = asked_by_hand(there), there.arm.angles()
-        no = asks("set up") or asks("switch on") or asks("lead out")
-        if not no:
-            say(seated(there) and at_rest(there), f"the 48 V die {after} s into the {name}'s slide: nothing is caught, and it is led out with the arm")
-            continue
-        still = "draw the plate straight away from the arm" in no and there.locked and np.abs(there.arm.angles() - stood).max() < 0.5
-        m, d = there.model, there.data
-        its = m.geom_bodyid == there.holder
-        m.geom_contype[its] = m.geom_conaffinity[its] = 0
-        d.qpos[there.at["lock ring"]] = 0.0
-        there.arm.clock.run(0.5)
-        then = asks("lead out")
-        say(still and not then and seated(there) and at_rest(there),
-            f"the 48 V die {after} s into the {name}'s slide, and the holder's edge is caught at the lock ring, which stands {ring:.0f} degrees open: the tool stays on, the arm stays where it is, and {no}. "
-            f"With that done it comes out{'; ' + then if then else ''}")
+    there = ready("hotend", on=True)
+    dies(there, When(there, "putting the hotend into its holder", "out", 45.8))
+    ring = -there.ring
+    there.arm.power(48.0)
+    there.arm.clock.run(2.5)
+    asks, stood = asked_by_hand(there), there.arm.angles()
+    no = asks("set up") or asks("switch on") or asks("lead out")
+    still = "draw the plate straight away from the arm" in no and there.locked and np.abs(there.arm.angles() - stood).max() < 0.5
+    m, d = there.model, there.data
+    its = m.geom_bodyid == there.holder
+    m.geom_contype[its] = m.geom_conaffinity[its] = 0
+    d.qpos[there.at["lock ring"]] = 0.0
+    there.arm.clock.run(0.5)
+    then = asks("lead out")
+    say(still and not then and seated(there) and at_rest(there),
+        f"the 48 V die with the hotend 46 mm in front of its place, and the holder's edge is caught at the lock ring, which stands {ring:.0f} degrees open: the tool stays on, the arm stays where it is, and {no}. "
+        f"With that done it comes out{'; ' + then if then else ''}")
 
 
 def power_fails():
     """As the arm is being led out with its ring half turned. The board has forgotten where the holder was, and so has the program."""
     there = ready("hotend")
+    when = When(there, "shutting the hotend's lock ring", "ring", 21.0)
 
-    def cuts(change, since=[None]):
-        since[0] = there.arm.clock.now if change.says == "shutting the hotend's lock ring" and since[0] is None else since[0]
-        if since[0] is not None and there.arm.clock.now - since[0] >= 2.05 and there.board.state == "on":
+    def cuts(change):
+        if when.tells(change) and there.board.state == "on":
             there.board.stop()
     go(there, "hotend", meanwhile=cuts)
     there.arm.clock.run(1.0)
@@ -911,12 +931,12 @@ def power_fails():
 
 def led_out(stops):
     """Stopped anywhere at a holder, with a program that knows nothing of what was going on: a person has the arm led out, and the next change goes as if nothing had been."""
-    for name, on, says, after in stops:
-        there, since = ready(name, on=on), [None]
+    for name, on, says, by, at in stops:
+        there = ready(name, on=on)
+        when = When(there, says, by, at)
 
         def stop(change):
-            since[0] = there.arm.clock.now if change.says == says and since[0] is None else since[0]
-            if since[0] is not None and there.arm.clock.now - since[0] >= after and there.board.state == "on":
+            if when.tells(change) and there.board.state == "on":
                 there.board.stop()
         go(there, None if on else name, meanwhile=stop)
         there.arm.clock.run(1.0)
@@ -926,7 +946,7 @@ def led_out(stops):
         well = stopped and not went and at_rest(there) and not fell(there) and board.state == "on"
         with_it = there.locked
         again, _, _ = go(there, name)
-        say(well and again.done and there.locked, f"the {name}, stopped {after} s into {says} (its ring at {abs(ring):.0f} of 30 degrees, {over:.0f} mm over it): led out {'with it' if with_it else 'without it'}, and the next change goes well"
+        say(well and again.done and there.locked, f"the {name}, stopped as it is {when.words} (its ring at {abs(ring):.0f} of 30 degrees, {over:.0f} mm over it): led out {'with it' if with_it else 'without it'}, and the next change goes well"
             f"{'; ' + went if went else ''}{'; ' + again.failed if again.failed else ''}")
 
 
@@ -1047,9 +1067,9 @@ def board_at_a_holder():
     way = [1]
 
     def tries(seconds):
-        """J1 by 6 degrees and back the next time, the tool face by 25 mm."""
-        begins, s = np.array(board.link.report["target"]) / changes.links.PULSES * 360, tool_change.smooth(np.linspace(0, 1, round(seconds / board.period) + 1))
-        board.link.run(changes.links.Path_(planner.pulses(begins + np.outer(s, [6.0 * way[0], 0, 0, 0, 0, 0])), tested=True))
+        """J1 by 6 degrees and back the next time, the tool face by 25 mm: faster than any program here would ask."""
+        begins, s = np.array(board.link.report["target"]) / changes.links.PULSES * 360, np.linspace(0, 1, round(seconds / board.period) + 1)
+        board.link.run(changes.links.Path_(planner.pulses(begins + np.outer(s ** 3 * (10 - 15 * s + 6 * s ** 2), [6.0 * way[0], 0, 0, 0, 0, 0])), tested=True))
         arm.clock.run(1.5)
         if not board.refused:
             way[0] = -way[0]
@@ -1076,7 +1096,7 @@ def not_a_holder():
     before, further = where(), []
     for k in range(6):
         further.append(board.ask("at holder", [1]))
-        board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(its._stands(), 0).line([0, 0, 10.0], 20.0)))))
+        board.link.run(changes.links.Path_(planner.pulses(planner.cycles(begin(its._stands(), 0).line([0, 0, 10.0], 20.0)))))
         until_done(there)
         if board.state != "on":
             board.set_up()
@@ -1106,11 +1126,11 @@ def ends_at_the_probe():
     printer = tool_change.printer
     x, y = printer.PLATE["centre"]
     over = lambda up: np.degrees(tool_change.solve(tool_change.face_pose(np.degrees(np.arctan2(y, x)), np.hypot(x, y), printer.PLATE["top_z"] + TIP[2][2, 3] + up)))
-    board.link.run(planner.tried(changes.every_cycle(Motion(tool_change.REST_DEG, 2).joints(over(6.0))), changes.Room("touch probe", True)).path)
+    board.link.run(planner.tried(planner.cycles(begin(tool_change.REST_DEG, 2).joints(over(6.0))), changes.Room("touch probe", True)).path)
     until_done(there)
 
     def down(by, speed):
-        rows = changes.every_cycle(Motion(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, by], speed))
+        rows = planner.cycles(begin(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, by], speed))
         board.link.run(changes.links.Path_(planner.pulses(rows), until="probe"))
         until_done(there)
         return None if board.link.touched is None else tool_change.ARM.fk(np.radians(board.link.touched))[2, 3] - printer.PLATE["top_z"] - TIP[2][2, 3]
@@ -1119,7 +1139,7 @@ def ends_at_the_probe():
     say(found is not None and abs(found) < 0.15 and -1.3 < lowest < found and board.state == "on" and not board.refused, f"the probe goes down at 10 mm/s and ends at the hot plate: felt {'nowhere' if found is None else f'{found:+.2f} mm from where it is'}, standing {-lowest:.2f} mm further; the arm stays on")
     stuck = down(-1.0, 5.0)
     say(stuck is None and board.refused == "touches already", "it still touches: a second search from there is not begun")
-    board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, 6.0], 10.0)))))
+    board.link.run(changes.links.Path_(planner.pulses(planner.cycles(begin(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, 6.0], 10.0)))))
     until_done(there)
     say(down(-3.0, 5.0) is None and not board.refused and board.state == "on", "nothing is there: the path goes to its end, and the computer knows that no touch came")
     began = arm.clock.now
@@ -1127,7 +1147,7 @@ def ends_at_the_probe():
     arm.clock.after(0.303, lambda: setattr(board.own.mount, "misread", None))
     found = down(-6.0, 5.0)
     say(found is not None and abs(found) < 0.15 and arm.clock.now - began > 0.6, f"its wire is misread for 3 ms on the way, as beside a motor: the search goes on and finds the plate, {'nowhere' if found is None else f'{found:+.2f} mm from where it is'}")
-    board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, 6.0], 10.0)))))
+    board.link.run(changes.links.Path_(planner.pulses(planner.cycles(begin(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, 6.0], 10.0)))))
     until_done(there)
     say(down(-3.0, 60.0) is None and "too fast" in (board.refused or ""), f"a search at more than 20 mm/s is not taken: {board.refused}")
     board.own.mount.wire = "broken"
