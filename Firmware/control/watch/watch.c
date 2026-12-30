@@ -239,6 +239,11 @@ static bool more(int j, int32_t says, uint32_t share) {
     return says > may + may / LIMIT_SAME_PART + 1;
 }
 
+// The shoulder may lift with a little more than the low limit while its zero is in doubt, as long as gravity says that the upper arm lies near level
+static bool lifts_by_gravity(void) {
+    return down_level() && !more(GRAVITY_JOINT, now.joints[GRAVITY_JOINT].back, LIFT_BY_GRAVITY);
+}
+
 static void since(uint64_t *when, bool so) {
     *when = !so ? NOT_YET : *when == NOT_YET ? now.clock : *when;
 }
@@ -250,7 +255,7 @@ static void limits(int j, const uint8_t *data) {
     now.joints[j].limits = now.clock;
     if (j == GRAVITY_JOINT) {
         now.trusted_at = now.trusted == NOT_YET ? now.joints[j].angle : now.trusted_at;
-        since(&now.trusted, more(j, back, may->back) && !down_agrees());
+        since(&now.trusted, more(j, back, may->back) && !down_agrees() && !lifts_by_gravity());
     }
     since(&now.joints[j].locks, over && may->lock != 0);
     since(&now.joints[j].strong, over && (may->lock == 0 || more(j, forth, may->lock) || more(j, back, may->lock)));
@@ -282,7 +287,7 @@ static bool past_a_limit(int j, int32_t from, int32_t target) {
     if (now.anywhere >> j & 1 && j != GRAVITY_JOINT) {
         return false;
     }
-    bool weak = j == GRAVITY_JOINT && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && !more(j, now.joints[j].back, PUSH[j].back);
+    bool weak = j == GRAVITY_JOINT && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && (!more(j, now.joints[j].back, PUSH[j].back) || lifts_by_gravity());
     int32_t high = JOINT[j].high + (weak ? GRAVITY_WATCH_BESIDE : 0);
     return ((target < JOINT[j].low && target < from) || (target > high && target > from)) && !(weak && down_doubts());
 }
@@ -599,7 +604,7 @@ static bool too_strong(int j) {
     if (now.joints[j].rated <= 0 || now.clock - now.joints[j].limits > LIMITS_PATIENCE) {
         return true;
     }
-    if (now.joints[j].angle < may->at_latest && more(j, now.joints[j].back, may->back)) {
+    if (now.joints[j].angle < may->at_latest && more(j, now.joints[j].back, may->back) && !(j == GRAVITY_JOINT && lifts_by_gravity())) {
         return true;
     }
     uint64_t locks = now.joints[j].locks;

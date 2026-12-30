@@ -150,6 +150,14 @@ def _torques(path, model):
     return share
 
 
+def weighs(degrees, scene):
+    """What each joint has to give to hold the arm there with what it carries, N·m, + with its angle rising. The gear's friction is not in it."""
+    model, data = scene.model, mujoco.MjData(scene.model)
+    data.qpos[:6] = np.radians(degrees)
+    mujoco.mj_forward(model, data)
+    return data.qfrc_bias[:6] - data.qfrc_passive[:6] + data.qfrc_gravcomp[:6]
+
+
 def tried(path, scene, stages=(), stands=None):
     """path = degrees, a row for each cycle. scene = a Scene, or toolpath's Machine, which knows the growing print. stages = [(from which point on, the print's
     height map)] for that one. stands = where the arm is, if it is known: the path has to begin there."""

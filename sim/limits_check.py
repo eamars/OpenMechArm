@@ -42,7 +42,15 @@ LOW, HIGH, FORTH = PUSH[SHOULDER]["back"], PUSH[SHOULDER]["strong"], PUSH[SHOULD
 FRONT, BEHIND, AT_LATEST = (PUSH[SHOULDER][k] for k in ("front", "behind", "at_latest"))
 WEAK, LOCK = PUSH[WRIST]["forth"], PUSH[WRIST]["lock"]
 IN_FRONT, BACK = HOME + [0, FRONT + 20.0 - HOME[1], 0, 0, 0, 0], HOME + [0, planner.LIMITS[SHOULDER][0] + 1.0 - HOME[1], 0, 0, 0, 0]
+LIFT, LEVEL = (buses.load()["gravity"][k] for k in ("lift", "level"))
 said = []
+
+
+def is_weak(rows):
+    """Of a shoulder in doubt, rows as seen() has them: it never could lift with more than the low limit, but near level, where gravity alone lets it have a little more. The boards may sit
+    askew, and they are heard a moment late."""
+    near = LEVEL + buses.gravity_beside(buses.load()) + 3.0
+    return all(back < 1.02 * (LIFT if abs(angle) < near else LOW) and forth < 1.02 * FORTH for angle, back, forth in rows)
 
 
 def say(good, line):
@@ -387,7 +395,7 @@ def zero_is_wrong():
     for zero in (sure, -sure, 90.0, 180.0):
         for way in (1, -1):
             arm, board = stands_at(HOME + [0, -50.0 - HOME[1], 0, 0, 0, 0], zero, way)
-            noticed.append(board.link.zero == "in doubt" and about(may(arm, SHOULDER)[0], LOW))
+            noticed.append(board.link.zero == "in doubt" and is_weak([(arm.angles()[SHOULDER], *may(arm, SHOULDER))]))
     small = [stands_at(HOME, zero)[1].link.zero == "agrees" for zero in (least, -least)]
     say(all(noticed) and all(small), f"a zero of J2 that is off by {sure:.0f} degrees, either way, by 90 or by half a turn is always noticed, however the boards sit; one by {least:.0f} never")
     arm, board = stands_at(HOME, sure + 5.0)
@@ -396,7 +404,7 @@ def zero_is_wrong():
     goes(board, arm_now(board) + [0, 15.0, 0, 0, 0, 0], 0.3)
     moved = there(board)
     in_front = arm_now(board)[SHOULDER] > FRONT
-    say(goes_on and moved and in_front and max(back for _, back, _ in rows) < 1.02 * LOW, f"with it a person can switch the arm on weak and move J2, to look for the zero pin. It never may lift with more than {max(back for _, back, _ in rows):.0f} N·m, also where it takes itself to be in front")
+    say(goes_on and moved and in_front and is_weak(rows), f"with it a person can switch the arm on weak and move J2, to look for the zero pin. It never may lift with more than {max(back for _, back, _ in rows):.0f} N·m, also where it takes itself to be in front")
     with tempfile.TemporaryDirectory() as folder:
         jobs.Job.kept(folder, link.Path_(planner.pulses(planner.way(arm_now(board), HOME, 0.3)), tested=True))
         runner = jobs.Runner(board.link, folder, lambda *_: None)
@@ -453,6 +461,104 @@ def weak_arm_holds():
     good = board.link.zero == "in doubt" and board.switch_on(weak=True)
     arm.clock.run(1.0)
     say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with 0.35 kg on its flange{'; ' + board.why if board.why else ''}")
+
+
+TOOL = '<geom name="load" type="sphere" size="0.03" pos="0 0 0.1" mass="0.7"/>'         # as heavy as the heaviest of ours, the gripper
+SLOW = 5.0                      # degrees a second
+
+
+def slowly(board, j, to, most=60.0, each=None):
+    """One joint to there at SLOW, as it says itself where that is. each = what the computer does ten times a second meanwhile."""
+    here = arm_now(board)
+    seconds, far = abs(to - here[j]) / SLOW, to - here[j]
+    board.follow(lambda t: here + far * np.eye(6)[j] * min(1.0, max(0.0, t / seconds)), seconds=seconds + 0.2)
+    until(board.arm, lambda: each() or not board.link.running if each else not board.link.running, min(most, seconds + 3.0))
+    return board.state == "on" and abs(arm_now(board)[j] - to) < 0.2
+
+
+def doubted_it_lifts_a_tool():
+    """Its zero is wrong, it lies stretched out and the gripper is on: gravity alone lets the shoulder lift that, and no longer than it has to."""
+    for off in (-20.0, 20.0, 90.0):
+        level = np.array([0.0, -8.0, 0, 0, 0, 0])
+        arm, board = stands_at(level, off, tool=TOOL)
+        good = board.link.zero == "in doubt" and board.switch_on(weak=True)
+        arm.clock.run(1.0)
+        lies, has, rows = np.abs(arm.angles() - level).max(), may(arm, SHOULDER)[0], seen(arm, SHOULDER)
+        up = good and slowly(board, SHOULDER, arm_now(board)[SHOULDER] - 90.0 - level[SHOULDER])
+        angle, back, forth = np.array(rows).T
+        high = back > 1.02 * LOW
+        say(good and lies < 0.2 and about(has, LIFT) and up and abs(arm.angles()[SHOULDER] + 90) < 0.3 and angle[high].min() > -LEVEL - 3.0 and back.max() < 1.02 * LIFT and forth.max() < 1.02 * FORTH and not arm.hit,
+            f"the shoulder's zero is {off:.0f} degrees off, the arm lies stretched out with 0.7 kg on it: weak, it holds that with {has:.0f} N·m, and goes upright. From {angle[high].min():.0f} degrees on, wherever its joint says it is, it has "
+            f"{back[angle < -LEVEL - 3.0].max():.0f} again{'; ' + board.why if board.why and not up else ''}")
+
+
+def no_more_than_the_rule():
+    arm, board = stands_at(HOME, 20.0)
+    good = board.switch_on(weak=True)
+    ask = lambda j, forth, back: board.ask("limits", [j, *(buses.share(board.about[j], x) for x in (forth, back))])
+    taken = ask(SHOULDER, 50.0, 66.0) and ask(0, 90.0, 90.0)
+    arm.clock.run(0.1)
+    say(good and taken and about(may(arm, SHOULDER)[0], LOW) and about(may(arm, SHOULDER)[1], FORTH) and about(may(arm, 0)[0], PUSH[0]["back"]),
+        f"in doubt and upright, asked for 66 N·m the shoulder keeps its {may(arm, SHOULDER)[0]:.0f}, and the base asked for 90 its {may(arm, 0)[0]:.0f}")
+    taken = ask(0, 5.0, 7.0)
+    arm.clock.run(0.1)
+    less = may(arm, 0)
+    taken = taken and ask(0, 0.0, 0.0)
+    arm.clock.run(0.1)
+    again = may(arm, 0)
+    taken = taken and ask(0, 5.0, 5.0)
+    board.stop()
+    until(arm, lambda: standing(arm))
+    arm.clock.run(0.1)
+    fresh = board.set_up() and may(arm, 0)
+    say(taken and about(less[0], 7.0) and about(less[1], 5.0) and about(again[0], PUSH[0]["back"]) and fresh and about(fresh[0], PUSH[0]["back"]),
+        f"asked for less it has {less[1]:.0f} one way and {less[0]:.0f} the other, and its {again[0]:.0f} again when nobody asks for less any more, or once it is set up again")
+    say(not board.ask("limits", [6, 1000, 1000]) and not board.ask("limits", [0, -5, 1000]) and board.state == "ready", "a joint that is not there, or less than nothing, is refused")
+
+
+def weight_and_a_little():
+    """Up from lying stretched out with the gripper on, its zeros in doubt, with the weight it holds and [push] spare: free, and with something in its way. The post is 700 mm out from the shoulder."""
+    level, block = np.array([0.0, -8.0, 0, 0, 0, 0]), '<body name="post" pos="0.70 0 0.62"><geom name="post" type="box" size="0.03 0.2 0.05"/></body>'
+    scene = planner.Scene(tool=TOOL)
+    for world in ("", block):
+        arm, board = stands_at(level, -20.0, tool=TOOL, **({"world": world} if world else {}))
+        good, at, pushed = board.switch_on(weak=True), [-1.0], []
+
+        def each():
+            if arm.clock.now - at[0] > 0.1 and board.link.answer is not None:
+                at[0] = arm.clock.now
+                holds = planner.weighs(arm.angles(), scene)         # what the boards on the two links feel, in the arm itself
+                board.link.limits({name: holds[k] for k, name in ((0, "J1"), (1, "J2"), (2, "J3"))})
+            pushed.append(pushes(arm))
+        up = good and slowly(board, SHOULDER, arm_now(board)[SHOULDER] - 82.0, each=each)
+        words = f"after {max(pushed):.0f} N against it" if world else "nothing in its way"
+        if not world:
+            say(up and board.worst[SHOULDER] < 1.0 and abs(arm.angles()[SHOULDER] + 90) < 0.3 and not arm.hit, f"with no more than the weight and {buses.load()['push']['spare']:.0f} N·m the shoulder goes upright from level at {SLOW:.0f} degrees a second, {words}, never more than {board.worst[SHOULDER]:.2f} degrees behind{'; ' + board.why if board.why and not up else ''}")
+        else:
+            say(good and not up and 1.0 < max(pushed) < 65.0, f"a post in its way 700 mm out: it presses with {max(pushed):.0f} N at most, and does not get past; {board.state}: {board.why}")
+
+
+def pushes(arm):
+    """How hard the arm presses on what stands on the bench at this moment, N."""
+    import mujoco
+    m, d, force, whole = arm.model, arm.data, np.zeros(6), 0.0
+    for k, c in enumerate(d.contact[: d.ncon]):
+        if "post" in (m.geom(c.geom1).name, m.geom(c.geom2).name):
+            mujoco.mj_contactForce(m, d, k, force)
+            whole += force[0]
+    return whole
+
+
+def tells_no_limit_while_they_change():
+    """Limits that change all the time do not hide a joint that does not take them."""
+    arm, board = on()
+    arm.joints[0].ignore(0x2409)
+    for k in range(40):
+        board.link.limits({"J1": -0.1 * (k % 2)})
+        arm.clock.run(0.02)
+        if standing(arm):
+            break
+    say(standing(arm) and board.why.startswith("J1 does not have the torque limit"), f"told another limit every 20 ms, J1 does not take them: the arm stands after {20 * (k + 1)} ms; {board.why}")
 
 
 def asking(arm, hand):
@@ -541,7 +647,7 @@ def person_finds_the_pin():
         steps += 1
         good = not asks("move", joint="J2", by=float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)))
     fastest = np.linalg.norm(np.diff(face, axis=0), axis=1).max() / 0.01
-    say(good and "at a time" in far and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and fastest < 100 and max(back for _, back, _ in rows) < 1.02 * LOW,
+    say(good and "at a time" in far and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and fastest < 100 and is_weak(rows),
         f"weak, it goes to its zero pin in {steps} moves of {by_hand.BLIND:.0f} degrees at most, not further at a time, at up to {fastest:.0f} mm/s, and stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it{'; ' + hand.failed if hand.failed else ''}")
 
 
@@ -552,7 +658,7 @@ def person_finds_the_pin_past_a_limit():
         no = asks("set up") or asks("switch on weak", tool_is_off=True)
         rows, says = seen(arm, SHOULDER), hand.state()["joints"]["J2"]
         moves, went = (0, no) if no else to_the_pin(arm, asks)
-        say(not went and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and [says["from"], says["to"]] == [None, None] and max(max(back, forth) for _, back, forth in rows) < 1.02 * LOW,
+        say(not went and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and [says["from"], says["to"]] == [None, None] and is_weak(rows),
             f"a shoulder {name}, says {says['degrees']:.0f} and stands at {pose[1]:.0f}: weak, it goes to its zero pin all the same, in {moves} moves{'; ' + went if went else ''}")
         if zero > 0:
             takes_its_zero(arm, board, hand, asks, name)
@@ -1084,7 +1190,7 @@ def leader_minds_no_gravity():
 
 
 CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, turned_without_power, stripe_is_too_far_round, another_joint, tells_no_number, raw_count_is_trusted, board_is_new, cut_in_motion, grip_let_go_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
-          pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+          pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, doubted_it_lifts_a_tool, no_more_than_the_rule, weight_and_a_little, tells_no_limit_while_they_change, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

@@ -12,5 +12,6 @@ void gravity_start(void);
 void gravity_felt(int board, const int16_t push[3]);    // each value a board sends
 void gravity_cycle(void);                               // every cycle once the joints say where they stand
 zero_t gravity_says(int j);                             // ZERO_NOT_LOOKED_AT for the joints that it cannot tell, and for the elbow as long as nothing was felt
+bool gravity_level(void);                               // the upper arm lies near level by gravity alone, whatever its joint says. Also while it moves
 bool gravity_waits(void);                               // not known yet, and it may still come
 int gravity_slipped(int *degrees);                      // which joint agreed before and does not any more, and how far they are apart. NOBODY: none

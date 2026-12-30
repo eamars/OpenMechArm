@@ -48,6 +48,8 @@ bool control_at_holder(bool yes);               // yes: the arm stands at a tool
                                                 // or a tool hangs on it with its ring open, and it is not near the place where this was said before
 bool control_lock(bool yes);                    // yes: J6 gets the torque that the lock ring needs, for a while, and no other joint goes anywhere until it says that it is gone.
                                                 // false: the arm moves, has a path in hand, or is at no holder
+bool control_limits(int j, int32_t forth, int32_t back);    // this joint pushes no harder than this from now on, until the arm is set up again: millionths of what its motor is rated for, 0 = as the rule has it.
+                                                        // It never gets more than the rule gives. false: nothing is known of the joints yet
 path_answer_t control_path(const int32_t *point, bool tested, bool last, until_t until, int *joint);     // the next point, one for each cycle. The first one is where the arm stands, or next to it
 bool control_forget_path(void);                 // once the arm stands: the next path begins from here
 void control_tell(report_t *report);

@@ -121,7 +121,7 @@ def described():
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
                        ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
                        ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_ALSO", also["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
-                       ("GRAVITY_WATCH_AGREES", f"{text['gravity']['watch_agrees']}f"), ("GRAVITY_WATCH_CLOSE", f"{text['gravity']['watch_close']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
+                       ("GRAVITY_WATCH_AGREES", f"{text['gravity']['watch_agrees']}f"), ("GRAVITY_WATCH_CLOSE", f"{text['gravity']['watch_close']}f"), ("GRAVITY_LEVEL", f"{text['gravity']['level']}f"), ("GRAVITY_WATCH_LEVEL", f"{text['gravity']['watch_level']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
                        ("GRAVITY_BESIDE", turned(text["gravity"]["agrees"])), ("GRAVITY_WATCH_BESIDE", turned(text["gravity"]["watch_agrees"])),
                        ("ZERO_PAST", turned(text["new_zero"]["past"])), ("PAST_CYCLES", cycles(text["new_zero"]["for"])), ("ZERO_NEAR", turned(text["new_zero"]["near"])),
                        ("MODE", "0x6060"), ("MODE_IN_USE", next(s["value"] for s in joints[0]["settings"] if tuple(s["at"]) == (0x6060, 0))), ("MODE_OF_THE_ZERO", text["new_zero"]["mode"]),
@@ -147,11 +147,12 @@ def described():
         out.append(f"    {{{j['node']}, {lines.index(j['line'])}, {low}, {high}, {int(j['speed_limit'] / 360 * text['joint']['pulses'] * period / 1000)}}},     // {j['name']}, {j['line']}")
     out += ["};", "", "// how far each may lag its target, in pulses", "static const int32_t LAG[JOINTS] = {" + ", ".join(str(next(s["value"] for s in j["settings"] if s["is"] == "lag")) for j in joints) + "};"]
     never, at = 2 ** 31 - 1, lambda degrees, else_: else_ if degrees is None else round(degrees / 360 * text["joint"]["pulses"])
-    part = lambda j, newtonmetres: round((newtonmetres or 0.0) / j["geared"] / j["motor_torque"] * 1e6)
+    part = buses.share
     out += ["", "// how hard each may push, in millionths of its motor's rated current: with its angle rising; falling; falling in front of `front`; for the lock ring, 0 = never", "static const push_about_t PUSH[JOINTS] = {"]
     out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock'))}, {at(p['front'], never)}, {at(p['behind'], never)}, {at(p['at_latest'], -never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
+    lifts = joints[down["joint"]]
     lock, turns = next((k, j) for k, j in enumerate(joints) if j["push"]["lock"])
-    out += ["};", f"#define LOCK_JOINT {lock}", f"#define RING_END {round(text['touch']['ring'] * part(turns, turns['push']['lock']) / 1000)}       // thousandths of what its motor is rated for: it pushes so hard at the end of the lock ring's way",
+    out += ["};", f"#define LIFT_BY_GRAVITY {part(lifts, text['gravity']['lift'])}       // GRAVITY_JOINT falling, its zero in doubt and gravity saying that it lies near level", f"#define LOCK_JOINT {lock}", f"#define RING_END {round(text['touch']['ring'] * part(turns, turns['push']['lock']) / 1000)}       // thousandths of what its motor is rated for: it pushes so hard at the end of the lock ring's way",
             "// the same, by how much J2 and J3 push otherwise when something is in the flange's way; 0 = the others, which nobody looks at",
             f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};",
             f"static const bool FALLS[JOINTS] = {{{', '.join(str(j['name'] in text['by_hand']['falls']).lower() for j in joints)}}};         // the arm does, when this one's brake opens"]

@@ -27,6 +27,11 @@ static struct {
         int32_t sum[2][3];
         int count[2];
     } of[LOOKED_AT];
+    struct {                                // the first joint's boards once more, whether anything moves or not
+        int32_t sum[2][3];
+        int count[2], cycles;
+        bool level;
+    } runs;
 } now;
 
 void gravity_start(void) {
@@ -53,25 +58,31 @@ void gravity_felt(int board, const int16_t push[3]) {
                     now.of[n].sum[k][i] += push[i];
                 }
                 now.of[n].count[k]++;
+                if (n == 0) {
+                    for (int i = 0; i < 3; i++) {
+                        now.runs.sum[k][i] += push[i];
+                    }
+                    now.runs.count[k]++;
+                }
             }
         }
     }
 }
 
 // Which way up is for one of the two, degrees. False: it felt nothing, or too little of it lies across the joint's axis
-static bool leans(int n, int k, float *lean) {
-    float up = 0.0f, side = 0.0f, enough = GRAVITY_ENOUGH * (float) now.of[n].count[k] * ONE_G;
+static bool leans(int which, const int32_t sum[3], int count, float *lean) {
+    float up = 0.0f, side = 0.0f, enough = GRAVITY_ENOUGH * (float) count * ONE_G;
     for (int i = 0; i < 3; i++) {
-        up += LEANS[2 * n + k].up[i] * (float) now.of[n].sum[k][i];
-        side += LEANS[2 * n + k].side[i] * (float) now.of[n].sum[k][i];
+        up += LEANS[which].up[i] * (float) sum[i];
+        side += LEANS[which].side[i] * (float) sum[i];
     }
     *lean = atan2f(side, up) * DEGREES;
-    return now.of[n].count[k] > 0 && up * up + side * side > enough * enough;
+    return count > 0 && up * up + side * side > enough * enough;
 }
 
 static void compare(int n) {
     float below, above;
-    if (!leans(n, 0, &below) || !leans(n, 1, &above)) {
+    if (!leans(2 * n, now.of[n].sum[0], now.of[n].count[0], &below) || !leans(2 * n + 1, now.of[n].sum[1], now.of[n].count[1], &above)) {
         return;
     }
     now.of[n].apart = fabsf(remainderf(below - above - (float) now.of[n].from[LOOKS[n].joint] * 360.0f / PULSES, 360.0f));
@@ -81,6 +92,17 @@ static void compare(int n) {
     } else if (now.of[n].says == ZERO_NOT_KNOWN) {      // a doubt stays: or a job that waits would set off when somebody touches a loose board
         now.of[n].says = ZERO_AGREES;
     }
+}
+
+// It lags by as long as it sums, which is little at the speed of an arm in doubt
+static void look_at_the_level(void) {
+    float below, above;
+    if (++now.runs.cycles < GRAVITY_OVER_MS / PERIOD_MS) {
+        return;
+    }
+    bool felt = leans(0, now.runs.sum[0], now.runs.count[0], &below) && leans(1, now.runs.sum[1], now.runs.count[1], &above);
+    memset(&now.runs, 0, sizeof now.runs);
+    now.runs.level = felt && fabsf(remainderf(below - above, 360.0f)) < GRAVITY_LEVEL;
 }
 
 static bool stand(int n) {
@@ -94,6 +116,7 @@ static bool stand(int n) {
 
 void gravity_cycle(void) {
     now.waited += now.waited < GRAVITY_WAIT_MS / PERIOD_MS;
+    look_at_the_level();
     for (int n = 0; n < LOOKED_AT; n++) {
         if (!stand(n)) {
             anew(n);
@@ -109,6 +132,10 @@ zero_t gravity_says(int j) {
         return now.of[0].says;
     }
     return j == GRAVITY_ALSO && now.of[1].says != ZERO_NOT_KNOWN ? now.of[1].says : ZERO_NOT_LOOKED_AT;
+}
+
+bool gravity_level(void) {
+    return now.runs.level;
 }
 
 bool gravity_waits(void) {

@@ -33,6 +33,8 @@ passes = 0.7                # share of the motor's torque that comes out of the 
 
 [push]                      # how hard a joint may push. The figures are arm/arm.toml's, torque_limit and those beside it. Which of them counts is a fixed rule of the control board, by where
 #                             the joint stands; a job can only ask for the lock ring's torque, for J6. Each joint is told every time, and says itself which limits are in force
+spare = 5.0                 # N·m a joint may push over the weight that it holds while the arm looks for its zeros, and as much the other way. The computer reckons the weight and asks for "limits";
+#                             the board only ever takes a lower one than its rule gives. What the gear's own friction takes of it is not known: a joint on the bench has to show it (ADR-016)
 told = 100                  # ms after which it has to say what it was told, or the arm stops
 same = 0.02                 # share by which what it says may be beside that
 lock_for = 10               # s the lock ring's torque is given for, at most. Opening or shutting the ring takes two
@@ -61,6 +63,10 @@ worst = 14.9                # degrees both boards and both sensors would be besi
 late = 1.4                  # degrees the shoulder still goes on until it stands, when it does not give its torque back and only the watch stops it (simulated)
 rear_stop = -115.0          # degrees at which the rear stop's rings can touch at the earliest. As drawn they do at -116.2 (CAD/travel.py)
 off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet: typical, one standard deviation, no most given)
+lift = 40.0                 # N·m the shoulder may lift with although its zero is in doubt, and only while gravity itself says that the upper arm lies within `level` of level. Stretched out the arm
+#                             holds 30 there, with a tool 33 to 35, and the low limit is 33. The rear stops, which stand no more than that, are 70 degrees away then (ADR-016)
+level = 45.0                # degrees. Steeper than that the arm needs less than the low limit, whatever is on it
+watch_level = 60.0          # the same for the watch, which looks for itself
 enough = 0.9                # g it has to feel across the joint's axis. Less: the arm lies on its side, or something shakes it, and the angle would be worth little
 agrees = 8.0                # degrees the joint may be beside what gravity says
 watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes
@@ -690,6 +696,8 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          the computer knows. Its zero counts again then without its pin. Not taken for a joint that is in doubt for another reason
 #          "no limits" goes to the watch alone, before "switch on weak": a joint that is another one or may be one, or whose zero was set anew. It counts from anywhere, so its turning limits are nowhere, and both
 #          its mark and its pin may lie beyond them. Until the next "set up", or until it takes its zero. The control board knows such a joint by itself
+#          Of "limits": a joint, and how hard it may push with its angle rising and falling, in millionths of what its motor is rated for. Lower than the board's own rule, or the rule stays; 0 = the rule.
+#          Until the next "set up"
 # zero     whether the joint stands where it says, as far as anything can tell
 # number   made of its own four ([own_data]), 0 = it has not told them. raw = its raw count less its angle, within one turn. turned = by how much it stood elsewhere when it woke, 0 = it did not
 # contact  the watch's word for the hot tool's 24 V: a word of says["contact"]
@@ -708,7 +716,7 @@ state = [
     "brake open",           # a person has the brake of one joint open, its drive off, to turn it by hand
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box", "brake", "brake stays open"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake", "limits"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at

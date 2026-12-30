@@ -669,6 +669,14 @@ bool control_lock(bool yes) {
     return true;
 }
 
+bool control_limits(int j, int32_t forth, int32_t back) {
+    if (now.state == ASLEEP || now.state == SETTING_UP || j < 0 || j >= JOINTS || forth < 0 || back < 0) {
+        return false;
+    }
+    limits_ask(j, forth, back);
+    return true;
+}
+
 path_answer_t control_path(const int32_t *point, bool tested, bool last, until_t until, int *joint) {
     float step = until == UNTIL_PROBE ? TOUCH_STEP : tested && !now.at_holder ? ANY_STEP : UNTESTED_STEP;
     *joint = NOBODY;

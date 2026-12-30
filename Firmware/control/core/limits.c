@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "described.h"
+#include "gravity.h"
 #include "zeros.h"
 
 static struct {
@@ -12,6 +13,7 @@ static struct {
         bool strong;                        // it is in front of where it may lift with all it has
         bool agrees;                        // it has said the same itself
         int without;                        // cycles it has not said the same
+        int32_t asked_forth, asked_back;    // millionths; 0: nobody has asked for less
     } of[JOINTS];
     int lock;                               // cycles the lock ring's torque is still given
 } now;
@@ -24,23 +26,34 @@ static bool same(int32_t says, int32_t told) {
     return abs(says - told) <= told / LIMIT_SAME_PART;
 }
 
+static int32_t least(int32_t rule, int32_t asked) {
+    return asked > 0 && asked < rule ? asked : rule;
+}
+
+void limits_ask(int j, int32_t forth, int32_t back) {
+    now.of[j].asked_forth = forth;
+    now.of[j].asked_back = back;
+}
+
 void limits_cycle(bool on) {
     now.lock = !on || now.lock == 0 ? 0 : now.lock - 1;
     for (int j = 0; j < JOINTS; j++) {
         const push_about_t *may = &PUSH[j];
-        bool known = joints[j].seen && joints[j].missed <= MISSES && (j != GRAVITY_JOINT || zeros_say(j) == ZERO_AGREES);
+        bool heard = joints[j].seen && joints[j].missed <= MISSES, known = heard && (j != GRAVITY_JOINT || zeros_say(j) == ZERO_AGREES);
         if (!known || joints[j].angle < may->behind) {
             now.of[j].strong = false;
         } else if (joints[j].angle > may->front) {
             now.of[j].strong = true;
         }
         bool lock = j == LOCK_JOINT && now.lock > 0;
-        int32_t forth = (int32_t) joints_share(j, lock ? may->lock : may->forth), back = (int32_t) joints_share(j, lock ? may->lock : now.of[j].strong ? may->strong : may->back);
+        bool lifts = j == GRAVITY_JOINT && heard && gravity_level();
+        int32_t back_rule = lock ? may->lock : now.of[j].strong ? may->strong : lifts ? LIFT_BY_GRAVITY : may->back;
+        int32_t forth = (int32_t) joints_share(j, (uint32_t) least(lock ? may->lock : may->forth, now.of[j].asked_forth));
+        int32_t back = (int32_t) joints_share(j, (uint32_t) least(back_rule, now.of[j].asked_back));
         if (forth != now.of[j].forth || back != now.of[j].back) {
             now.of[j].forth = forth;
             now.of[j].back = back;
-            now.of[j].agrees = false;
-            now.of[j].without = 0;
+            now.of[j].agrees = false;       // `without` goes on: a joint that is told something new all the time has to say it all the same
         }
         now.of[j].without++;
         if (joints[j].said_limits) {

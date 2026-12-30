@@ -86,6 +86,11 @@ def pushes(joint):
     return {**out, "ever": max(most, out["forth"], out["back"], out["lock"] or 0.0)}
 
 
+def share(joint, newtonmetres):
+    """That torque at the joint's output, in millionths of what its motor is rated for: as the control board counts it. joint: one of joints()."""
+    return round((newtonmetres or 0.0) / joint["geared"] / joint["motor_torque"] * 1e6)
+
+
 def joints(folder=HERE):
     """Each joint as the lines see it: number, line, pulses for a radian, and what it has to be set to. motor_torque = what its motor is rated for, N·m before
     the gear; geared = what comes out for each N·m of that; push = its torque limits, see pushes(). A setting that is a torque limit has no value but `of_rated`,

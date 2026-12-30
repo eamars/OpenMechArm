@@ -569,6 +569,15 @@ class Link:
         if self.watch:                                              # which has no way of its own to know that a joint's limits are nowhere
             self._todo[:0] = [(self.watch, "no limits", [j]) for j, about in enumerate(_arm()[0]) if self.doubts.get(about["name"]) in FROM_ANYWHERE]
 
+    def limits(self, weights):
+        """From now on, until the arm is set up again: these joints push no harder than what they hold and [push] spare more, and with no more than that the other way. weights = {"J2": -28.0}: N·m
+        that the joint has to give to hold the arm where it is, + with its angle rising (planner.weighs). None instead of a weight: what the board's own rule gives. It never gives more than that."""
+        told = []
+        for name, holds in weights.items():
+            j, about = next((k, about) for k, about in enumerate(_arm()[0]) if about["name"] == name)
+            told.append((self.leader, "limits", [j, 0, 0] if holds is None else [j, *(buses.share(about, self.text["push"]["spare"] + max(0.0, way * holds)) for way in (1, -1))]))
+        self.answer, self._at, self._todo = None, None, told
+
     def take_zero(self, joint):
         """Only when a person at the arm says that this joint's zero pin is in."""
         self._ask("zero", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
