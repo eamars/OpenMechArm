@@ -5,7 +5,7 @@
     python behind.py                                            what is behind by now, here as everywhere
 
 The notes lie in arm/notes, one file for each run, and git keeps them: what was run, each file that it wrote and each that it read, with a mark by which a change is seen. A comment or a line end
-changes no mark. A picture gets 256 colours: it looks the same and weighs a third. One that came out the same to the eye as the old one is left as it was. One that did not lies beside its old one in
+changes no mark. A picture gets 256 colours: it looks the same and weighs a third; those in ALL_COLOURS keep theirs. One that came out the same to the eye as the old one is left as it was. One that did not lies beside its old one in
 out/noted, for a look: no script can tell whether it is still a good picture.
 
 Pictures that no script makes by itself stand in arm/notes/others.toml, each with the reason.
@@ -45,6 +45,7 @@ FUSION = "film/film_fusion.py, shots"
 STEPS = BESIDE / "steps.json"                                  # {file in out/: [its content's mark, {file of the repo: its mark}, [the steps up to it]]}
 PICTURES = ("docs/pictures/", "docs/developments_plans/")      # the manual and the pages on how each part is made have checks of their own
 SHOWS = (".png", ".jpg", ".svg")
+ALL_COLOURS = ("docs/pictures/arm.png",)                       # large and light: with 256 its skin gets a speckle
 STARTS = ("arm/start/", "arm/notes/", "arm/noted.py", "arm/workers.py")         # how a script is started changes nothing that it makes
 AREAS = {"CAD": "mechanical design", "toolpath": "mechanical design", "Hardware": "electronics", "film": "software", "sim": "software"}
 
@@ -94,11 +95,11 @@ def looks_as(old, new):
     return a.shape == b.shape and (np.abs(a - b).max(axis=2) > 32).sum() < 30
 
 
-def light(picture):
-    """With 256 colours, as a PNG. The colours are chosen for the picture and mixed point by point: with neither, a small red wire turns brown, and soft light on a table breaks into rings."""
+def light(picture, all_colours=False):
+    """With 256 colours, as a PNG, or with all of them. The colours are chosen for the picture and mixed point by point: with neither, a small red wire turns brown, and soft light on a table breaks into rings."""
     from PIL import Image
     im, out = Image.open(io.BytesIO(picture)), io.BytesIO()
-    if im.mode != "P":
+    if im.mode != "P" and not all_colours:
         im = im.convert("RGB")
         im = im.quantize(palette=im.quantize(256, Image.Quantize.MAXCOVERAGE, kmeans=3), dither=Image.Dither.FLOYDSTEINBERG)
     im.save(out, "PNG", optimize=True)
@@ -212,9 +213,9 @@ def run(command):
         file = REPO / name
         if name.endswith(".png"):
             full = file.read_bytes()
-            now = light(full)
+            now = light(full, name in ALL_COLOURS)
             if name in was and any(looks_as(was[name], new) for new in (full, now)):
-                put(file, light(was[name]))
+                put(file, light(was[name], name in ALL_COLOURS))
                 print(f"{name}: looks as before")
                 continue
             put(file, now)
