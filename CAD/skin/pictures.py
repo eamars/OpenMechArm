@@ -208,11 +208,11 @@ def forearm():
         items += thread((x, 12.5, skin.Z + z), (0, 1, 0))
     write("forearm", items, (52, -20, 1330, (350, -15, 190)), [
         ("deep shell", (330, -199, 190)), ("rim round the elbow,\nin two halves", (150, 20, 215)), ("frame's upper half", (380, 22, 318)), ("frame's lower half", (333, 30, 66), 0), ("front", (430, 139, 215)),
-        ("forearm's board", (300, -22, 205)), ("slots, the air's\nway out", (281, -199, 211)), ("holes for the lights", at[0].point(0, 0, 0) + out)],
+        ("forearm's board", (300, -22, 205)), ("slots, the air's\nway out", (447, -199, 191)), ("holes for the lights", at[0].point(0, 0, 0) + out)],
         ("thread", "light", "off"), [((455, -60, 232), (455, -115, 232)), ((236, 15, 191), (222, 15, 191))])
     write("forearm-inside", piece("forearm, back") + lights("forearm"), (-104, 38, 640, (365, -20, 191)), [
         ("two light boards,\ntwo screws each", at[0].point(0, 0, 4.8)), ("eyes for the\nlights' cables", skin.fore_ties()[0].point(0, 0, 5)),
-        ("holes for its screws\ninto the frame", (412.5, 14.5, 238)), ("slots, the air's\nway in", (288, -22, 143)), ("and out", (281, -47, 211))], ("light",))
+        ("holes for its screws\ninto the frame", (412.5, 14.5, 238)), ("slots, the air's\nway in", (364, -6, 143)), ("and out", (447, -47, 203))], ("light",))
 
 
 def wrist():

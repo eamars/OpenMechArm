@@ -18,7 +18,7 @@
 | **Base, a cover of its own on the open side: new** | 54 mm high, over the T board and the clamp, which stand outside the base's front piece ([picture](#base)) | one large front piece round all of it: it could not come off past the wires and the posts |
 | Base, top | flat, and the four black M8 heads show in it | none: the shoulder bracket turns 8 mm above it, too close for a cover over them |
 | Base, back | an opening 126 mm wide and 58 high for the control board; its plugs and USB are used there | none: the board cannot move back |
-| Forearm, elbow end | the deep shell reaches 14 mm further past the elbow than the first shape, and a narrow rim stands back from it | a smaller forearm board, with other corners |
+| Forearm, elbow end | three flat faces round the elbow, deep shell and rim alike, and a back that falls towards them in one flat face, as nothing lies behind it there ([picture](#forearm)) | none needed: the shell follows what is inside |
 | Upper arm, white band | in two, with a fine joint in the middle of each long side | none: it is 406 mm long, the printer's bed 256 |
 | Screw heads that show | three in the shoulder's back wall, two on top of the wrist's last shell, four at the base's back, seven on the base plate | none without glue or clips |
 | Lights | **decided: marks,** two boards a link, four lights on each | the whole arm glows: some 20 lights a link on the same plug, 8 mm of air behind the skin and something to hold them ([figures](developments_plans/ADR-001-hardware_stack/lights.md)). Still possible later, with a new print |
@@ -32,14 +32,15 @@
 
   | Its board, °C, while printing and while 2 kg are held for good in the gripper | No fan at all | As fitted, one at the shoulder |
   |---|---|---|
-  | Shoulder | 74 (+11), 84 (+14) | **62 (+10), 68 (+11)** |
-  | Upper arm | 65 (+10), 71 (+11) | 64 (+10), 69 (+11) |
-  | Forearm | 66 (+8), 63 (+8) | 65 (+8), 62 (+8) |
+  | Shoulder | 74 (+11), 84 (+14) | **61 (+10), 68 (+11)** |
+  | Upper arm | 65 (+10), 70 (+11) | 64 (+10), 68 (+11) |
+  | Forearm | 68 (+8), 66 (+8) | 68 (+8), 65 (+8) |
   | Base | 60 (+9), 66 (+9) | 58 (+8), 64 (+9) |
 
-  **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2.
+  **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2. The forearm's two lie on its metal, which comes to 61 °C at most, over a hot plate.
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
+- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. The forearm is drawn so; on the other sections it names what still lies nearer.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
 - **Printing:** ABS on the X2D, wall 2 mm. A few pieces need a little support; it says so at each.
 
@@ -99,17 +100,18 @@
 
 ![The forearm's skin apart](pictures/skin/forearm.png)
 
-**Drawn** (`fore_back`, `fore_rim`, `fore_front`, `fore_frame` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): six pieces, 204 g with solid walls. It is 99 mm wide.
+**Drawn** (`fore_back`, `fore_rim`, `fore_front`, `fore_frame` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): six pieces, 187 g with solid walls. It is 99 mm wide.
 
 ![The deep shell of the forearm's skin from inside](pictures/skin/forearm-inside.png)
 
-- **Split:** the deep shell has a wider elbow end, past the corners of the forearm's board. The strip round the elbow is a rim of its own, in two halves.
-- **Held:** the frame's upper half by two screws on the fork. Its lower half has none in the metal, as both earth wires lie over the threads there: front, rim and deep shell tie it to the upper half, right round the metal. Front and rim screw into the frame from the sides. The deep shell hangs on four screws: two at the elbow from behind, down long posts into the rim, and two at the wrist's end, one in each side, into the frame. So nothing crosses the room over the board.
-- **Off:** the deep shell outwards, the front to the other side, the rim's halves 115 mm back along the arm past the elbow and then to the side, then the frame up and down.
+- **Shape:** few large flat faces. The back is level over the wrist's end, where J4 stands behind it, and falls by 17° from there to the elbow. Three flat faces go round the elbow; their corners lie 52 mm from its axis.
+- **Split:** the deep shell ends in one level edge all the way round. Above it a narrow rim closes the elbow, in two halves.
+- **Held:** the frame's upper half by two screws on the fork. Its lower half has none in the metal, as both earth wires lie over the threads there: front, rim and deep shell tie it to the upper half, right round the metal. Front and rim screw into the frame from the sides. The deep shell hangs on four screws: two at the elbow, one in each slanted end face, into the rim's halves, and two at the wrist's end, one in each side, into the frame. It covers the rim's own four. So nothing crosses the room over the board.
+- **Off:** the deep shell outwards, the front to the other side, the rim's halves 115 mm back along the arm past the elbow, the first 8 mm slanting 4 mm outwards, clear of the wire to a temperature sensor, and then to the side, then the frame up and down.
 - **Lights:** one board in the upper side, one in the lower, near the wrist: further back the board's edge would catch them as the shell comes off.
-- **Air:** in through ten slots in the lower side, out through ten in the back, at both ends.
+- **Air:** in through five slots in the lower side, beside the board, out through five in the back near the wrist. No more are needed: five more in the back at the elbow would cool the board by 1 degree.
 - **Cables:** three eyes: one beside each light board's plugs, one in the back between the two.
-- **Printed:** deep shell and front lying on their large faces, without support. The rim stands on its ring, with a little support along its two straight ends. How the frame lies and what support it needs is on its making sheets, [upper half](making-sheets/skin-forearm-frame-upper.md) and [lower half](making-sheets/skin-forearm-frame-lower.md). Its strip across the face, the floor of the groove, is 1 mm thick, as much as the front shell leaves room for; fitted, it rests on the metal.
+- **Printed:** without support, but for the frame. The deep shell stands on its flat elbow end, 233 mm high, with a wide brim, as the foot is only 37 x 33 mm. Lying on its back, the falling face would hang in the air. The front lies on its large face, the rim's halves on the face that shows. How the frame lies and what support it needs is on its making sheets, [upper half](making-sheets/skin-forearm-frame-upper.md) and [lower half](making-sheets/skin-forearm-frame-lower.md). Its strip across the face, the floor of the groove, is 1 mm thick, as much as the front shell leaves room for; fitted, it rests on the metal.
 
 ## Wrist
 

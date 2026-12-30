@@ -10,6 +10,8 @@ Run:  python CAD/skin/try_skin.py                    (two minutes)
             shell's screw stands in a wire or in anything else
   eyes      each eye for a cable tie is whole: a tie holds on to it
   inside    the light boards, the fan and the sensors with their plugs and wires lie in the skin, not on its outside, which nothing else here would notice
+  edges     what shows on a flat face lies whole in it: a light's hole its own width from the face's edge, a slot too, a screw's or a pin's hole 3 mm, as the metal
+            says where it is; in a strip too narrow for that, in its middle. The shells that are not drawn by this rule yet are only named
   walls     none is thinner than it prints. So a hole that nobody meant is found as well: the wall round it runs out to nothing
   turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
             the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
@@ -33,11 +35,16 @@ import mujoco
 import numpy as np
 from OCP.Bnd import Bnd_Box
 from OCP.BRep import BRep_Builder
+from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.BRepTools import BRepTools
+from OCP.GeomAbs import GeomAbs_Cylinder, GeomAbs_Plane
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FORWARD, TopAbs_REVERSED, TopAbs_WIRE
+from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
-from OCP.TopoDS import TopoDS_Compound
+from OCP.TopoDS import TopoDS, TopoDS_Compound
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
@@ -60,6 +67,8 @@ COARSE = 5.0                # degrees between two looks where it is too near alr
 IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "wires, sensors")
 ONE_LINE, TWO_LINES = 0.5, 0.95      # mm: a wall thinner than one line of the printer drops out; thinner than two (1.0) it is weak, and a large one breaks
 MEANT = {"skin, forearm, front": (0.75, "four layers, on the bed, over the frame's strip")}     # a large thin place that is meant: how thin, and why it holds
+SHOWS = {6.0: ("a light's hole", 6.0), 6.2: ("a screw's hole", 3.0), 10.0: ("a zero pin's hole", 3.0)}     # by its width, mm: what it is, and how far from the edge of its face. A slot: 3
+BY_RULE = ("skin, forearm",)         # the shells that are drawn so; the others follow (docs/todo.md)
 OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
@@ -414,6 +423,60 @@ def inside():
     return wrong, many
 
 
+def _parts(shape, kind):
+    e, out = TopExp_Explorer(shape, kind), []
+    while e.More():
+        out.append(e.Current())
+        e.Next()
+    return out
+
+
+def _line(edge):
+    """Points along an edge, half a millimetre apart."""
+    c = BRepAdaptor_Curve(TopoDS.Edge(edge))
+    along = lambda n: np.array([(p.X(), p.Y(), p.Z()) for p in (c.Value(t) for t in np.linspace(c.FirstParameter(), c.LastParameter(), n))])
+    return along(max(3, int(np.linalg.norm(np.diff(along(9), axis=0), axis=1).sum() / .5)))
+
+
+def edges(name):
+    """What shows on a piece's flat faces too near to an edge of its face, or across it: sentences, and how many were looked at."""
+    skin, wrong, many, beside, across = pieces()[name][1], [], 0, {}, []
+    faces = [(TopoDS.Face(f), BRepAdaptor_Surface(TopoDS.Face(f))) for f in solids.faces(skin)]
+    which = lambda e: hash(e.Oriented(TopAbs_FORWARD))
+    for f, a in faces:
+        wide = round(2 * a.Cylinder().Radius(), 1) if a.GetType() == GeomAbs_Cylinder else None
+        for e in _parts(f, TopAbs_EDGE):
+            beside.setdefault(which(e), set()).update([wide] if wide in SHOWS else [])
+    for f, a in faces:
+        if a.GetType() != GeomAbs_Plane or not (mine := [w for w in _parts(f, TopAbs_WIRE)]):
+            continue
+        outer = BRepTools.OuterWire_s(f)
+        rim = [(_line(e), beside[which(e)]) for e in _parts(outer, TopAbs_EDGE)]
+        found = [(p, min(w), 0.0, 0.0) for p, w in rim if w and np.ptp(p, axis=0).max() < 13]                  # cut through by the face's own edge
+        edge = np.vstack([p for p, _ in rim])
+        for w in mine:
+            lines = _parts(w, TopAbs_EDGE)
+            p = np.vstack([_line(e) for e in lines])
+            if w.IsSame(outer) or np.ptp(p, axis=0).max() > 45:
+                continue
+            wide, d = min((k for e in lines for k in beside[which(e)]), default=None), np.linalg.norm(p[:, None] - edge[None], axis=2)
+            i, j = np.unravel_index(d.argmin(), d.shape)
+            to = (edge[j] - p[i]) / max(d[i, j], 1e-9)                  # and how much room there is on the side opposite
+            q = edge - (p.max(0) + p.min(0)) / 2
+            other = q[np.linalg.norm(q - np.outer(q @ to, to), axis=1) < 2.0] @ -to
+            found.append((p, wide, float(d[i, j]), float(other[other > 0].min(initial=99.0) + (p @ to).min() - (p.max(0) + p.min(0)) / 2 @ to)))
+        n = a.Plane().Axis().Direction()
+        n = np.array([n.X(), n.Y(), n.Z()]) * (-1 if f.Orientation() == TopAbs_REVERSED else 1)
+        for p, wide, near, far in found:
+            if open_at([p.mean(0) + n])[0] < OPEN or (not near and any(np.linalg.norm(p.mean(0) - q) < 12 for q in across)):
+                continue
+            many, across = many + 1, across + [p.mean(0)] * (not near)
+            what, ask = SHOWS.get(wide, ("a slot", 3.0))
+            if near < ask - .05 and not (near and near + far < 2 * ask and abs(near - far) < 1.0):
+                wrong.append(f"{what} near {place(p.mean(0))} " + (f"is {near:.1f} mm from the edge of its face; it needs {ask:g}" if near else "cuts the edge of its face"))
+    return wrong, many
+
+
 def _spread(triangles, step=0.35):
     """Points about `step` apart on a mesh, the way out at each, and the area each stands for."""
     n = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
@@ -462,6 +525,7 @@ def main() -> int:
         screws = {k: pool.submit(holds, k) for k in ([*outside.kf.SECTIONS, "seats"] if not words else [])}
         thin = {n: pool.submit(walls, n) for n in listed}
         offs = {n: pool.submit(coming_off, n) for n in listed}
+        near = {n: pool.submit(edges, n) for n in listed}
         whole = [(pool.submit(eyes), "eyes for cable ties", "whole"), (pool.submit(inside), "light boards, fan, sensors, their plugs and wires", "inside the skin")] if not words else []
         for n in listed:
             bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
@@ -473,11 +537,15 @@ def main() -> int:
                 more, names = turns[n, j].result()
                 wrong = wrong + more
                 left.at(*names)
-            wrong = wrong + left.missing() + thin[n].result() + offs[n].result()
+            wrong = wrong + left.missing() + thin[n].result() + offs[n].result() + (near[n].result()[0] if n.startswith(BY_RULE) else [])
             bad += len(wrong)
             print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still, turning and coming off, no wall too thin"), flush=True)
             for w in wrong:
                 print(f"        FAIL  {n}: {w}")
+    shown, later = sum(near[n].result()[1] for n in listed), {n: w for n in listed if not n.startswith(BY_RULE) and (w := near[n].result()[0])}
+    print(f"  look  {shown} holes and slots that show" + (f": on the shells not yet drawn by the rule for them {sum(map(len, later.values()))} lie too near an edge" if later else ": each lies whole in its face"))
+    for n, found in later.items():
+        print(f"        {n}: " + "; ".join(found))
     if screws:
         found = [s.result() for s in screws.values()]
         loose = [w for wrong, *_ in found for w in wrong]

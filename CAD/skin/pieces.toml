@@ -96,7 +96,7 @@ on = "J3"
 colour = "white"
 screws = 2
 inserts = 1
-off = [[-115, 0, 0], [0, -80, 0]]
+off = [[-8, 0, 4], [-107, 0, 0], [0, -80, 0]]
 after = ["skin, forearm, front", "skin, forearm, back"]
 
 [[piece]]
@@ -106,7 +106,7 @@ on = "J3"
 colour = "white"
 screws = 2
 inserts = 1
-off = [[-115, 0, 0], [0, -80, 0]]
+off = [[-8, 0, -4], [-107, 0, 0], [0, -80, 0]]
 after = ["skin, forearm, front", "skin, forearm, back"]
 
 [[piece]]
