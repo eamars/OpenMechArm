@@ -2101,12 +2101,19 @@ frame = "gripper"
 cylinder = [[0.0, 0.0, 8.0], [0.0, 0.0, 53.14], 57.0]
 mass = 0.306
 [[shape]]
-name = "gripper, plug"      # Amass XT30(2+2): 24 V and CAN; both halves, plugged in
+name = "gripper, plug"      # Amass XT30(2+2): 24 V and CAN. What stands out of the motor, whose socket has its mouth 26.6 mm from the axis, 4 over its back; with its solder cups in their shrink tube (assumed), before whose end no wire bends
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-50.5, -8.0, 8.5], [-28.5, 8.0, 17.0]]
-mass = 0.006
+box = [[-37.0, -7.15, 9.2], [-28.5, 7.15, 14.8]]
+mass = 0.004
+[[shape]]
+name = "gripper, empty plug"      # in the motor's other power socket, joined to the first inside: a joint's 48 V plug would fit there and kill the motor. By its maker's model it is the first turned by 180 degrees about the axis: its two thick pins at y -0.8 and 4.2, its thin ones at -4.65
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[28.5, -7.15, 9.2], [34.0, 7.15, 14.8]]
+mass = 0.002
 [[shape]]
 name = "gripper, wires"      # from the tool plate's slot to the board. A holder on the bench has to reach round them: from 8 to 19 mm out their middle keeps within 58 mm of the axis
 on = "J6"
@@ -2120,7 +2127,7 @@ name = "gripper, wires, to the motor"      # its CAN pair, from the slot as well
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-46.0, -20.5, 9.5], [-53.5, -13.5, 12.0], [-56.0, -5.0, 12.75], [-50.47, 0.0, 12.75]]
+wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-44.5, -20.6, 8.6], [-50.3, -17.2, 9.9], [-50.6, -11.0, 9.7], [-48.0, -3.2, 9.6], [-45.0, 2.0, 10.3], [-41.0, 4.6, 12.0], [-37.0, 4.65, 12.0]]
 thick = 2.2
 per_metre = 8.0
 [[shape]]
@@ -2136,7 +2143,7 @@ name = "gripper, wires, 24 V to the motor"      # and back to the plug: the moto
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-29.7, 38.8, 24.0], [-37.0, 38.8, 24.0], [-42.5, 38.0, 23.4], [-47.0, 29.0, 22.3], [-52.0, 17.0, 22.0], [-54.9, 6.0, 21.5], [-55.9, 2.0, 16.5], [-54.8, 0.5, 13.0], [-50.47, 0.0, 12.75]]
+wire = [[-29.7, 38.8, 24.0], [-37.0, 38.8, 24.0], [-42.5, 38.0, 23.4], [-47.0, 29.0, 22.3], [-50.5, 17.0, 22.0], [-51.5, 7.0, 21.3], [-51.0, 1.0, 18.5], [-48.0, -1.5, 14.6], [-43.5, -1.7, 12.6], [-40.0, -1.7, 12.0], [-37.0, -1.7, 12.0]]
 thick = 3.6
 per_metre = 26.0
 [[shape]]
@@ -2151,7 +2158,7 @@ name = "cable tie, gripper motor's 24 V"      # round the two pairs behind the p
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-55.0, 14.0, 19.8], [-41.5, 16.5, 28.5]]
+box = [[-53.5, 11.0, 19.6], [-41.0, 13.5, 28.5]]
 mass = 0.0003
 [[shape]]
 name = "gripper, body"      # with the pinion in it, its inserts and screws

@@ -80,6 +80,7 @@
 "plug behind J6" = "room"
 "plug beside the forearm board" = "room"
 "gripper, plug" = "room"
+"gripper, empty plug" = "room"
 "touch probe, plug" = "room"
 "* USB plug*" = "room"              # the cameras' own; "the other way": which way that plug opens is not published
 # ---- the rest
