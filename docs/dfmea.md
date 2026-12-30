@@ -43,6 +43,18 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | M8 | It sticks while creeping | jumps under 0.1 mm at the tool | 2 | 10, 5 | 10, 5 | simulated with the friction of M6 | none |
 | M9 | The arm or its tools get heavier | M3 comes sooner | 4 | 3, 1 | 1, 1 | 2 kg in the gripper stand at the PHU20's rated 50 N·m, and at 53 with all that the skin may weigh | none: the load stays at 2 kg, and `arm/sizing.py` counts what is added |
 
+**How much room there is,** by what a line asks for and what the PHU20 should give, in N·m at the output:
+
+| | Asked for | The PHU20 gives | Room |
+|---|---|---|---|
+| Lifting 2 kg, stretched out (M2) | up to 87 | 258 at its peak | 3 times |
+| A long hold after a small step down (M3) | 35 | 86 for good | 2.5 |
+| The hardest job on record (M4) | 40 | 86 for good | 2 |
+| The gear's teeth at each start | 50 | 102 | 2 |
+| **The shut brake (M1)** | **50** | **61, if it is like Harmonic Drive's; EYOU gives no figure** | **1.2** |
+
+**So the brake is the one place where the design rests on the quality of the motor.** The owner, 2026-12-31: "understanding the risk, and design for it would be the first step to actually test", and "if safe margin is needed then I'd overengineer rather than gambling on the quality of the motor." That the first arm shows whether the brake holds, as M1 has it, is no such margin. **Proposed for v3, with the metal, the owner's word is open: a balance spring at the shoulder.** One that lifts with 25 N·m at level leaves at most 25 of the 50 to motor and brake, over all poses ([`balance.py`](developments_plans/ADR-006-shoulder_motor/under-load/balance.py)). Whether it finds room beside the upper arm is not looked at.
+
 **What would turn the verdict:** a brake that holds less than 50 N·m by EYOU's own word while the PHU25's holds more, a load over 2 kg, or a longer arm.
 
 **M6 and M7 are faults of our set-up, not of the motor.** They hold for either size, and no part changes for them.
