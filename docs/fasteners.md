@@ -38,7 +38,7 @@ One kind, wide M3. Three lie under the screws that stop the tool mount's lock ri
 Nowhere any more. The cameras' seats had a pin each; now two screws hold a camera, and its place is measured after it is mounted ([`electrics.md`](electrics.md)). The hotend's tip is treated the same way: it touches a ball.
 
 **Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. What
-hangs on the rear edge of the shoulder bracket's foot, a wire clamp and the T board's carrier, passes 1.0 mm over the end of J1's stop screw: its screws sit in the middle of that edge, which is 5 mm high, so it cannot go higher. The new skin has to keep clear there too. The wrist camera may point 8° off and still see its work, by the least its lens covers.
+hangs on the right edge of the shoulder bracket's foot, a wire clamp and the T board's carrier, passes 1.0 mm over the end of J1's stop screw: its screws sit in the middle of that edge, which is 5 mm high, so it cannot go higher. The new skin has to keep clear there too. The wrist camera may point 8° off and still see its work, by the least its lens covers.
 
 ## What it adds up to
 

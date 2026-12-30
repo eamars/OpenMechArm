@@ -880,7 +880,7 @@ def tip_shell():
         faces.append(((563.5, -15.0, Z + side * 37.26), (xb, -15.0, Z + side * 36.3), (563.5, 0.0, Z + side * 38.29)))      # and where the tool's 24 V wire and the head of a tie pass at the full bend
     for side, a, b, d in ((1, 24.4, 27.2, 16.0), (-1, 20.0, 22.6, 14.0)):                                                   # large faces along the top, just steep enough to print lying on it
         faces.append(((530.0, V_TOP, Z + side * a), (530.0, b, Z + side * 38.6), (xb, V_TOP, Z + side * d)))
-    for angle, edge, drop in ((180, 33.0, 6.0), (135, 29.0, 12.0), (-135, 29.0, 12.0)):                                      # and round the back, past the plug behind J6 and the bow of its wires: upright, and slanted at the top
+    for angle, edge, drop in ((180, 33.6, 6.0), (135, 29.0, 12.0), (-135, 29.0, 12.0)):                                      # and round the back, past the plug behind J6 and the bow of its wires: upright, and slanted at the top
         out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
         q = pf.add([W_X, V_TOP, Z], out, edge)
         p, along = pf.add([W_X, V_TOP - drop, Z], out, V_BACK), [-out[2], 0.0, out[0]]

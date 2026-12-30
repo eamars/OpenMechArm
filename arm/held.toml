@@ -35,13 +35,13 @@ things = ["front camera, post, root", "front camera, post, column", "front camer
 by = "one printed piece with the post's foot, which has four wood screws in the bench's top"
 [[held]]
 things = ["plug post, shoulder, tongue"]
-by = "one printed piece with the post's foot, which has a screw in the shoulder bracket's rear edge"
+by = "one printed piece with the post's foot, which has a screw in the shoulder bracket's right edge"
 [[held]]
 things = ["T board carrier, shoulder, leg", "T board carrier, shoulder, leg, upper end", "T board carrier, shoulder, leg 2", "T board carrier, shoulder, leg 2, upper end", "T board carrier, shoulder, bar", "T board carrier, shoulder, bar 2", "T board carrier, shoulder, ear", "T board carrier, shoulder, boss 1", "T board carrier, shoulder, boss 2", "T board carrier, shoulder, rest", "T board carrier, shoulder, pad 1", "T board carrier, shoulder, pad 2", "wire clamp, shoulder joint's back", "T board carrier, elbow, column 1", "T board carrier, elbow, column 2", "T board carrier, elbow, bridge", "T board carrier, elbow, boss 1", "T board carrier, elbow, boss 2", "T board, shoulder", "T board, elbow"]
 by = "each carrier is one printed piece (CAD/carriers): the shoulder's on two screws in the bracket's foot, the elbow's on four in the bar; each board on two M3 x 10 that cut their thread into its carrier"
 [[held]]
 things = ["wire clamp, shoulder bracket", "wire clamp, shoulder bracket, tongue", "wire clamp, shoulder bracket, slope"]
-by = "one printed piece with its ear on the bracket's rear edge, which has two screws"
+by = "one printed piece with its ear on the bracket's right edge, which has two screws"
 [[held]]
 things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
 by = "one printed piece with its ears on the bracket's foot, a screw each"

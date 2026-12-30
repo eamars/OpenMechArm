@@ -184,8 +184,9 @@ STALK_FOOT = [(41.9, 2.6), (45.5, 6.2), (56.4, 6.2), (56.4, -26.75), (37.6, -18.
 STALK_SHELF = [(57.6, 6.2), (75.4, 6.2), (75.4, -16.0), (72.5, -25.0), (63.0, -29.5), (57.6, -27.25)]       # with J5 bent to its limit the forearm passes 3 mm behind what hangs under it. So the shelf stands higher than the foot
 STALK_RISER = [(51.4, -0.3), (56.4, -0.3), (56.4, 13.84), (51.4, 6.9)], [(56.3, 9.7), (58.4, 11.8), (58.4, 15.5), (57.6, 15.5), (56.3, 13.7)]       # x and z of what joins the two, slanted at its top beside the hotend's wires
 STALK_SLIT = (59.4, 62.4), (-14.6, -4.6)    # x and y of the way for the head's flat cable, down to the board
-STALK_WINDOW = [((45.0, -12.0, -1.3), (48.3, -7.0, 4.7)), ((47.3, -14.3, -1.3), (51.5, -4.7, 4.7)), ((51.3, -14.3, 1.5), (56.5, -4.7, 8.2))]        # the way for the camera's wires, up out of the slot through the foot, before the ear's sharp edge;
+STALK_WINDOW = [((45.0, -12.0, -1.3), (48.3, -7.0, 4.7)), ((47.3, -14.4, -1.3), (51.5, -4.6, 4.7)), ((51.3, -14.4, 1.5), (56.5, -4.6, 8.2))]        # the way for the camera's wires, up out of the slot through the foot, before the ear's sharp edge;
                                             # for their plug to come out; and through the riser to the board's socket
+STALK_ROOF = [(45.0, -11.0), (45.0, -11.9), (50.3, -17.5), (53.2, -14.4), (53.2, -11.0)]          # x and y: the foot closes over them as a roof, and so does the riser as far as its slanted top is too low to hold a flat ceiling in the printer
 STALK_GUSSET = [(46.0, 3.6), (51.5, 3.6), (51.5, 9.1)], [(53.5, 9.8), (57.6, 15.4), (62.6, 15.4), (62.6, 25.6)], [(66.9, 15.4), (75.4, 15.4), (66.9, 23.9)]         # x and z, on the printer's bed: foot to riser, and that one again at the other end; from there to the wall, and behind it
 EAR_SCREWS = [(44.0, -7.5), (44.0, 7.5)]    # in the frame "camera foot"
 TAP_M2 = 1.8                                # M2, cut straight into plastic: 4.4 of an M2 x 6 below a board of 1.6
@@ -200,7 +201,7 @@ HEAD_WAY = 14.0                             # for that head and its key, from ab
 
 # The post for the wrist camera's plug at the shoulder, in the arm's frame: its foot behind the bracket's rear edge, between the wires' hold and the earth lug, nothing of it lower than the bracket, as the base's stop passes below, and the
 # tongue beside the plug; the notches for the tie, round the plug's upper half: the lower one has the latch's lever
-PLUG_POST = dict(screw=(38.0, 138.8), x=(34.4, 42.0), foot=(136.2, 148.0), under=144.6, tongue=(34.5, 41.5), y=(-50.3, -46.0), high=183.0, tie=(173.6, 177.0, 1.0))
+PLUG_POST = dict(screw=(38.0, 138.8), x=(34.5, 41.9), foot=(136.2, 148.0), under=144.6, tongue=(34.5, 41.5), y=(-50.3, -46.0), high=183.0, tie=(173.6, 177.0, 1.0))
 
 # ---------------------------------------------------------------- the Jetson's tray: the bench is z = 0
 TRAY, TRAY_CORNER = dict(x=(-340.0, -174.0), y=(-8.0, 149.0), z=(0.0, 3.0)), 6.0
@@ -306,10 +307,13 @@ def _at(frame, p):
     return pf.add(frame[0], _along(frame, p))
 
 
-def _blunt(corners, off=1.5):
-    """An outline with its corners cut off, so that nothing is pointed."""
+def _blunt(corners, off=1.5, keep=()):
+    """An outline with its corners cut off, so that nothing is pointed, but for those in `keep`."""
     out = []
     for before, here, after in zip(corners[-1:] + corners[:-1], corners, corners[1:] + corners[:1]):
+        if here in keep:
+            out.append(here)
+            continue
         for other in (before, after):
             k = off / math.dist(here, other)
             out.append([p + k * (q - p) for p, q in zip(here, other)])
@@ -738,17 +742,21 @@ def bracket():
     camera, plate, foot = here("camera"), here("camera plate"), here("camera foot")
     # foot, riser and shelf, with a bevel along the wall's root, and three gussets on the printer's bed
     for outline, (z0, z1) in ((STALK_FOOT, STALK["foot"]), (STALK_SHELF, (low, high))):
-        s.add_solid(pf.prism([[x, y, z0] for x, y in _blunt(outline, 0.8)], [0.0, 0.0, 1.0], z1 - z0))
+        s.add_solid(pf.prism([[x, y, z0] for x, y in _blunt(outline, 0.8, keep=[STALK_FOOT[1]])], [0.0, 0.0, 1.0], z1 - z0))        # that corner lies on the bed and is blunt as it is
     for profile in STALK_RISER:
-        s.add_solid(pf.prism([[x, bed, z] for x, z in profile], [0.0, -1.0, 0.0], bed + 25.1))
+        s.add_solid(pf.prism([[x, bed, z] for x, z in profile], [0.0, -1.0, 0.0], bed + 25.0))
     s.add_solid(pf.prism([[x0 + 0.1, bed, high - 0.1], [x0 + 0.1, bed, high + 2.5], [x0 - 2.5, bed, high - 0.1]], [0.0, -1.0, 0.0], 34.0))
     for profile in STALK_GUSSET:
         s.add_solid(pf.prism([[x, bed, z] for x, z in profile], [0.0, -1.0, 0.0], 4.4))
-    s.add_solid(pf.prism([[x, -20.5, z] for x, z in STALK_GUSSET[0]], [0.0, -1.0, 0.0], 3.4))
+    (_, z), (x, _), _ = STALK_GUSSET[0]                             # the one at the other end begins in the corner and grows out of it at 45 degrees, as nothing is under it
+    far, k = pf.prism([[p, -18.8, q] for p, q in STALK_GUSSET[0]], [0.0, -1.0, 0.0], 5.2), math.sqrt(0.5)
+    far.cut_solid(pf.prism([[x - k * (out + 10.0), y, z + k * (out - 10.0)] for out, y in ((-2.0, -16.8), (6.0, -25.1), (6.0, -10.0), (-2.0, -10.0))], [k, 0.0, k], 20.0))
+    s.add_solid(far)
     (a, b), (y0, y1) = STALK_SLIT
     s.cut_box([a, y0, low - 1], [b, y1, high + 3])
     for a, b in STALK_WINDOW:
         s.cut_box(list(a), list(b))
+    s.cut_solid(pf.prism([[x, y, -1.3] for x, y in STALK_ROOF], [0.0, 0.0, 1.0], 9.5))
     # the plate behind the head: its front meets the wall's at the fold
     out, up, half = plate[3], plate[1], SEAT_IN + SEAT_WALL
     corner = math.sqrt(2) * half                                    # the seat stands on its corner
