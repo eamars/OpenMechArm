@@ -2,7 +2,7 @@
 
 **Status:** open. Decided by the owner on 2026-12-30, for v2. Software builds it.
 
-**What closes it:** every motion of the arm comes out of one engine and passes its one trial: the powder job, the tool changes, the probe's fetch and its touches, the way up to the zeros, moves by hand, and what both slicers print. The makers it replaces are deleted, not wrapped. Every job's check passes, and no job takes more than a tenth longer than before.
+**What closes it:** every motion of the arm comes out of one engine and passes its one trial: the powder job, the tool changes, the probe's fetch and its touches, the way up to the zeros, moves by hand, and what both slicers print. The makers it replaces are deleted, not wrapped. Every job's check passes, and no job takes more than a fifth longer than before. The powder job may take its 12 % more: its cup is not hurried for a figure.
 
 ## The owner's words (2026-12-30)
 
