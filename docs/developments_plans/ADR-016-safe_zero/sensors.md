@@ -5,7 +5,7 @@ Part of the study of a safe way to the zeros ([the study](README.md)). The arm s
 ## In short
 
 - **Shoulder and elbow are known today,** by gravity, from the motion sensors on the boards.
-- **J1 is not.** It turns about an upright axis, so gravity is blind to it. **Magnets in a coded row round the base's top, read by four small sensors, tell it to ±5° before anything moves.** That is what I recommend for v3.
+- **J1 is not.** It turns about an upright axis, so gravity is blind to it. **Magnets in a coded row round the base's top, read by six small sensors, tell it to about 1° before anything moves,** by sum. If J1 needs a sensor in v3, it is this one. First a real joint has to show that it stands the magnets' field.
 - **A magnetometer may tell which part of the circle the arm points into,** by sum to ±50° in 19 of 20 cases, with nobody to calibrate it. That sum hangs on how magnetic the joints' steel is, which nobody has measured, and a wrong reading does not show. Not taken, but the way out if the base's metal cannot take the magnets.
 - **The wrist, J4 to J6,** is known roughly after two small moves if a motion sensor sits at the flange. It costs a small board and one wire more. Good to have.
 - **Without any new part** a joint still knows its angle after its zero was set anew, by its raw count. That covers most cases, but not another joint or a new arm, and no real joint has shown it yet.
@@ -27,12 +27,35 @@ Part of the study of a safe way to the zeros ([the study](README.md)). The arm s
 
 ## 1. J1 by coded magnets
 
-- **Magnets stand still, sensors turn.** At the mark's 51.5 mm from the axis the base's top has metal all round, but for the zero pin's hole. The shoulder bracket reaches there with one ear only. Today it is the other way round, one magnet in the ear.
-- **39 places, 9° apart,** each with its magnet's north up, its south up, or empty: 33 magnets of today's size. Four sensors in a row, also 9° apart, read four places at once, and no four in a row come twice over the 310° of travel.
-- **By sum it reads at every angle,** also halfway between two magnets: any two angles more than 6° apart differ by 13 mT or more in at least one of the four sensors. The motor's own field is assumed at 2 mT. A sensor's own zero may be off by 12, so each is read once without a magnet before it is built in. With 11 or 12° between the places that margin is gone, so there cannot be many fewer magnets.
-- **Nobody calibrates it.** The code is in the metal, the same on every arm.
-- **It takes the place of J1's mark.** Any edge of any magnet serves for the fine zero, so J1 sweeps some degrees where it stands. Today it turns by up to 175° to reach its one mark.
-- **With one sensor in place of four** the same row tells J1 after at most 36° of turning. That saves three small parts and gives up the point of it: J1 would move before it knows where it is.
+- **Magnets stand still, sensors turn.** A row of magnets lies round the base's top, and a small board with six sensors goes round with the shoulder.
+- **39 places, 9° apart,** each with its magnet's north up, its south up, or empty: some 30 magnets. The sensors stand in three pairs, the two of a pair half a place apart, the pairs 1½ places. So some of them always stand over a magnet.
+- **Nobody calibrates it.** The code is in the ring, the same on every arm.
+
+**There are two places for it** ([`metal.md`](metal.md)):
+
+| | A printed ring on the base's shell, 76 mm from the axis | In the metal of the base's top, 51.5 mm |
+|---|---|---|
+| Magnets | 10 x 3 mm | 5 x 3, as those of the marks |
+| What it takes away | nothing of the metal, nothing of J1's travel | one clamping more, and J1's limit goes from ±155° to about ±141° |
+| Reads within, 19 of 20 times | 1° | 1° |
+| More than 10° wrong | 3 in 10,000, and none of them where it counts itself sure | none in 15,000 |
+| Not sure of itself | 3 in 1,000 | 2 in 1,000 |
+| The fine zero | today's mark stays. J1 knows where it is, and goes there | any magnet's edge close by, in place of today's mark |
+
+- **Half a millimetre does not matter.** The sum has each magnet of the printed ring 0.25 mm off its place, the whole ring 0.5 aside and the air 0.5 more or less; in metal 0.05, 0.1 and 0.2. In both, each sensor is 5 % off in gain and 3 mT in its zero, read once without a magnet, and the motor adds 2 mT (assumed).
+- **Smaller magnets do not do on the ring:** with 5 x 3 one reading in 13 is more than 10° wrong, with 8 x 3 one in 110.
+- **Four sensors a whole place apart, as this page had them first, do not do either.** They read well with the air as drawn. With a little more or less some angles look alike, and 7 readings in 1,000 are more than 10° wrong in metal, 12 on the ring.
+- **The 8 mm of height on the ring are just enough:** 0.8 floor, 3 magnet, 2.1 air, 1.1 for a sensor in its flat case, 1.0 board. The board is some 48 mm long, bent along the circle, with nothing on its back.
+
+**Open, and first to be tried: the joints' own sensors.** By sum the row puts up to 1.7 mT where J2's may sit and 0.6 where J1's may, on the printed ring; in metal 0.9 and 0.5. Today every magnet is kept so far off that they feel less than 0.2. No paper says what they stand. **The trial:** one magnet of 10 x 3 is moved about 25 to 40 mm from the back of a bare joint, its power on and its brake shut, and the angle it says is read. If that changes by more than 0.03°, the row is out. Some minutes.
+
+### The same ring, half and half, with one sensor
+
+North up on one half, south up on the other. One sensor then says at every angle which way J1 turns to its middle, except within 5° of it, and never how far.
+
+- **It saves sensors, not magnets:** 36 of 10 x 3. Further apart than 9° the field falls to nothing between two of them, and with 8 x 3 it falls to 17 mT, where a sensor's own zero may be off by 12.
+- **On the T board it needs one input, and the free pin does not give it.** Pin 10 of the sensors' plug leads nowhere on the board, and all eight inputs of the converter are taken. So it is a new layout too. **Without one,** it can take the place of the shoulder's second temperature sensor, whose input it is able to drive; the shoulder bracket's warmth is then no longer measured.
+- **Its field does not cancel:** up to 2.2 mT at J2's own sensors and 1.1 at J1's. The same trial decides.
 
 ## 2. J1 by a magnetometer
 
@@ -104,12 +127,13 @@ The magnets are reckoned as dipoles from their size, the currents as two wires s
 
 | Where | What changes |
 |---|---|
-| T board, all three alike | a new layout: a plug with 4 pins for the new sensors, on two of the module's four free pins |
-| A new small board, about 35 x 10 mm | four magnetic sensors in a row and their converter, in the shoulder bracket's ear |
-| Wires | one cable of four thin wires inside the shoulder, from that board to the T board. J1's sensor of today and its cable at the base go. Nothing through a joint |
-| Base top, metal | 33 blind holes of 5.2 mm in its upper face, in place of the sensor's one |
-| Shoulder bracket, metal | the ear some 35 mm wide where it has 13, with a seat for the small board |
-| Skin | the base's and the shoulder's shells keep clear of the wider ear as it goes round |
+| T board, all three alike | a new layout: two of the module's four free pins go to the shell's plug, which has five pins free. No plug more |
+| A new small board, about 48 x 12 mm | six magnetic sensors and their converter, on the inside of the shoulder's shell |
+| Wires | four thin wires in the shell, to the plug that its lights and its fan have already. Nothing through a joint |
+| Skin: a printed ring on the base's shell | some 30 magnets of 10 x 3. It comes off with the shell, in its pieces, and stands out by some 6 mm at the flat sides, as a collar one sees |
+| Metal | none |
+
+**The same in metal, not recommended:** some 30 blind holes of 5.2 mm in the base top's upper face, for one clamping more; the shoulder bracket's ear some 35 mm wide where it has 12, which takes 14° of J1's travel each way; the base's shell open 4 mm wider; the small board in the ear, with a cable of its own to the T board. J1's sensor of today and its cable go.
 
 **Good to have, for the wrist:**
 
@@ -120,11 +144,11 @@ The magnets are reckoned as dipoles from their size, the currents as two wires s
 | Wires | one thin wire more through J4, J5 and J6; the plug behind J6 with 8 pins, not 6; four short wires from the contact block to the new board |
 | The camera's mount, printed | a seat for that board, and its cover |
 
-**Not recommended, but free to add while the T board is laid out anew:** the magnetometer, one part of 2 x 2 mm on each T board. Two pins of the motion sensor that are tied to zero today go to it. No wire, no metal.
+**Not recommended, but free to add while the T board is laid out anew:** the magnetometer, one part of 2 x 2 mm on each T board. It would not do beside the ring, whose magnets are far stronger than the Earth. Two pins of the motion sensor that are tied to zero today go to it. No wire, no metal.
 
 **No change on the arm:** the angle from the raw count, in firmware.
 
-The holes, the ear and the shells are mechanical's to judge; nobody has looked at them yet. **What would turn the first list round:** the raw count holds on a real joint, and three joints of a kind show the same count at the same place. Then J1 needs no sensor.
+What the metal and the shells have room for is mechanical's finding, in [`metal.md`](metal.md). **What would turn the first list round:** the raw count holds on a real joint, and three joints of a kind show the same count at the same place. Then J1 needs no sensor.
 
 ## Read for this
 
