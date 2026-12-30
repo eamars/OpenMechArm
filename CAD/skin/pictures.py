@@ -196,7 +196,7 @@ def upper_arm():
         ("bar, with the threads\nit has", (120, 77, 191)), ("holes for the lights", at[0].point(0, 0, 0) + out), ("slots, the air's\nway out", (212, 342, 196))], ("thread", "light", "off"), [((190, 235, 240), (190, 300, 240))])
     write("upper-arm-inside", piece("upper arm, body") + lights("upper arm"), (72, 14, 560, (155, 115, 191)), [
         ("two light boards,\ntwo screws each", at[0].point(0, 0, 4.8)), ("eyes for the\nlights' cables", skin.body_ties()[0].point(0, 0, 4)),
-        ("slots, the air's\nway in", (84, 110, skin.Z - skin.half(84) + 1)), ("and out", (212, 138, 202))], ("light",))
+        ("slots, the air's\nway in", (127, 103, skin.Z - skin.half(127) + 1)), ("and out", (214, 134, 202))], ("light",))
 
 
 def forearm():

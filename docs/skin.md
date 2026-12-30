@@ -25,7 +25,7 @@
 
 ## For all sections
 
-- **Shape:** few large flat faces that meet in clear edges. Round is only what goes round the upper arm's bare bar, where its round ends show: its band, and the side walls of cap and drum. Forearm and shoulder are drawn so; wrist and upper arm still have a few rounds and slivers besides.
+- **Shape:** few large flat faces that meet in clear edges. Round is only what goes round the upper arm's bare bar, where its round ends show: its band, and the side walls of cap and drum. Shoulder, upper arm and forearm are drawn so; the wrist's first half still has narrow rounds besides.
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light board:** one kind, 65 x 15 mm, four lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside on two M3 x 6, each light behind a 6 mm hole. Its two plugs have no latch, so an eye in the skin stands between the two cables, and one tie there holds both.
 - **Plugs:** each shell with lights comes off with one plug, at the board of that section; at the shoulder the fan's wires end in the same plug.
@@ -41,7 +41,7 @@
   **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2. The forearm's two lie on its metal, which comes to 61 °C at most, over a hot plate.
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
-- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. Forearm and shoulder are drawn so; on the other sections it names what still lies nearer.
+- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. Shoulder, upper arm and forearm are drawn so; on the other sections it names what still lies nearer.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
 - **Printing:** ABS on the X2D, wall 2 mm. A few pieces need a little support; it says so at each.
 
@@ -89,14 +89,15 @@
 
 ![The body of the upper arm's skin from inside](pictures/skin/upper-arm-inside.png)
 
+- **Shape:** the body in large faces that meet in clear edges. Round are only band, cap and drum, round the bar's two round ends. Three slanted faces cut the cap's edge and five the drum's, so that every screw, and the hole for J2's zero pin, lies whole in one face.
 - **Held:** the dark frame on the bar's two rows of threads, all white pieces into the frame. No new thread. Three screws for each half of the frame, six in all.
 - **Split:** band and frame are both too long for the bed. The band is cut at x 152 and the frame at x 137, so that each bridges the other's joint.
 - **Off:** everything outwards: body, cap, drum, frame, band. The frame comes off past the elbow's T board, its long edges stand a little further out beside it; the band after the board.
 - **Zero pins:** J2's goes in through a hole in the cap, J3's through the opening where the wires come in behind the drum.
-- **Lights:** one board on the main face, 20° askew, one in the lower side. The inner side is bare metal, along which the forearm passes.
-- **Air:** in through ten slots in the lower side, out through five in the main face near the elbow, so there is a low and a high way however the arm stands.
+- **Lights:** one board on the main face, in one row with the slots there, and one in the lower side, between its slots. The inner side is bare metal, along which the forearm passes.
+- **Air:** in through ten slots in the lower side, five on either side of its lights, out through five in the main face near the elbow, so there is a low and a high way however the arm stands.
 - **Cables:** two eyes, one beside each board's plugs.
-- **Printed:** band, frame, cap and drum lying flat, the frame's elbow end with a little support, 63 mm² under one block. The faceted body stands on its shoulder end, 204 mm high, on two narrow ends of its walls: with a wide brim, and support.
+- **Printed:** band, frame, cap and drum lying flat, the frame's elbow end with a little support, 63 mm² under one block. The faceted body stands on its elbow end, 204 mm high, over which its weight lies, on the ends of its walls: with a wide brim, and a little support under the low arch in that end.
 
 ## Forearm
 
