@@ -197,7 +197,6 @@
 "wrist camera's 5 V, elbow to the forearm" = ["wires, on from the camera's plug at the elbow", "wires, to the plug beside the forearm board"]
 "wrist camera's USB" = "wires, on from the plug beside the forearm board"
 "wrist camera's 5 V" = "wires, on from the plug beside the forearm board"
-"wrist camera's trigger" = "wires, trigger from the forearm board"
 "sensor, base" = "wires, sensor, base"
 "mark's sensor, J1" = "wires, mark's sensor, J1"
 "mark's sensor, J2" = "wires, mark's sensor, J2"
@@ -693,7 +692,7 @@ mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joi
 apart = "wrist"
 do = "The wires through J4, all from the rear, their front ends first. Their rear ends are finished before: the power plugs, the small plugs and the camera's half of its latching plug, all for the forearm board or beside it, and the lug on the green wire. The front ends are bare or have their contacts on, and no housing. J5's and J6's 48 V look alike: a flag of tape at both ends of each. [The ring](rules.md#the-ring-on-the-earth-wire) for J4, still loose, goes onto the green wire first. Then the three thick pairs, the green one, the thin ones, and last the camera's four, whose Teflon sleeve stays inside the bore. The camera's wires go in even if no camera is planned, as later the whole wrist would have to be opened for them"
 note = "No power plug passes a bore: at J5 and J6 it is soldered on behind it"
-cables = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 1", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"]
+cables = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 1", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"]]
 adds = []
 mind = ["Measuring a cable", "Sleeves in a bore", "The ring on the earth wire"]
 see = [0.2, -1, 0.35]
@@ -718,7 +717,7 @@ see = [0.6, 0.3, 1]
 uses = { "BRD-TIE" = 3 }
 mind = ["Gripping the wires", "The pull test", "At its zero"]
 row = "wire strap, wrist bracket 1, ties"
-holds = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "CAN B, J4 to J5", "earth, to the wrist bracket 1", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"]
+holds = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "CAN B, J4 to J5", "earth, to the wrist bracket 1", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"]]
 links = ["J4"]
 [[step]]
 apart = "wrist"
@@ -730,7 +729,7 @@ see = [-0.6, -1, 0.45]
 links = ["J3", "J4"]
 uses = { "BRD-TIE" = 3 }
 mind = ["Gripping the wires", "The pull test", "At its zero", "The ring on the earth wire"]
-holds = { "In the hold behind J4" = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 1", "CAN B, J4 to J5", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
+holds = { "In the hold behind J4" = ["48 V, to J5", "48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 1", "CAN B, J4 to J5", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"]] }
 groove = { "In the hold behind J4" = ["wire clamp, J4's back", [0, 0.7, 0.7]] }
 label = { "wire clamp, J4's back" = "the hold behind J4: two ties" }
 [[step]]
@@ -783,7 +782,7 @@ see = [0.4, -1, 0.5]
 uses = { "BRD-TIE" = 3 }
 mind = ["Gripping the wires", "The pull test", "Power plugs"]
 aside = ["wires, J4 to J5, on to its back", "wires, on from J5's second plug", "wires, power to J5", "wires, CAN to J5"]
-holds = { "In the hold behind J5" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 2", "CAN B, J5 to J6", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
+holds = { "In the hold behind J5" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 2", "CAN B, J5 to J6", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"]] }
 groove = { "In the hold behind J5" = ["wire clamp, J5's back", [0, 0, 1]] }
 links = ["J4"]
 label = { "cable tie, J5's first plug" = "a tie: the plug's wire and the bundle" }
@@ -791,7 +790,7 @@ label = { "cable tie, J5's first plug" = "a tie: the plug's wire and the bundle"
 apart = "wrist"
 do = "All that came through J5 lies flat on wrist bracket 2, backwards out of J5's bore, side by side, a strip of tape over it, the ends hanging out behind. J6 then stands over these wires, clear of them, and its ring sits in the bracket's pocket: its power sockets away from the bracket's floor, in from the open side, its back 14 mm further behind than it will be, so that its output clears the plate, then forwards into the pocket. None of the wires may be caught between its ring and the pocket. Screws from the front"
 near = ["J6", "wrist bracket 2"]
-holds = { "Flat on wrist bracket 2, under the strip of tape" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "CAN B, J5 to J6", "earth, to the wrist bracket 2", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
+holds = { "Flat on wrist bracket 2, under the strip of tape" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "CAN B, J5 to J6", "earth, to the wrist bracket 2", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"]] }
 links = ["J5"]
 note = "J6 goes in before the strap behind it, which stands in its way. If J6 ever has to come out, that strap comes off first"
 adds = ["wires, J5 to J6", "wires, J5 to J6, flat on the bracket", "J6", "J6 plug, safety*", "J6 plug, empty*"]
@@ -809,7 +808,7 @@ way = { "wire strap, wrist bracket 2*" = [0, 50, 0] }
 see = [-0.6, 1, 0.5]
 uses = { "BRD-TIE" = 3 }
 mind = ["Gripping the wires"]
-holds = { "In the cradle's groove" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 2", "CAN B, J5 to J6", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
+holds = { "In the cradle's groove" = ["48 V, to J6", "tool's 48 V, to the plug behind J6", "earth, to the wrist bracket 2", "CAN B, J5 to J6", ["tool's CAN, to the plug behind J6", "zero of the tool's CAN, to the plug behind J6", "tool present, to the plug behind J6"], ["wrist camera's USB", "wrist camera's 5 V"]] }
 groove = { "In the cradle's groove" = ["wire cradle, wrist bracket 2", [-1, 0, 0]] }
 [[step]]
 apart = "wrist"
@@ -875,7 +874,7 @@ through = "J6"
 see = [1, -0.35, 0.4]
 links = ["J6"]
 near = ["contact block"]
-holds = [["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"]
+holds = [["wrist camera's USB", "wrist camera's 5 V"]]
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER"]
 mind = ["At its zero", "Gripping the wires", "The pull test", "Sleeves in a bore"]
 uses = { "BRD-TIE" = 1 }
@@ -969,7 +968,7 @@ tools = ["BLD-CRIMP-LUG", "BLD-METER"]
 [[step]]
 do = "The wrist's plugs into the forearm board. Along its upper edge, from the elbow's end: J5's 48 V, J6's, and J4's at the corner. The three fit each other's sockets: each by its flag. Changed over they harm nothing, as each has a fuse of the same kind; the trunk never goes there, or everything hangs on one such fuse. Along its lower edge, after the sensors: the tool's 48 V, the only power plug whose half has bare pins, the tool's line with 5 pins, the wrist's CAN with 3, the camera's trigger with 2. The tool's power plug does not snap in: a cable tie goes down through one of the two slots beside it, up through the other, and closes over the plug between its two wires. The socket named 'shell', with 11 pins, is for the skin. J4's two cables pass the hold behind J4 on the outside"
 plugs = ["forearm board: J2, J4, J5, J6, J10, J11, J14"]
-adds = ["wires, 48 V to J5 from the forearm board", "wires, 48 V to J6 from the forearm board", "wires, tool's 48 V from the forearm board", "wires, tool's signals from the forearm board", "wires, trigger from the forearm board"]
+adds = ["wires, 48 V to J5 from the forearm board", "wires, 48 V to J6 from the forearm board", "wires, tool's 48 V from the forearm board", "wires, tool's signals from the forearm board"]
 see = [0, -1, 0.12]
 links = ["J3"]
 uses = { "BRD-TIE" = 1 }
@@ -1079,10 +1078,10 @@ do = "Each camera first alone on the bench, at a computer, all with the same unc
 adds = []
 page = "The cameras"
 open = "Where on the camera's board the resistor's other end goes. It has to be the camera's own supply, 1.8 to 3.3 V and never the 5 V of its cable. The maker does not say where that is found: it is measured on the first camera, while that runs, and this step then names the place"
-uses = { "CAM-LENS" = 1, "RES-TRIGGER" = 3 }
+uses = { "CAM-LENS" = 1, "RES-TRIGGER" = 2 }
 [[step]]
 do = "If a wrist camera is wanted: its printed bracket onto the flange's ear, over the camera's wires in their slot. It slides on from outside: the wires come up through the slot between its two screws, which is open at the foot's end. Two M3 x 10, without thread glue"
-adds = ["camera bracket*", "wires, through the bracket's window, to the camera", "wires, to the wrist camera's trigger"]
+adds = ["camera bracket*", "wires, through the bracket's window, to the camera"]
 way = { "camera bracket*" = [0, -60, 0] }
 see = [0.75, -1, 0.55]
 [[step]]
