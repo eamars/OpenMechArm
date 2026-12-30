@@ -95,7 +95,7 @@ The magnets are reckoned as dipoles from their size, the currents as two wires s
 
 **What is there today.** Each T board and the forearm board has a motion sensor, and so have the gripper and the hot tool. The touch probe has no board, so it has none. With no tool on, nothing sits beyond the forearm.
 
-**The tools' own do not make it unneeded.** An arm that has lost a zero starts with its bare flange: it is switched on weak, and weak and stretched out it can just carry the hot tool, with nothing to spare. And the first tool it fetches is the probe.
+**The tools' own do not make it unneeded.** An arm that has lost a zero is to start with its bare flange ([`safety.md`](../../safety.md)), and the first tool it fetches is the probe.
 
 **What it would tell:**
 
