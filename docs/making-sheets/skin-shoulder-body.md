@@ -23,7 +23,7 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 ## How it lies, and what needs support
 
-Printed standing on its back wall, no support.
+Printed standing on its back wall. One small spot high up hangs free and gets support from the bed, nothing else.
 
 Measured: 12 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
