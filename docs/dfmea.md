@@ -53,7 +53,18 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | The gear's teeth at each start | 50 | 102 | 2 |
 | **The shut brake (M1)** | **50** | **61, if it is like Harmonic Drive's; EYOU gives no figure** | **1.2** |
 
-**So the brake is the one place where the design rests on the quality of the motor.** The owner, 2026-12-31: "understanding the risk, and design for it would be the first step to actually test", and "if safe margin is needed then I'd overengineer rather than gambling on the quality of the motor." That the first arm shows whether the brake holds, as M1 has it, is no such margin. **To be weighed in v3, with the metal, as one of the solutions (owner, 2026-12-31): gravity compensation by a spring at the shoulder** ([to do](todo.md), section 7). One that lifts with 25 to 30 N·m at level leaves 25 or less of the 50 to motor and brake, over all poses; a stronger one is worse again, as it pushes the folded arm up ([`balance.py`](developments_plans/ADR-006-shoulder_motor/under-load/balance.py)). Whether it finds room beside the upper arm is not looked at.
+**So the brake is the one place where the design rests on the quality of the motor.** The owner, 2026-12-31: "understanding the risk, and design for it would be the first step to actually test", and "if safe margin is needed then I'd overengineer rather than gambling on the quality of the motor." That the first arm shows whether the brake holds, as M1 has it, is no such margin. **Weighed for v3, as one of the solutions (owner, 2026-12-31): a spring at the shoulder that carries a part of the arm.** One from a catalogue finds room and leaves the shut brake 24 N·m at the most, so 2.5 times what it needs in place of 1.2 ([mechanical's study](developments_plans/ADR-018-v3/spring/README.md); the sum over all poses: [`balance.py`](developments_plans/ADR-006-shoulder_motor/under-load/balance.py)). It brings lines of its own:
+
+| | What goes wrong with a spring | What follows | S | O, D | Verdict |
+|---|---|---|---|---|---|
+| **G1, alarming** | A finger is where the spring's holder passes its pin, or where the chain runs in, as the arm comes upright | it is crushed | **9** | 2 (a), 1 | not shut out: a cover would need a slot over the whole travel. The rules for running the arm are all that stands against it |
+| **G2, alarming** | Somebody takes the joint or the upper arm off and does not know that the spring is drawn | up to 29 J come free, and 80 N are left even upright | **9** | 2 (a), 7 | the manual's first step for it, and words on the tube |
+| **G3, alarming** | Chain, pin or bearing breaks | the chain's end whips. The brake is back at what it carries today | **9** | 1 (a), 1 | a chain far stronger than it has to be |
+| G4 | The spring breaks or grows weak | the brake gets back what is lost, 3 N·m for each tenth | 5 | 2 (a), 8 | a look at the motor's current while the arm holds still, once a month |
+| G5 | The brake is opened with nothing in the hand and the elbow folded | the arm may go up, not down: 21 N·m against some 23 of friction | 5 | 3 (a), 3 | a word on the page that opens a brake |
+| G6 | A program does not know of the spring | the search for the zeros pushes up to 28 N·m too hard one way, and does not move the other | 4 | 1, 1 | the spring stands in the model, which these programs read |
+
+**So a spring makes one alarming line rarer and brings three. Recommended: the metal is made ready for it, and it is built only if the mark of M1 moves.** That is margin kept in reach, not a gamble: no part of the arm is made again for it. The owner decides, in [ADR-018](developments_plans/ADR-018-v3/README.md).
 
 **What would turn the verdict:** a brake that holds less than 50 N·m by EYOU's own word while the PHU25's holds more, a load over 2 kg, or a longer arm.
 
