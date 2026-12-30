@@ -236,7 +236,9 @@ def wrist(name, shape, there):
     look, side = axes.T @ r[:, 2], axes.T @ r[:, 0]
     wrong = outline(name, shape, there) + threads(on_arm(shape, {"board": (name, at, axes)}), "tool flange", ("camera bracket, foot",))
     here = on_arm(shape, {"board": (name, at, axes)})
-    wrong += [f"the {n} cuts into it by {v:.2f} mm³" for n, (_, pieces) in there.items() if n.startswith(("camera, wired", "wires, through the bracket")) and (v := sum(solids.common(here, p) for p in pieces)) > 0.01]
+    for what in ("camera, wired", "wires, through the mount's foot"):
+        found = {n: pieces for n, (_, pieces) in there.items() if n.startswith(what)}
+        wrong += [f"the {n} cuts into it by {v:.2f} mm³" for n, pieces in found.items() if (v := sum(solids.common(here, p) for p in pieces)) > 0.01] if found else [f"nothing drawn is called '{what}', so nobody looked whether it cuts into it"]
     for x, y in cf.WRIST_BOARD:                 # its own board under four bosses
         hole = np.array([x, y, cf.STALK["boss"]])
         ring = solids.cut(rod(hole, up, 0.15, 0.25, 4.6), rod(hole, up, 0.0, 1.0, 2.6))
