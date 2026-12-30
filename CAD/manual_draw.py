@@ -28,6 +28,7 @@ GREY = (.42, .42, .42)                  # a border where one face passes smoothl
 LINE, THIN = 1.6, 1.0                   # px
 OVER = 3                                # a picture is drawn so many times as large and then made smaller: a face steps back by less, so no hidden line shines through beside a round side
 PALE, HIDDEN = .3, .6                   # how much of a wire's colour is left where something stands before it; mm: so far before its foremost side
+LATER = .32                             # how dark the outline is of what is not there yet
 LOST, NEAR, STEEP = 8, .02, 3                     # px: so much of a border without a line is a fault; mm: a face so little before it does not hide it; what slopes more is taken for a step from one face to another
 
 
@@ -240,6 +241,10 @@ def draw(p, view, size, to):
         for kind, actor in _actors(n, p["new"].get(n, np.zeros(3)), n in p["blue"], camera):
             scene.AddActor(actor)
             actors.append((kind, actor))
+    for n in p["ghost"]:                                                    # what comes later and takes the wires' ends
+        for kind, actor in _actors(n, np.zeros(3), False, camera):
+            scene.AddActor(actor)
+            actors.append(("later " + kind, actor))
     for colour, thick, line in p["wires"]:                                  # those of earlier steps are white, with an outline, and hide none that the step is about
         for kind, actor in zip(("wire", "wire ink") if colour else ("laid", "laid ink"), _tube(line, thick, [c / 255 for c in colour] if colour else WHITE, camera)):
             scene.AddActor(actor)
@@ -272,6 +277,10 @@ def draw(p, view, size, to):
     bare, above = shot("face")
     image = np.minimum(shot("face", "laid", "ink")[0], shot("face", "laid", "grey", "laid ink")[0])     # apart, or a grey line covers the black one it runs beside
     from PIL import Image
+    if p["ghost"]:                                                          # its lines lie over the picture, pale, and hide nothing of it
+        lines, high = shot("later face", "later ink")
+        ink = (255 - lines.min(axis=2)) / 255.0 * LATER * (high > above - HIDDEN)
+        image = (image * (1 - ink[..., None])).astype(np.uint8)
     Image.fromarray(image).reduce(OVER).save(to)
     if any(colour for colour, *_ in p["wires"]):
         wires, high = shot("wire", "wire ink")

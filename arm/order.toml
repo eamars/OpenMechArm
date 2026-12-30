@@ -25,6 +25,7 @@
 #   coiled  those of its cables that stay coiled in this step: a later one lays them, so its picture does not draw them
 #   plugs   whose sockets and lugs get their wires here, by its name in arm/cables.toml, "J4, its second sockets" for half a joint's. Whatever a later step names so
 #           waits until then; every other end is plugged when its cable is laid
+#   ends    the cables whose front end came through a joint's bore and gets its plug or its housing here, though nothing takes it before a later step
 #   through wires come through this joint here, also those that an earlier step laid as far as to it: the pictures before this step show none beyond it
 #   links   what the lines of the cables are drawn on: "bench" or the joint whose turning side it is, as in arm/bought.toml. It holds for the steps that follow too
 #   uses    what else goes in, by its line in BOM.csv: how many
@@ -543,6 +544,7 @@ uses = { "BRD-TIE" = 2 }
 mind = ["At its zero", "Gripping the wires", "The pull test", "Before it is hidden"]
 [[step]]
 do = "The ends of the wires that came through the base joint, now, while there is still room round them. The trunk gets its 48 V plug here, soldered on as [Ends made at the arm](ends-made-at-the-arm.md#a-48-v-plug-soldered-on) says, 170 mm behind the clamp's last tie: its board will sit at the rear, on the other side of the shoulder joint's bore. The three CAN pairs go into one 6-pin housing, the camera's four into their half of the latching plug, each wire into the pin that [the page on cables](cables.md) gives, until it clicks. The meter through every one of them. Only when the trunk's plus and minus are right at both ends does its plug at the base go into '48 V on' of the T board"
+ends = ["trunk, J1 to J2", "CAN A, J1 to J2", "CAN B, J1 to J2", "CAN C, J1 to J2", "wrist camera's USB, to the shoulder", "wrist camera's 5 V, to the shoulder"]
 plugs = ["T board at J1: J2"]
 adds = []
 mind = ["Measuring a cable", "Crimping a GH contact"]
@@ -999,6 +1001,7 @@ holds = { "In the hold at the shoulder's end" = ["trunk, J2 to J3", "earth, to t
 groove = { "In the hold at the shoulder's end" = ["wire clamp, upper arm's shoulder end", [0, 1, 0]] }
 [[step]]
 do = "The ends of what came along the upper arm. The trunk gets its 48 V plug here, soldered on as [Ends made at the arm](ends-made-at-the-arm.md#a-48-v-plug-soldered-on) says, the three CAN pairs go into one 6-pin housing, the camera's four into their half of the latching plug, each wire into the pin that [the page on cables](cables.md) gives. The meter through every one of them. Only when the trunk's plus and minus are right at both ends does its plug at the shoulder go into '48 V on' of the T board there"
+ends = ["trunk, J2 to J3", "CAN A, J2 to J3", "CAN B, J2 to J3", "CAN C, J2 to J3", "wrist camera's USB, shoulder to elbow", "wrist camera's 5 V, shoulder to elbow"]
 plugs = ["T board at J2: J2"]
 adds = []
 mind = ["Measuring a cable", "Crimping a GH contact"]

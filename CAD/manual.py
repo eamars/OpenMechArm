@@ -171,10 +171,39 @@ def plugs():
 
 @lru_cache
 def board_plugs():
-    """The plugs that arm/bought.toml keeps no place of their own for, those in our boards: name -> its solids, the thing it sits in, and the step that puts it in, counted from 0. One that several cables share goes in with the last."""
-    cables, places = harness.history()[0], plugs()
-    return {p["name"]: ([wires_ends.solid(p)[0]], harness.owner(p["thing"]), max(cables[n][1][side] for n, side in p["cables"]))
-            for p in wires_ends.plugs() if re.sub(r", (sockets|pins)' half$", "", p["name"]) not in places}
+    """Every plug that cables end in: name -> dict(solids, thing: what it sits in, cables: [(cable, which of its ends)], place: the name of the place arm/bought.toml keeps for it, or None where it keeps none, as in our boards, out: the way it is pulled)."""
+    own = lambda p: re.sub(r", (sockets|pins)' half$", "", p["name"])
+    return {p["name"]: dict(solids=[wires_ends.solid(p)[0]], thing=harness.owner(p["thing"]), cables=p["cables"], place=own(p) if own(p) in plugs() else None, out=p["pose"][:, 2]) for p in wires_ends.plugs() if p["cables"]}
+
+
+@lru_cache
+def late():
+    """The ends of cables that have to pass a joint's bore first, and so get their plug or their housing only behind it: {(cable, which of its ends): the step in which they get it, counted from 0}. A step says so under `ends`; else it is
+    the one that plugs them in."""
+    laid, given = harness.history()[0], {n: k for k, s in enumerate(order.steps()) for n in s.get("ends", [])}
+    out = {(n, 1): given.get(n, math.inf if plugged[1] is None else plugged[1]) for n, (_, plugged) in laid.items() if passes(n)}       # its front end goes in, and its rear end is finished before (the steps say so)
+    if lost := [n for n in given if (n, 1) not in out]:
+        raise SystemExit(f"arm/order.toml, ends: no cable that passes a joint: {', '.join(lost)}")
+    return out
+
+
+def fitted(name, side, number):
+    """What is on a cable's end once this step is done: "plug", "contacts" without a housing, or "bare"."""
+    (at, plugged), kind = harness.history()[0][name], ends()[name][side][0][0]
+    if plugged[side] is not None and plugged[side] < number or (name, side) not in late() or late()[name, side] < number:
+        shared = next((q for q in board_plugs().values() if (name, side) in q["cables"]), None)
+        return "contacts" if kind in LATE and shared and not on_its_wires(shared, number) else "plug"
+    return "contacts" if kind in LATE else "bare"
+
+
+def on_its_wires(plug, number):
+    """Whether a plug is on its wires once this step is done. One whose wires come in several steps gets its housing when it is plugged in."""
+    laid = harness.history()[0]
+    if any(n not in laid or laid[n][0] >= number for n, _ in plug["cables"]):
+        return False
+    if all(laid[n][1][side] is not None and laid[n][1][side] < number for n, side in plug["cables"]):
+        return True
+    return len({laid[n][0] for n, _ in plug["cables"]}) == 1 and all((n, side) not in late() or late()[n, side] < number for n, side in plug["cables"])
 
 
 @lru_cache
@@ -205,7 +234,7 @@ def laid_wire(n):
 def records():
     """Every step: what is there before it (`old`), what it adds (`new`: name -> how far apart it is drawn), its screws, the cables it lays or plugs in, and its page and section."""
     known, units, out, section, page_, cabled = (*fit.names(), FOOT), {}, [], None, None, {}
-    draw, seen = dict.fromkeys([*things(), *board_plugs()]), False
+    draw, seen = things(), False
     for number, step in enumerate(order.steps(), 1):
         name = step.get("apart", "arm")
         unit, way = units.setdefault(name, []), {k: sum(legs(v)) for k, v in step.get("way", {}).items()}
@@ -217,7 +246,6 @@ def records():
             cables += cabled.pop(t, [])
         now = order._names(step, known)
         new |= {n: way.get(order.like(n, way), np.zeros(3)) for n in now if n in draw}
-        new |= {n: new.get(thing, np.zeros(3)) for n, (_, thing, at) in board_plugs().items() if at == number - 1}
         held = [n for n, g in screws().items() if n.removesuffix(", from above").removesuffix(", from below") in step.get("screws", []) or g["holds"] in now and g["holds"] is not None]
         for n in held:                                                      # outside whatever comes from the same side
             g, back = screws()[n], -screws()[n]["into"]
@@ -235,14 +263,32 @@ def records():
             put |= {n: -screws()[n[8:]]["into"] * (screws()[n[8:]]["long"] + 4.0) for n in put if n.startswith("screws, earth lug")}     # close before its thread, which the lug hides
         old = [n for n in dict.fromkeys(unit) if n not in bare]
         put, old = ({n: w for n, w in put.items() if not laid_wire(n)}, [n for n in old if not laid_wire(n)])
-        lone = {n for n, (_, thing, _) in board_plugs().items() if thing not in old and thing not in put}       # its board is left out of the picture
-        put, old = {n: w for n, w in put.items() if n not in lone}, [n for n in old if n not in lone]
         mine = {n for x in drawn for n in x["names"]}                       # its wires as they lie, in their colours, and those of earlier steps in outline, instead of the ways in arm/bought.toml
-        wires = [(None, thick, line + off.get(n, 0)) for n in cables if n not in mine for thick, line, *_ in harness.shown([n], number)] + [(w[3], *w[:2]) for x in drawn for w in x["wires"]]
+        before = [(None, thick, line + off.get(n, 0), n, on) for n in cables if n not in mine for thick, line, on, *_ in harness.shown([n], number)]
+        ours = [(w[3], w[0], w[1], w[4], w[2]) for x in drawn for w in x["wires"]]
+        hang, pulled = on_wires(number, {*old, *put} | set(shows), before + ours)
+        wires = [(colour, thick, shorter(line, *(pulled.get((n, side), 0.0) for side in (0, 1)))) for colour, thick, line, n, _ in before + ours]
+        wires += tips(number, ours)
+        whose = lambda n: {c for c, _ in board_plugs()[n]["cables"]} if n in board_plugs() else {c for c in harness.harness() if n in grown_on(c, 0) + grown_on(c, 1)}
+        old += [n for n in hang if not whose(n) & mine]
+        put |= {n: w for n, w in hang.items() if n not in old or w.any()}
         cables += [n for x in drawn if x["laid"] and not x["held"] for n in x["names"]]
-        blue = [n for n in (put | shows) if n != "bench top" and (n not in shows or shows[n].any()) and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
-        out.append(dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], wires=wires, old=old, new=put | shows, blue=blue,
-                        screws=held, adds=now, name=f"{number:02d}-" + "-".join("".join(c if c.isalnum() else " " for c in step["do"].lower()).split()[:5])))
+        blue = [n for n in (put | shows) if n != "bench top" and not (n in hang and n in old) and (n not in shows or shows[n].any()) and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
+        ghost = [t for t in dict.fromkeys(harness.owner(e["thing"]) for x in drawn for e in x["ends"] if e["points"] and not e["state"].startswith("through")) if t in things() and t not in old and t not in put and t not in shows]
+        p = dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], wires=wires, old=old, new=put | shows, blue=blue, ghost=ghost,
+                 screws=held, adds=now, label=step.get("label", {}), name=f"{number:02d}-" + "-".join("".join(c if c.isalnum() else " " for c in step["do"].lower()).split()[:5]))
+        parts = [n for n in new if not laid_wire(n) and not n.startswith(WIRED) and n not in plugs()]
+        p["shots"] = [{}]
+        if "see" in step and any(x["strands"] for x in drawn) and any(new[n].any() for n in parts):       # one job a picture: first what goes on, past the wires that are there, then the wires
+            first = {n for x in drawn if x["laid"] and not x["held"] for n in x["names"]}
+            then, off_ = on_wires(number - 1, {*old, *shows}, [w for w in before + ours if w[3] not in first])
+            stay = [n for n in old if n not in hang]
+            one = dict(lines=[], new={n: new[n] for n in parts} | shows | {n: w for n, w in then.items() if w.any()}, old=stay + list(then), blue=[n for n in blue if n in parts or n in shows], ghost=[], screws=[n for n in held if f"screws, {n}" in parts],
+                       wires=[(None, thick, shorter(line, *(off_.get((n, side), 0.0) for side in (0, 1)))) for _, thick, line, n, _ in before + ours if n not in first], label={n: t for n, t in p["label"].items() if not n.startswith(WIRED)})
+            two = dict(name=p["name"] + "-wires", new={n: np.zeros(3) if n in parts else w for n, w in p["new"].items()}, blue=[n for n in blue if n not in parts], screws=[n for n in held if f"screws, {n}" not in parts],
+                       label={n: t for n, t in p["label"].items() if n not in one["label"]}, close=True)
+            p["shots"] = [one, two]
+        out.append(p)
         seen = seen or "see" in step
         if seen:                                                            # what hangs under the bench before the first picture is not drawn
             unit += [n for n in new if n not in unit and n in draw] + [n for n in shows if n not in unit and n.startswith(("holder", "bench"))]
@@ -250,8 +296,62 @@ def records():
 
 
 def pictures():
-    """The steps that have a picture."""
-    return [p for p in records() if "see" in p["step"]]
+    """Every picture: a step has one, or two if it fits a part and lays or plugs in wires too."""
+    return [p | shot for p in records() if "see" in p["step"] for shot in p["shots"]]
+
+
+WIRED = "cable tie", "earth lug", "screws, earth lug", "temperature sensor", "mark's sensor"       # what belongs to the wires, where a step has a picture of these by themselves
+REACHES = 15.0                          # mm: so near what it ends at a wire's end lies
+METAL = 190, 190, 195                   # a contact, or bare strands
+PULLED = 14.0                           # mm: so far out of its socket a plug is drawn that waits beside it
+
+
+def on_wires(number, here, wires):
+    """The plugs that are on the wires of a picture and that no place of arm/bought.toml shows: name -> how far beside its socket each is drawn, and by how much the wires in it are shorter there: {(cable, which of its ends): mm}.
+    `here`: what else stands in the picture; `wires`: (colour, thickness, points, cable, the joints through which it goes on)."""
+    laid, out, short = harness.history()[0], {}, {}
+    ends_ = {(n, side) for *_, n, on in wires for side in (0, 1) if not on[side]}
+    for name, q in board_plugs().items():
+        if q["place"] in here or not on_its_wires(q, number) or not ends_ & set(q["cables"]):
+            continue
+        waits = not all(laid[n][1][side] is not None and laid[n][1][side] < number for n, side in q["cables"])
+        waits = waits and (q["thing"] in here or name.endswith("sockets' half") and any(n != name and o["place"] == q["place"] and on_its_wires(o, number) for n, o in board_plugs().items() if q["place"]))       # its socket is there, or its other half
+        out[name] = q["out"] * PULLED * waits
+        short |= {e: PULLED for e in q["cables"] if waits}
+    out |= {t: np.zeros(3) for n, side in ends_ for t in grown_on(n, side) if t in things() and t not in here and fitted(n, side, number) == "plug"}
+    return out, short
+
+
+@lru_cache(maxsize=None)
+def grown_on(name, side):
+    """The things that are on a cable's end from the start and come along with it, wherever their screw or their glue is: its lug, its temperature sensors."""
+    end = harness.harness()[name]["ends"][side]
+    if end.startswith("sensor"):
+        at = harness.data("cables")["thing"].get(end, {}).get("at", {})
+        return tuple(at.values()) if at else ()
+    return (harness.owner(end),) if harness.owner(end).startswith("earth lug, ") else ()
+
+
+def tips(number, wires):
+    """What is on the ends of coloured wires that have no plug yet: a contact each, or the bare strands: [(colour, thickness, points)]."""
+    out = []
+    for colour, thick, line, n, on in wires:
+        for side in (0, 1):
+            if colour and not on[side] and (has := fitted(n, side, number)) != "plug":
+                a, b = (line[0], line[min(3, len(line) - 1)]) if side == 0 else (line[-1], line[max(-4, -len(line))])
+                out.append((METAL, 1.4 if has == "contacts" else .7 * thick, np.array([a, a + (a - b) / np.linalg.norm(a - b) * 6.0])))
+    return out
+
+
+def shorter(line, first, last):
+    """A row of points without so many mm at its two ends."""
+    if not first and not last:
+        return line
+    gone = np.r_[0, np.linalg.norm(np.diff(line, axis=0), axis=1).cumsum()]
+    a, b = first, gone[-1] - last
+    keep_ = (gone > a) & (gone < b)
+    at = lambda v: np.array([np.interp(v, gone, line[:, k]) for k in range(3)])
+    return np.array([at(a), *line[keep_], at(b)])
 
 
 # ---------------------------------------------------------------- the cables of a step: how they are drawn over its picture
@@ -268,13 +368,14 @@ ONE = 6.0                               # mm: the two ends of a pair that lie ne
 DOT_AIR, DOT_BACK = 16.0, 160           # px: so far from another coloured cable stands the dot of a cable's end, and so far back along its wire it may go for that
 RIM = 30                                # px: a cable that leaves the picture ends so far from its edge
 ALONG = 8                               # what a mm of pointer over a cable costs, against one over anything else
+PAST = 40, 10, 8                        # px: what a black line costs that a pointer crosses, and each bit of its way, 3 px long, over something blue and over one of our boards: it goes past them where it can
 
 
 # ---------------------------------------------------------------- the pictures
 
 def shapes_of(name):
     """A thing's solids where it is on the arm. A place on a drawn part, as a lobe of the tool plate, is known by its outline in arm/bought.toml: a label may point there."""
-    shape = things()[name] if name in things() else board_plugs()[name][0] if name in board_plugs() else fit.everything()[0][name]
+    shape = things()[name] if name in things() else board_plugs()[name]["solids"] if name in board_plugs() else fit.everything()[0][name]
     return [solids.own_board(dict(board=shape))] if isinstance(shape, tuple) else shape
 
 
@@ -284,6 +385,12 @@ def corners(name):
     box = fit._box(write_steps.compound(shapes_of(name)))
     a, b = box.CornerMin(), box.CornerMax()
     return np.array([[x, y, z] for x in (a.X(), b.X()) for y in (a.Y(), b.Y()) for z in (a.Z(), b.Z())])
+
+
+@lru_cache(maxsize=None)
+def points_of(name):
+    """The corner points of a thing where it is on the arm, mm."""
+    return np.concatenate([np.array(points, float) for _, points in outlines(name)]) * .01
 
 
 def camera(p):
@@ -297,13 +404,18 @@ def camera(p):
     every = np.concatenate([new, *[flat(corners(n)) for n in p["old"]]])
     tall = lambda q: max(np.ptp(q[:, 1]), np.ptp(q[:, 0]) * SIZE[1] / SIZE[0])
     drawn = lambda o: [q for x in o["lines"] for q in x["strands"]] if "near" not in o["step"] else []
+    if p.get("close"):                                                      # the wires by themselves: their ends, and where they are held
+        its = [n for n in p["blue"] if not n.startswith("screws")] + [h for h, _ in p["step"].get("groove", {}).values()]
+        new = np.concatenate([*[flat(corners(n) + p["new"].get(n, np.zeros(3))) for n in its], *[flat(np.array(e["points"])) for x in p["lines"] for e in x["ends"] if e["points"] and (x["laid"] or e["now"])]])
+        at = (new.min(0) + new.max(0)) / 2
+        return dict(direction=d.tolist(), up=z.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=float(max(tall(new) / .54, LEAST * .7)) / 10)
     if drawn(p):                                                            # one frame for all of a section's cables seen from here
         new = np.concatenate([flat(q) for o in pictures() if (o["page"], o["step"]["see"], o["links"]) == (p["page"], p["step"]["see"], p["links"]) for q in drawn(o)])
         at = (new.min(0) + new.max(0)) / 2
         return dict(direction=d.tolist(), up=z.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=float(tall(new) / .7) / 10)
     if "near" in p["step"]:
         new = np.concatenate([flat(corners(n)) for n in dict.fromkeys((*p["old"], *p["new"], *p["step"].get("label", {}))) if order.like(n, p["step"]["near"])])
-    whole, near = tall(every) / .7, max((1.5 if "near" in p["step"] else CLOSE) * tall(new), LEAST * (.7 if "near" in p["step"] else 1))
+    whole, near = tall(every) / .7, max((1.7 if len(p["shots"]) > 1 else 1.5 if "near" in p["step"] else CLOSE) * tall(new), LEAST * (.7 if "near" in p["step"] else 1))
     middle = (every if whole <= near else new)
     at = (middle.min(0) + middle.max(0)) / 2
     return dict(direction=d.tolist(), up=z.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=float(min(whole, near)) / 10)
@@ -339,12 +451,12 @@ def seen(name):
     p = next(p for p in pictures() if p["name"] == name)
     cam = camera(p)
     return hashlib.md5(repr((steady(cam["direction"], .001), steady(cam["up"], .001), steady(cam["target_mm"], .1), steady(cam["extents"], .1), sorted(p["blue"]),
-                             [(n, steady(p["new"].get(n, np.zeros(3))), outlines(n)) for n in sorted({*p["old"], *p["new"]})], *([[(c, t, steady(q[::8], .1)) for c, t, q in p["wires"]]] if p["wires"] else []))).encode()).hexdigest()
+                             [(n, steady(p["new"].get(n, np.zeros(3))), outlines(n)) for n in sorted({*p["old"], *p["new"]})], *([[(n, outlines(n)) for n in p["ghost"]]] if p["ghost"] else []), *([[(c, t, steady(q[::8], .1)) for c, t, q in p["wires"]]] if p["wires"] else []))).encode()).hexdigest()
 
 
 def mark(steps):
     """Changes with what the pictures of some steps show."""
-    return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["step"]["strand"]["through"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
+    return hashlib.md5(repr([(q["name"], seen(q["name"]), *([steady([x for c in harness.strand(p["step"]["strand"]["through"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] else [])) for p in steps if "see" in p["step"] for q in (p | shot for shot in p["shots"])]).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the spare threads
@@ -493,6 +605,7 @@ def over(picture, p, cam):
     import manual_annotate as ma
     from PIL import Image, ImageDraw
     from scipy import ndimage
+    from scipy.spatial import ConvexHull
     img = Image.open(picture).convert("RGB")
     seen = np.asarray(img).astype(int)
     dark, blue = np.abs(seen - ma.BG).max(axis=2) > 40, seen[..., 2] - seen[..., 0] > 45
@@ -501,6 +614,12 @@ def over(picture, p, cam):
         if max(e.stop - e.start for e in box) < 30:
             dark[box] &= spots[box] != k
     plain = dark & ~blue                                                    # grey, what was there before: a label lies on it only where the paper has no room
+    boards = Image.new("1", img.size)
+    for n in dict.fromkeys(harness.owner(e["thing"]) for x in p["lines"] for e in x["ends"]):
+        if isinstance(things().get(n), tuple) and n in {*p["old"], *p["new"], *p["ghost"]}:
+            flat = np.array([ma.to_px(cam, q) for q in points_of(n) + p["new"].get(n, np.zeros(3))])
+            ImageDraw.Draw(boards).polygon([tuple(q) for q in flat[ConvexHull(flat).vertices]], fill=1)
+    cross = plain * PAST[0] + blue * PAST[1] + np.asarray(boards) * PAST[2]
     ink, edge, grey, text = Image.fromarray(blue).convert("1"), (45, 48, 52), (110, 112, 118), ma.font(26)
     on, px = ImageDraw.Draw(ink), lambda q: np.array(ma.to_px(cam, q), float)
     for label in p.get("labels", []):
@@ -521,16 +640,20 @@ def over(picture, p, cam):
         for x in p["lines"]:
             for side in (0, 1):
                 tips = [px(q) for q in x["ends"][side]["points"]]
+                if tips and (plug := plug_at(p, x, side)) is not None:
+                    tips = [px(plug)]
                 if len(tips) > 2 or len(tips) > 1 and np.linalg.norm(np.subtract(*x["ends"][side]["points"])) < ONE:
                     tips = [min(tips, key=lambda t: np.linalg.norm(t - np.mean(tips, axis=0)))] if len(tips) > 2 else [np.mean(tips, axis=0)]
                 if tips and not all((t > 0).all() and (t < img.size).all() for t in tips):
                     off.add((x["title"], side))
-                elif len(tips) == 1 and x["laid"] and not x["ends"][side]["state"].startswith("through") and min(*tips[0], *(np.array(img.size) - tips[0])) > 2 * RIM:       # not where it leaves with others: those are named as a bundle
+                elif len(tips) == 1 and x["laid"] and plug_at(p, x, side) is None and not x["ends"][side]["state"].startswith("through") and min(*tips[0], *(np.array(img.size) - tips[0])) > 2 * RIM:       # not where it leaves with others: those are named as a bundle
                     tips = [off_the_others(x, tips[0], p["lines"], px)]
                 if tips:
                     marks.append((x, side, [tuple(np.clip(t, RIM, np.array(img.size) - RIM)) for t in tips]))
     taken = Image.new("1", img.size)                                        # what a pointer keeps clear of
     block = ImageDraw.Draw(taken)
+    for label in p.get("labels", []):
+        block.rectangle((ma.pill_box if label["type"] == "pill" else ma.note_box)(ImageDraw.Draw(img), label)[0], fill=1)
     disc = lambda to, c, r, **how: to.ellipse(twice(c[0] - r, c[1] - r, c[0] + r, c[1] + r), **how)
     for x, side, tips in marks:
         for t in [] if (x["title"], side) in off else tips:
@@ -546,26 +669,33 @@ def over(picture, p, cam):
     queue_ = lambda x: turn.get((x["title"], x.get("held")), 99)
     for x, side, tips in marks:                                             # ends that leave the picture as one bundle, or sit in one lug, have one label
         end = x["ends"][side]
-        if x.get("held"):                                                   # what was laid before and is only gripped here gets its name where it leaves the picture with others
-            away = (x["title"], side) in off or any(min(q[0], q[1], img.width - q[0], img.height - q[1]) < 2 * RIM for q in tips)       # so near the edge it is one of those that leave
+        through, gone = end["state"].startswith("through"), (x["title"], side) in off
+        if x.get("held") and (through or gone):                             # what was laid before and is only gripped here gets its name where it leaves the picture with others
+            away = gone or any(min(q[0], q[1], img.width - q[0], img.height - q[1]) < 2 * RIM for q in tips)       # so near the edge it is one of those that leave
             rim = int(np.argmin([tips[0][0], tips[0][1], img.width - tips[0][0], img.height - tips[0][1]])) if away else None
-            held.setdefault((end["state"], side) if end["state"].startswith("through") and not away else ("rim", rim) if away else ("end", x["title"], side), []).append((x, side, tips))
-            continue
-        if x["laid"] or end["now"] and (x["title"], side) not in off:       # of a cable that was there before, only the end that is plugged now
-            through = end["state"].startswith("through")
-            if (x["title"], side) in off:
+            held.setdefault(("rim", rim) if away else (end["state"], side), []).append((x, side, tips))
+        elif x["laid"] or end["now"] and not gone:                          # of a cable that was there before, only the end that is plugged now
+            if gone:
                 groups[x["title"], side] = [(x, side, tips)]
-            else:
-                groups.setdefault((end["state"], side) if through else (end["said"], *(round(v / 8) for v in tips[0])), []).append((x, side, tips))
+            else:                                                           # one label for all that goes into one plug, or sits in one lug
+                groups.setdefault((end["state"], side) if through else ("at", end["thing"], end["at"] or end["thing"].startswith("earth lug") or tuple(round(v / 8) for v in tips[0])), []).append((x, side, tips))
     named = set()
     for key, group in sorted(held.items(), key=lambda e: -len(e[1])):       # the largest bundles first, until each has its name once
         if {x["title"] for x, *_ in group} - named:
             named |= {x["title"] for x, *_ in group}
             groups[key] = group
+    if lost := [f"{x['title']}, {x['ends'][side]['said']}" for x in p["lines"] if x["strands"] for side in (0, 1) if x["ends"][side]["points"] and (x["laid"] and not x.get("held") or x["ends"][side]["now"] or x.get("held") and not x["ends"][side]["state"].startswith("through"))
+                and (x["title"], side) not in off and not any(x is y and side == at for group in groups.values() for y, at, _ in group)] + [f"{x['title']}, held" for x in p["lines"] if x.get("held") and x["strands"] and not any(x is y for group in groups.values() for y, *_ in group)]:
+        raise SystemExit(f"{p['name']}: a coloured wire ends without a name: {'; '.join(lost)}")
     for x, side, tips in (e for group in groups.values() for e in group):   # a dot only where a label points: one without a name looks like the end of whatever crosses it
         for t in [] if (x["title"], side) in off else tips:
             disc(d, t, 6, fill=edge)
     for key, group in groups.items():
+        if key[0] == "at":
+            signs.append(dict(rows=plug_rows(p, [(x, side) for x, side, _ in group], queue_, wrap), tips=group[0][2]))
+            for x, side, _ in group:
+                signs += parted(x, side, px, wrap)
+            continue
         rows, through, row = [], str(key[0]).startswith("through"), str(key[0]).startswith(("through", "rim"))
         lie = sorted([(t, x, side) for x, side, tips in group for t in tips], key=lambda e: e[0]) if row else []
         single = len(lie or group) == 1
@@ -575,8 +705,18 @@ def over(picture, p, cam):
             rows.append((heading(key) + ":" if through else "On from here:", True, None, True))
         elif not single:
             rows.append((key[0] + ":", True, None, True))
-        said = set()
-        for x, side in [(x, side) for _, x, side in lie] or [(x, side) for x, side, _ in group]:
+        said, into = set(), {}
+        if through and lie and not any(x.get("held") for _, x, _ in lie):    # not counted in a list: those that go into one plug behind the joint in one row
+            for _, x, side in sorted(lie, key=lambda e: e[1]["title"]):
+                into.setdefault((x["ends"][side]["said"], x["ends"][side]["at"]), []).append((x, side))
+            for its in into.values():
+                x, side = its[0]
+                socket = re.search(r'"([^"]+)"', x["ends"][side]["at"])
+                name = together([short(x["title"]) for x, _ in its])
+                far = ("to " if side else "from ") + x["ends"][side]["said"] + (f', "{socket[1]}"' if socket else "")
+                its_colours = list(dict.fromkeys(c for x, _ in its for c in x["colours"]))
+                rows += [(r, k < len(wrap(name, 34)), its_colours, k == 0) for k, r in enumerate([*wrap(name, 34), *wrap(far, 34)])]
+        for x, side in [] if into else [(x, side) for _, x, side in lie] or [(x, side) for x, side, _ in group]:
             if x.get("held") or x["title"] in said:
                 rows += [(r, True, x["colours"], k == 0) for k, r in enumerate(wrap((f"{queue_(x)}. " if queue_(x) < 99 else "") + x["title"], 26 if single else 38))]
                 continue
@@ -592,15 +732,17 @@ def over(picture, p, cam):
             else:
                 more = wrap(way + (f", {at}" if at else ""), 38) if through else []
             rows += [(r, k < len(name), x["colours"], k == 0) for k, r in enumerate([*name, *more])]
+        if through and (still := {fitted(n, side, p["number"]) for x, side, _ in group for n in x["names"]} - {"plug"}):       # what is on their ends behind the joint
+            bare = [short(x["title"]) for x, side, _ in group if fitted(x["names"][0], side, p["number"]) == "bare"]
+            rows += [(r, False, None, k == 0) for k, r in enumerate(wrap("contacts on, no housing yet" + (f"; {' and '.join(dict.fromkeys(bare))} bare" if bare else "") if "contacts" in still else "bare", 30))]
         signs.append(dict(rows=rows) | (dict(tips=group[0][2]) if single or not row else dict(outer=outer)))
         if key not in held.keys():
             for x, side in {(x["title"], side): (x, side) for x, side, _ in group}.values():
-                for n, said_, points in x["ends"][side]["apart"]:
-                    colour, name = [harness.SHADE[harness.harness()[n]["drawn"]]], wrap(n, 26)
-                    tip = tuple(px(np.mean(points, axis=0)))
-                    disc(d, tip, 6, fill=edge)
-                    signs.append(dict(rows=[(r, k < len(name), colour, k == 0) for k, r in enumerate([*name, *wrap(("to " if side else "from ") + said_, 26)])], tips=[tip]))
-    for name, said in p["step"].get("label", {}).items():                   # a thing's name, at its middle
+                signs += parted(x, side, px, wrap)
+    for g in signs:
+        if "end" in g:
+            disc(d, g["tips"][0], 6, fill=edge)
+    for name, said in p["label"].items():                                   # a thing's name, at its middle
         middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0) + p["new"].get(name.partition(", room for")[0], sum(legs(p["step"]["way"][k])) if (k := order.like(name, p["step"].get("way", {}))) else np.zeros(3))         # the room beside a plug goes along with its board, a piece of a printed part with that part
         if ", room for" in name:                                            # beside the end of the light where its plug goes in, not in the air
             its = corners(name.partition(", room for")[0])
@@ -612,7 +754,7 @@ def over(picture, p, cam):
     for g in signs:
         g["size"] = int(max(d.textlength(r, font=text) for r, *_ in g["rows"])) + 44, 34 * len(g["rows"]) + 20
         if "outer" in g:                                                    # its pointer starts at the outer ring that has the shorter way
-            g["tips"] = [min(g["outer"], key=lambda t: clear_place(ink, plain, np.asarray(taken), np.asarray(under), *g["size"], [t], [], 0)[0])]
+            g["tips"] = [min(g["outer"], key=lambda t: clear_place(ink, plain, cross, np.asarray(taken), np.asarray(under), *g["size"], [t], [], 0)[0])]
     found = []
     for room in ROOM:
         for turn_ in ((0, -1), (0, 1), (1, 0), (-1, 0)):                    # from the bottom, the top, the left, the right
@@ -620,7 +762,7 @@ def over(picture, p, cam):
             on, block, along = ImageDraw.Draw(now), ImageDraw.Draw(busy), ImageDraw.Draw(lines_)
             queue, whole = sorted(signs, key=lambda g: float(np.mean(g["tips"], axis=0) @ turn_)), 0.0
             for i, g in enumerate(queue):
-                cost, place = clear_place(now, plain, np.asarray(busy), np.asarray(lines_), *g["size"], g["tips"], [t for o in queue[i + 1:] for t in o["tips"]], room)
+                cost, place = clear_place(now, plain, cross, np.asarray(busy), np.asarray(lines_), *g["size"], g["tips"], [t for o in queue[i + 1:] for t in o["tips"]], room)
                 if place is None:
                     break
                 (wide, high), (x0, y0) = g["size"], place
@@ -655,6 +797,85 @@ def over(picture, p, cam):
     img.save(picture)
 
 
+def plug_at(p, x, side):
+    """Where the plug on a cable's end stands in a picture, its middle, mm; None if it has none there."""
+    if x["ends"][side]["state"].startswith("through"):
+        return None
+    name = next((n for n, q in board_plugs().items() if (x["names"][0], side) in q["cables"]), None)
+    place = name and board_plugs()[name]["place"]
+    there = {*p["old"], *p["new"]}
+    if (lug := harness.owner(x["ends"][side]["thing"])).startswith("earth lug") and lug in there and fitted(x["names"][0], side, p["number"]) == "plug":
+        return corners(lug).mean(axis=0) + p["new"].get(lug, np.zeros(3))
+    return None if not name or name not in there and place not in there else corners(name).mean(axis=0) + p["new"].get(name, np.zeros(3))
+
+
+def loose(p):
+    """The coloured wires of a picture that end on nothing one can see, in words: neither a plug nor a lug, nor the thing they are fixed to. What comes from the box or the computer leaves the picture; an end that has only its contacts, or is bare,
+    is drawn so and its label says it."""
+    out, there = [], [n for n in dict.fromkeys((*p["old"], *p["new"])) if not n.startswith("screws")]
+    for x in p["lines"]:
+        for side, end in enumerate(x["ends"]):
+            if not end["points"] or end["state"].startswith("through") or end["thing"].startswith(("power box", "Jetson")) or plug_at(p, x, side) is not None or fitted(x["names"][0], side, p["number"]) != "plug":
+                continue
+            own = [n for n in there if n.startswith(harness.owner(end["thing"])) or "sensor" in n and "sensor" in end["thing"] or "switch" in n and "switch" in end["thing"]]
+            if not all(any((corners(n).min(0) - REACHES < q).all() and (q < corners(n).max(0) + REACHES).all() for n in own) for q in np.array(end["points"])):
+                out.append(f"{x['title']}, at {end['said']}")
+    return out
+
+
+def short(title):
+    """A cable's name without from where to where it goes, as a label has it that says so itself."""
+    return title if title.startswith("lights") else re.sub(r", ([^,]* )?to [^,]+$", "", title)
+
+
+def together(names):
+    """Cables that go the same way in one row: "CAN A, B and C"."""
+    if len(names) > 1 and all(re.fullmatch(r"CAN [A-C]", n) for n in names):
+        letters = sorted(n[-1] for n in names)
+        return f"CAN {', '.join(letters[:-1])} and {letters[-1]}"
+    return ", ".join(names)
+
+
+def plug_rows(p, ends_, turn, wrap):
+    """The label at a plug or a lug: first the socket's name, then what is in it, then from or to where; or that it is plugged in later, and in which step. [(text, whether dark, colours, whether a cable begins)]"""
+    x, side = ends_[0]
+    end, at = x["ends"][side], re.search(r'"([^"]+)"', x["ends"][side]["at"])
+    open_ = end["state"] in ("later", "waits")
+    rows = [(r, True, None, k == 0) for k, r in enumerate(wrap((at[1] if at else f"{end['said']}, {end['at'].removeprefix('its ')}" if end["at"] else end["said"].removeprefix("the ")) + ":", 26))]
+    alike, more = {}, {("to " if at_ == 0 else "from ") + o["said"] + f", {o['at'].removeprefix('its ')}" * bool(re.fullmatch(r"J\d", o["said"])) for x, at_ in ends_ for o in [x["ends"][1 - at_]]}
+    names = {x["title"]: short(x["title"]) for x, _ in ends_}
+    names = {t: n if list(names.values()).count(n) == 1 else t for t, n in names.items()}       # two earth wires in one place keep their whole names
+    if any(turn(x) < 99 for x, _ in ends_):                                 # with their numbers from the step's list, a row each
+        counted = {x["title"] for x, _ in ends_ if turn(x) < 99}
+        names = {t: short(t) if len({short(q) for q in names}) == len(names) else t for t in names}
+        for x, _ in sorted([e for e in ends_ if turn(e[0]) < 99 or e[0]["title"] not in counted], key=lambda e: turn(e[0])):       # one that is held and plugged in here stands there once
+            alike[f"{turn(x)}. {names[x['title']]}" if turn(x) < 99 else names[x["title"]]] = x["colours"]
+    else:
+        for x, _ in ends_:                                                  # the three CAN lines of a plug in one row
+            alike.setdefault("CAN" if re.fullmatch(r"CAN [A-C]", names[x["title"]]) else x["title"], []).append(x)
+        alike = {together([names[x["title"]] for x in its]): list(dict.fromkeys(c for x in its for c in x["colours"])) for its in alike.values()}
+    for said, colours in alike.items():
+        rows += [(r, True, colours, k == 0) for k, r in enumerate(wrap(said, 30))]
+    if not open_ and len(more) == 1 and not x.get("held"):
+        rows += [(r, False, rows[-1][2] if len(alike) == 1 else None, False) for r in wrap(more.pop(), 30)]
+    on = fitted(x["names"][0], side, p["number"])
+    if on != "plug":
+        rows += [(r, False, None, False) for r in wrap(dict(contacts="contacts on, no housing yet", bare="bare")[on], 30)]
+    if open_:
+        when = harness.history()[0][x["names"][0]][1][side]
+        rows += [(r, False, None, k == 0) for k, r in enumerate(wrap((f"plugged in later, step {when + 1}" if when is not None else "plugged in later") + (f": {end['said']}" if at else ""), 30))]
+    return rows
+
+
+def parted(x, side, px, wrap):
+    """A label for each cable that shares a plug with this one at its other end, and ends elsewhere here."""
+    out = []
+    for n, said, points in x["ends"][side]["apart"]:
+        name, colour = wrap(n, 26), [harness.SHADE[harness.harness()[n]["drawn"]]]
+        out.append(dict(rows=[(r, k < len(name), colour, k == 0) for k, r in enumerate([*name, *wrap(("to " if side else "from ") + said, 26)])], tips=[tuple(px(np.mean(points, axis=0)))], end=True))
+    return out
+
+
 def off_the_others(x, tip, lines, px):
     """Where the dot of a cable's end stands: at the end, or, where another coloured cable passes there, so far back along its own wire that it cannot be taken for the other's."""
     others = [np.array([px(q) for q in w[1]]) for o in lines if o["title"] != x["title"] for w in o["wires"]]
@@ -683,8 +904,8 @@ def heading(key):
     return ("on through " if key[1] else "out of ") + harness.JOINTS[key[0].split()[1]]
 
 
-def clear_place(ink, plain, taken, under, wide, high, tips, others, room):
-    """What it costs, px, and the upper left corner of the clear place for a label from which every pointer reaches its tip past the other ends, pointers and labels, by a short way, and that leaves the ends still without a label (`others`) room for theirs."""
+def clear_place(ink, plain, cross, taken, under, wide, high, tips, others, room):
+    """What it costs, px (`cross`: what each px of the picture costs a pointer), and the upper left corner of the clear place for a label from which every pointer reaches its tip past the other ends, pointers and labels, by a short way, and that leaves the ends still without a label (`others`) room for theirs."""
     m = CLEAR
     h, w = high + 2 * m, wide + 2 * m
 
@@ -708,7 +929,7 @@ def clear_place(ink, plain, taken, under, wide, high, tips, others, room):
         for f, t in zip(feet, tips):
             far = np.linalg.norm(f[k] - t)
             on = (np.array(t) + (f[k] - t) * np.linspace(min(19 / max(far, 19), 1), 1, max(int(far / 3), 2))[:, None]).astype(int)
-            cost += np.inf if taken[on[:, 1], on[:, 0]].any() else ALONG * 3 * under[on[:, 1], on[:, 0]].sum()
+            cost += np.inf if taken[on[:, 1], on[:, 0]].any() else ALONG * 3 * under[on[:, 1], on[:, 0]].sum() + cross[on[:, 1], on[:, 0]].sum()
         if cost < best[0]:
             best = cost, (int(corner[k, 0]), int(corner[k, 1]))
     return best
@@ -946,10 +1167,7 @@ def made():
     for p in records():
         for x in p["lines"]:
             if x["laid"] and not x.get("held"):
-                through, on = passes(x["names"][0]), {side for side in (0, 1) if x["ends"][side]["state"].startswith("through")}
-                if through and on and f"through {through[0]}" not in {x["ends"][side]["state"] for side in on} and f"through {through[-1]}" not in {x["ends"][side]["state"] for side in on}:
-                    on = {0, 1}
-                out.append((x["names"], p["number"], [e["said"] for e in x["ends"]], (on or {1}) if through else set()))
+                out.append((x["names"], p["number"], [e["said"] for e in x["ends"]], {1} if passes(x["names"][0]) else set()))
     for n in harness.harness():
         if n not in laid and (at := next((k for start, k in {"bench lead": 2, "service lead": 3, "bench supply's lead": 6}.items() if n.startswith(start)), 0)):
             out.insert(0, ((n,), at, [harness.words([n], side)[0] for side in (0, 1)], set()))
@@ -1098,14 +1316,16 @@ def draw_pictures():
     import manual_draw
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, off_the_others, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, plug_at, short, together, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading)).encode()).hexdigest()
     drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, again, camera_of = OUT / "ready.png", [], lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
+    if lost := [f"step {p['number']}: {w}" for p in pictures() for w in loose(p)]:
+        raise SystemExit("a coloured wire ends on nothing one can see:\n" + "\n".join(lost))
     known = {t.split()[0]: f.with_suffix("") for f in OUT.glob("*.txt") if (t := f.read_text(encoding="utf-8"))}       # by what it shows: a step more or less changes the numbers in the names only
     for p in pictures():
         cam, plain, done, same = camera(p), OUT / (p["name"] + ".png"), OUT / (p["name"] + "-labelled.png"), OUT / (p["name"] + ".txt")
         wires = [(x["title"], x["colour"], x["laid"], [steady(q, .1) for q in x["strands"]], [(e["said"], e["at"], e["state"], e["now"]) for e in x["ends"]]) for x in p["lines"]]
-        tells = [hashlib.md5((drawn_how + seen(p["name"])).encode()).hexdigest(), hashlib.md5((how + repr((wires, [(n, order.tight(n)) for n in p["screws"]], p["step"].get("turned"), p["step"].get("label")))).encode()).hexdigest()]
+        tells = [hashlib.md5((drawn_how + seen(p["name"])).encode()).hexdigest(), hashlib.md5((how + repr((wires, [(n, order.tight(n)) for n in p["screws"]], p["step"].get("turned"), p["label"], p["step"].get("groove"), p["number"]))).encode()).hexdigest()]
         was = same.read_text(encoding="utf-8").split() if same.is_file() else []
         if (not plain.is_file() or was[:1] != tells[:1]) and tells[0] in known:
             for end in (".png", ".png.json", ".png.wires.png"):
@@ -1124,7 +1344,7 @@ def draw_pictures():
         p["labels"] = view["labels"]
         (OUT / "labelled.json").write_text(json.dumps(dict(size=SIZE, views=[view]), indent=1), encoding="utf-8")
         manual_annotate.main(OUT / "labelled.json", p["name"], plain, done)
-        if p["lines"] or "label" in p["step"]:
+        if p["lines"] or p["label"]:
             over(done, p, camera_of(p))
         same.write_text("\n".join(tells), encoding="utf-8")
     for p in pictures():
@@ -1230,7 +1450,7 @@ def behind():
     return last["said"]
 
 
-FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way it goes in. What is there already is drawn in outline only.",
+FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way it goes in. What is there already is drawn in outline only. A step that fits a part and has wires too has two pictures: first the part as it goes on, then the wires, with the plugs on them in blue.",
          "**The joints** are J1 at the base, J2 the shoulder, J3 the elbow, and J4, J5 and J6 in the wrist. J1 is the first from the bench. What a joint turns belongs to the next: J1 turns the shoulder bracket, J2 the upper arm, J3 the forearm, "
          "J4 wrist bracket 1, J5 wrist bracket 2, J6 the tool flange.",
          "**Sides:** the arm looks to the front in its zero pose, stretched out forward. Left and right are the arm's own. The right is also called the open side, the left the upper arm's side. On the base plate the front edge is the one with two smooth 4 mm holes beside it.",
@@ -1241,9 +1461,8 @@ STRAND = ("What goes through one joint together is drawn here laid out flat, at 
 
 LONG = "The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm."
 
-LIE = ("In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. "
-       "A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
-       "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits. " + LONG)
+LIE = ("In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still waits for its board: the board or the plug that takes it later stands there already, as a pale outline, and the label at the wire's end names its socket and the step. Each label begins with the name printed beside the socket. "
+       "A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. " + LONG)
 
 
 def chapter(title, steps):
@@ -1338,7 +1557,9 @@ def chapter(title, steps):
         for at in step.get("quotes", []):
             out += quoted(at)
         if "see" in step:
-            out += [f"![Step {i}]({p['name']}.png)", "", f"*Seen {side(step)}." + (" Some of what is there already is left out." if {"only", "without"} & {*step} else "") + "*", ""]
+            for shot, what in zip(p["shots"], ("", ", the wires")):
+                out += [f"![Step {i}{what}]({(p | shot)['name']}.png)", ""]
+            out += [f"*Seen {side(step)}." + (" Some of what is there already is left out." if {"only", "without"} & {*step} else "") + "*", ""]
     return out
 
 
