@@ -161,9 +161,9 @@
    "on the tool flange's ear, two M3 x 10",
    "39.4 mm",
    "none",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "d814a3de611e43125696925bc0145689"
+  "of": "ccedb3ae57303fdf520005e683bcc92d"
  },
  "camera-head-mast": {
   "name": "camera head mast",
@@ -183,11 +183,11 @@
    "<img src=\"camera-plug-post-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Camera plug post](camera-plug-post.md)",
    "right edge of the shoulder bracket's foot, near its front end, one M3 x 10",
-   "7.6 mm",
+   "7.4 mm",
    "none",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "7e86db22f6ea46e1733e6a4024ce7b83"
+  "of": "4db762ba23866b2bb36bafb622a692a3"
  },
  "camera-post-front": {
   "name": "camera post front",
@@ -663,9 +663,9 @@
    "on wrist bracket 2, two M3 x 10",
    "88.4 mm",
    "none",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "0d91b882e2442eaed3a863fe63fdf397"
+  "of": "511f7436f67d2f167b5321e1a428a539"
  },
  "switch-bridge": {
   "name": "switch bridge",
