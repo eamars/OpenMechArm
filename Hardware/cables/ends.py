@@ -31,7 +31,7 @@ DEEP = 10.8                             # mm that a joint's power socket is deep
 SMALL = 4.2                             # and one of its small ones
 PAIRS = {"plug behind the base, wrist camera": 4, "camera's plug, shoulder": 4, "camera's plug, elbow": 4, "plug beside the forearm board": 4, "plug behind J6": 6, "touch probe's plug": 2}    # between two wires, and their pins
 CAMERAS = {"wrist camera": "camera, wired", "front camera": "front camera", "mast's camera": "fixed camera"}
-MOTOR = 26.6, 4.0, [(4.2, 0.0), (-0.8, 0.0)], [(-4.65, 1.0), (-4.65, -1.0)]         # the gripper motor's power socket, in its maker's model: its mouth from the axis, its middle over the motor's back; where its two thick pins and its two thin ones sit
+MOTOR = 26.6, 3.85, [(4.25, 0.0), (-0.75, 0.0)], [(-4.65, 1.0), (-4.65, -1.0)]         # the gripper motor's power socket, in its maker's model: its mouth from the axis, its middle over the motor's back; where its two thick pins and its two thin ones sit. Its other one is the same, turned by 180 degrees about the axis
 TOOLS = {"gripper": ("gripper, board",), "touch probe": ()}           # with a file of its own each: the tool's boards whose plugs are in it
 
 
@@ -115,6 +115,8 @@ def plugs():
     way = np.array(s["at"]) - back; way = lay.unit(way - (way @ axis) * axis); begin = lambda n: (np.array(SHAPES[f"gripper, wires, {n}"]["points"][-1], float), SHAPES[f"gripper, wires, {n}"]["d"] / 2)
     add(s["name"], "gripper's motor", "in", s["on"], "XT30(2+2)", 4, _frame(back + axis * high + way * mouth, way, axis), [s, motor], "gripper")
     out[-1]["rods"] = [(*begin(n), pin) for n, pins in (("24 V to the motor", thick), ("to the motor", thin)) for pin in pins]
+    s, pose = SHAPES["gripper, empty plug"], _frame(back + axis * high - way * mouth, -way, axis); pose[:, 3] += pose[:, 0] * np.mean([x for x, _ in thick])        # a common one with two pins, over the thick ones
+    add(s["name"], "gripper's motor", "on", s["on"], "XT30", 2, pose, [s, motor], "gripper", empty=True)
     return out
 
 
