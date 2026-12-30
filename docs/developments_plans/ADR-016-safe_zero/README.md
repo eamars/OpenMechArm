@@ -1,6 +1,6 @@
 # ADR-016: a safe way to the zeros from any pose
 
-**Status:** open. A study by software, 2026-12-30. Nothing in the design is changed by it.
+**Status:** a study by software, 2026-12-30, taken into v2 the same day by the master coordinator for the owner: up first, and nothing changes on the arm for it. Built in the simulator ([`up_first.py`](../../../Software/up_first.py), `python sim/up_first_check.py`). Open until the owner has seen the list in section 5.
 
 **What closes it:** the owner has the list of hardware in section 5 and has chosen from it. What is taken becomes lines in [`docs/todo.md`](../../todo.md).
 

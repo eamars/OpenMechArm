@@ -1,6 +1,6 @@
 # ADR-011: fewer wires through the arm
 
-**Status:** open. Studied on 2026-12-28 by four independent researchers, who changed nothing. The master coordinator read each report in full and ran its sums again; electronics, who drew the boards, gave its opinion. Nothing in the design is changed by this page.
+**Status:** closed, 2026-12-29. The owner took all three lines under "The owner's to choose", and v2 is drawn with them ([ADR-013](../ADR-013-v2/README.md)). Studied on 2026-12-28 by four independent researchers, who changed nothing. The master coordinator read each report in full and ran its sums again; electronics, who drew the boards, gave its opinion.
 
 **What closes it:** the owner's yes or no to the three lines under "The owner's to choose", and a look at the lines decided for them. What is taken becomes a line in [`docs/todo.md`](../../todo.md). What only a joint on the bench can answer stands on the bench list there, each with the choice it decides, so this page does not stay open for the bench.
 

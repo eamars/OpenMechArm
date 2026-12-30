@@ -1,6 +1,6 @@
 # ADR-007: how the hotend tool is fed
 
-**Status:** the direction is the owner's, of 2026-12-26; the work waits for the next stage, after the arm's mechanical work and before the next print is rehearsed. **Closed** when the hotend tool is drawn as below, every bought unit held by all the fixing points it has, and a print has been rehearsed in the simulator with the filament's tube in it.
+**Status:** the direction is the owner's, of 2026-12-26. The tool is drawn with v2, 2026-12-29, for both printheads, and the arm takes it, prints with it and puts it back in the simulator. Left is a print rehearsed with the filament's tube in it. **Closed** when the hotend tool is drawn as below, every bought unit held by all the fixing points it has, and a print has been rehearsed in the simulator with the filament's tube in it.
 
 **What started it (owner, 2026-12-26):** in the mock-up of 2026-12-25 the extruder, a Bondtech LGX Lite, is held by two screws. It offers four on that face. No reason is on record, so it was not considered. The owner is open to a one-piece unit of extruder and hotend, the Orbiter v3.5 by name, to another extruder, or to an extruder away from the tool, which then carries only hotend and fans.
 
