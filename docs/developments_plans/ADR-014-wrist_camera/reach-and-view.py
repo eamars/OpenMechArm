@@ -124,7 +124,7 @@ if __name__ == "__main__":
         across, high = angles(e, l)
         print(f"{name:38} reach {np.hypot(*p[:, :2].T).max():4.0f}, lean {lean(p):3.0f}, {min(THERE[t][4].query(p)[0].min() for t in WORK):4.1f} clear of the tools; seen " + ", ".join(f"{t} {seen(t, e):.0%}" for t in WORK)
               + f"; {across:.0f} x {high:.0f} degrees; to the tips " + ", ".join(f"{np.linalg.norm(WORK[t][0] - e):.0f}" for t in WORK))
-    c, s = 0.16309, 0.98661; own = box((51.5, -24, -11.8), (72, 6, -4.8), np.zeros(3), ((c, s, 0), (-s, c, 0), (0, 0, 1)))         # as it is drawn: flat under the mount's shelf, on the arm's side, with its plug (arm/bought.toml, "camera stalk")
+    c, s = 0.16309, 0.98661; own = box((52.2, -24, 0.5), (72, 6, 7.5), np.zeros(3), ((c, s, 0), (-s, c, 0), (0, 0, 1)))         # as it is drawn: flat under the mount's shelf, on the arm's side, with its plug (arm/bought.toml, "camera stalk")
     print(f"{'the small head, its board':38} reach {np.hypot(*own[:, :2].T).max():4.0f}, lean {lean(own):3.0f}, {min(THERE[t][4].query(own)[0].min() for t in WORK):4.1f} clear of the tools")
     for t in WORK: q = THERE[t][5]; q = q[q[:, 2] > 10]; print(f"{t:34} reaches {np.hypot(*q[:, :2].T).max():4.0f}")
 
