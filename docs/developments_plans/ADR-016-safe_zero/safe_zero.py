@@ -15,7 +15,7 @@
     ... picture             draws the way, way.png
     ... push                with what force the arm presses on something in its way
 
-A pose is drawn evenly from each joint's whole travel and kept when nothing touches; the flange is bare where no tool is named. Nothing here changes a file of the design.
+A pose is drawn evenly from each joint's whole travel and kept when nothing touches, the printed skin included; the flange is bare where no tool is named. Nothing here changes a file of the design.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ class Bench:
         """more = one of MORE: that light board is counted as if it were there. less = one that is there, as seats.toml names it: as if it were not.
         tool = what is on the flange. The gripper brings the powder job's bench with it, the others stand on the print's."""
         self.tool = tool_change.TOOLS.index(tool or "nothing")
-        self.m, self.d = trickler.scene() if tool == "gripper" else tool_change.scene()
+        self.m, self.d = trickler.scene("touched") if tool == "gripper" else tool_change.scene(skin="touched")
         m = self.m
         self.names = [m.geom(g).name for g in range(m.ngeom)]
         for g, name in enumerate(self.names):

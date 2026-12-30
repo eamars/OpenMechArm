@@ -14,7 +14,7 @@ Beside this page: [`sensors.md`](sensors.md), electronics on what a sensor on th
 
 ![As it was found; both links upright; the base to its mark; down to the resting place](way.png)
 
-- **It works from the hard starts.** Lying low and stretched out, or within 60 mm of something, with or without a tool: the way up meets nothing in 97 to 100 of 100 poses. After it J1 is free in all of them, 120 mm clear. Two exceptions: stopped inside a tool's holder it is led out first, as today. **And with a cup in its gripper it waits for a person,** as the way up would turn the cup upside down.
+- **It works from the hard starts.** Lying low and stretched out, or within 60 mm of something, with or without a tool: the way up meets nothing in 99.6 to 100 of 100 poses. After it J1 is free in all of them, 105 mm clear. Two exceptions: stopped inside a tool's holder it is led out first, as today. **And with a cup in its gripper it waits for a person,** as the way up would turn the cup upside down.
 - **J1 need not be known before the first move.** So no sensor has to be added for it.
 - **On the arm itself nothing has to change for v3.** What the way rests on is there: the motion sensors on three boards, the three magnet marks, the limits on each joint's torque. The rest is program, and v2 could have it too.
 - **Three cameras are enough, where they stand.** They do not make the way safe. They tell J1 as a second witness, and they could show what stands in the way if the front one gets a wider lens. That is on the bench and can wait.
@@ -52,10 +52,11 @@ It is not needed for the way up. It is good to have as a witness, and it spares 
 | A ring that is north on one half and south on the other | which way to turn, not how far | yes | 36 magnets, one sensor, a new T board | not needed: either way round is free |
 | A magnetometer | ±50° in 19 of 20, and a wrong reading does not show | yes | one part a board | no |
 
+- **How well the cameras tell J1 was counted before the skin was drawn again,** and not since.
 - **Where the cameras fail today is one place:** with J1 between 93 and 124° the shoulder's open side faces the front camera, and that side has no lights. There J1 is told in 0 of 100 poses. In six of ten equal parts of its travel it is told in all.
 - **The cameras prove themselves:** a light of the base, which stands still, is seen in all but 2 of 1000 poses.
 - **Without lights** a program can also hold the drawn arm against the picture. In a published trial that came to 5.5° at each joint on average, from one picture of a small toy arm. The lights are simpler and surer.
-- **How a person is asked:** "Does the drawing lie on the arm?" If not, a slider turns the drawn base until it does. A quarter turn wrong costs little: the way chosen for it meets something in 1 or 2 of 100 starts near something.
+- **How a person is asked:** "Does the drawing lie on the arm?" If not, a slider turns the drawn base until it does. A quarter turn wrong costs little: the way chosen for it meets something in fewer than 1 of 100 starts near something.
 
 ## 3. The way, step by step
 
@@ -80,23 +81,23 @@ Nobody has to be there; the plug with the two bridges is in the grip's place the
 - **With a tool on it goes all the same.** Stretched out the shoulder holds 30 N·m with a bare flange and 33 to 35 with a tool, and today's weak limit is 33. That limit guards the rear stops against a wrong zero. So the shoulder may lift with up to 40 while gravity itself says that the upper arm lies within 45° of level, and with 33 otherwise. This runs in v2's simulated firmware ([ADR-005](../ADR-005-shoulder_stop/README.md), `python sim/limits_check.py`).
 - **Room above the bench:** nothing hangs or stands within 350 mm of J1's axis, up to 1 m high.
 
-**Free of everything drawn, of 100 poses:**
+**Free of everything drawn, the printed skin included, of 100 poses:**
 
 | The arm is found | Today: each joint straight to its mark | Up first | One of three simple ways up | J1 blind after that |
 |---|---|---|---|---|
-| anywhere, bare | 63 to 98, by the order | 99.7 | not counted | 100 |
-| within 60 mm of something, bare | 22 to 81 | 98 | 99 | 100 |
-| lying low and stretched out | not counted | 99.7 | 99.7 | 100 |
-| near something, with the hot tool, the probe, the gripper | not counted | 98, 98, 97 | 99 to 100 | 100 |
+| anywhere, bare | 63 to 98, by the order | 100 | not counted | 100 |
+| within 60 mm of something, bare | 18 to 92 | 100 | 100 | 100 |
+| lying low and stretched out | not counted | 100 | 100 | 100 |
+| near something, with the hot tool, the probe, the gripper | not counted | 99.6, 100, 99.6 | 100 | 100 |
 | stopped at work: bare, hot tool, probe | not counted | 100 | 100 | 100 |
-| stopped at work with the gripper | not counted | 86: the powder cup's handle. With the cup in its grip it does not go | 86 | 100 |
-| stopped in a holder: hot tool, gripper | not counted | 38, 48 | the same | 100 |
+| stopped at work with the gripper | not counted | 88: the powder cup's handle. With the cup in its grip it does not go | 88 | 100 |
+| stopped in a holder: hot tool, gripper | not counted | 31, 41 | the same | 100 |
 
-Folded at its resting place the bare arm lets J1 turn blind too, 66 mm clear. Upright is taken because it is reached safely and takes half the room.
+Folded at its resting place the bare arm lets J1 turn blind too, 68 mm clear. Upright is taken because it is reached safely and takes half the room.
 
-**The smallest circle round J1's axis,** wrist straight: 145 mm with a bare flange and with each of the three tools, and the holder nearest to it stays 120 mm away. That is upright too: no fold is smaller. Folded at the resting place it is 302 mm, and there 66 mm are left with a bare flange, 15 with the hot tool, 21 with the probe and none with the gripper.
+**The smallest circle round J1's axis,** wrist straight: 153 mm with a bare flange and with each of the three tools, and the holder nearest to it stays 105 mm away. That is upright too: no fold is smaller. Folded at the resting place it is 309 mm, and there 68 mm are left with a bare flange, 15 with the hot tool, 21 with the probe and none with the gripper.
 
-Today's figures even take J1 as known. If J1 looks for its mark with the arm as it was found, all round, it meets nothing in 85 of 100 poses, and in 35 of those near something.
+Today's figures even take J1 as known. If J1 looks for its mark with the arm as it was found, all round, it meets nothing in 83 of 100 poses, and in 61 of those near something.
 
 **How hard it presses,** by sum, one joint moving, at the far end of what it turns; nearer the axis it is more (`python docs/developments_plans/ADR-016-safe_zero/safe_zero.py push`):
 
@@ -112,7 +113,7 @@ Today's figures even take J1 as known. If J1 looks for its mark with the arm as 
 - **A limit is told to the motor, before the gear,** and is reckoned for a gear that passes 70 % (`passes` in [`arm/buses.toml`](../../../arm/buses.toml)). A better gear passes more of it on, and the joint presses harder.
 - **Going down the arm's own weight presses as well.** It is most where the shoulder goes level to take its zero, the elbow folded up. With a tool on it is no more than that, as the tool reaches further out.
 
-**What was not counted:** the arm's own skin, whose shells are drawn again; things that somebody left on the bench; another print than the bent pipe; the powder job's things but with the gripper; cables in the air.
+**What was not counted:** things that somebody left on the bench; another print than the bent pipe; the powder job's things but with the gripper; cables in the air.
 
 ## 4. The risks: the facts for the DFMEA
 
@@ -125,8 +126,8 @@ Facts only. The figures and the verdicts are the master coordinator's, who weigh
 | Step or part | What goes wrong | What follows, at its worst and to whom or what | Why it happens | What O rests on | What shows it today, and when | The designer's note |
 |---|---|---|---|---|---|---|
 | T1. The simulator tries the move first | it tries it with the very zero that is in doubt | a move called free meets a holder or the bench: a holder bent, a link slipped | the try takes the joint's word for where it stands | assumed: whenever J1's zero is the wrong one | nothing at J1; for shoulder and elbow gravity, before | |
-| T2. Shoulder, elbow, base go straight to their marks | the arm meets a holder, the bench or itself | the same | the order suits the pose it was made for | counted: 2 to 37 of 100 poses anywhere, 19 to 78 of 100 near something, by the order | whoever watches, as it happens | |
-| T3. J1 looks for its mark as the arm was found | it sweeps the bench, stretched out | the same, and what stands there is thrown down | nothing says on which side the mark is | counted, all the way round: 15 of 100 anywhere, 65 of 100 near something | whoever watches, as it happens | this is the owner's example |
+| T2. Shoulder, elbow, base go straight to their marks | the arm meets a holder, the bench or itself | the same | the order suits the pose it was made for | counted: 2 to 37 of 100 poses anywhere, 8 to 82 of 100 near something, by the order | whoever watches, as it happens | |
+| T3. J1 looks for its mark as the arm was found | it sweeps the bench, stretched out | the same, and what stands there is thrown down | nothing says on which side the mark is | counted, all the way round: 17 of 100 anywhere, 39 of 100 near something | whoever watches, as it happens | this is the owner's example |
 | T4. Any move | a hand or a head is in the way | a person is pressed with up to 150 N, and held | no joint feels a push | the person there: assumed. The force: by sum | the person, too late; the grip let go ends it | |
 | T5. The elbow | a finger between upper arm and forearm | the finger is sheared off | the two pass each other at 3 mm | the finger there: assumed. The gap: drawn | nothing | no limit on the torque helps here |
 | T6. Any move | a cup or a tool was left on the bench | it is knocked over; powder on the bench | nobody cleared it | assumed | whoever watches, before if they look | |
@@ -143,8 +144,8 @@ Facts only. The figures and the verdicts are the master coordinator's, who weigh
 | Step or part | What goes wrong | What follows, at its worst and to whom or what | Why it happens | What O rests on | What shows it, and when | The designer's note |
 |---|---|---|---|---|---|---|
 | U1. The boards say what is upright | one sits loose or feels wrongly | the arm leans, and J1 sweeps a wider circle: it meets a holder at 7 to 34 N, 49 at most if the gear loses nothing | the way takes their word, and no zero is there to hold it against | lean up to 10° is in the counts; by sum 997 of 1,000 arms stay within 8°. A loose board: assumed | raw count against gravity, before, if the joint is the same one | |
-| U2. Shoulder, then elbow | the arm meets a holder or the bench | a push of 7 to 34 N, 49 at most if the gear loses nothing, then it stands | it starts close to something | counted: 2 to 3 of 100 starts within 60 mm, 0.3 of 100 lying low. In a holder: 52 to 62 of 100 | the joint falls behind, as it happens | in a holder it is led out first, as today |
-| U3. J1 all round | the bench is not as drawn: a shelf, a lamp, a taller thing | the same push | the way takes the bench as drawn | counted free in all poses, 120 mm left. Something else there: assumed | the bench's cameras, if a person looks, before | a rule for the bench: nothing within 350 mm of J1's axis, up to 1 m |
+| U2. Shoulder, then elbow | the arm meets a holder or the bench | a push of 7 to 34 N, 49 at most if the gear loses nothing, then it stands | it starts close to something | counted: up to 0.4 of 100 starts within 60 mm, none lying low. In a holder: 59 to 69 of 100 | the joint falls behind, as it happens | in a holder it is led out first, as today |
+| U3. J1 all round | the bench is not as drawn: a shelf, a lamp, a taller thing | the same push | the way takes the bench as drawn | counted free in all poses, 105 mm left. Something else there: assumed | the bench's cameras, if a person looks, before | a rule for the bench: nothing within 350 mm of J1's axis, up to 1 m |
 | U4. Any move | somebody came near an arm that nobody watches | a knock of 25 to 40 N, then a push of up to 34 N as it rises or turns, 51 as it goes down, also against the bench; 49 and 57 if the gear loses nothing | nobody is asked whether the place is clear | the person there: assumed. The forces: by sum | the lights blink before; the joint falls behind, as it happens | the limits read for this: 140 N at a hand, 65 at the face |
 | U5. The elbow | a finger between upper arm and forearm | the finger is sheared off: near the axis 5 N·m are enough | the two pass each other at 3 mm | the finger there: assumed. The gap: drawn | the lights blink, before | |
 | U6. Any move | a thing left on the bench | a light one is pushed over, a heavy one stops the arm | nobody cleared it | assumed | a light one: nothing | |

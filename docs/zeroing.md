@@ -228,7 +228,7 @@ So the pin is no truer than the mark then: each holds the link at one point some
 
 1. **The lights blink blue for 10 seconds,** and nothing moves yet.
 2. **The arm goes upright,** at 5° a second: first the upper arm, then the forearm. The boards on the two links feel which way is up, so this needs no zero. J4, J5 and J6 stay as they are.
-3. **The base turns** until it sees its mark, up to its rubber stop and back if it has to. Upright the arm stays within 145 mm of the base's axis, and the nearest holder is 120 mm further out.
+3. **The base turns** until it sees its mark, up to its rubber stop and back if it has to. Upright the arm stays within 153 mm of the base's axis, and the nearest holder is 105 mm further out.
 4. **It comes down past the marks** of the elbow and the shoulder. Now it knows where it stands, so each of these moves is tried in the simulator first.
 5. **It goes to its rest pose** and onto its brakes. The touch probe is next.
 
