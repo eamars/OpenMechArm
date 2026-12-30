@@ -41,7 +41,7 @@
   **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. With 2 kg held for good they would read 45 and 62 °C, by the same sum: the distance to the stop is 8 degrees, not 2. The forearm's two lie on its metal, which comes to 61 °C at most, over a hot plate.
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
-- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. Shoulder, upper arm and forearm are drawn so; on the other sections it names what still lies nearer.
+- **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. It fails if one lies nearer.
 - **Air:** in through slots low in a wall, out through slots high in another, 3 mm wide, so no finger gets in. None is in a face that looks up over the work, where powder could fall in.
 - **Printing:** ABS on the X2D, wall 2 mm. A few pieces need a little support; it says so at each.
 
@@ -57,7 +57,7 @@
 - **Top at 128.4 mm over the bench.** The shoulder bracket turns 8 mm above it.
 - **Stays open:** the back, for the control board; the low cover's rear end, for the wires from the bench.
 - **Lights:** one board in front, one on the upper arm's side, 104 mm over the bench, where the cameras on the bench see them. **Cables:** five eyes along the walls.
-- **Air:** eight slots in the low cover's outer side and the opening behind.
+- **Air:** ten slots in the low cover's outer side and the opening behind.
 - **A hand** gets over the clamp's fuse with the low cover off.
 - **Printed** upside down, all four: every slope is 45° or steeper, and the widest bridges are in the feet. Only the low cover needs a little support, 12 mm² under one foot.
 

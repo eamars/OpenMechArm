@@ -1086,8 +1086,8 @@ G_CUT = (-30.0, 24.0, 50.4, 39.0)               # over the two boards the front 
 B_LINE, B_LEAN, B_TOP, B_BEVEL = [(-30.0, -40.0), (-30.0, -114.0), (-12.0, -131.6), (47.3, -131.6), (122.0, -68.5), (122.0, 27.0), (40.0, 27.0)], 0.035, 54.0, (12.0, 20.0, 20.0, 20.0, 20.0, 20.0)
 B_FEET = [(-21.0, -133.0, 1), (55.0, -133.0, 3), (131.0, -19.0, 4), (131.0, 19.0, 4)]       # its feet on the plate's threads: x and y, and which of its sides each stands before
 B_WAY = (-104.0, 34.0)                          # the wires' way in behind: from this y on, so high
-B_SLOTS = (2, 8, 5.6, 24.4, 7.0)                # the air's way in: which side, how many slots, from one to the next, z of their middle, half their length
-G_LUGS = (67.0, (80.0, 119.0), -47.7)           # the back cover's four screws: how far to either side, how high, and x under their heads
+B_SLOTS = (2, 10, 5.6, 23.0, 5.6)                # the air's way in: which side, how many slots, from one to the next, z of their middle, half their length
+G_LUGS = (67.0, (76.0, 119.0), -47.7)           # the back cover's four screws: how far to either side, how high, and x under their heads
 G_LIGHTS = [(0, 104.0), (90, 104.0)]            # the light boards: which side, and how high: those that the cameras on the bench see
 G_TIES = [(-90, 25.0, 62.0, False), (-45, -14.0, 72.0, True), (0, None, 78.0, False), (45, 14.0, 72.0, True), (90, None, 78.0, False)]         # eyes for their cables, in the order they come: which side, how far along it, or beside
                                                 # its board's plugs, how high, and whether the cable runs along the side there

@@ -68,7 +68,6 @@ IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "
 ONE_LINE, TWO_LINES = 0.5, 0.95      # mm: a wall thinner than one line of the printer drops out; thinner than two (1.0) it is weak, and a large one breaks
 MEANT = {"skin, forearm, front": (0.75, "four layers, on the bed, over the frame's strip")}     # a large thin place that is meant: how thin, and why it holds
 SHOWS = {6.0: ("a light's hole", 6.0), 6.2: ("a screw's hole", 3.0), 10.0: ("a zero pin's hole", 3.0)}     # by its width, mm: what it is, and how far from the edge of its face. A slot: 3
-BY_RULE = ("skin, forearm", "skin, shoulder", "skin, upper arm", "skin, wrist")         # the shells that are drawn so; the others follow (docs/todo.md)
 OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
@@ -540,15 +539,12 @@ def main() -> int:
                 more, names = turns[n, j].result()
                 wrong = wrong + more
                 left.at(*names)
-            wrong = wrong + left.missing() + thin[n].result() + offs[n].result() + (near[n].result()[0] if n.startswith(BY_RULE) else [])
+            wrong = wrong + left.missing() + thin[n].result() + offs[n].result() + near[n].result()[0]
             bad += len(wrong)
             print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still, turning and coming off, no wall too thin"), flush=True)
             for w in wrong:
                 print(f"        FAIL  {n}: {w}")
-    shown, later = sum(near[n].result()[1] for n in listed), {n: w for n in listed if not n.startswith(BY_RULE) and (w := near[n].result()[0])}
-    print(f"  look  {shown} holes and slots that show" + (f": on the shells not yet drawn by the rule for them {sum(map(len, later.values()))} lie too near an edge" if later else ": each lies whole in its face"))
-    for n, found in later.items():
-        print(f"        {n}: " + "; ".join(found))
+    print(f"  look  {sum(near[n].result()[1] for n in listed)} holes and slots that show, {sum(len(near[n].result()[0]) for n in listed)} of them too near an edge of their face")
     if screws:
         found = [s.result() for s in screws.values()]
         loose = [w for wrong, *_ in found for w in wrong]
