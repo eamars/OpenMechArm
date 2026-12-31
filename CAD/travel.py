@@ -110,10 +110,20 @@ def bound(shape, more=0.0):
     return b
 
 
-def turned(shape, joint, degrees):
+def about(joint, degrees):
     t = gp_Trsf()
     t.SetRotation(gp_Ax1(solids.pnt(joint["face"]), solids.direction(joint["axis"])), math.radians(degrees))
-    return BRepBuilderAPI_Transform(shape, t, True).Shape()
+    return t
+
+
+def turned(shape, joint, degrees):
+    return BRepBuilderAPI_Transform(shape, about(joint, degrees), True).Shape()
+
+
+def upright(joints):
+    """The elbow joint as it stands with the upper arm turned upright."""
+    t, elbow = about(joints["J2"], -90), joints["J3"]
+    return dict(elbow, face=np.array(solids.pnt(elbow["face"]).Transformed(t).Coord()), axis=np.array(solids.direction(elbow["axis"]).Transformed(t).Coord()))
 
 
 def bodies(fitted=()):
@@ -169,7 +179,7 @@ def sweep(job):
         up = lambda s: turned(s, shoulder, -90)
         everything = [(n, link, up(s) if link >= 2 else s) for n, link, s in everything]
         stops = [(link, up(full), up(flat)) for link, full, flat in stops]
-        joint["face"] = shoulder["face"] + np.array([0, joint["face"][1] - shoulder["face"][1], joint["face"][0] - shoulder["face"][0]])
+        joint = upright(solids.joints())
     all_ = [(n, link, s, bound(s)) for n, link, s in everything]
     fixed, moving = [b for b in all_ if b[1] < number], [b for b in all_ if b[1] >= number]
     own = {f"{name}'s body", f"{name}'s output"}

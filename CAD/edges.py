@@ -1,7 +1,7 @@
 """Does the arm still go together and turn when every part is as far off as its drawing lets it be? A sum over the drawn parts (STEP files).
 
 Run:  python CAD/edges.py            (some minutes)
-      python CAD/edges.py all        every near place, not only the tightest
+      python CAD/edges.py all        every near place, not only the tightest, and every wrong arm, not only two
 
 What may be off, and by how much, is read from arm/tolerance.py, which has it from docs/accuracy.md; where a drawing names nothing, the general class counts.
 
@@ -12,6 +12,8 @@ So each error is taken alone, what it takes from the air there is added up with 
 
   bound    all errors at their worst at once. No arm will be that bad; if it still holds, every arm does
   arms     how many of 10,000 made at random, each error anywhere inside its limits, come short there
+
+A sum may be wrong or miss a place. So the arms that are worst for the tightest places are also put together from the solids and turned (CAD/wrong_arms.py).
 
 FILED names the places that are known to come short, and what one would notice. Anything else that comes short fails this check, and so does a filed place that no longer does.
 Not in it: wires, which bend; the printed skin (CAD/skin/try_skin.py asks 1.5 mm for it); the tool lock, which CAD/tool_mount.py makes by the hundred thousand.
@@ -41,6 +43,7 @@ import screws
 import solids
 import tolerance as T
 import travel
+import wrong_arms
 
 sys.path.append(str(solids.REPO / "sim"))
 import dynamics  # noqa: E402
@@ -53,7 +56,6 @@ JOINT_IS = 0.2              # mm: how far a joint's own body may be off its draw
 AIR = {"M3": 0.2, "M8": 0.5}            # mm to each side of a screw in its hole
 BOLTED = "a thing bolted on: its threads' place and its screws' air", T.general(100) + AIR["M3"]      # what is bolted on: its threads' place and the air round its screws. Its own size is taken as drawn
 METAL = {1: ("shoulder bracket",), 2: ("upper arm",), 3: ("forearm", "forearm end wall"), 4: ("wrist bracket 1",), 5: ("wrist bracket 2",), 6: ("tool flange",)}
-SLOT, TONGUE_WIDE = 44.0, 43.8         # mm: between the fork's two sides, and the end wall's tongue in it (docs/accuracy.md)
 PIN_IN = 9.0                # mm of a zero pin that lie in each of its two holes, at the most
 LONG = 0.42                 # mm: a screw of 25 to 30 longer or shorter than its name (ISO 4762)
 RUBBER = 0.25               # mm: a stop's rubber ring under or over its name, to each side (assumed)
@@ -62,8 +64,8 @@ FILED = {
     **{f"J{i}'s zero pin": "a pin of full size does not go through two holes of the least size. Seen as the joint is set: another pin of the pack, or a hand reamer Ø4" for i in range(1, 7)},
     "upper arm and screws, shoulder joint to bracket, J2": "steel heads scrape along the arm's face. Heard as the shoulder is first turned by hand, before any power",
     "its two rings, one met before the other": "the manual tries both rings with a strip 0.5 thick as the shoulder is put together. Up to 1 mm the joint's bearing carries it",
-    **{f"J1's stop at {way}157.6° and 2° past its limit": "its ring is met 1.2° past the limit at the least, not 2. Inside the travel nothing changes" for way in "+-"},
-    **{f"J3's stop at {way}152.6° and 2° past its limit": "its ring is met 1.2° past the limit at the least, not 2. Inside the travel nothing changes" for way in "+-"},
+    **{f"J1's stop at {way}157.6° and 2° past its limit": "its ring is met 1.3° past the limit at the least, not 2. Inside the travel nothing changes" for way in "+-"},
+    **{f"J3's stop at {way}152.6° and 2° past its limit": "its ring is met 1.3° past the limit at the least, not 2. Inside the travel nothing changes" for way in "+-"},
 }
 
 
@@ -103,7 +105,7 @@ def chain():
         for k, sizes in enumerate(fits):
             out.append(Error(("a part aside on its pin, or on J1's output", "the pin aside in a joint's bore")[k], name, i, face, shifts(square(a)), sum(b for _, b in sizes) / 2, True, sizes))
         out.append(Error("the face on an output not flat", name, i, face, turns(square(a)), T.FLAT / T.SEATS[name][1], True))
-        out.append(Error("a zero by its pin, both holes off their places", name, i, face, turns([a]), (T.FIT + T.ZERO_UNDER + 2 * T.PLACE) / D.ZERO_AT[name][0]))
+        out.append(Error("a zero by its pin, both holes off their places", name, i, face, turns([a]), (T.FIT + T.ZERO_UNDER + 2 * T.PIN_PLACE) / D.ZERO_AT[name][0]))
         stands(first, face)
         if name == "J6":
             break
@@ -199,10 +201,17 @@ def takes(at, normal, a, b, pose):
 
 def place(what, where, air, at, normal, sides, pose):
     """One near place with its sum. sides = ((name, link, point in the zero pose), the other)."""
-    frames = [frame(n, link, x, pose(link)[:3, :3].T @ normal) for n, link, x in sides]
+    frames, before = [frame(n, link, x, pose(link)[:3, :3].T @ normal) for n, link, x in sides], chain()[1]
     each = takes(at, normal, frames[0][0], frames[1][0], pose)
     own = [its for _, its in frames]
-    return dict(what=what, where=where, air=air, own=own, each=each, takes=sum(b for _, b, _ in each) + sum(mm for _, mm in own))
+    more = [(n, sign * pose(link)[:3, :3].T @ normal, mm) for (n, link, _), (_, mm), sign in zip(sides, own, (-1, 1)) if n not in before]       # what is off about a loose thing can be done to it: that way, so far
+    return dict(what=what, where=where, air=air, own=own, each=each, takes=sum(b for _, b, _ in each) + sum(mm for _, mm in own), more=more, way=later(*frames))
+
+
+def later(one, other):
+    """1 if the errors between two places of the chain move the first of them, -1 if they move the other."""
+    before = chain()[1]
+    return 1 if before[one[0]] > before[other[0]] else -1
 
 
 def closest(a, b):
@@ -258,16 +267,16 @@ def sweep(job):
                         best = d, a
             key = (n, m)
             if key not in out or best[0][0] < out[key][0][0]:
-                out[key] = best[0], best[1], link, other
+                out[key] = best[0], best[1], link, other, end
     found = []
-    for (n, m), ((air, p, q), angle, link, other) in out.items():
+    for (n, m), ((air, p, q), angle, link, other, end) in out.items():
         turn = T.about(axis, face, math.radians(sign * angle))
         pose = lambda link: turn @ up if link >= number else stood(link)
         back = lambda x, link: (np.linalg.inv(pose(link)) @ [*x, 1.0])[:3]
         if air < TOUCHES:
             found.append(dict(what=(n, m), where=f"{name} at {sign * angle:+.0f}°", air=air, own=[], each=[], takes=math.inf))
             continue
-        found.append(place((n, m), f"{name} at {sign * angle:+.0f}°", air, (p + q) / 2, (p - q) / air, ((n, link, back(p, link)), (m, other, back(q, other))), pose))
+        found.append(dict(place((n, m), f"{name} at {sign * angle:+.0f}°", air, (p + q) / 2, (p - q) / air, ((n, link, back(p, link)), (m, other, back(q, other))), pose), turned=(name, sign * angle, end)))
     return found
 
 
@@ -328,14 +337,14 @@ def goes_in():
         thread = (T.THEIRS if circle else T.PLACE) if size == "M3" else T.STOP_AT if "stop" in name else 0.0
         if name == "end wall to forearm":                   # the tongue holds the wall so far up or down, before a screw is in
             off = luck.uniform(-T.PLACE, T.PLACE, ARMS)
-            play = (SLOT - TONGUE_WIDE) / 2 + luck.uniform(-T.TONGUE, T.TONGUE, ARMS)
+            play = D.WALL_TONGUE[2] + luck.uniform(-T.TONGUE, T.TONGUE, ARMS)
             gap = aside(hole, count) + aside(thread, count)
             gap[..., 0] -= (gap[..., 0].max(1) + gap[..., 0].min(1))[:, None] / 2                               # sideways the wall goes where the screws want it
             fits = np.any([np.hypot(gap[..., 0], gap[..., 1] + (off + share * play)[:, None]).max(1) < air for share in np.linspace(-1, 1, 21)], 0)
-            out.append((f"{count} screws, {name}, its tongue in the fork", air, hole + thread + T.PLACE - ((SLOT - TONGUE_WIDE) / 2 - T.TONGUE), int((~fits).sum())))
+            out.append((f"{count} screws, {name}, its tongue in the fork", air, hole + thread + T.PLACE - (D.WALL_TONGUE[2] - T.TONGUE), int((~fits).sum())))
         else:
             out.append((f"{count} screws, {name}", air, hole + thread, int((np.linalg.norm(aside(hole, count) + aside(thread, count), axis=2).max(1) > air).sum())))
-    out.append(("the forearm's tongue in its slot", (SLOT - TONGUE_WIDE) / 2, T.TONGUE, 0))
+    out.append(("the forearm's tongue in its slot", D.WALL_TONGUE[2], T.TONGUE, 0))
     out.append(("a base post's flats in their groove", (D.POST_GROOVE[0] - D.POST_FLATS[0]) / 2, T.general(D.POST_FLATS[0]) / 2, 0))
     for name in D.ZERO_AT:                                  # the pin leans by as much as its two holes let it, over their lengths
         lean = T.FLAT / T.SEATS[name][0] + T.FLAT / T.SEATS[name][1]
@@ -377,7 +386,7 @@ def stop_angles(k):
         its = [frame(n, k, back(at, k), normal) for n, k in ((other, number if not goes else number - 1), (own_part, link))]
         each = takes(at, pose(link)[:3, :3] @ normal, its[0][0], its[1][0], pose)
         own = [T.STOP_FACE, T.STOP_AT + RUBBER] if name == "J2" else [T.general(30), T.general(100) + RUBBER]
-        out.append(dict(what=(f"{name}'s stop at {sign * a:+.1f}°", f"{travel.PAST:.0f}° past its limit"), where="degrees", at=(name, sign, a), air=a - limit - travel.PAST, own=[("", v * per) for v in own],
+        out.append(dict(what=(f"{name}'s stop at {sign * a:+.1f}°", f"{travel.PAST:.0f}° past its limit"), where="degrees", stop=(name, sign, a), more=[], way=later(its[1], its[0]), air=a - limit - travel.PAST, own=[("", v * per) for v in own],
                         each=[(k, b * per, s * per) for k, b, s in each], takes=(sum(b for _, b, _ in each) + sum(own)) * per))
     return out
 
@@ -445,7 +454,7 @@ def tried(everything):
                   if hard()[i][1] == hard()[k][1] and hard()[i][0] != hard()[k][0] and "output" not in hard()[i][0] + hard()[k][0] and {hard()[i][0], hard()[k][0]} != {"forearm", "forearm end wall"} and not travel.bound(hard()[i][2], HERE).IsOut(travel.bound(hard()[k][2]))]
         stops = [s for found in stops for s in found]
         ends = {}
-        for name, sign, a in (s["at"] for s in stops):
+        for name, sign, a in (s["stop"] for s in stops):
             ends[name, sign] = min(a, ends.get((name, sign), 999.0))
         turning = pool.map(sweep, [(n, s, ends.get((n, s))) for n, s in jobs])
         rest, turns = [p for f in [*beside, *ways] for p in f.result()], [p for found in turning for p in found]
@@ -482,14 +491,22 @@ def tried(everything):
         print(f"{kind:<62}{took:6.2f} mm{took:11.2f}{0:15.2f}{0:14.2f}   {where}")
     print(f"{'the threads of the shoulder stops, and the faces that meet them':<62}{T.STOP_AT:6.2f} mm{0:11.2f}{2 * T.STOP_AT + 2 * T.STOP_FACE:15.2f}{0:14.2f}")
     print("\n" * bool(FILED) + "\n".join(f"  {n}: {words}" for n, words in FILED.items()) + "\n")
+    tight = {}
+    for p in sorted((p for p in rest + turns if p["each"]), key=lambda p: p["air"] - p["takes"]) + sorted(stops, key=lambda p: p["air"] - p["takes"]):
+        tight.setdefault((p["where"].split(" at ")[0], "stop" in p and p["stop"][0]), p)
+    arms = [(f"{p['what'][0]} and {p['what'][1]}, {p['where']}".removesuffix(", degrees"), p) for p in list(tight.values())[:None if everything else 2]]
+    print("Arms put together wrong, from the solids:")
+    wrong = wrong_arms.tried(arms, {n: its.get("squeeze", 0) for n, its in dynamics.stop_hits().items()})
+    print()
     left = [n for n in FILED if n not in bad]
     new = [n for n in bad if n not in FILED]
     for n in new:
         print(f"  FAIL  {n} comes short, and FILED does not name it")
     for n in left:
         print(f"  FAIL  {n} does not come short any more: out of FILED with it")
-    print("Verdict:", f"FAIL, {len(new) + len(left)}" if new or left else f"pass, {len(bad)} places come short at the worst, each of them known")
-    return 1 if new or left else 0
+    bad_, short_ = len(new) + len(left) + wrong, f"{len(bad)} places come short at the worst, each of them known; {len(arms)} wrong arms go together and turn"
+    print("Verdict:", f"FAIL, {bad_}" if bad_ else f"pass, {short_}")
+    return 1 if bad_ else 0
 
 
 def show(what, air, taken, arms, bad):
