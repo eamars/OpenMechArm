@@ -60,8 +60,9 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `behind.py make mechanical` | after a change: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look, and says what is left. Some minutes |
 | `arm/noted.py <script>` | runs a script that draws a page's pictures, and notes in [`arm/notes/`](arm/notes/) which files it read and wrote: that is how `behind.py` knows which pictures follow from which part |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
-| `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it out of a tool's holder, bring its shoulder to the zero pin |
+| `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it by hand, lead it out of a tool's holder, bring its shoulder to the zero pin |
 | `Software/serve.py --arm` | the same page with the real arm, started on the arm's own computer and opened on a laptop: [how](Software/README.md) |
+| `sim/pull.py` | the same page with a simulated arm that one leads by hand, to try it: MuJoCo's window opens beside the page, and the mouse pulls there at the gripper |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe. `--view` shows it |
@@ -95,7 +96,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, try the clamp at the arm's foot before each start, and leave a good arm alone |
 | `sim/limits_check.py` | does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint, its zero or the program that leads the arm |
-| `sim/lead_check.py` | the arm led by a hand that pushes at its tool: how hard it has to push, on joints whose gears give, stick and turn unevenly, and does the arm stand once it is let go |
+| `sim/lead_check.py` | the arm led by a hand that pushes at its tool: how hard it has to push, on joints whose gears give, stick and turn unevenly ([`soft_gears.py`](sim/soft_gears.py)), does the tool keep its direction, and does the arm stand once it is let go |
 | `sim/marks_check.py` | do the base, the shoulder and the elbow find their zeros by their magnet marks when another joint has come into their place: how exactly, from how far off, and what is said when a mark does not serve |
 | `sim/up_first_check.py` | does the arm find these zeros by itself, with nobody there, from low over the bench and close to a holder; does it wait when it may hold a cup or stands in a print, and go back from what is in its way |
 | `sim/fine_check.py` | does the touch probe set newly set zeros fine on the base plate, does no job run before that, and is no zero changed when the plate, the probe or a link is not where it was |
