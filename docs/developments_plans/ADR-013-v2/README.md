@@ -145,8 +145,6 @@ A slip ring, a new look, anything for trained models, software polish and securi
 
 - [`wiring.md`](wiring.md): **the wiring of v2, electronics' proposal,** with its picture; step 1 of the order of work. Its first version was read by the master coordinator and by an independent reader; the owner's words in items 14 to 17 and the reader's finds go into its next version, which the owner reads.
 - [`research/electronics-list.md`](research/electronics-list.md): electronics' list for v2, board by board and cable by cable, written before the proposal.
-- [`research/reader-wiring.md`](research/reader-wiring.md): the independent reader's report on the proposal's first version: it holds, with twelve named corrections.
-- [`research/reader-wiring-2.md`](research/reader-wiring-2.md): the same reader's second look, on the second version: the owner can decide all three; the clamp's place is settled before anything is drawn.
 - [`research/zero-first-step.md`](research/zero-first-step.md): software on the zero's first step: a joint that proves its zero by its own data, the hall marks' sweep, the camera's sum, the force of a touch.
 - [`research/probe-fetch.md`](research/probe-fetch.md): software's way to fetch the probe without a crash.
 - [`research/fine-zero.md`](research/fine-zero.md): software's trial of the probe setting the zeros fine: J1 to J5 to 0.02 degrees from 18 touches, J6 by the lock ring's ends.
@@ -157,5 +155,4 @@ A slip ring, a new look, anything for trained models, software polish and securi
 - [`research/manual-ends-at-the-arm.md`](research/manual-ends-at-the-arm.md): what making's page on ends made at the arm leaves open: what the parts list still needs for them, and what nobody has tried. The page's own words (soldering an XT30 clear of the arm, the meter before the first plugging, the loop and its tie, a new wire drawn in by the old one) are in `arm/order.toml` since 2026-12-29.
 - [`research/mechanical-room-and-heat.md`](research/mechanical-room-and-heat.md): mechanical on heat without the converter, room for the boards, the marks' places at J1 to J3, the touch on the probe's holder, and which camera views were bad.
 - [`research/v2-candidates.md`](research/v2-candidates.md): every candidate from the record, with its source, by an independent researcher.
-- [`research/coordinators-inputs.md`](research/coordinators-inputs.md): what software, making and electronics named from their areas.
 - [`research/mechanical-on-tool-power.md`](research/mechanical-on-tool-power.md): mechanical's word on the tool's power, with electronics' corrections.
