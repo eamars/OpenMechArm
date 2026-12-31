@@ -6,7 +6,7 @@
     AtHolder(name, empty=True)                  nobody is in it
     AtHolder("hotend", beside=("touch probe",)) both lie in their holders, and the arm may take either. All that is said of a tool here is said of the one it is at, or was at last
     AtHolder(name, on=True, full=True)          another tool lies in it already: its plate and its three screws
-    AtHolder(name, chip=(90, 1.0))              a chip lies in the recess, at this angle round the waiting tool's axis and so many mm thick: a tool lies askew on it
+    AtHolder(name, chip=(180, 1.0))             a chip lies in the recess, at this angle round the waiting tool's axis and so many mm thick: a tool lies askew on it. The recess has a floor only at 0, 6 to 28 and 167 to 193: elsewhere the chip would hang in the open mouth
     there.arm, there.board                      sim/bus_arm.py's and sim/control_board.py's, as ever
     there.jam(-10.0)                            something in the ring's way: it turns no further than this, degrees from locked, from where it is now; None = it is free again
     there.studs(False)                          the holder's studs do not hold the ring any more
