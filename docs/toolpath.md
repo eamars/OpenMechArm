@@ -13,7 +13,7 @@ towards overhangs where that costs nothing else. A part with neither gets flat l
 
 1. **The room to lean is measured first,** with the toolhead that is mounted, over the plate. Layers never ask for more than that.
 2. **The layers are the levels of one smooth field inside the part.** It follows tops up to 30° steep, keeps each layer between 0.1 and 0.3 mm thick where it can, and
-   never leans more than there is room for. The first 12 mm are flat.
+   never leans more than there is room for. The first 13 mm are flat.
 3. **Each layer is filled like in any slicer,** seen from above, then lifted onto its surface. The plastic follows from the true thickness at each point.
 4. **The arm's motion is one choice over the whole path.** A nozzle can turn about itself without changing the print. That free turn is the first way round anything in the
    way; a small lean off square is the second. If the wrist has to be held another way, the arm lifts off, goes through free air and comes back.
