@@ -23,7 +23,7 @@ import numpy as np
 import lock_switch
 import planner
 import magnet_marks
-from change import Change, LeadOut, Room, holder_at
+from change import Change, LeadOut, Park, Room, holder_at
 from by_measure import Measuring
 from by_probe import PROBE, FineZero
 from magnet_marks import MAGNET, MARKED
@@ -176,6 +176,8 @@ class ByHand(UpFirst, Steps):
                 or ("" if self._bare() or link.tool["state"] in links.FIRM else link.tool_words)
         if what == "lead out":
             return doubt or ("" if state == "asleep" or self._holder() else "the arm stands at no tool's holder")
+        if what == "park":
+            return doubt or self._not_free() or self._no_way()
         if what in ("take tool", "put tool back"):
             return doubt or (link.no_job if what == "take tool" else "") or self._no_change(what == "take tool")
         if what == "set zeros fine":
@@ -205,6 +207,17 @@ class ByHand(UpFirst, Steps):
 
     def _no_change(self, takes):
         """Why the arm can take no tool now, or put none back. "" = it can."""
+        why = self._not_free()
+        if why:
+            return why
+        if self._bare() and not takes:
+            return "no tool is on"
+        if self._on() and self._on() not in self.tools:
+            return f"the {self._on()} has no holder on this bench. It comes off by hand, with the arm on its brakes"
+        return takes and self.link.switch.wrong or self._no_way()
+
+    def _not_free(self):
+        """Why the arm does nothing now that it finds the way for itself. "" = it is on, away from the holders, and knows what it carries."""
         link = self.link
         if link.state != "on":
             return f"the arm is not switched on, it is {link.state}"
@@ -212,12 +225,11 @@ class ByHand(UpFirst, Steps):
             return f"the arm stands in the {self._holder()}'s holder. Lead it out first"
         if link.tool is None or link.tool["state"] not in ("none", *links.FIRM):
             return link.tool_words
-        if self._bare() and not takes:
-            return "no tool is on"
-        if self._on() and self._on() not in self.tools:
-            return f"the {self._on()} has no holder on this bench. It comes off by hand, with the arm on its brakes"
+        return ""
+
+    def _no_way(self):
         near = self._untried(self._is_at())
-        return takes and link.switch.wrong or near and f"its way cannot be tried first: {near}"
+        return near and f"its way cannot be tried first: {near}"
 
     def _holder(self):
         """The tool in or over whose holder the arm stands, or None."""
@@ -791,6 +803,12 @@ class ByHand(UpFirst, Steps):
             self.came = "the arm stands where it was led to"
         return steps()
 
+    def _park(self):
+        def steps():
+            yield from self._goes(Park(self.link))
+            yield from self._stop()
+        return steps()
+
     def _lead_out(self):
         def steps():
             if self.link.state != "on":
@@ -821,6 +839,7 @@ UNHEARD = "the control board has not been heard yet"
 NOT_BY_WORD = "no joint waits for that. It is for joints that were only turned without power, or that a new control board has never seen and this computer has"
 NO_NEED = "there is no need for it: nothing speaks against where the joints say they stand. Switch it on as usual"
 DONE = {"set up": "the joints are set up, and the arm stands on its brakes", "switch on": "the drives hold the arm", "switch on weak": "the drives hold the arm, weak", "stop": "the arm stands on its brakes",
+        "park": "the arm stands at its rest pose, on its brakes. To switch it off: press the emergency stop, then the main switch",
         "lock switch set": "the arm has forgotten how the lock ring's switch stood before, and learns it anew from the next tools it takes"}
 WHAT = {
     "set up": Action(ByHand._set_up, "The joints get their settings and stay on their brakes, and it is found out whether they stand where they say. Whatever needs it does it by itself: switching on, taking a zero, leading out"),
@@ -841,6 +860,8 @@ WHAT = {
                         "If not, it touches all 18 places to tell why, some 4 minutes, and puts the probe back", {
         "tool": {"type": "string", "needed": True, "choices": TOOLS, "about": "which one. Those that are on this bench: tools, in the arm's state"}}),
     "put tool back": Action(ByHand._put_tool_back, "The arm puts the tool that is on into its holder, and goes to its rest pose without one"),
+    "park": Action(ByHand._park, "The arm goes to its rest pose with whatever is on, by a way that is tried first, at full speed, and onto its brakes. For when it is done, or before it is switched off: there its brakes have the "
+                   "least to hold. A hot tool has to cool down first"),
     "ask for pin": Action(ByHand._ask_for_pin, "A joint, a link or the wires through it were off, or something hit it: its zero counts for nothing until its zero pin has shown it again, and no job runs. The arm notices this by "
                           "itself in some cases only, so a person who knows says it. The arm has to be on its brakes", {
         "joint": {"type": "string", "needed": True, "choices": [*NAMES, ALL], "about": "whose pin is to go in again"}}),

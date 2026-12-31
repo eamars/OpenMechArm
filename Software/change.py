@@ -3,6 +3,7 @@
     change = Change(link, "hotend")     at any time while the arm is on and stands. None = it only puts away what is on
     change.tick()                       every few milliseconds, after link.tick()
     change.says                         what goes on, in words
+    Park(link), LeadOut(link)           the same, for what ends at the rest pose without a change
     change.done, change.failed          at its end: done, or why not, for a person. What was begun has been undone then as far as it could be, and `failed` says how the arm stands
 
 Where the holders stand, how fast and how high the arm goes there: sim/apps/tool_change.toml and CAD/dims.py, as mechanics keeps them. What only the board can see to, it
@@ -15,6 +16,7 @@ there, and looks after each step whether what should be so is so.
 
 from __future__ import annotations
 
+import itertools
 import sys
 from pathlib import Path
 
@@ -31,6 +33,7 @@ from steps import POWER, Steps, Stuck  # noqa: E402
 from tool_change import ARM, MOVE, REST_DEG, TIP, TOOLS, begin  # noqa: E402
 
 J6 = 5
+BASE, BARS, WRIST = (0,), (1, 2), (3, 4, 5)
 TURN, PLAY = dims.MOUNT_TURN, tool_change.play()        # degrees of the ring from open to locked; and of J6 until a lever end has reached its stud
 ASKEW = 0.8                     # degrees a holder may stand turned, and so much sooner or later J6 feels the ring's end there. Where it stands sideways does not matter: a lever end on each side
 EARLY, LATE = 2.0, 5.0          # degrees the ring's end may come earlier as it opens, and later both ways, than as drawn: a holder stands up to that askew, and all of it gives
@@ -98,6 +101,31 @@ class Change(Steps):
         if not verdict.ok:
             raise Stuck(f"finds no way {self.says}: {verdict.words}")
         yield from self._run(verdict.path)
+
+    def _goes_to(self, *stands, over_rest=True):
+        """With the tool that it wants on, or without one, to one stand of the arm after the other. If something is in the way when all joints turn at once, one part of the arm goes before the others; if then still, it goes over its rest pose."""
+        why = ""
+        for order in (((*WRIST, *BARS, *BASE),), *itertools.permutations((WRIST, BARS, BASE)), *itertools.permutations(((*WRIST, *BASE), BARS))):
+            motion = begin(self._stands(), TOOLS.index(self.wants or TOOLS[0]))
+            for part in order:
+                to = motion.rows[-1].copy()
+                to[list(part)] = stands[0][list(part)]
+                motion.joints(to)
+            for to in stands[1:]:
+                motion.joints(to)
+            verdict = planner.tried(planner.cycles(motion), self._room(), stands=self._stands())
+            if verdict.ok:
+                yield from self._run(verdict.path)
+                return
+            why = why or verdict.words
+        if not over_rest or np.abs(self._stands() - REST_DEG).max() < 1:
+            raise Stuck(f"finds no way {self.says}: {why}")
+        yield from self._goes_to(REST_DEG, over_rest=False)
+        yield from self._goes_to(*stands, over_rest=False)
+
+    def _room(self):
+        its = self.wants or TOOLS[1], bool(self.wants)
+        return self._rooms.get(its) or self._rooms.setdefault(its, Room(*its))
 
     # ---- the ring
     def _turn(self, way, far=0.0, stuck=False):
@@ -260,17 +288,17 @@ class Change(Steps):
         motion = motion or begin(self._stands(), TOOLS.index(tool) if on else 0)
         yield from self._travel(motion.joints(REST_DEG), tool, on)
 
-    def _is_cool(self, tool):
-        """"" or why not."""
+    def _is_cool(self, tool, before="taken off"):
+        """"" or why not. before = what is not done with it until it is."""
         most = self._about(tool).get("cool")
         if most is None:
             return ""
         yield from self._until(lambda: self.link.tool["nozzle"] is not None, SOON)
         its = self.link.tool["nozzle"]
         if self.state != "on" or its is None:
-            return f"nobody can tell how hot the {tool} is, as {self.link.tool_words}{' and its sensor gives nothing' if self.state == 'on' else ''}. It is not taken off: its fan stops with it"
+            return f"nobody can tell how hot the {tool} is, as {self.link.tool_words}{' and its sensor gives nothing' if self.state == 'on' else ''}. It is not {before}: its fan stops with it"
         if its > most:
-            return f"the {tool} has {its:.0f} °C. It is not taken off above {most:.0f}, as its fan stops with it"
+            return f"the {tool} has {its:.0f} °C. It is not {before} above {most:.0f}, as its fan stops with it"
         return ""
 
     def _put_back(self, tool):
@@ -417,6 +445,20 @@ def holder_at(face):
     beside = {tool: np.hypot(*(face - tool_change.held(tool)[:3, 3])[:2]) for tool in TOOLS[1:]}
     tool = min(beside, key=beside.get)
     return tool if beside[tool] < MOVE["draw"] + 10.0 and -SINKS < face[2] - tool_change.held(tool)[2, 3] < MOVE["above"] + 5.0 else None
+
+
+class Park(Change):
+    """From wherever it stands to the rest pose, with whatever is on. It stays on there: whoever asked for this puts it on its brakes."""
+
+    def __init__(self, link):
+        super().__init__(link, link.tool["name"])
+
+    def _whole(self):
+        self.says = "going to the rest pose"
+        yield from self._plan_for(self.wants)
+        yield from self._goes_to(REST_DEG)
+        if self.wants and (hot := (yield from self._is_cool(self.wants, "parked"))):
+            raise Stuck(f"{hot}. The arm stands at its rest pose, and its drives hold it")
 
 
 class LeadOut(Change):

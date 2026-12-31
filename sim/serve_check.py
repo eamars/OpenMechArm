@@ -207,6 +207,8 @@ def the_page():
     went = {"up": after["up"] - before["up"], "out": after["out"] - before["out"]}
     went = {**went, "down": -went["up"], "in": -went["out"]}[ways["J3"][0]]
     say(good and went > 10 and f"turned {ways['J3'][0]} by 6°" in says and ways["J1"] == by_hand.ROUND, f"at its rest pose, switched on with one request, the elbow takes the tool {went} mm {ways['J3'][0]}, as the word on it says")
+    parked, there = client.asks("park"), client.arm()
+    say(not parked and there["at_rest"] and there["arm"] == "stopped" and "main switch" in there["done"], f"asked to park, it goes back to its rest pose and onto its brakes: {parked or there['done']}")
     pictures = [sends("GET", f"{serve.PICTURE}{how}") for how in ("", "?joint=J1&by=20", "?view=above", "?view=above&joint=J1&by=20")]
     say(early[0] == 409 and [s for s, _ in pictures] == [200] * 4 and all(p[:2] == b"\xff\xd8" for _, p in pictures) and len({p for _, p in pictures}) == 4, "it is drawn from its side and from above, with and without a step in blue; not before it knows how it stands")
     known, no = sends("GET", serve.SIMULATED)[1]["situations"], sends("POST", serve.SIMULATED, {"situation": "on the moon"})

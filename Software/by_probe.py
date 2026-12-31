@@ -13,19 +13,16 @@ It takes the probe from its holder itself, or begins with one that somebody has 
 
 from __future__ import annotations
 
-import itertools
-
 import numpy as np
 
 import link as links
 import planner
-from change import J6, Change, Room
+from change import J6, Change
 from plate import LOOKS, TOLD, TOUCHES, words
 from steps import Stuck
 from tool_change import ARM, REST_DEG, TOOLS, begin
 
 PROBE, J2 = "touch probe", 1
-BASE, BARS, WRIST = (0,), (1, 2), (3, 4, 5)
 BACK, UP = 8.0, 40.0                # mm from the plate where a search begins; and so much higher the arm goes from place to place
 FURTHER = 2.0                       # mm it searches on behind where the plate may be at most: it lies up to 1.5 beside the drawing
 ASIDE = 1.5                         # mm the ball lands beside a place at most with fine zeros, where its touch does not say it: what is not measured yet of the arm, and a holder that stands beside its place
@@ -126,30 +123,6 @@ class FineZero(Change):
     def _told(self, felt):
         beside, why = self.plate.beside(felt)
         return np.append(beside, np.zeros(6 - TOLD)), why
-
-    def _goes_to(self, *stands, over_rest=True):
-        """To one stand of the arm after the other. If something is in the way when all joints turn at once, one part of the arm goes before the others; if then still, it goes over its rest pose."""
-        why = ""
-        for order in (((*WRIST, *BARS, *BASE),), *itertools.permutations((WRIST, BARS, BASE)), *itertools.permutations(((*WRIST, *BASE), BARS))):
-            motion = begin(self._stands(), TOOLS.index(PROBE))
-            for part in order:
-                to = motion.rows[-1].copy()
-                to[list(part)] = stands[0][list(part)]
-                motion.joints(to)
-            for to in stands[1:]:
-                motion.joints(to)
-            verdict = planner.tried(planner.cycles(motion), self._room(), stands=self._stands())
-            if verdict.ok:
-                yield from self._run(verdict.path)
-                return
-            why = why or verdict.words
-        if not over_rest or np.abs(self._stands() - REST_DEG).max() < 1:
-            raise Stuck(f"finds no way {self.says}: {why}")
-        yield from self._goes_to(REST_DEG, over_rest=False)
-        yield from self._goes_to(*stands, over_rest=False)
-
-    def _room(self):
-        return self._rooms.get((PROBE, True)) or self._rooms.setdefault((PROBE, True), Room(PROBE, True))
 
     def _feels(self, touch, times=TIMES):
         """The joints' angles where the plate is felt, as they say them. The arm stands high over the place before that and after."""

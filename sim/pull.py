@@ -3,7 +3,8 @@
     python sim/pull.py
 
 On the page: switch on, then lead it by hand. In the window: a double click on the gripper, then hold Ctrl and drag with the right button: up, down, out and in. With Shift as well: along the bench.
-The further the mouse is from the gripper, the harder it pulls. The arm's gears give, stick and turn unevenly, as far as anybody knows them (soft_gears.py). Closing that window ends it, and so does Ctrl+C.
+The further the mouse is from the gripper, the harder it pulls. The arm's gears give, stick and turn unevenly, as far as anybody knows them (soft_gears.py), with a third less friction than assumed:
+with all of it the base's own torque limit does not turn it from the page, and leading by hand feels the same. Closing that window ends it, and so does Ctrl+C.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ MOST = 80.0                         # N: harder than somebody would push. MuJoCo
 HOW = "Double click the gripper\nCtrl + right button: pull it up, down, out, in\nCtrl + Shift + right button: along the bench"
 HARDER = 4                          # times MuJoCo's own pull, or 100 mm of the mouse would hardly start the arm
 CLOSED = "MuJoCo's window was closed: without it nobody can pull at the arm, so the program has ended. python sim/pull.py starts it again."
+SLIPS = 2 / 3                       # of the friction that is assumed
 shown = {}                          # the window that is open, and the server
 
 
@@ -47,7 +49,7 @@ def to_be_led():
     """The gripper is on, the arm is set up, and the window opens."""
     if shown:
         shown.pop("window").close()
-    there = Leads(on=False)
+    there = Leads(on=False, friction=SLIPS)
     there.arm.clock.run(2.2)
     there.board.set_up()
     there.arm.model.vis.map.stiffness *= HARDER

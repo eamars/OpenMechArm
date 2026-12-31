@@ -20,9 +20,9 @@ The person can watch at this address in a browser.
 
 `can_now` in `GET /api/v1/arm` lists what can be asked for now, `not_now` why the rest cannot.
 
-1. `POST /api/v1/arm/switch-on`. The joints are set up first if they are not, in up to 20 seconds. Then the arm holds itself. `POST /api/v1/arm/set-up` does the first half alone, for a look at how the arm stands.
+1. `POST /api/v1/arm/switch-on`. The joints are set up first if they are not, in up to 20 seconds. Then the arm holds itself. `POST /api/v1/arm/set-up` does only the first half.
 2. `POST /api/v1/arm/move` with `{"joint": "J1", "by": 5, "who": "your name"}`. One joint, slowly. Every action takes `who`, for the log. `joints` says where they stand and how far they go.
-3. Done? `POST /api/v1/arm/stop`: the arm rests on its brakes.
+3. Done? `POST /api/v1/arm/park`: to its rest pose, nobody within 1.2 m, and onto its brakes.
 
 J1 turns the whole arm on its base, + to the left seen from behind it. J2, the shoulder, tips the upper arm: at -90 it points straight up, at 0 it lies level. J3 is the elbow: at 0 the forearm is in line with the upper arm. J4 turns the forearm round its own length, J5 bends the wrist, J6 turns the tool. `plus` and `minus` of each joint say which way that takes the arm now. `GET /api/v1/arm/picture?joint=J3&by=5` draws the arm, and in blue where that step would take it.
 

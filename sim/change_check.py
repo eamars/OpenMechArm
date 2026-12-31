@@ -118,9 +118,9 @@ def ready(name, on=False, power=True, **how):
     return there
 
 
-def go(there, wants, seen=None, meanwhile=None):
-    """One change, to its end. meanwhile(change) is called every 5 ms."""
-    its, seen = changes.Change(there.board.link, wants), seen or Seen(there)
+def go(there, wants, seen=None, meanwhile=None, way=None):
+    """One change, or another way, to its end. meanwhile(change) is called every 5 ms."""
+    its, seen = way or changes.Change(there.board.link, wants), seen or Seen(there)
     began = there.arm.clock.now
     while not (its.done or its.failed) and there.arm.clock.now - began < 90:
         its.tick()
@@ -612,6 +612,8 @@ def too_hot():
     there.arm.clock.run(0.5)
     its, _, _ = go(there, None)
     say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.supplied, f"a hot one stays on, with its power: {its.failed}")
+    its, _, _ = go(there, None, way=changes.Park(there.board.link))
+    say("It is not parked above 50" in its.failed and there.board.state == "on" and there.board.own.mount.supplied and at_rest(there), f"nor does the arm go onto its brakes with it: {its.failed}")
     there = ready("hotend", on=True)
     began = there.arm.clock.now
     there.arm.clock.every(0.01, lambda: there.board.own.tool and setattr(there.board.own.tool, "nozzle", 45.0 + 3.0 * (there.arm.clock.now - began)))
