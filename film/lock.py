@@ -195,6 +195,25 @@ def our_board(name):
     return {colour: [_here(solids.placed(p, np.column_stack([axes, at]))) for p in pieces] for colour, pieces in out.items()}
 
 
+def piece(looks, middle, half, r, inner=0.0):
+    """What of these shapes lies between two angles, further in than r and further out than `inner`."""
+    offs = [outside(0, 360, r), outside(middle + half, middle + 360 - half, 0.0), *([solids.cylinder((0, 0, -61), (0, 0, 61), 2 * inner)] if inner else [])]
+    out = {}
+    for colour, shapes in looks.items():
+        for shape in shapes:
+            left = [shape]
+            for off in offs:
+                left = [p for q in left for p in solids.pieces(solids.cut(q, off))]
+            out.setdefault(colour, []).extend(left)
+    return {colour: shapes for colour, shapes in out.items() if shapes}
+
+
+def ramp_pieces(ring, flange, k):
+    """What the close view of a ramp on its pad shows, at the k-th of the three."""
+    pad = D.MOUNT_PADS[k]
+    return {"ring, ramp close": piece(ring, pad + D.MOUNT_TURN / 2, 24, D.PAD_SCREW_AT, D.RAMP_GROOVE[0]), "flange, ramp close": piece(flange, pad + 10, 16, D.PAD_SCREW_AT, D.RAMP_GROOVE[0])}
+
+
 def made():
     """The blocks: name -> colour -> shapes. Those cut open have ", cut" in their name, those of the two close views ", head close" and ", ramp close"."""
     import tool_mount
@@ -212,20 +231,7 @@ def made():
     for colour, shapes in our_board("pad-board").items():
         tool.setdefault(colour, []).extend(shapes)
     ring = {RING: [_here(drawn["lock ring"])], MAGNET: named("lock ring, magnet")}
-
-    def piece(looks, middle, half, r, inner=0.0):
-        """What of it lies between two angles, further in than r and further out than `inner`."""
-        offs = [outside(0, 360, r), outside(middle + half, middle + 360 - half, 0.0), *([solids.cylinder((0, 0, -61), (0, 0, 61), 2 * inner)] if inner else [])]
-        out = {}
-        for colour, shapes in looks.items():
-            for shape in shapes:
-                left = [shape]
-                for off in offs:
-                    left = [p for q in left for p in solids.pieces(solids.cut(q, off))]
-                out.setdefault(colour, []).extend(left)
-        return {colour: shapes for colour, shapes in out.items() if shapes}
-    close = {"ring, head close": piece(ring, HEAD_MIDDLE, 50, D.MOUNT_AT + BESIDE), "tool, head close": piece({HEAD: named("tool plate, shoulder screw 1")}, HEAD_AT, 30, D.MOUNT_AT + BESIDE),
-             "ring, ramp close": piece(ring, RAMP_MIDDLE, 24, D.PAD_SCREW_AT, D.RAMP_GROOVE[0]), "flange, ramp close": piece(flange, D.MOUNT_PADS[0] + 10, 16, D.PAD_SCREW_AT, D.RAMP_GROOVE[0])}
+    close = {"ring, head close": piece(ring, HEAD_MIDDLE, 50, D.MOUNT_AT + BESIDE), "tool, head close": piece({HEAD: named("tool plate, shoulder screw 1")}, HEAD_AT, 30, D.MOUNT_AT + BESIDE), **ramp_pieces(ring, flange, 0)}
     bridge = named("switch bridge")
     whole = {"flange": flange, "switch": {SWITCH: of["lock switch"], ROLLER: bridge}, "lever": {SWITCH: lever()}, "ring": ring, "tool": tool,
              "holder": {HOLDER: [solids.step(REPO / "CAD" / "rack" / "holder-plate.step")]}}

@@ -30,43 +30,56 @@ CHIP = (0.93, 0.13, 0.55)
 LEVEL = 6.2                                         # mm over J6's output: across the ring, and across the lever of the switch under it
 GRAIN = 0.3
 BESIDE = L.BESIDE
-HEAD_AT = D.MOUNT_STUDS[0]
+HEAD_AT = L.HEAD_AT
+PADS = {"ramp 2": 1, "ramp 3": 2}                   # which of the three pads these views show
 
 
 # ---- the parts
 
 def made():
-    """The blocks beside film/lock.py's: those cut along the ring's slot, those cut across, and what only one case has."""
+    """The blocks beside film/lock.py's: those cut across, the ramps and pads that it does not show, and what only one case has."""
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere
+    from holders import tool_change
     drawn = solids.parts()
     whole = L.made()
-    slot = {n: L.outside(L.FRONT[0] - (0 if n in ("ring", "holder") else D.MOUNT_TURN), L.FRONT[1], D.MOUNT_AT + BESIDE) for n in ("flange", "ring", "tool")}
     over = solids.box((-200, -200, LEVEL - L.FACE_UP), (200, 200, 200))
     cut = lambda looks, off: {c: got for c, shapes in looks.items() if (got := [p for s in shapes for p in solids.pieces(solids.cut(s, off))])}
-    out = {**{f"{n}, slot": cut(whole[n], off) for n, off in slot.items()}, "holder, slot": whole["holder, cut"]}
-    out |= {f"{n}, across": cut(whole[n], over) for n in ("flange", "ring", "switch", "lever")}
+    out = {f"{n}, across": cut(whole[n], over) for n in ("flange", "ring", "switch", "lever")}
+    missing = L.outside(D.MOUNT_PADS[2] - 12, D.MOUNT_PADS[2] + 12, 0.0)                   # the third pad and its screw
+    bare_flange = {c: shapes if c not in (L.PAD, L.HEAD) else [p for s in shapes for p in solids.pieces(solids.cut(s, missing))] for c, shapes in whole["flange"].items()}
+    out["flange, no pad"] = bare_flange
+    for view, k in PADS.items():
+        for name, looks in L.ramp_pieces(whole["ring"], bare_flange, k).items():
+            out[name.replace("ramp", view)] = looks
+    out["chip on a ramp"] = {CHIP: [flake()]}
 
     front = solids.box((-200, 0, 0), (200, 200, 400))
     bare = solids.cut(whole["holder"][L.HOLDER][0], solids.box((-200, -200, D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL + 0.3), (200, 200, 400)))
-    out["holder, no studs"], out["holder, no studs, cut"], out["holder, no studs, slot"] = {L.HOLDER: [bare]}, *(cut({L.HOLDER: [bare]}, front) for _ in range(2))
+    out["holder, no studs"], out["holder, no studs, cut"] = {L.HOLDER: [bare]}, cut({L.HOLDER: [bare]}, front)
     floor = D.HOLDER_FACE - D.TOOL_PLATE
-    for angle, thick in sorted({c["chip"] for c in CASES.values() if "chip" in c}):
-        x, y = -(D.MOUNT_AT + 3) * math.cos(math.radians(angle)), (D.MOUNT_AT + 3) * math.sin(math.radians(angle))
-        out[f"chip {angle}"] = {CHIP: [solids.cylinder((x, y, floor), (x, y, floor + thick), 4.0)]}
+    out["chip"] = {CHIP: [solids.cylinder(chip(0.0), chip(W.IN_THE_RECESS[1]), 4.0)]}
     out["things"] = {CHIP: [solids.cylinder((*at, floor), (*at, floor + 4.0), 5.0) for at in under_lobes()]}
     out["grain"] = {CHIP: [BRepPrimAPI_MakeSphere(solids.pnt(grain()), GRAIN / 2).Shape()]}
-    angle = D.MOUNT_SPRINGS[0]
-    crack = solids.placed(solids.box((-0.6, -12, -30), (0.6, 0.0, 30)), at_angle(angle + 18, D.MOUNT_AT, angle))
-    discs = L.disc_springs(angle, 1.3)
-    discs = [discs[0], *solids.pieces(solids.cut(solids.placed(discs[1], shifted(0.12)), crack)), discs[2]]
-    rest = [p for a in D.MOUNT_SPRINGS[1:] for p in L.disc_springs(a, 1.3)]
-    turns = L.outside(L.FRONT[0] - D.MOUNT_TURN, L.FRONT[1])
-    out["springs 1.3 broken"] = {L.SPRING: rest, CHIP: discs}
-    out["springs 1.3 broken, cut"] = cut(out["springs 1.3 broken"], turns)
     out["another tool"], out["another tool, cut"] = whole["tool"], whole["tool, cut"]
-    out["posts"] = {L.HOLDER: [solids.placed(solids.tool_parts()["probe post"], shifted(0, by)) for by in ((0, 0, D.HOLDER_FACE - D.PROBE_HOLDER_FACE), (80, 0, D.HOLDER_FACE - D.PROBE_HOLDER_FACE))]}
+    out["posts"] = {L.HOLDER: [solids.placed(solids.step(REPO / "CAD" / "rack" / f"{part.replace(' ', '-')}.step"), shifted(0, by)) for what, part, by in tool_change.holder_parts(W.TOOL)[0] if what != "plate"]}
     out["wrist"] = wrist(drawn)
     return out
+
+
+def chip(high):
+    """A place on the axis of the chip in the recess, so high over its floor."""
+    angle, r = math.radians(W.IN_THE_RECESS[0]), D.MOUNT_AT + 3
+    return np.array([-r * math.cos(angle), r * math.sin(angle), D.HOLDER_FACE - D.TOOL_PLATE + high])
+
+
+def flake():
+    """A flat chip on the second pad, between the ramp and it, in the tool face's frame: as slanted as they are."""
+    middle = L.on(D.PAD_SCREW_AT - 1.6, D.MOUNT_PADS[1] + 3.6, D.FLANGE_WALL - D.PAD_OUT - 3.6 * D.RAMP_RISE)
+    around = L.on(1.0, D.MOUNT_PADS[1] + 90, L.FACE_UP) * math.cos(math.radians(D.RAMP_SLOPE)) - np.array([0, 0, math.sin(math.radians(D.RAMP_SLOPE))])
+    out = L.on(1.0, D.MOUNT_PADS[1], L.FACE_UP)
+    up = np.cross(out, around)
+    up = up if up[2] < 0 else -up                   # towards the ring
+    return solids.cylinder(middle, middle + up * W.CHIP, 2.6)
 
 
 @lru_cache
@@ -96,12 +109,6 @@ def shifted(up, by=None):
     p = np.eye(4)[:3]
     p[:, 3] = by if by is not None else (0, 0, up)
     return p
-
-
-def at_angle(turn, r, angle):
-    """A frame on the circle of the mount's screws, its x along the circle, turned by so much."""
-    a, t = math.radians(angle), math.radians(turn)
-    return np.column_stack([(math.cos(t), math.sin(t), 0), (-math.sin(t), math.cos(t), 0), (0, 0, 1), (r * math.cos(a), r * math.sin(a), 0)])
 
 
 def grain():
@@ -137,11 +144,11 @@ def wrist(drawn):
 
 # ---- where things stand, and from where they are seen
 
-KINDS = {"cut": ", cut", "slot": ", slot", "across": ", across", "whole": ""}
+KINDS = {"cut": ", cut", "across": ", across", "whole": "", "no pad": ", no pad", "head": ", head close", **{v: f", {v} close" for v in PADS}}
 VIEWS = {       # what is cut away; how many mm of height the picture shows; from which side: degrees round the holder from the arm's side on, and up, or along the lock's own parts
-    "above": ("whole", 150.0, (0, 52)), "open": ("cut", 100.0, (0, 15)), "above, wide": ("whole", 220.0, (0, 52)), "head": ("slot", 25.0, "head"), "edge": ("slot", 8.0, "head"), "mouth": ("cut", 30.0, "head"), "switch": ("across", 27.0, "switch"),
-    "ball": ("cut", 12.0, (0, 4)), "spring": ("cut", 17.0, "spring"), "stud": ("cut", 34.0, (0, 5)), "stud on": ("whole", 46.0, (28, 22)), "levers": ("whole", 44.0, (0, 89.9)),
-    "recess": ("cut", 26.0, (0, 6)), "recess, chip": ("cut", 26.0, (0, 6)), "knock": ("whole", 60.0, (55, 16)),
+    "above": ("whole", 150.0, (0, 52)), "open": ("cut", 100.0, (0, 15)), "above, wide": ("whole", 220.0, (0, 52)), "head": ("head", 21.0, "head"), "mouth": ("cut", 30.0, "mouth"), "switch": ("across", 27.0, "switch"),
+    "behind": ("no pad", 108.0, (0, 58)), **{v: (v, 15.0, "ramp") for v in PADS}, "above, close": ("whole", 112.0, (0, 52)), "ball": ("cut", 9.0, (0, 4)), "ball, wide": ("cut", 26.0, (0, 4)), "stud": ("cut", 34.0, (0, 5)), "stud on": ("whole", 46.0, (28, 22)), "levers": ("whole", 44.0, (0, 89.9)),
+    "recess": ("cut", 26.0, (0, 6)), "recess, chip": ("cut", 26.0, (0, 6)), "knock": ("whole", 60.0, (55, 16)), "from below": ("whole", 60.0, (20, -35)),
     "side": ("whole", 250.0, (62, 10)), "side, close": ("whole", 80.0, (62, 10))}
 AWAY, LEAST, SIZE = 520.0, math.radians(2.5), (1320, 1056)        # mm to the eye, or nearer, as Fusion has no lens narrower than about 2 degrees
 ON_LEVER = 53.0                                     # mm from the axis: the middle of a lever end
@@ -165,15 +172,38 @@ def stands(case, m):
         flange[2, 3] = tool[2, 3] + on_heads(float(np.round(np.hypot(*(tool - flange)[:2, 3]), 1)))
     if "under" in case:                             # the simulator has the whole holder higher by that
         holder = holder @ np.vstack([shifted(-case["under"]), [0, 0, 0, 1]])
-    a, ring = math.radians(m["ring"]), np.eye(4)
-    ring[:2, :2], ring[2, 3] = [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]], L.lift(m["ring"]) if m["locked"] or m["ring"] < -20 else L.lift(-30.0)
+    sits = np.linalg.norm(flange[:3, 3] - tool[:3, 3]) < 0.5
+    ring = tilted([L.lift(m["ring"]) + more for more in m["tilts"]]) if m.get("tilts") else shifted4(L.lift(m["ring"], sits))
+    ring = ring @ turned(m["ring"])
     slid = np.eye(4)
     slid[:3, 3] = L.beside_the_switch(case.get("off", 0.0), 0.0, L.FACE_UP)
     out = {"flange": flange, "ring": flange @ ring, "tool": tool, "holder": holder, "holder, no studs": holder, "switch": flange @ slid, "lever": flange @ slid @ L.lever_turned(-m["ring"], case.get("off", 0.0)),
-           "chip 0": holder, "chip 180": holder, "things": holder, "grain": flange, "posts": holder, "another tool": lying(), "wrist": link, "springs 1.3 broken": flange, **{f"springs {h}": flange for h in L.SPRINGS}}
+           "chip": holder, "things": holder, "grain": flange, "chip on a ramp": flange, "posts": holder, "another tool": lying(), "wrist": link}
+    if case.get("low_head"):                        # it bears on the ring already, where that has stopped
+        out["tool, head close"] = tool @ shifted4(L.lift(m["ring"]) - (L.SEAT - L.BACK))
     for p in out.values():
         p[:3, :3] = square(p[:3, :3])
     return out
+
+
+def shifted4(up):
+    return np.vstack([shifted(up), [0, 0, 0, 1]])
+
+
+def turned(by):
+    a, p = math.radians(by), np.eye(4)
+    p[:2, :2] = [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]
+    return p
+
+
+def tilted(heights):
+    """How a ring lies that is so many mm further towards the tool at each of the three pads."""
+    from scene import square
+    pads = np.array([[*L.on(D.PAD_AT, a, L.FACE_UP)[:2], 1.0] for a in D.MOUNT_PADS])
+    x, y, up = np.linalg.solve(pads, heights)
+    p = shifted4(up)
+    p[:3, :3] = square(np.array([[1, 0, -x], [0, 1, -y], [x, y, 1]]))
+    return p
 
 
 @lru_cache
@@ -191,14 +221,11 @@ def lying():
 def shown(case, m, view, files):
     """The blocks that this view has."""
     kind = KINDS[VIEWS[view][0]]
-    if kind == ", across":
-        return {f"{n}{kind}" for n in ("flange", "ring", "switch", "lever")}
-    spring = min(L.SPRINGS, key=lambda h: abs(h - (L.LOCKED_SPRINGS - L.lift(m["ring"]))))
-    names = {"flange", "ring", "tool", "holder", "switch", "lever"} | ({f"springs {spring}"} if "springs 1.3 broken" not in case.get("more", ()) else set())
-    if kind == ", slot":
-        names = {"flange", "ring", "tool", "holder"}
-    names |= {f"chip {case['chip'][0]}" if n == "chip" else n for n in case.get("more", ())}
-    names -= set(case.get("hide", ())) | ({"switch", "lever", f"springs {spring}"} if "flange" in case.get("hide", ()) else set())
+    only = {", across": ("flange", "ring", "switch", "lever"), ", no pad": ("flange",), ", head close": ("ring", "tool"), **{KINDS[v]: ("ring", "flange") for v in PADS}}
+    if kind in only:
+        return {f"{n}{kind}" for n in only[kind]} | ({"chip on a ramp"} & set(case.get("more", ())) if view in PADS else set())
+    names = {"flange", "ring", "tool", "holder", "switch", "lever"} | set(case.get("more", ()))
+    names -= set(case.get("hide", ())) | ({"switch", "lever"} if "flange" in case.get("hide", ()) else set())
     names = {case.get("instead", {}).get(n, n) for n in names}
     return {f"{n}{kind}" if f"{n}{kind}" in files else n for n in names}
 
@@ -208,30 +235,39 @@ def point(name, case, m, at):
     here = lambda block, p: (at[block] @ [*p, 1.0])[:3]
     side = np.sign((np.linalg.inv(at["holder"]) @ [*(m.get("touching") or (0, 0, 0)), 1.0])[0]) or 1.0
     floor, wall = D.HOLDER_FACE - D.TOOL_PLATE, D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR
-    chip = case.get("chip", (0, 0))
-    chip_x = -(D.MOUNT_AT + 3) * math.cos(math.radians(chip[0]))
+    chip_x, thick = chip(0.0)[0], W.IN_THE_RECESS[1]
     shut, beside = L.lever_rests()
     out = L.lever_out(-m["ring"])
     studs = {s: here("holder", (-ON_LEVER, s * (D.HOLDER_STUDS[1] - D.HOLDER_STUD / 2), 180.5)) for s in (-1, 1)}
-    near = 180 if here("ring", L.on(ON_LEVER, 180, L.BACK))[0] < 0 else 0       # the lever end on that side on which the studs are looked at
+    near = L.LEVER if here("ring", L.on(ON_LEVER, L.LEVER, L.BACK))[0] < 0 else L.LEVER - 180       # the lever end on that side on which the studs are looked at
+    empty = D.MOUNT_PADS[2]
     lever = here("ring", L.on(ON_LEVER, near, L.BACK))
     air = sorted((-1, 1), key=lambda s: abs(studs[s][1] - lever[1]))
     places = {
         "head foot": lambda: here("tool", L.on(D.MOUNT_AT + BESIDE, HEAD_AT, L.SEAT - 0.1)), "head top": lambda: here("tool", L.on(D.MOUNT_AT, HEAD_AT, L.SEAT - D.STUD_HEAD_HIGH + 0.4)),
-        "ring edge": lambda: here("ring", L.on(ON_LEVER, near + (6 if near else -6), L.BACK + D.RING - 0.5)), "ring lever": lambda: here("ring", L.on(ON_LEVER, 0, L.BACK)),
+        "ring lever": lambda: here("ring", L.on(ON_LEVER, L.LEVER - 180, L.BACK)), "hand": lambda: hand(at)[0],
+        "pocket": lambda: here("flange", L.on(D.PAD_AT, empty, D.FLANGE_WALL + 1.0)), "pocket, cut": lambda: here("flange", L.on(D.PAD_SCREW_AT, empty - 2.0, D.FLANGE_WALL + 1.6)),
+        "ring on the wall": lambda: here("flange", L.on(D.PAD_SCREW_AT, empty - 5.6, D.FLANGE_WALL)),
+        "chip on a ramp": lambda: here("flange", L.on(D.PAD_SCREW_AT, D.MOUNT_PADS[1] + 3.6, D.FLANGE_WALL - D.PAD_OUT - 3.6 * D.RAMP_RISE - W.CHIP / 2)), "pad 2": lambda: here("flange", L.on(D.PAD_SCREW_AT, D.MOUNT_PADS[1] + 5.0, D.FLANGE_WALL + 0.8)),
         "flange top": lambda: here("flange", L.on(18.0, 100, 0.0)), "mouth": lambda: here("flange", L.on(D.MOUNT_AT, HEAD_AT - 7.0, D.FLANGE)),
-        "seat end": lambda: here("ring", L.on(D.MOUNT_AT + BESIDE, HEAD_AT + math.degrees(D.RING_WAY[0] / D.MOUNT_AT), L.SEAT)), "flange face": lambda: here("flange", L.on(D.MOUNT_AT, 73, D.FLANGE)),
+        "flange face": lambda: here("flange", L.on(D.MOUNT_AT, 73, D.FLANGE)),
         "tool edge": lambda: here("tool", L.on(D.MOUNT_AT, 74, L.FACE_UP + 5)), "lobe": lambda: here("tool", (side_x("tool", at) * (D.MOUNT_AT + D.TOOL_LOBE - 1.5), 0, D.TOOL_PLATE - 1.0)),
-        "lobe over the chip": lambda: here("holder", (chip_x - 3.0 * np.sign(chip_x), 0.0, floor + chip[1] + 3.0)), "chip": lambda: here("holder", (chip_x, 0.0, floor + chip[1] / 2)),
+        "lobe over the chip": lambda: here("holder", (chip_x - 3.0 * np.sign(chip_x), 0.0, floor + thick + 3.0)), "chip": lambda: here("holder", (chip_x, 0.0, floor + thick / 2)),
         "thing": lambda: here("holder", (*under_lobes()[1], floor + 2.0)), "holder edge": lambda: here("holder", (52.0, 0.0, 161.0)), "plate, this side": lambda: here("holder", (68.0 * side, -30.0, 164.0)), "recess floor": lambda: here("holder", (wall - 2.5, 0.0, floor)),
         "wrist edge": lambda: at["wrist"][:3, :3] @ wrist_edge() + at["wrist"][:3, 3], "landed": lambda: np.array(m["touching"]), "touching": lambda: np.array(m["touching"]), "on the stud": lambda: np.array(m["touching"]),
         "another": lambda: (lying() @ [*L.on(D.MOUNT_AT, 74, L.FACE_UP + 5), 1.0])[:3],
         "switch": lambda: here("switch", L.beside_the_switch(20.0, 2.5, LEVEL)), "lever tip": lambda: here("flange", L.beside_the_switch(shut + out, beside, LEVEL)),
-        "spring": lambda: here("flange", L.on(D.MOUNT_AT, D.MOUNT_SPRINGS[0] + 9.0, D.FLANGE_WALL - 0.7)), "ball": lambda: here("tool", L.on(D.MOUNT_AT, D.MOUNT_SEATS[0], 18.0)),
-        "grain": lambda: here("flange", grain()), "roller": lambda: here("flange", L.on(D.MOUNT_AT, D.MOUNT_SEATS[0] + 7.6, 13.4)),
+        "ball": lambda: here("tool", L.on(D.MOUNT_AT, D.MOUNT_SEATS[0], 18.0)),
+        "grain": lambda: here("flange", grain()), "roller": lambda: here("flange", L.on(D.MOUNT_AT, D.MOUNT_SEATS[0] - 10.0, 12.6)),
         "air, less": lambda: (studs[air[0]] + [0, lever[1] + (1 if studs[air[0]][1] > lever[1] else -1) * D.RING_LEVER[1] / 2 - studs[air[0]][1], 0] + studs[air[0]]) / 2,
         "air, more": lambda: (studs[air[1]] + [0, lever[1] + (1 if studs[air[1]][1] > lever[1] else -1) * D.RING_LEVER[1] / 2 - studs[air[1]][1], 0] + studs[air[1]]) / 2}
     return places[name]()
+
+
+def hand(at):
+    """Where a hand pushes at a lever end to open the ring: from here to there."""
+    lever, r = L.LEVER - 180, ON_LEVER - 2.0
+    return [(at["ring"] @ [*(L.on(r, lever + 6.5, L.BACK + 1.0) + by * L.on(1.0, lever + 90.0, L.FACE_UP)), 1.0])[:3] for by in (30.0, 0.0)]
 
 
 def side_x(block, at):
@@ -253,24 +289,21 @@ def eye(view, case, m, at):
     if way == "switch":                             # from the tool's side, the way out from J6's axis to the top
         target = here("flange", L.beside_the_switch(21.5, -1.0, LEVEL))
         return target + from_(view) * at["flange"][:3, 2], target, at["flange"][:3, :3] @ (L.beside_the_switch(1, 0, L.FACE_UP))
-    if way in ("head", "spring"):                   # straight from outside, a little from above
-        block, r, angle, high = {"head": ("ring", D.MOUNT_AT, HEAD_AT + max(9.0, -m["ring"] - 7.0), 8.0), "spring": ("flange", D.MOUNT_AT, D.MOUNT_SPRINGS[0], 9.0)}[way]
-        if view == "edge":
-            r, angle, high = D.MOUNT_AT + BESIDE, HEAD_AT + 4.0, L.SEAT - 0.3
-        if view == "mouth":
-            block, angle, high = "flange", HEAD_AT, 9.0
-        target, outwards = here(block, L.on(r, angle, high)), here(block, L.on(r + 1, angle, high)) - here(block, L.on(r, angle, high))
-        away = unit(unit(outwards) + math.tan(math.radians(0.0 if view == "edge" else 9.0)) * up)
+    if way in ("head", "ramp", "mouth"):            # straight from outside, a little from above, on the middle of the way that a head, or a pad, has along the ring
+        r, angle, high = {"head": (D.MOUNT_AT, L.HEAD_MIDDLE + m["ring"], 4.6), "mouth": (D.MOUNT_AT, HEAD_AT, 9.0),
+                          "ramp": (D.PAD_SCREW_AT, D.MOUNT_PADS[PADS.get(view, 0)] + 4.5, 7.8)}[way]
+        target = here("flange", L.on(r, angle, high))
+        away = unit(unit(here("flange", L.on(r + 1, angle, high)) - target) + math.tan(math.radians(3.0 if way == "ramp" else 9.0)) * up)
         return target + from_(view) * away, target, up
     around, high = (math.radians(q) for q in way)
     away = np.array([math.sin(around) * math.cos(high), math.cos(around) * math.cos(high), math.sin(high)])
-    lever = here("ring", L.on(ON_LEVER, 180, L.BACK + 1.5))
-    lever = lever if lever[0] < 0 else here("ring", L.on(ON_LEVER, 0, L.BACK + 1.5))
-    chip_x = -(D.MOUNT_AT + 3) * math.cos(math.radians(case.get("chip", (0, 0))[0]))
+    lever = here("ring", L.on(ON_LEVER, L.LEVER, L.BACK + 1.5))
+    lever = lever if lever[0] < 0 else here("ring", L.on(ON_LEVER, L.LEVER - 180, L.BACK + 1.5))
+    chip_x = chip(0.0)[0]
     floor = D.HOLDER_FACE - D.TOOL_PLATE
-    target = {"above": lambda: np.array([0, 0, 176.0]), "above, wide": lambda: np.array([0, 40.0, 176.0]), "open": lambda: np.array([0, 0, 181.0]), "ball": lambda: here("flange", L.on(D.MOUNT_AT, D.MOUNT_SEATS[0], 15.5)), "stud": lambda: lever,
+    target = {"above": lambda: np.array([0, 0, 176.0]), "above, close": lambda: np.array([0, 0, 180.0]), "above, wide": lambda: np.array([0, 40.0, 176.0]), "open": lambda: np.array([0, 0, 181.0]), "behind": lambda: here("flange", (0, 0, -6.0)), "ball, wide": lambda: here("flange", L.on(D.MOUNT_AT, D.MOUNT_SEATS[0], 14.0)), "ball": lambda: here("flange", grain()), "stud": lambda: lever,
               "stud on": lambda: np.array(m["touching"]), "levers": lambda: np.array([-ON_LEVER, 0.0, 180.0]), "recess": lambda: np.array([40.0, 0.0, floor + 4.0]),
-              "recess, chip": lambda: np.array([chip_x, 0.0, floor + 4.0]), "knock": lambda: np.array(m["touching"]),
+              "recess, chip": lambda: np.array([chip_x, 0.0, floor + 4.0]), "knock": lambda: np.array(m["touching"]), "from below": lambda: np.array(m["touching"]),
               "side": lambda: np.array([0, 30.0, 205.0]), "side, close": lambda: np.array(m["touching"])}[view]()
     if view in ("knock", "side", "side, close", "stud on") and m.get("touching") and m["touching"][0] < -1:       # from the side on which it happens
         away[0] = -away[0]
@@ -330,15 +363,15 @@ def scene():
 
 def frames():
     first = json.loads((L.SCENE / "scene.json").read_text(encoding="utf-8"))["blocks"]
-    mine = [*(f"{n}, slot" for n in ("flange", "ring", "tool", "holder")), *(f"{n}, across" for n in ("flange", "ring", "switch", "lever")), "holder, no studs", "holder, no studs, cut", "holder, no studs, slot",
-            "chip 0", "chip 180", "things", "grain", "springs 1.3 broken", "springs 1.3 broken, cut", "another tool", "another tool, cut", "posts", "wrist"]
-    files = {**{n: f"../scene/{f}" for n, f in first.items() if not n.startswith("bridge") and not n.endswith(", close")}, **{n: f"{n.replace(', ', '-').replace(' ', '-')}.step" for n in mine}}
+    mine = [*(f"{n}, across" for n in ("flange", "ring", "switch", "lever")), "flange, no pad", *(f"{n}{KINDS[v]}" for v in PADS for n in ("ring", "flange")), "chip on a ramp",
+            "holder, no studs", "holder, no studs, cut", "chip", "things", "grain", "another tool", "another tool, cut", "posts", "wrist"]
+    files = {**{n: f"../scene/{f}" for n, f in first.items() if not n.endswith(", ramp close")}, **{n: f"{n.replace(', ', '-').replace(' ', '-')}.step" for n in mine}}
     views = {v: {"folder": v.replace(", ", "-").replace(" ", "-"), "angle": angle(v), "size": list(SIZE), "without": []} for v in VIEWS}
     out, got = [], moments()
     for name, case in CASES.items():
         m = got[name]
         at = stands(case, m)
-        places = {n: at[base(n)][:3].tolist() for n in files}
+        places = {n: at.get(n, at[base(n)])[:3].tolist() for n in files}
         for view, _ in case["shows"]:
             there = shown(case, m, view, files)
             out.append({"t": 0.0, "case": name, "places": places, "without": [n for n in files if n not in there], "eyes": {view: [np.array(v).tolist() for v in eye(view, case, m, at)]}})
@@ -431,27 +464,31 @@ WIDE, SEEN, EDGE, TEXT = 2000, (670, 536), 24, 560
 def sheets(picture, folder, before=""):
     folder.mkdir(parents=True, exist_ok=True)
     k = 0
-    for number, (name, case) in enumerate(CASES.items(), 1):
+    for name, case in CASES.items():
         views = [v for v, _ in case["shows"]]
-        sheet = one_sheet(number, name, case, [picture(k + i, v) for i, v in enumerate(views)])
+        sheet = one_sheet(name, case, [picture(k + i, v) for i, v in enumerate(views)])
         k += len(views)
         L.few(sheet).save(folder / f"{before}{name.replace('_', '-')}.png", optimize=True)
     print(f"{len(CASES)} sheets in {folder}")
     return 0
 
 
-def one_sheet(number, name, case, pictures):
+def one_sheet(name, case, pictures):
     from PIL import Image, ImageDraw
     m, scale = moments()[name], SEEN[0] / SIZE[0]
     at = stands(case, m)
     sheet = Image.new("RGB", (WIDE, 660), L.PAPER)
     pen = ImageDraw.Draw(sheet)
-    L.words(pen, (EDGE, 14), f"{number}  {case['title']}", 38, bold=True)
+    L.words(pen, (EDGE, 14), f"{case['number']}  {case['title']}", 38, bold=True)
     for i, (im, (view, names)) in enumerate(zip(pictures, case["shows"])):
         x0, y0 = i * (SEEN[0] + 12), 110
         sheet.paste(im.resize(SEEN, Image.LANCZOS), (x0, y0))
         if case.get("off") and view == "switch":      # where its key would have set it
             dashed(pen, pixels(view, eye(view, case, m, at), [(at["flange"] @ [*L.beside_the_switch(o, s, LEVEL), 1.0])[:3] for o, s in ((16.9, -6.4), (23.4, -6.4), (23.4, 6.4), (16.9, 6.4))]) * scale + [x0, y0])
+        if case.get("pushed") and view.startswith("above"):
+            a, b = pixels(view, eye(view, case, m, at), hand(at)) * scale + [x0, y0]
+            L.arrow(pen, a, b, L.PAPER, 16, tip=36)
+            L.arrow(pen, a, b, L.INK, 9, tip=28)
         for said, place, *where_ in names:
             to = pixels(view, eye(view, case, m, at), point(place, case, m, at))[0] * scale + [x0, y0]
             # a name stands above or below the picture's middle, on the side its place is on
