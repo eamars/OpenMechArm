@@ -293,10 +293,10 @@ def skin(blocks, of):
 
 
 def laid(blocks, order, skinned):
-    """The cables as they lie, in the colours the assembly manual has for them. Those in the printed skin only where it is shown."""
-    if old := cables.stale():
-        raise SystemExit("\n".join(old))
-    files = set(cables.files())
+    """The cables as they lie, in the colours the assembly manual has for them. Those in the printed skin only where it is shown.
+
+    Only their STEP files are read. Whether those are of today's wires is asked by behind.py: asked here, every picture would hang on each word of what the cables are laid from."""
+    files = {f.stem for f in cables.lay.HERE.glob("*.step") if "-plugs" not in f.stem}
     for (section, _), body, on in zip(cables.SECTIONS, order, ON):
         inside = {f for f in files if f.startswith(f"{section}-skin")}
         mine = {f for f in files if f == section or f.startswith(f"{section}-more")}

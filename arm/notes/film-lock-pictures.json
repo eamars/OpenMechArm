@@ -249,7 +249,7 @@
   "arm/wiring.toml": "09d269f7687d",
   "docs/developments_plans/ADR-013-v2/marks.py": "de92eec5210a",
   "film/lock.py": "00f6cea6b6ab",
-  "film/scene.py": "9cebd8f33403",
+  "film/scene.py": "ef579d09f88e",
   "moves/engine.py": "59985d7df2b7",
   "moves/trial.py": "514a5b9c25c6",
   "sim/apps/film.py": "13337f8e59aa",
