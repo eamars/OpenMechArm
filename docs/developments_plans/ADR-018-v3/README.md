@@ -1,6 +1,6 @@
 # ADR-018: what v3 is
 
-**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is drawn since 2026-12-31: one thread. The words for the shop are not on the drawings yet. How far the shoulder has to turn is settled: from -110° to +3°, as drawn (owner, 2026-12-31). That came out of [what turning further would cost](shoulder-range/README.md) and of [what people do with such arms](uses/README.md), and with it the owner took ten [requirements](../../requirements.md). None of them asks for other metal.
+**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is drawn since 2026-12-31: one thread. The words for the shop are written since the same day, and stand on the drawings once these are made again. How far the shoulder has to turn is settled: from -110° to +3°, as drawn (owner, 2026-12-31). That came out of [what turning further would cost](shoulder-range/README.md) and of [what people do with such arms](uses/README.md), and with it the owner took ten [requirements](../../requirements.md). None of them asks for other metal.
 
 **What closes it:** the metal can be ordered. That is so when what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut.
 
@@ -15,18 +15,18 @@
 
 | Question | Answer | Page |
 |---|---|---|
-| Does an error between two clampings add up in the arm? | In one place only, the shoulder's two stops, and today's drawings already keep that small. No part needs other metal; two need other words for the shop | [clampings](clampings/README.md) |
+| Does an error between two clampings add up in the arm? | In one place only, the shoulder's two stops, and v2's drawings already keep that small. No part needs other metal; two need other words for the shop | [clampings](clampings/README.md) |
 | Does measuring the arm once take away what is left? | Yes, with v2's touch probe and nothing made for it: 140 touches on the base plate and the holders' posts, 18 minutes. Before it the nozzle ends 0.30 mm off over the printing plate, after it 0.06, and 0.11 in the worst arm of twenty. Built, and tried through the whole chain in the simulator | [measuring](measuring/README.md) |
 | Can a spring carry a part of the arm's weight? | Yes, and it can come off again. One from a catalogue finds room and leaves the shut brake 24 N·m at the most, not 50. While it is on, it costs a chain in the open behind the shoulder, a place that pinches, and 0.9 kg. An independent reviewer calls it sound, and advises to make nothing ready for it but one thread | [spring](spring/README.md), [review](spring/review.md) |
 | What does leading the arm by hand ask of the metal? | Nothing. It is software, and a button for it can sit in the tool | [ADR-019](../ADR-019-led_by_hand/README.md) |
 | Would lighter metal spare the shoulder? | No. Of the 50 N·m it holds with 2 kg in the gripper, stretched out, all the milled parts together are 8. The rest is joints and load | by the masses that `arm/sizing.py` reads |
 
-## What v3 changes, as proposed
+## What v3 changes
 
 **Words, on the drawings and on the pages for the shop:**
 
-1. **One rule for the two seats of a part that sits on one joint and holds the next:** 0.1 mm in distance, and 0.1 mm over the seat in angle. Today's drawings ask 0.05 in angle, tighter than anything needs, and in distance only the general class, 0.3 to 0.5 mm. Until the arm is measured the first fetch of the touch probe is watched, as it is today.
-2. **Wrist bracket 2:** J6's pocket and its screw holes both take their place from the same milled face. Today's page has the shop find the pocket again from a side on which it cannot be seen.
+1. **One rule for the two seats of a part that sits on one joint and holds the next:** 0.1 mm in distance, and 0.1 mm over the seat in angle. v2's drawings ask 0.05 in angle, tighter than anything needs, and in distance only the general class, 0.3 to 0.5 mm. Until the arm is measured the first fetch of the touch probe is watched, as it is today.
+2. **Wrist bracket 2:** J6's pocket and its screw holes both take their place from the same milled face. v2's page has the shop find the pocket again from a side on which it cannot be seen.
 3. **Forearm:** the six threads in its end take their place up at the fork, where they are cut.
 4. **Each part that is turned over:** one line for every later clamping, from where it takes its place.
 
