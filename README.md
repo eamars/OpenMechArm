@@ -95,6 +95,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, try the clamp at the arm's foot before each start, and leave a good arm alone |
 | `sim/limits_check.py` | does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint, its zero or the program that leads the arm |
+| `sim/lead_check.py` | the arm led by a hand that pushes at its tool: how hard it has to push, on joints whose gears give, stick and turn unevenly, and does the arm stand once it is let go |
 | `sim/marks_check.py` | do the base, the shoulder and the elbow find their zeros by their magnet marks when another joint has come into their place: how exactly, from how far off, and what is said when a mark does not serve |
 | `sim/up_first_check.py` | does the arm find these zeros by itself, with nobody there, from low over the bench and close to a holder; does it wait when it may hold a cup or stands in a print, and go back from what is in its way |
 | `sim/fine_check.py` | does the touch probe set newly set zeros fine on the base plate, does no job run before that, and is no zero changed when the plate, the probe or a link is not where it was |
