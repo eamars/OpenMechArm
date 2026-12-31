@@ -51,6 +51,8 @@ A film for [`zeroing.md`](../docs/zeroing.md), 109 seconds: a new control board 
 
 ## The lock of a tool, seen close
 
+**The pictures and films made so far still show the old lock,** with its latch and its springs.
+
 The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show the ring with one of its heads close by as well:
 
 1. `python arm/noted.py film/lock.py run`, then `python arm/noted.py film/lock.py scene`.
@@ -71,7 +73,7 @@ The picture at the top of the repo's [`README.md`](../README.md) comes from [`ar
 
 ## The way they are drawn
 
-**The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from a camera 0.2 s. So one charge of 29.5 s from outside and from the three cameras takes about a quarter of an hour of Fusion, by these figures, bringing the scene in included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
+**The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from a camera 0.2 s. So one charge of 31 s from outside and from the three cameras takes about a quarter of an hour of Fusion, by these figures, bringing the scene in included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
 
 Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes 6 to 9 s a picture, 2.5 to 4 hours for a minute of film; as a program beside Fusion, 40 to 55 s a picture. Neither lets the powder be seen through the cup.
 
@@ -93,11 +95,11 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | **Cameras** and their lenses | left out; the wrist's bracket is there. What they see is drawn all the same | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
 | Gripper's motor, DM-J4310-2EC | real, where the file was fetched | [`DM-J4310-2EC-3D-20261130.stp`](https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d) from its maker's repository, no licence stated. It goes to `out/software/film/makers/motor/`; without it the motor is a stand-in |
 | **Gripper's rails**, MGN9H | drawn from their sheet | the parts list names no maker. The springs and the pinion do not move |
-| Cables | real, those that are laid | `Hardware/cables/` |
-| Joints' plugs, cable ties, lugs, lock switch | left out: the wires end on the joints' own sockets | not needed at this distance |
-| Screws, standoffs, spring stacks | plain, in their real sizes | not needed at this distance |
+| Cables, with the plugs on their ends | real, those that are laid | `Hardware/cables/` |
+| Cable ties, lugs, lock switch | left out | not needed at this distance |
+| Screws, standoffs | plain, in their real sizes | not needed at this distance |
 | Bench | its top, as large and thick as it is laid out | its frame is not chosen |
-| Printed skin | left out until `arm/ready.toml` has it ready | `CAD/skin/` |
+| Printed skin | real. `--bare` leaves it off | `CAD/skin/` |
 | Mast of the bench camera, post of the front one | left out | the camera on each is a stand-in, and mast or post would stand there alone |
 | Power box, stop buttons | left out, no part in this job | mock-ups |
 

@@ -14,7 +14,7 @@ ssh -t -L 8765:127.0.0.1:8765 <name>@<the arm's computer> "cd OpenMechArm && .ve
 
 Then open `http://127.0.0.1:8765` in the laptop's browser. Ctrl+C ends it.
 
-- **Why from a laptop:** while the 48 V is on, nothing earthed may hang on the arm's computer, so no monitor either. The control board looks for that and does not let the arm start.
+- **Why from a laptop:** while the 48 V is on, nothing earthed may hang on the arm's computer, so no monitor either. The control board looks for that, and the page says so.
 - **Why by ssh:** the program answers on its own computer only. So nobody moves the arm who cannot log in there.
 - **When the network goes,** the page and its Stop go with it, and the arm finishes what it is doing before it stands. The emergency stop and the grip need no network: who moves the arm has them in hand.
 - **What it offers:** the bench for a print, with the hotend and the touch probe.
