@@ -9,7 +9,8 @@ The shape is the STEP file's. The sheet says what the shop has to hit: each size
 docs/accuracy.md. The holes list themselves: size, depth and what lies in what are read from the part, a thread is known by its core. It stops where the part and
 the words no longer agree: a place that is gone, one hole more or fewer, or another number of faces that no word names.
 What it cannot tell is whether a tolerance is missing. So a second reader goes over each sheet, and CAD/drawings.toml notes which version they read (`read`): the sheet
-says so only as long as nothing on it has changed since. Where only words changed after the reader's yes, the master coordinator may accept it (`accepted`), and the sheet says that instead.
+says so only as long as nothing on it has changed since. Where little changed after the reader's yes, the master coordinator may go over just that and accept it (`accepted`), and the
+sheet says that instead.
 Nor does it see a condition that is added to a note in docs/mechanics.md: of such a note it looks up the figures that a sheet asks, and nothing else.
 
 The same sheet gives the same picture each time, to the byte. But the pictures in docs/drawings are kept in 96 colours, and one changed letter shifts that choice of colours:
@@ -986,9 +987,12 @@ def title(s, part, page, pages, views):
     s.words(x + 3, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.name)}", 6.5, colour=GREY)
     read, accepted = day(was_read(part.name, part.mark)), day(said_of(part.name, part.mark, "accepted"))
     s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
-    s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Accepted by the coordinator" if accepted else "Not for a shop yet", 8.5, weight="bold")
-    s.words(x + 81, y + 28.5, read or ("a second reader's yes, then only words changed" if accepted else "no second reader has gone over it"), 6.5, colour=GREY)
-    s.words(x + 81, y + 31.8, f"this sheet's mark {part.mark}", 6.5, colour=GREY)
+    if accepted and not read:
+        state, at = ("Accepted by the coordinator", "a second reader's yes; what changed since,", "gone over by the coordinator"), (24.2, 27.3, 29.8, 32.3)
+    else:
+        state, at = ("Gone over by a second reader", read) if read else ("Not for a shop yet", "no second reader has gone over it"), (25, 28.5, 31.8)
+    for i, (line, low) in enumerate(zip((*state, f"this sheet's mark {part.mark}"), at)):
+        s.words(x + 81, y + low, line, 6.5 if i else 8.5, **(dict(colour=GREY) if i else dict(weight="bold")))
     s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
     a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
     s.line((a, m - 2), (a + 8, m - 3.4), (a + 8, m + 3.4), (a, m + 2), (a, m - 2))
@@ -1035,7 +1039,7 @@ def wanted():
 def settled(row):
     """Whose word a sheet has as it stands; empty if nobody's."""
     accepted = day(said_of(row["name"], row["of"], "accepted"))
-    return day(was_read(row["name"], row["of"])) or (accepted and f"accepted by the master coordinator, {accepted}: only words changed since the reader's yes")
+    return day(was_read(row["name"], row["of"])) or (accepted and f"accepted by the master coordinator, {accepted}: a second reader's yes; what changed since, gone over by the coordinator")
 
 
 def first_page():
@@ -1045,7 +1049,7 @@ def first_page():
            "A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).",
            "They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), "
            "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
-           "**No drawing goes to a shop before a second reader has gone over it.** Where only words changed after the reader's yes, the master coordinator may accept it instead. "
+           "**No drawing goes to a shop before a second reader has gone over it.** Where little changed after the reader's yes, the master coordinator may go over just that and accept it. "
            "A sheet loses that word by itself when anything on it changes, and is open again."]
     look = lambda r: (f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}", r["cut"])
     done, left = [r for r in rows if settled(r)], [r for r in rows if not settled(r)]

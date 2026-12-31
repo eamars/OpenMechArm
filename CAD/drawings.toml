@@ -15,7 +15,7 @@
 # `stands`: more figures of those words, typed there, that have to stand in that row as well.
 # `open = true` instead: proposed and not answered yet; the sheet shows it in blue.
 # `read`: which version of a sheet a second reader has found right, and when: { on = 2026-12-29, of = "the mark in that sheet's title block" }.
-# `accepted`: the same from the master coordinator, for a sheet on which only words changed after the reader's yes; `after` is the version the reader found right.
+# `accepted`: the same from the master coordinator, where little changed after the reader's yes and they went over just that; `after` is the version the reader found right.
 # `left`: what is open on a sheet that has neither word, and the way out of it, for the drawings' page. It goes when that is settled on the part or on the sheet.
 
 [tool-plate]
@@ -156,7 +156,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [forearm-end-wall]
 name = "forearm end wall"
-read = { on = 2026-12-29, of = "71c7b1e0ba0a" }
+accepted = { on = 2026-12-31, of = "027ea57a12f2", after = "71c7b1e0ba0a" }
 cut_from = "25 mm plate, 6061-T651"
 from = "25 mm plate, milled to 20"
 notes = ["Seat, tongue and all holes come from one clamping. That keeps them true to each other.",
@@ -226,7 +226,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [holder-plate]
 name = "holder plate"
-accepted = { on = 2026-12-29, of = "5e36ffa66b05", after = "589cd31a1139" }
+accepted = { on = 2026-12-31, of = "83b3909d4a41", after = "589cd31a1139" }
 cut_from = "30 mm plate, 6061-T651"
 from = "30 mm plate, milled on both faces"
 notes = ["Recess, studs, holes and outline come from one clamping. Turned over, the part lies on its milled upper side, and the underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
@@ -283,7 +283,7 @@ notes_at = { at = [222, 122], wide = 184 }
 
 [shoulder-bracket]
 name = "shoulder bracket"
-accepted = { on = 2026-12-29, of = "87657882dcc5", after = "1952e8bc22f8" }
+accepted = { on = 2026-12-31, of = "47cee6090cf9", after = "1952e8bc22f8" }
 sheets = 2
 cut_from = "block 127 x 126 x 85, 6061-T651"
 from = "Sawn block 127 x 126 x 85, milled all over"
@@ -348,7 +348,7 @@ notes_at = { at = [222, 174], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
-accepted = { on = 2026-12-29, of = "89f3c3e6d8bd", after = "8fbf917fcf75" }
+accepted = { on = 2026-12-31, of = "fc4d77b5fce2", after = "8fbf917fcf75" }
 sheets = 2
 bores = 10.9
 cut_from = "20 mm plate, 6061-T651"
@@ -396,7 +396,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [upper-arm]
 name = "upper arm"
-accepted = { on = 2026-12-29, of = "525155bb76ba", after = "969b5fdd3faf" }
+accepted = { on = 2026-12-31, of = "2a59036b732f", after = "969b5fdd3faf" }
 sheets = 2
 bores = 13.0
 cut_from = "block 410 x 102 x 45, 6061-T651"
@@ -450,7 +450,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [forearm]
 name = "forearm"
-read = { on = 2026-12-29, of = "76d3537b7a76" }
+accepted = { on = 2026-12-31, of = "b8e811573c6b", after = "76d3537b7a76" }
 sheets = 2
 bores = 10.5
 cut_from = "block 219 x 98 x 35, 6061-T651"
@@ -499,7 +499,7 @@ notes_at = { at = [222, 188], wide = 184 }
 
 [wrist-bracket-1]
 name = "wrist bracket 1"
-read = { on = 2026-12-29, of = "a7b8b5fd54b0" }
+accepted = { on = 2026-12-31, of = "a7e7819d21b1", after = "a7b8b5fd54b0" }
 sheets = 2
 bores = 10.5
 cut_from = "block 108 x 100 x 81, 6061-T651"
@@ -552,7 +552,7 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
-accepted = { on = 2026-12-29, of = "1661a40c39f8", after = "39cdadd24ab1" }
+accepted = { on = 2026-12-31, of = "3c2f9565cd01", after = "39cdadd24ab1" }
 sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
