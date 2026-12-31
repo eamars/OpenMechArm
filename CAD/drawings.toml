@@ -21,6 +21,7 @@
 
 [tool-plate]
 name = "tool plate"
+read = { on = 2027-01-01, of = "e59eff443952" }
 cut_from = "8 mm plate, 6061-T651"
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
 notes = ["A: the back. Y: the middle of the bore Ø31.5. Z: the plane through three points of the back, each within 3 mm of one of the threads <hold>, the plate lying free.",
@@ -166,6 +167,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [lock-ring]
 name = "lock ring"
+read = { on = 2027-01-01, of = "e2d0df2b047e" }
 metal = "EN AW-7075-T651"
 cut_from = "6 mm plate, 7075-T651"
 from = "6 mm plate. The back stays as supplied: not milled, not polished"
@@ -346,6 +348,7 @@ notes_at = { at = [222, 174], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
+read = { on = 2027-01-01, of = "6cbcdee40783" }
 sheets = 2
 bores = 10.7
 cut_from = "20 mm plate, 6061-T651"
@@ -563,6 +566,7 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
+read = { on = 2027-01-01, of = "0a628f0ad51e" }
 sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
