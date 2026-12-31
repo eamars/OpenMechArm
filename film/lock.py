@@ -643,8 +643,18 @@ def begins(run):
     return dict(zip(m, (0.0, r.when(r.up < 0.9), r.when(r.ring > -20.9, m["sits"] + 0.1), m["says"] - 0.02, r.when(r.ring > -4.0, m["says"]), r.when(r.up > 0.1, m["tight"]), r.when(r.at[:, 1] > 0.5, m["up"]))))
 
 
-def film_picture(job):
+def state(run, i):
+    """What holds at this moment, in words."""
     import tool_mount
+    ring, near = float(run.ring[i]), np.abs(run.t - run.t[i]) < 0.15
+    if ring < 0.1 - D.MOUNT_TURN and run.rows["torque"][i] > 5.0:           # N·m: J6 at the open ring's stop. The gentle press, by which the arm knows where that is, is the weaker one
+        return "J6 presses gently against the open ring's stop: here is open" if run.rows["torque"][near].max() < 8.0 else "J6 turns the ring to its open stop"
+    if not run.sits[i] or ring < math.degrees((D.STUD_WAY - D.STUD_HEAD) / 2 / D.MOUNT_AT) - D.MOUNT_TURN:          # so far from open a head still passes its keyhole
+        return "Nothing holds the tool"
+    return "The ring pulls at the heads: the tool sits firmly" if ring > tool_mount.begins() - D.MOUNT_TURN else "The heads are behind the ring, but nothing pulls"
+
+
+def film_picture(job):
     from PIL import Image, ImageDraw
     way_, k, n = job
     f, run = _cached()["frames"][k], _run(way_)
@@ -657,10 +667,8 @@ def film_picture(job):
     for view, x, said in ((HEAD_CLOSE, 1000, HEAD_SAID), (RAMP_CLOSE, 1465, RAMP_SAID)):
         sheet.paste(seen(view, k).resize((445, 282), Image.LANCZOS), (x, 706))
         words(pen, (x, 668), said, 23, SOFT)
-    pulls = run.sits[i] and float(run.ring[i]) > tool_mount.begins() - D.MOUNT_TURN
-    state = "nothing holds the tool" if not run.sits[i] else "the ring pulls at the heads: the tool sits firmly" if pulls else "the heads are behind the ring, but nothing pulls" if run.rows["locked"][i] or run.rows["tells"][i] else "the heads can leave"
     words(pen, (48, 34), f"{list(m).index(name) + 1}  {STEPS[way_][name]}", 46, bold=True)
-    words(pen, (1000, 1016), state[0].upper() + state[1:], 30)
+    words(pen, (1000, 1016), state(run, i), 30)
     words(pen, (48, 988), "The touch probe's plate at its holder. This tool needs no power, so that is not shown", 22, SOFT)
     words(pen, (48, 1020), "J6, the wrist, the tool under its plate, the holder's posts, the switch and the wires are left out", 22, SOFT)
     words(pen, (1880, 44), {1.0: "as fast as it goes"}.get(f["slower"], f"{f['slower']:.0f} times slower"), 30, SOFT, "ra")
