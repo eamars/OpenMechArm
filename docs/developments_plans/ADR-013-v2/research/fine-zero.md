@@ -1,7 +1,7 @@
 # The probe sets the zeros fine: software's trial
 
 - **Asked:** Can the touch probe set the joints' zeros fine, and how many touches does it take?
-- **Came out:** Yes for J1 to J5: 18 touches on the base plate, about 5 minutes, bring them to 0.02° and the tool to 0.12 mm in 95 of 100 simulated arms. J6 it cannot: the lock ring's two ends give that to about 0.15°.
+- **Came out:** Yes for J1 to J5: 18 touches on the base plate, about 5 minutes, bring them to 0.02° and the tool to 0.12 mm in 95 of 100 simulated arms. J6 it cannot: the lock ring's two ends gave that to about 0.15°, the new lock's open stop gives it to 0.05° ([zeroing](../../../zeroing.md)).
 - **When:** 2026-12-29
 
 By software, 2026-12-29, for the owner's point 11 in ADR-013: "you should use the probe to perform fine zeroing". By sum, with places free in v1's simulator; and through the boards' firmware on v2's metal since (`python sim/fine_check.py`; how it is used is in [`zeroing.md`](../../../zeroing.md#the-touch-probe-sets-the-zeros-fine)). The master coordinator's reading is at the end.

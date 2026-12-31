@@ -4,7 +4,7 @@
 - **Came out:** A Jetson Orin Nano Super and a control board made for the arm, the one place where control and power meet. Motion sensors on the arm's boards, six triggered cameras. Large models run on a workstation. v2 changed cameras, lights and the tool's power: [ADR-013](../ADR-013-v2/README.md).
 - **When:** 2026-12-25
 
-**Status:** all six decided by the master coordinator for the owner, 2026-12-25; the lights as marks (section 4), 2026-12-26. The software on it is [ADR-002](../ADR-002-software_stack/).
+**Status:** closed: each board has its page under `Hardware/boards/`. All six decided by the master coordinator for the owner, 2026-12-25; the lights as marks (section 4), 2026-12-26. The software on it is [ADR-002](../ADR-002-software_stack/).
 **Closed when** what each board has to do is written in its folder under `Hardware/boards/`.
 
 ![The two sides, and where they meet](two-sides.svg)

@@ -42,7 +42,7 @@ Each of them is one agent in a session of its own, in the same folder, on `main`
 ## Starting the team
 
 1. **The owner opens one session in this repo** and says: "You are the master coordinator. Read `AGENTS.md` and `docs/team.md`." In Claude Code, typing `/team` does the same.
-2. **The master looks who is there** and messages nobody yet: which sessions already work in this folder, which files are changed and not committed, and what stands under "For the owner's review" and "Not decided for the owner" in `docs/todo.md`.
+2. **The master looks who is there** and messages nobody yet: which sessions already work in this folder, which files are changed and not committed, and what stands under "For the owner's review" in `docs/todo.md`.
 3. **Owner and master agree** what is to be done, how many areas work side by side, and at what effort. What the owner decides there goes into the repo and not only into that conversation: the stage into `AGENTS.md`, the work into `todo.md`.
 4. **The master starts a coordinator for each agreed area that has none,** in this same folder, with the title from the table above. Each gets the start message below. Where the master cannot start a session itself, it gives the owner the message to paste into a new one.
 5. **Each coordinator sends its first report.** The master tells each of them who the others are, and hands out the first pieces.
@@ -158,7 +158,7 @@ Which files are whose is in `AGENTS.md`. Here is what each area delivers and how
 
 - **As far as `AGENTS.md` allows,** with the options and what each costs written down first, in an ADR for a large decision.
 - **A line under "For the owner's review" in `docs/todo.md` at the moment you decide:** what was chosen, against what, and what it costs to take back.
-- **What is the owner's goes to them one question at a time,** in plain words, with the picture and your recommendation. Until they answer it stands under "Not decided for the owner".
+- **What is the owner's goes to them one question at a time,** in plain words, with the picture and your recommendation. Until they answer, it stands in its line of `docs/todo.md`.
 
 **Order between the areas**
 
@@ -172,7 +172,7 @@ Which files are whose is in `AGENTS.md`. Here is what each area delivers and how
 - **Everything else in a digest,** in plain words, with no commit ids.
 - **Pass on what is committed and checked.** A figure that is still moving is said to be moving.
 
-**A timed look every half hour** is the fallback for a session that stalls without a word: the sessions' states, the file for Fusion, and whether a shared file is left modified. It messages nobody.
+**A timed look every fifty minutes** is the fallback for a session that stalls without a word: the sessions' states, the file for Fusion, and whether a shared file is left modified. It messages nobody.
 
 ## What it costs
 
