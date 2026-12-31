@@ -1,4 +1,4 @@
-"""The tool flange's wall by finite elements: today's, as a yardstick, and with what the wedge ring's ramps run up on: rollers in slots, bumps, or pads in pockets.
+"""The tool flange's wall by finite elements: today's, as a yardstick, and with what the wedge ring's ramps run up on: rollers in slots, bumps, or pads of POM that are screwed into pockets.
 
 Run after wedge_ring.py:  python docs/developments_plans/ADR-021-simpler_tool_changer/research/scripts/flange_wall.py [--size 2.4]        a minute
 
@@ -28,7 +28,7 @@ SCREWS = [42.6, 72.6, 132.6, 162.6, 222.6, 252.6, 312.6, 342.6]             # J6
 UNDER = {                                   # under a ramp: the half width and the depth that is cut into the wall's back; where 1 N meets the metal: how deep, how far beside the middle, over what half width
     "rollers glued into slots": (2.02, 3.2, 3.2, 0, .8),
     "bumps milled on": (0, 0, 0, 2.1, 1.4),
-    "pads 7 wide in pockets": (3.55, 1.5, 1.5, 0, 3.4),
+    "pads 7 wide, each under an M2": (3.55, 2.4, 2.4, 0, 3.4),
 }
 
 
@@ -58,6 +58,7 @@ def shape(front, back, under):
     away += [box(26.6, 39.4, 7.95, a, front - 3.5, front + 1) for a in W.BALLS]
     wide, deep = UNDER[under][:2] if under else (0, 0)
     away += [box(28.9, 39.1, wide, a, back - 1, back + deep) for a in W.ROLLERS] if deep else []
+    away += [cylinder(W.AT, a, 2, back - 1, front + 1) for a in W.ROLLERS] if under and "M2" in under else []
     for tool in away:
         body = BRepAlgoAPI_Cut(body, tool).Shape()
     return body

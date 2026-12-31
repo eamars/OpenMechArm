@@ -226,9 +226,9 @@ print(f"  bump 8 x 10 with a curve of R30: {line(440, 9.8, 30, bump):.0f} MPa at
 for what, k in (("greased", 3e-5), ("badly greased", 3e-4)):
     off = (k * 250 * s / 1050 / (2 / 3 * math.sqrt(8 * 30) * 9.8)) ** (2 / 3)          # a curve that is worn flat: V = 2/3 w h L with w = sqrt(8 R h); 6061 has some 1,050 MPa of hardness
     print(f"    worn after 20,000 changes, {what}: {off:.2f} mm, J6 turns {off / RISE:.1f} degrees further")
-PAD, THICK = 7 * 10 - (4 - math.pi) * 1.6 ** 2, 2.3          # mm2, with corners as round as its pocket's; mm, of which 0.8 stand out
+PAD, THICK = 7 * 10 - (4 - math.pi) * 1.6 ** 2 - math.pi / 4 * 4.2 ** 2, 3.2          # mm2, with corners as round as its pocket's, less the recess for the head of its M2; mm, of which 0.8 stand out
 POM = {20: (3000, 1530, 1300), 50: (2280, 980, 940), 80: (1560, 810, 760)}             # MPa after 36 seconds, 1,000 hours and 5 years: read off figure 8 of Celanese's product manual for Hostaform, grade C 9021
-print(f"  pad of POM 7 x 10: {440 / PAD:.1f} MPa at rest, {keep['rolls'] / PAD:.0f} in the knock; POM yields from 54 at 60 degrees, 45 at 80, and may carry 7.5 for a year at 0.5 % of squeeze (the same manual, figures 3 and 7)")
+print(f"  pad of POM 7 x 10: {440 / PAD:.1f} MPa at rest, {keep['rolls'] / PAD:.0f} in the knock; POM yields from 54 at 60 degrees, 45 at 80, and may carry 7.5 for a year at 0.5 % of squeeze, 14 at 1 % (the same manual, figures 3 and 7)")
 ring = 3 * soft * (4.6 / 5) ** 3                             # mm the ring gives at a place for each N there; as proposed it is 5.0 thick
 sinks = 0.0
 for warm, (first, *later) in POM.items():

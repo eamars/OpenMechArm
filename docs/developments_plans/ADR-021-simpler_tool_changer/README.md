@@ -17,7 +17,7 @@ The study with its pictures, sums and sources: [the wedge ring](research/README.
 
 ![Today's lock and the wedge ring, open and shut](research/lock-unrolled.png)
 
-The ring gets three flat ramps, 4° steep. As it turns, they run up on three small pads of plastic, POM, in the back of the flange, and friction holds them there. (The picture is the study's, which has rollers in the place of the pads; [why not](#what-the-ramps-run-on).) The ring bends by some 0.1 mm and is its own spring. So the latch of 0.2 mm, the nine disc springs, their posts and the fine setting of the switch all go.
+The ring gets three flat ramps, 4° steep. As it turns, they run up on three small pads of plastic, POM, screwed into the back of the flange, and friction holds them there. (The picture is the study's, which has rollers in the place of the pads; [why not](#what-the-ramps-run-on).) The ring bends by some 0.1 mm and is its own spring. So the latch of 0.2 mm, the nine disc springs, their posts and the fine setting of the switch all go.
 
 | | Today | Wedge ring |
 |---|---|---|
@@ -58,21 +58,22 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ![The ring, the flange with the study's rollers, and the flange with the pads, seen from J6](research/roller-or-bump-solids.png)
 
-| | Rollers, glued in (the study) | Bumps, milled on | **Pads of POM, pushed in** |
+| | Rollers, glued in (the study) | Bumps, milled on | **Pads of POM, each under a screw** |
 |---|---|---|---|
 | Can be made as sized | **no:** a round cutter leaves round corners, and a roller has square ends. A slot that fits is 12 mm long and leaves 1 mm to the rim | yes | yes: the pad's corners are as round as its pocket's |
-| Pieces more | 3 rollers and glue | none | 3 pads |
+| Pieces more | 3 rollers and glue | none | 3 pads, 3 screws M2 |
 | How far the three stand out, as a rule to | 0.09 mm: slot, roller and glue, by hand | 0.05 mm: one cut | 0.07 mm: pocket and pad |
-| Pressed at rest, and in the hardest knock | 650 and 900 MPa, on a line. The ring yields from 806, and such a line [can make its coat flake off](https://www.finishing.com/36/78.shtml) | 137 and 190 MPa. The bump yields from 490 | 6.5 and 12 MPa. [POM](https://s3.amazonaws.com/static.entecpolymers.com/v3/uploads/pdfs/POM-Hostaform-Product-Manual.pdf) yields from 54 at 60 °C, and 7.5 may press on it for a year |
-| The flange's wall in that knock | x1.9 | x1.8 | x2.0 |
-| What wears in 20,000 changes | the ring's coat | the flange itself, the dearest part, by 0.06 to 0.3 mm | the pads, by 0.01 to 0.1 mm |
+| Pressed at rest, and in the hardest knock | 650 and 900 MPa, on a line. The ring yields from 806, and such a line [can make its coat flake off](https://www.finishing.com/36/78.shtml) | 137 and 190 MPa. The bump yields from 490 | 8 and 15 MPa. [POM](https://s3.amazonaws.com/static.entecpolymers.com/v3/uploads/pdfs/POM-Hostaform-Product-Manual.pdf) yields from 54 at 60 °C, and 14 may press on it for a year |
+| The flange's wall in that knock | x1.9 | x1.8 | x1.9 |
+| What wears in 20,000 changes | the ring's coat | the flange itself, the dearest part, by 0.06 to 0.3 mm | the pads, by 0.01 to 0.13 mm |
 | Once the grease is gone | the coat wears through | bare aluminium may score on it | POM slides dry too |
 
 **Taken: the pads.** The wear goes into the cheapest piece of the mount, and nothing is glued. Jubilee, a 3D printer that changes its tools, does the same: a disc of Delrin, which is POM, on each tool, [with no wear seen after 10,000 changes](https://jubilee3d.github.io/faqs/e3d_toolplates.html). The maker of the plastic asks for one thing where it slides on aluminium: that the aluminium is anodised. The ring has its hard coat.
 
 ![The pad cut through, and its pocket seen from the ring](research/pad-of-pom.png)
 
-- **What the pads cost:** one kind of part more, and plastic gives way slowly under a load. While a tool stays on, the pull sinks by 3 to 13 %, over years and up to 80 °C. The tool then lifts off at 7.2 N·m at the least, not at 8.3, where 4.1 are needed. The next change brings it back.
+- **Each pad is screwed on** (owner, 2026-12-31: "so the part is not just relying on the friction and no chance of being knocked out"). An M2 x 4 goes through the pad into the flange's wall, its head 0.4 mm under the pad's face. It carries no load. Its steel head also gives the magnet of the open ring something to pull on, as the study's rollers did.
+- **What the pads cost:** two kinds of part more, and plastic gives way slowly under a load. While a tool stays on, the pull sinks by 5 to 19 %, over years and up to 80 °C. The tool then lifts off at 6.7 N·m at the least, not at 8.3, where 4.1 are needed. The next change brings it back.
 - **The tolerance was never the trouble.** 0.1 mm at all three places moves J6's stop by 2.4°, and 0.1 mm at one place alone shifts 72 N of some 235 there. Both are allowed for.
 - **The ring itself is not made of POM.** It is the lock's spring. POM is 27 times softer than the aluminium, so the ring would be 15 mm thick in the place of 5, and it would lose half its pull within six weeks.
 - **If POM disappoints,** the same pocket takes a pad of another material, bronze for one. The flange stays.
@@ -98,7 +99,7 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ## What it asks of whom
 
-- **Mechanical:** the flange with its three pockets, the pads, the ring and the washers drawn anew. What keeps the pads in their pockets and the ring in its place while the lock is open, as the study's magnets pulled on the steel rollers. Then the holder's recess wider by the slip tape and its studs 0.3 mm further apart. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
+- **Mechanical:** the flange with its three pockets, the pads and their screws, the ring and the washers drawn anew. The holder's recess wider by the slip tape and its studs 0.3 mm further apart. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
 - **Software:** "shut" is no longer a place but a torque that J6 reaches within a range of angles. The arm remembers that angle for each tool. The reading of the switch's setting goes.
 - **Making:** drawings, tool paths, pages and pictures of these parts, and their prices at the shops, the pads' among them.
 - **Electronics:** nothing.
