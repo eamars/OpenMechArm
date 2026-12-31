@@ -1,4 +1,4 @@
-"""Under the ring's ramps: rollers glued into the flange, or bumps milled on it? Two pictures: the solids seen from J6, and one place cut through, to scale.
+"""Under the ring's ramps: rollers glued into the flange, bumps milled on it, or pads of POM pushed into it? Three pictures: the solids seen from J6, roller and bump cut through, to scale, and the pad cut through and in its pocket.
 
 Run:  python docs/developments_plans/ADR-021-simpler_tool_changer/research/scripts/roller_or_bump.py        half a minute
 """
@@ -14,30 +14,63 @@ import flange_wall as F  # noqa: E402
 import part_pictures as P  # noqa: E402
 import solids  # noqa: E402
 import wedge_ring as W  # noqa: E402
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Common  # noqa: E402
-from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder  # noqa: E402
-from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt  # noqa: E402
+from OCP.BRepAdaptor import BRepAdaptor_Curve  # noqa: E402
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut  # noqa: E402
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakePolygon  # noqa: E402
+from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet  # noqa: E402
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakePrism  # noqa: E402
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt, gp_Vec  # noqa: E402
+from OCP.TopAbs import TopAbs_EDGE  # noqa: E402
+from OCP.TopExp import TopExp_Explorer  # noqa: E402
+from OCP.TopoDS import TopoDS  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 BACK, FRONT = 9.2, 14.8
-METAL, RING, HARD, GREEN = ".77 .82 .88 1", ".95 .65 .35 1", ".22 .25 .3 1", ".35 .65 .42 1"
+METAL, RING, HARD, POM = ".77 .82 .88 1", ".95 .65 .35 1", ".22 .25 .3 1", ".99 .98 .93 1"
 flip = np.diag([1.0, -1.0, -1.0, 1.0])                      # J6's side up
 
 
-def turned(solid, a):
-    m = np.eye(4)
-    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-    m[:2, :2] = [[c, -s], [s, c]]
-    return solids.placed(solid, flip @ m)
+def about(a):
+    """A turn by a degrees about J6's axis."""
+    m, c, n = np.eye(4), math.cos(math.radians(a)), math.sin(math.radians(a))
+    m[:2, :2] = [[c, -n], [n, c]]
+    return m
 
 
 def roller():
     return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(29, 0, BACK + 3.2 - 2), gp_Dir(1, 0, 0)), 2.0, 10.0).Shape()
 
 
-def bump():
-    round_ = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(29, 0, BACK - .8 + 30), gp_Dir(1, 0, 0)), 30.0, 10.0).Shape()
-    return BRepAlgoAPI_Common(round_, BRepPrimAPI_MakeBox(gp_Pnt(28, -4, BACK - 2), gp_Pnt(40, 4, BACK + .05)).Shape()).Shape()
+def rounded(x0, x1, half, z0, z1, r=1.6):
+    """A block that points outwards, its four upright corners as round as a cutter of 3 mm leaves them."""
+    block = BRepPrimAPI_MakeBox(gp_Pnt(x0, -half, z0), gp_Pnt(x1, half, z1)).Shape()
+    fillet, done, walk = BRepFilletAPI_MakeFillet(block), set(), TopExp_Explorer(block, TopAbs_EDGE)
+    while walk.More():
+        edge = TopoDS.Edge(walk.Current())
+        line = BRepAdaptor_Curve(edge).Line()
+        at = (round(line.Location().X(), 3), round(line.Location().Y(), 3))
+        if abs(line.Direction().Z()) > .9 and at not in done:
+            fillet.Add(r, edge)
+            done.add(at)
+        walk.Next()
+    return fillet.Shape()
+
+
+def pad():
+    """7 x 10, on the floor of a pocket 1.5 deep. Its face lies flat on the ramp, which falls towards larger angles."""
+    fall, side = 3.5 * math.tan(math.radians(4)), BRepBuilderAPI_MakePolygon()
+    for y, z in ((-3.5, BACK + 1.5), (3.5, BACK + 1.5), (3.5, BACK - .8 - fall), (-3.5, BACK - .8 + fall)):
+        side.Add(gp_Pnt(28, y, z))
+    side.Close()
+    wedge = BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(side.Wire()).Face(), gp_Vec(12, 0, 0)).Shape()
+    return BRepAlgoAPI_Common(rounded(29, 39, 3.5, BACK - 2, BACK + 1.5), wedge).Shape()
+
+
+def pocketed():
+    wall = F.shape(FRONT, BACK, None)
+    for a in W.ROLLERS:
+        wall = BRepAlgoAPI_Cut(wall, solids.placed(rounded(28.9, 39.1, 3.55, BACK - 1, BACK + 1.5), about(a))).Shape()
+    return wall
 
 
 def there(r, a, z):
@@ -50,10 +83,10 @@ views = []
 at = (0, 0, 2)
 views.append(("The ring: three ramps in its front", P.seen([(ring, RING)], 250, -48, 215, at),
               [("ramp of 4°, three times", (34, 226, 4.6), (500, 150)), ("way for a tool's screw head", (34, 293, 5), (40, 150)), ("a lever end, which the holder keeps still", (54, 150, 5), (400, 660))], False))
-views.append(("As the study has it: rollers, glued in", P.seen([(solids.placed(F.shape(FRONT, BACK, True), flip), METAL)] + [(turned(roller(), a), HARD) for a in W.ROLLERS], 250, -48, 215, (0, 0, -9)),
+views.append(("As the study has it: rollers, glued in", P.seen([(solids.placed(F.shape(FRONT, BACK, "rollers glued into slots"), flip), METAL)] + [(solids.placed(roller(), flip @ about(a)), HARD) for a in W.ROLLERS], 250, -48, 215, (0, 0, -9)),
               [("roller 4 x 10 in a slot, three times", (36, 236, BACK - .8), (400, 660)), ("this face sits on J6", (12, 356, 0), (40, 150))], True))
-views.append(("My proposal: bumps, milled with the flange", P.seen([(solids.placed(F.shape(FRONT, BACK, False), flip), METAL)] + [(turned(bump(), a), GREEN) for a in W.ROLLERS], 250, -48, 215, (0, 0, -9)),
-              [("bump 8 x 10, 0.8 high, three times", (36, 236, BACK - .8), (400, 660)), ("green only to be seen: it is the flange's own metal", (36, 116, BACK - .8), (150, 150))], True))
+views.append(("Proposed: pads of POM, pushed in", P.seen([(solids.placed(pocketed(), flip), METAL)] + [(solids.placed(pad(), flip @ about(a)), POM) for a in W.ROLLERS], 250, -48, 215, (0, 0, -9)),
+              [("pad 7 x 10, stands out 0.8, three times", (36, 236, BACK - .8), (400, 660)), ("this face sits on J6", (12, 356, 0), (40, 150))], True))
 big, small = ImageFont.truetype("arialbd.ttf", 30), ImageFont.truetype("arial.ttf", 25)
 sheet = Image.new("RGB", (P.WIDE * 3, P.HIGH + 60), "white")
 draw = ImageDraw.Draw(sheet)
@@ -147,3 +180,23 @@ for k, (a, b, c_) in enumerate(rows):
     ax.text(0, y, a, fontsize=13.5, color=LINE, va="center"); ax.text(3.6, y, b, fontsize=13.5, color=INK, va="center", weight="bold" if k == 0 else "normal", linespacing=1.25); ax.text(7.1, y, c_, fontsize=13.5, color=INK, va="center", weight="bold" if k == 0 else "normal", linespacing=1.25)
     ax.plot([0, 10], [y - .52] * 2, color="#d5dce2", lw=1); y -= 1.04
 fig.savefig(HERE.parent / "roller-or-bump.png", facecolor="white")
+
+# ---------------------------------------------------------------- the pad of POM
+
+fig = plt.figure(figsize=(17, 6.6), dpi=100)
+ax = panel([.02, .02, .56, .94], "The pad of POM, cut through", (-11, 11), (2.6, 16.4))
+half, deep, top = 3.5, 1.5, B - .8                  # the pad is 7 wide, its pocket 1.5 deep, and at its middle it stands out 0.8
+face = lambda x: top + x * math.tan(SLOPE)
+ax.add_patch(Polygon([(-10, B), (-half - .05, B), (-half - .05, B + deep), (half + .05, B + deep), (half + .05, B), (10, B), (10, T), (-10, T)], fc=WALL, ec=INK, lw=1.3))
+ax.add_patch(Polygon([(-half, B + deep), (-half, face(-half)), (half, face(half)), (half, B + deep)], fc="#fffdf4", ec=INK, lw=1.3))
+ring(ax, 0, top, -10, 10)
+say(ax, "wall of the flange,\n5.6 thick", (-9.7, 13.6)); say(ax, "lock ring, hard coated", (-9.7, 5.4))
+say(ax, "pushed in by hand; worn,\na new one goes in", (-3.4, 12.6), (-1.6, B + .9))
+say(ax, "touches with its whole face:\n6.5 MPa, 12 in the hardest knock;\nPOM yields from 54 at 60 °C", (1.0, 5.5), (.6, face(.6)), "#2c7a3d")
+ax = panel([.60, .02, .39, .94], "Its pocket, seen from the ring", (-6.2, 11.8), (-7.6, 7.4))
+slot(ax, -1.4, -.8, 7.1, 10.2, 1.6, fc=WALL, ec=INK, lw=1.6)
+slot(ax, -1.4, -.8, 7.0, 10.0, 1.6, fc="#fffdf4", ec=LINE, lw=1.0)
+say(ax, "round corners, as a cutter\nof 3 mm leaves them;\nthe pad's are as round,\nso it goes in", (3.7, 2.6), (1.75, 3.8), "#2c7a3d")
+say(ax, "1.9 mm of metal stay\nto the flange's rim", (3.7, -3.2))
+ax.text(-1.4, -.8, "7 x 10", ha="center", va="center", fontsize=13.5, color=INK)
+fig.savefig(HERE.parent / "pad-of-pom.png", facecolor="white")

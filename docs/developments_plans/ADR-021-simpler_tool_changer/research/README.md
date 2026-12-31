@@ -4,7 +4,7 @@
 - **Came out:** A ring with three ramps of 4° on bought rollers does the work of the latch, the nine springs and the finely set switch. It lifts off at 8.3 N·m at the least, 4.1 are needed, and the arm's half costs some US$ 190 instead of 280. No bought one fits.
 - **When:** 2026-12-31
 
-What is proposed from it, with a thicker ring, another shape of ramp, and bumps milled on the flange in the place of the glued rollers: [ADR-021](../README.md).
+What is proposed from it, with a thicker ring, another shape of ramp, and pads of POM in the place of the glued rollers: [ADR-021](../README.md).
 
 **Today's principle is right, its lock is overdone.** J6 turns, a holder on the bench keeps a ring still, and the ring pulls the tool on: no motor, no air, no power to hold it, and every tool carries only the cheap half. That stays. What goes is the latch of 0.2 mm, the nine springs and the fine setting of the switch. One ring with three shallow ramps does the work of all three.
 

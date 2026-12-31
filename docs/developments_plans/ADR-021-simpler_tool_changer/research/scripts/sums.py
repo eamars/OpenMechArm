@@ -219,3 +219,29 @@ for name in arm:
     print(f"  {name:<14} arm's half {a:4.0f} ({', '.join(f'{k} {v:.0f}' for k, v in arm[name].items())}), a tool's half {tool[name]:3.0f}, with three tools {a + 3 * tool[name]:4.0f}")
 print(f"  if J6's own seat no longer asked 0.02 of the flange: today {shop(69, '0.05') - 115:+.0f} only if hub and bay ask no more either; wedge ring {shop(55, '0.05') - shop(55, '0.02'):+.0f}")
 print(f"  a tool's place on the bench: plate 50, two posts {2 * 24.59:.0f}, foot 15: {49.86 + 2 * 24.59 + 14.88:.0f}, the same in every way; three of them {3 * (49.86 + 2 * 24.59 + 14.88):.0f}")
+
+heading("10. Under the ramps: a glued roller (section 4), a bump of the flange's own 6061, or a pad of POM")
+bump = STAR(69e3, 71.7e3, .33, .33)
+print(f"  bump 8 x 10 with a curve of R30: {line(440, 9.8, 30, bump):.0f} MPa at rest, {line(keep['rolls'], 9.8, 30, bump):.0f} in the knock; it yields under the skin from {1.79 * 275:.0f}")
+for what, k in (("greased", 3e-5), ("badly greased", 3e-4)):
+    off = (k * 250 * s / 1050 / (2 / 3 * math.sqrt(8 * 30) * 9.8)) ** (2 / 3)          # a curve that is worn flat: V = 2/3 w h L with w = sqrt(8 R h); 6061 has some 1,050 MPa of hardness
+    print(f"    worn after 20,000 changes, {what}: {off:.2f} mm, J6 turns {off / RISE:.1f} degrees further")
+PAD, THICK = 7 * 10 - (4 - math.pi) * 1.6 ** 2, 2.3          # mm2, with corners as round as its pocket's; mm, of which 0.8 stand out
+POM = {20: (3000, 1530, 1300), 50: (2280, 980, 940), 80: (1560, 810, 760)}             # MPa after 36 seconds, 1,000 hours and 5 years: read off figure 8 of Celanese's product manual for Hostaform, grade C 9021
+print(f"  pad of POM 7 x 10: {440 / PAD:.1f} MPa at rest, {keep['rolls'] / PAD:.0f} in the knock; POM yields from 54 at 60 degrees, 45 at 80, and may carry 7.5 for a year at 0.5 % of squeeze (the same manual, figures 3 and 7)")
+ring = 3 * soft * (4.6 / 5) ** 3                             # mm the ring gives at a place for each N there; as proposed it is 5.0 thick
+sinks = 0.0
+for warm, (first, *later) in POM.items():
+    lost = [[100 * (1 - (ring + THICK / (first * PAD * bears)) / (ring + THICK / (e * PAD * bears))) for e in later] for bears in (1, .4)]
+    sinks = max(sinks, *lost[0], *lost[1])
+    print(f"    at {warm} degrees the pull sinks by {lost[0][0]:.0f} % in 1,000 hours and {lost[0][1]:.0f} % in 5 years; if only 4 in 10 of the pad bear, by {lost[1][0]:.0f} and {lost[1][1]:.0f} %")
+for what, k in (("on a hard coat, taken as ten times rougher work than smooth steel", 1.3e-5), ("and ten times worse again", 1.3e-4)):         # mm3 / (N m); on smooth steel some 1.3e-6, from memory
+    off = k * 250 * s / 1000 / PAD
+    print(f"    worn after 20,000 dry changes, {what}: {off:.2f} mm, J6 turns {off / RISE:.1f} degrees further")
+for ramp, head in ((.15, .15), (.20, .10), (.35, .15)):      # greased as everywhere; dry POM as a rule; the most a dealer names for it, 0.35
+    grip = lambda t: 1000 * t / (R * (math.tan(math.radians(SLOPE) + rho(ramp)) + head))
+    least, most = grip(ASKED * ARRIVES[0]), grip(ASKED * ARRIVES[1])
+    turn = most * R * (math.tan(rho(ramp) - math.radians(SLOPE)) + head) / 1000
+    print(f"    friction {ramp:.2f} on the pads, {head:.2f} under the heads: {least:.0f} N at the least, a ball lifts from {lift(least * even):.1f} N m, after years in the heat from {lift(least * even) * (1 - sinks / 100):.1f}; J6 opens the hardest shut with {turn:.1f} of {OPEN_LIMIT * ARRIVES[0]:.1f}")
+soft_ring = (71.7e3 / 2700) ** (1 / 3) * 5
+print(f"  the ring itself of POM: {71.7e3 / 2700:.0f} times softer, so {soft_ring:.0f} mm thick to pull alike, and after 1,000 hours it pulls {100 * 1530 / 3000:.0f} % as hard at 20 degrees, {100 * 980 / 2280:.0f} % at 50. At 5 mm: 291 MPa in the knock")
