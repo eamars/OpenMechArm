@@ -123,7 +123,7 @@ def joints(folder=HERE):
                 settings.append({**s, "value": None, "of_rated": torques[value] / geared / motor_torque})
                 continue
             settings.append({**s, "value": worked_out.get(value, value)})
-        out.append({"name": j["name"], "node": text["node"].get(j["name"]), "line": line_of.get(j["name"]), "pulses": shared["pulses"] / (2 * math.pi),
+        out.append({"name": j["name"], "model": j["model"], "node": text["node"].get(j["name"]), "line": line_of.get(j["name"]), "pulses": shared["pulses"] / (2 * math.pi),
                     "limit": j["limit"], "speed_limit": speed, "push": push,
                     "motor_torque": motor_torque, "geared": geared, "spec": spec, "settings": settings})
     return out

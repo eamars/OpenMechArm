@@ -174,7 +174,7 @@ def it_moves():
         share, worst = (line.used - used[n]) / 6.0, buses.busy(board.text, 3)
         say(share <= worst, f"{n} was busy {share * 100:.0f} % of the time; arm/buses.py says at most {worst * 100:.0f}")
     now = board.tell()
-    say(all(j.motor_warm and j.volts for j in now.joint_is) and not now.strangers and not now.left_out, "every joint tells how warm it is and what voltage it has, and none says what nobody asked for")
+    say(all(j.motor_warm for j in now.joint_is) and not now.strangers and not now.left_out, "every joint tells how warm it is, and none says what nobody asked for")
 
 
 def set_up_is_read_back():

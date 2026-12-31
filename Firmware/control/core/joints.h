@@ -42,7 +42,7 @@ typedef struct {
     int32_t turns;              // pulses, whole turns: its angle is so much more than it says itself (turns.h)
     int16_t torque;             // thousandths of what its motor is rated for
     int32_t motor_warm, drive_warm;     // °C
-    int32_t volts;              // mV
+    int32_t wound;              // pulses by which the push in its gear winds it up: its motor's side less its angle
     uint32_t rated;             // mA, what its motor is rated for
     int32_t may_forth, may_back;        // mA: how hard it may push, as it says itself
     bool said_limits;           // just now

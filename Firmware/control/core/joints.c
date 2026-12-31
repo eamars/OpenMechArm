@@ -273,8 +273,9 @@ bool joints_hear(const frame_t *frame) {
     } else if (kind == WARMTH_ID && frame->size == WARMTH_SIZE) {
         joints[j].motor_warm = (int32_t) get(frame->data + MOTOR_TEMPERATURE_AT, 4);
         joints[j].drive_warm = (int32_t) get(frame->data + DRIVE_TEMPERATURE_AT, 4);
-    } else if (kind == SUPPLY_ID && frame->size == SUPPLY_SIZE) {
-        joints[j].volts = (int32_t) get(frame->data + LINE_VOLTAGE_AT, 4);
+    } else if (kind == WOUND_ID && frame->size == WOUND_SIZE) {
+        int32_t beside = (int32_t) (get(frame->data + MOTOR_SIDE_AT, 4) + (uint32_t) joints[j].turns - (uint32_t) joints[j].angle) % PULSES;     // its angle came just before, from the same sync
+        joints[j].wound = beside > PULSES / 2 ? beside - PULSES : beside < -PULSES / 2 ? beside + PULSES : beside;
         uint16_t fault = (uint16_t) get(frame->data + FAULT_CODE_AT, 2);
         if (fault != 0) {                       // that it is over the joint says by itself
             joints[j].fault = fault;

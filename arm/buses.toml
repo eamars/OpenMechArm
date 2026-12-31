@@ -168,10 +168,10 @@ pdo = "Tx2"
 every = 240                 # about twice a second
 carries = ["motor temperature", "drive temperature"]
 [[telegram]]
-name = "supply"
+name = "wound"              # how far the push in its gear winds it up shows between the motor's side and "angle", both of the same sync. The 48 V our own boards measure
 pdo = "Tx3"
-every = 50
-carries = ["fault code", "line voltage"]
+every = 2
+carries = ["fault code", "motor side"]
 
 [[telegram]]
 name = "limits"             # controller to joint
@@ -193,7 +193,7 @@ carries = ["may forwards", "may backwards"]
 "motor temperature" = [0x2779, 32]  # °C
 "drive temperature" = [0x277A, 32]  # °C
 "fault code" = [0x603F, 16]
-"line voltage" = [0x2777, 32]       # mV
+"motor side" = [0x2775, 32]       # what the motor's encoder counts, at the output: pulses. The joint says the difference itself as well (0x2776), but of whether that may ride in a telegram EYOU's manual says yes and its EDS file no
 "most forwards" = [0x2409, 32]      # mA, peak, as the motor's rated current. Forwards = the angle rises
 "most backwards" = [0x240A, 32]
 "may forwards" = [0x2735, 32]
@@ -215,6 +215,21 @@ kept = true
 name = "position loop on the output encoder"
 at = [0x221A, 0]
 is = 2                      # as shipped it is 0, on the motor's
+kept = true
+[[setting]]
+name = "corrects its angle gently"      # as shipped 48 a second: with the angle taken from the output's encoder a joint with a load swings then, by sum (docs/developments_plans/ADR-006-shoulder_motor/under-load). This one and the next are two names for the same in the papers
+at = [0x2229, 0]
+is = 20000                  # thousandths of one a second
+kept = true
+[[setting]]
+name = "and as strongly"
+at = [0x222A, 0]
+is = 20000
+kept = true
+[[setting]]
+name = "knows how fast it is to go"     # so it does not have to lag behind to find out. As shipped 0
+at = [0x222B, 0]
+is = 10000                  # of 10000
 kept = true
 [[setting]]
 name = "safe stop off"      # its two safety sockets stay empty, as no wire for them runs through the arm: with it on no joint would ever drive (docs/safety.md)
@@ -393,6 +408,33 @@ mean = 300                  # ms, and over so long
 [by_hand]                   # the brake that a person opens from the arm's page to turn a joint by hand, its drive off. EYOU's joints do that by command, and forget it with their power (docs/joints.md)
 open = 300                  # ms the control board leaves it open for each time it is asked. Whoever wants it open goes on asking
 falls = ["J2", "J3"]        # the arm falls when one of these opens: only after a person has said that somebody holds it
+[led]                       # a hand takes the arm at the tool and pushes it to another place, with the drives on: docs/developments_plans/ADR-019-led_by_hand says how, and what the figures rest on
+weights = 20                # ms between two sums of what each joint has to give to hold the arm, which the computer sends for as long as the arm is to be led
+silent = 100                # ms without one, and the arm stands where it is
+rests = 1000                # ms from its beginning in which nobody pushes: in the second half it finds out what it feels then. A tool that is heavier than thought shows there
+leaned = 0.67               # of `dead` that this may come to. So when somebody leaned on it meanwhile it does not run off once they let go
+fastest = 45                # degrees a second: no joint goes faster, also one that hardly moves the tool, as J6
+[led.by.PHU20H-90-101]      # dead = N·m felt that it does not answer; drag = N·m for each rad/s it goes; smooth = s, twice; direct = N·m for each rad/s that what the smoothing takes out moves it, 0 = not:
+dead = 3.0                  #        without it the stretched arm swings with 2 kg; spring = N·m/rad of the gear up to the first of `bends`, up to the second and beyond, N·m: Harmonic Drive's for this size,
+drag = 15.0                 #        less what EYOU's one figure is below their middle one
+smooth = 0.08
+direct = 400.0
+spring = [14700.0, 23000.0, 26700.0]
+bends = [7.0, 25.0]
+[led.by.PHU17H-80-101]
+dead = 2.0
+drag = 7.0
+smooth = 0.07
+direct = 200.0
+spring = [9300.0, 13000.0, 14900.0]
+bends = [3.9, 12.0]
+[led.by.PHU14H-70-101]
+dead = 1.0
+drag = 1.2
+smooth = 0.06
+direct = 0.0
+spring = [4600.0, 6000.0, 7000.0]
+bends = [2.0, 6.9]
 [clamp]                     # the board at the arm's foot that burns off what the joints send back, should the braking module in the power box fail. The control board's watch tries it each time before the drives go
 #                             on: it makes one push of current, and the T board there says how long that was (Hardware/boards/clamp/README.md)
 board = "T board at J1"
@@ -632,12 +674,12 @@ fields = [["path", "u32"], ["first", "i32"], ["tested", "u8"], ["ends", "u8"], [
 name = "report"             # board to computer, every cycle
 kind = 3
 fields = [["mark", "u32"], ["cycle", "u32"], ["state", "u8"], ["why", "u8"], ["joint", "i8"], ["detail", "i32"], ["asked", "u32"], ["answer", "u8"],
-          ["path", "u32"], ["holds", "u8"], ["reached", "i32"], ["next", "i32"], ["moves", "u8"], ["refused", "u8"], ["refused_joint", "i8"], ["dead", "u8"],
+          ["path", "u32"], ["holds", "u8"], ["reached", "i32"], ["next", "i32"], ["moves", "u8"], ["led", "u8"], ["refused", "u8"], ["refused_joint", "i8"], ["dead", "u8"],
           ["box", "u8"], ["target", "i32", 6], ["angle", "i32", 6], ["torque", "i16", 6]]
 [[message]]
 name = "joint"              # board to computer: what changes slowly, one joint each cycle, in turn. index to found: the setting it was at when it failed
 kind = 4
-fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "i32"], ["drive_warm", "i32"], ["volts", "i32"],
+fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "i32"], ["drive_warm", "i32"],
           ["index", "u16"], ["sub", "u8"], ["wanted", "u32"], ["found", "u32"]]
 [[message]]
 name = "board"              # board to computer: one of our own boards, in turn with the joints' "joint". mark = the text its firmware was made from; program = which one it runs ([program], :6), 0 = not known
@@ -656,6 +698,10 @@ fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 30], ["magnet", "i16
 name = "touch"              # board to computer, in turn with the slow ones, at once when a path has ended at a touch: where the joints stood when it was felt
 kind = 9
 fields = [["path", "u32"], ["touched", "i32", 6]]
+[[message]]
+name = "weights"            # computer to board, every [led] `weights` ms while the arm is to be led: what each joint has to give to hold it where it stands, with all it carries, mN·m, + with its angle rising
+kind = 13
+fields = [["mark", "u32"], ["holds", "i32", 6]]
 [[message]]
 name = "piece"              # computer to board: a piece of a new program for one of our boards, from byte `at` on. Only as many bytes as `count` are sent. It has asked for "program" before
 kind = 10
@@ -720,13 +766,14 @@ state = [
     "brake open",           # a person has the brake of one joint open, its drive off, to turn it by hand
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box", "brake", "brake stays open"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake", "limits", "soon"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake", "limits", "soon", "lead"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool", "behind"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined", "knock", "too strong", "in doubt", "new zero", "clamp"]
+      "not heard", "joined", "knock", "too strong", "in doubt", "new zero", "clamp", "led too fast"]
+led = ["no", "rests", "yes"]            # whether the arm gives way to a hand: not; not yet, as it finds out what it feels with nobody pushing; it does
 program = [                 # a new program for one of our boards
     "none",
     "begins",               # the board is asked whether it takes it
@@ -854,6 +901,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "too strong" = "{joint} may push harder than it should where it stands, or does not say how hard it may"
 "in doubt" = "{joint} was given all its torque, and gravity does not bear out where it says it stands"
 "new zero" = "{joint} was told to take another zero, and nobody had asked for that"
+"led too fast" = "the arm was led by hand, and went faster than it may then"
 
 [zero]                      # what a person has to know of a joint
 "not looked at" = ""

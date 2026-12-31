@@ -8,6 +8,7 @@
 #include "down.h"
 #include "follow.h"
 #include "own.h"
+#include "rule.h"
 #include "said.h"
 #include "sides.h"
 #include "turns.h"
@@ -25,6 +26,8 @@
 #define LIMITS_PATIENCE (LIMIT_TOLD_MS * MS + PATIENCE)     // the leader finds out for itself that a joint has other limits than it was told, or does not say
 #define DOWN_PATIENCE (2 * GRAVITY_OVER_MS * MS + LIMITS_PATIENCE)      // it begins to look at another moment than the leader
 #define MAY_LAG(j) (2 * (int64_t) LAG[j])                   // a joint itself allows LAG, counted from its smoothed way there, which comes later than the target
+#define LED_LOOKS (50 * MS)                                 // over so long it reckons how fast the tool goes while it is led by hand
+#define LED_SLACK 1.0f                                      // mm: a round may come late, and the two lines' targets do not come at once
 #define NOBODY (-1)
 #define NOT_YET UINT64_MAX
 
@@ -81,6 +84,8 @@ static struct {
     asked_t answer;
     bool holds;
     int32_t next;
+    bool led;                                               // a hand leads the arm, as the computer has said: there is no path it could be on
+    uint64_t led_at;                                        // when it was last looked how fast it goes
 } now;
 
 void watch_start(void) {
@@ -136,7 +141,7 @@ static void shut(no_t no, int joint) {
     now.state = WATCH_SHUT;
     now.no = no;
     now.joint = joint;
-    now.holds = false;
+    now.holds = now.led = false;
     now.tried = 0;
     now.stop_by = now.shut_since = now.joined = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {
@@ -196,7 +201,7 @@ static void commanded(int j, const uint8_t *data) {
         follow_start(stands);
         now.holds = false;
     } else if (before && !any_on()) {
-        now.holds = false;
+        now.holds = now.led = false;
         now.clamp = CLAMP_NOT_TRIED;                        // each start has a trial of its own
         now.stop_by = NOT_YET;
     }
@@ -354,6 +359,18 @@ static void contact_round(void) {
     port_contact(now.feeds);
 }
 
+// Led by hand the arm goes where nobody has said before, but no faster than the leader may let it. Where the tool's tip is only the leader knows: this looks at the elbow and the tool face
+static bool led_too_fast(const int32_t *target) {
+    uint64_t since = now.clock - now.led_at;
+    if (since < LED_LOOKS) {
+        return false;
+    }
+    bool fast = rule_goes(target) > UNTESTED_STEP * (float) since / (PERIOD_MS * MS) + LED_SLACK;
+    now.led_at = now.clock;
+    rule_start(target);
+    return fast;
+}
+
 // The leader's beat: what it told this line's joints since the one before counts from now on
 static void beat(int line) {
     uint64_t since = now.clock - now.looked[line];
@@ -369,6 +386,12 @@ static void beat(int line) {
             return;
         }
         now.joints[j].was = JOINT[j].line == line ? target[j] : now.joints[j].was;
+    }
+    if (now.led) {
+        if (led_too_fast(target)) {
+            shut(NO_LED_TOO_FAST, NOBODY);
+        }
+        return;
     }
     if (!follow_line(line, target, since > UINT32_MAX ? UINT32_MAX : (uint32_t) since) || !follow_together()) {
         shut(NO_OFF_THE_PATH, line);
@@ -392,7 +415,7 @@ void watch_frame(int line, const frame_t *frame) {
             now.lasted = frame->data[2] > now.lasted ? frame->data[2] : now.lasted;
             now.peak_at = now.clock;
         }
-        if (kind == 0x080 && node != 0 && frame->size == 8 && get(frame->data, 2) == ALARM_KNOCK && now.knocked == NOT_YET && !stands()) {
+        if (kind == 0x080 && node != 0 && frame->size == 8 && get(frame->data, 2) == ALARM_KNOCK && now.knocked == NOT_YET && !now.led && !stands()) {
             now.knocked = now.clock;
         }
         return;
@@ -444,6 +467,23 @@ static asked_t do_it(const ask_message_t *ask) {
         }
         now.zero_of = joint;
         now.anywhere &= ~(1u << joint);
+        return ASKED_DONE;
+    }
+    if (ask->what == ASK_LEAD) {
+        int32_t yes, stand[JOINTS];
+        memcpy(&yes, ask->value, sizeof yes);
+        if (now.state != WATCH_YES || (yes != 0 && (!any_on() || !stands()))) {
+            return ASKED_NOT_NOW;
+        }
+        targets(stand);
+        if (yes != 0) {
+            rule_tool((const int32_t[3]) {0});
+            rule_start(stand);
+            now.led_at = now.clock;
+        }
+        now.led = yes != 0;
+        now.holds = false;
+        follow_start(stand);                                // the next path begins where it was led to
         return ASKED_DONE;
     }
     if (ask->what == ASK_NO_LIMITS) {
@@ -515,7 +555,7 @@ static void take_ask(const ask_message_t *ask) {
 
 // The leader gets no point that is not here first: the computer sees to that
 static void take_points(const points_message_t *points) {
-    if (points->path == 0 || now.state != WATCH_YES || !any_on()) {
+    if (points->path == 0 || now.state != WATCH_YES || !any_on() || now.led) {
         return;
     }
     if (points->path != now.path || !now.holds) {

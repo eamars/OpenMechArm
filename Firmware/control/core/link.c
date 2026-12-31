@@ -89,6 +89,12 @@ static asked_t do_it(const ask_message_t *ask) {
         return control_soon(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LIMITS:
         return control_limits(value[0], value[1], value[2]) ? ASKED_DONE : ASKED_NOT_NOW;
+    case ASK_LEAD:
+        if (!control_lead(value[0] != 0)) {
+            return ASKED_NOT_NOW;
+        }
+        now.holds = false;
+        return ASKED_DONE;
     case ASK_AT_HOLDER:
         if (!control_at_holder(value[0] != 0)) {
             return ASKED_NOT_NOW;
@@ -163,6 +169,15 @@ static void take(int size) {
             now.silent = 0;
             take_points(&points, points.count);
         }
+    } else if (kind == WEIGHTS_KIND && body == sizeof(weights_message_t)) {
+        weights_message_t weights;
+        int32_t holds[JOINTS];
+        memcpy(&weights, now.in.bytes + 1, sizeof weights);
+        memcpy(holds, weights.holds, sizeof holds);
+        now.silent = 0;
+        if (weights.mark == MARK) {
+            control_weights(holds);
+        }
     } else if (kind == PIECE_KIND && body >= (int) BYTES_AT) {
         piece_message_t piece;
         memcpy(&piece, now.in.bytes + 1, (size_t) body);
@@ -182,7 +197,7 @@ void link_heard(const uint8_t *bytes, int size) {
 static void say_report(const report_t *arm) {
     report_message_t out = {.mark = MARK, .cycle = (uint32_t) arm->cycle, .state = (uint8_t) arm->state, .why = (uint8_t) arm->why, .joint = (int8_t) arm->joint, .detail = arm->detail,
                              .asked = now.asked, .answer = now.answer, .path = now.path, .holds = now.holds, .reached = now.reached, .next = now.next,
-                             .moves = arm->moves != 0, .refused = now.refused, .refused_joint = (int8_t) now.refused_joint, .dead = (uint8_t) arm->dead, .box = (uint8_t) arm->box};
+                             .moves = arm->moves != 0, .led = (uint8_t) arm->led, .refused = now.refused, .refused_joint = (int8_t) now.refused_joint, .dead = (uint8_t) arm->dead, .box = (uint8_t) arm->box};
     for (int j = 0; j < JOINTS; j++) {
         out.target[j] = arm->joint_is[j].target;
         out.angle[j] = arm->joint_is[j].angle;
@@ -193,7 +208,7 @@ static void say_report(const report_t *arm) {
 
 static void say_joint(const report_t *arm, int j) {
     joint_message_t out = {.joint = (uint8_t) j, .status = (uint16_t) arm->joint_is[j].status, .fault = (uint16_t) arm->joint_is[j].fault, .motor_warm = arm->joint_is[j].motor_warm,
-                            .drive_warm = arm->joint_is[j].drive_warm, .volts = arm->joint_is[j].volts, .index = (uint16_t) arm->joint_is[j].index, .sub = (uint8_t) arm->joint_is[j].sub,
+                            .drive_warm = arm->joint_is[j].drive_warm, .index = (uint16_t) arm->joint_is[j].index, .sub = (uint8_t) arm->joint_is[j].sub,
                             .wanted = (uint32_t) arm->joint_is[j].wanted, .found = (uint32_t) arm->joint_is[j].found};
     say(JOINT_KIND, &out, sizeof out);
 }

@@ -439,12 +439,13 @@ def main() -> int:
         a_rest_is_taken_up()
         good, line = said[-1]
         print(("pass  " if good else "FAIL  ") + line, flush=True)
-        before = pool.submit(not_measured, arms["usual"])
+        before = pool.submit(not_measured, arms["usual"]) if "usual" in (words or arms) else None
         for lines in pool.map(from_end_to_end, *zip(*((name, seed) for name, seed in arms.items() if name in (words or arms)))):
             for well, line in lines:
                 good &= well
                 print(("pass  " if well else "FAIL  ") + line, flush=True)
-        print(f"      the usual arm at the same work before it was measured: {before.result()} mm beside its lines")
+        if before:
+            print(f"      the usual arm at the same work before it was measured: {before.result()} mm beside its lines")
     print("Verdict:", "pass" if good else "FAIL")
     return int(not good)
 

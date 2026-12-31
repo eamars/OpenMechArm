@@ -10,7 +10,8 @@ Which joint is on which line comes from arm/wiring.toml, each joint's number fro
 Whoever controls the arm hangs on the lines and nowhere else: the firmware built for the PC, or a check.
 
 What moves the arm is a stand-in for EYOU's drive: an angle loop and a speed loop, figures below, within the torque its current limit allows. A joint
-without drive and brake falls under the arm's weight. The gears are stiff here (sim/dynamics.py knows how far they give), and nothing gets warm by itself.
+without drive and brake falls under the arm's weight. The gears are stiff here, and turn without friction (sim/soft_gears.py has an arm whose gears give, stick and turn unevenly; sim/dynamics.py knows how far
+the whole arm gives), and nothing gets warm by itself.
 """
 
 from __future__ import annotations
@@ -47,6 +48,8 @@ class _InArm:
 
     angle = property(lambda self: float(self.arm.data.qpos[self.i]) - self.zero, doc="as the joint knows it. Where it really is: Arm.angles()")
     speed = property(lambda self: float(self.arm.data.qvel[self.i]))
+    wound = property(lambda self: float(self.arm.data.actuator_force[self.i] + self.arm.data.qfrc_gravcomp[self.i]) / self.arm.about[self.i]["spec"]["stiffness"] if self.how != "loose" else 0.0,
+                     doc="rad by which the push in its gear would wind it up: the gear itself is stiff here")
     torque = property(lambda self: float(self.arm.data.actuator_force[self.i] + self.arm.data.qfrc_gravcomp[self.i]) if self.how == "driven" else 0.0)
 
     def _gains(self, stiff, damp):
@@ -118,6 +121,9 @@ class Arm:
             m.actuator_forcerange[i] = np.clip((-motor.most[0] - weight, motor.most[1] - weight), -1e6, 1e6)
             d.qfrc_applied[i] = -weight if motor.how == "loose" else 0.0
         mujoco.mj_step(m, d)
-        for c in d.contact[: d.ncon]:
+        self._touches()
+
+    def _touches(self):
+        for c in self.data.contact[: self.data.ncon]:
             if c.dist < 0:
-                self.hit.add(tuple(sorted(arm_model.thing(m.geom(g).name) for g in c.geom)))
+                self.hit.add(tuple(sorted(arm_model.thing(self.model.geom(g).name) for g in c.geom)))

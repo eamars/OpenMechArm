@@ -62,12 +62,24 @@ static float apart(const float *a, const float *b) {
     return sqrtf(x * x + y * y + z * z);
 }
 
-bool rule_allows(const int32_t *point, float step) {
-    float at[WATCHED][3], most = 0.0f;
-    where(point, at);
+static float furthest(float at[WATCHED][3]) {
+    float most = 0.0f;
     for (int w = 0; w < WATCHED; w++) {
         most = fmaxf(most, apart(at[w], rule.was[w]));
     }
+    return most;
+}
+
+float rule_goes(const int32_t *point) {
+    float at[WATCHED][3];
+    where(point, at);
+    return furthest(at);
+}
+
+bool rule_allows(const int32_t *point, float step) {
+    float at[WATCHED][3];
+    where(point, at);
+    float most = furthest(at);
     float over = step == ANY_STEP ? 0.0f : fmaxf(rule.over + most - step, 0.0f);
     if (over > SLACK) {
         return false;

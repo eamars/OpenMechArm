@@ -51,5 +51,5 @@ board(forearm-board forearm-board)
 board(gripper-board tool)
 set(BOTH shared/chip/can.c shared/chip/program.c shared/chip/who.c control/chip/place.c)
 program(control SOURCES control/core/*.c shared/lines.c control/chip/core/*.c ${BOTH} FOLDERS control/core control/chip control/chip/core LIBRARIES hardware_dma hardware_uart)
-program(control-watch SOURCES control/watch/*.c control/core/wire.c control/chip/watch/*.c ${BOTH} FOLDERS control/core control/watch control/chip control/chip/watch
+program(control-watch SOURCES control/watch/*.c control/core/wire.c control/core/rule.c control/chip/watch/*.c ${BOTH} FOLDERS control/core control/watch control/chip control/chip/watch
         LIBRARIES hardware_adc tinyusb_device)

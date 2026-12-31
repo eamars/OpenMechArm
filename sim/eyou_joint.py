@@ -101,6 +101,8 @@ def objects():
 class Bench:
     """The stand-in for motor, gear and load, for a joint on its own: it follows with a lag and never faster than it is asked to."""
 
+    wound = 0.0                                         # rad by which the motor's side of the gear is ahead of the output
+
     def __init__(self, angle=0.0, lag=0.015):
         self.angle, self.speed, self.torque, self.warm, self.lag, self.how, self.wants = angle, 0.0, 0.0, (25.0, 25.0), lag, "held", angle
 
@@ -226,6 +228,8 @@ class Joint:
             return self.pulses()
         if index == 0x2771:
             return (self.pulses() + self.zero + self.sits) % PULSES
+        if index == 0x2775:
+            return self.pulses(self.motor.angle + self.motor.wound)
         if 0x26A4 <= index <= 0x26A7:
             return self.uid[index - 0x26A4]
         if index == 0x606C:

@@ -10,6 +10,7 @@
 typedef struct {
     int32_t state, why, joint, detail;          // joint: counted from 0; -1 when it is about none. WHY_LINE: it is the line; WHY_KNOCK, WHY_HOT, WHY_NO_WARMTH, WHY_BOARD: it is one of our own boards. detail of WHY_TOOL: how the tool is
     int32_t ahead, moves;                       // points of path in hand; whether it follows them now
+    int32_t led;                                // a led_t: whether it gives way to a hand
     int32_t strangers;                          // frames nobody should have sent
     int32_t left_out;                           // cycles a line had no room for
     int32_t box;                                // a box_t: what the power box says
@@ -18,7 +19,7 @@ typedef struct {
     int32_t cycle;                              // since it started; the sync on our own line carries it, from 1 to SYNC_NUMBERS and over again
     struct {
         int32_t angle, target;                  // pulses
-        int32_t torque, status, fault, motor_warm, drive_warm, volts;
+        int32_t torque, status, fault, motor_warm, drive_warm;
         int32_t index, sub, wanted, found;      // the setting it was at when it failed
         int32_t touched;                        // pulses
         int32_t zero;                           // a zero_t: whether it stands where it says
@@ -49,6 +50,8 @@ bool control_at_holder(bool yes);               // yes: the arm stands at a tool
 bool control_lock(bool yes);                    // yes: J6 gets the torque that the lock ring needs, for a while, and no other joint goes anywhere until it says that it is gone.
                                                 // false: the arm moves, has a path in hand, or is at no holder
 bool control_soon(bool yes);                    // the arm is about to move by itself: the lights say so until it does. false: it moves, or is not ready
+bool control_lead(bool yes);                    // yes: from now on the arm gives way to a hand that pushes at the tool, until it is asked no more, or is not told its weight. false: it is not on, moves, is at a holder, or a joint may stand elsewhere than it says
+void control_weights(const int32_t *holds);     // for that: led.h
 bool control_limits(int j, int32_t forth, int32_t back);    // this joint pushes no harder than this from now on, until the arm is set up again: millionths of what its motor is rated for, 0 = as the rule has it.
                                                         // It never gets more than the rule gives. false: nothing is known of the joints yet
 path_answer_t control_path(const int32_t *point, bool tested, bool last, until_t until, int *joint);     // the next point, one for each cycle. The first one is where the arm stands, or next to it

@@ -25,6 +25,8 @@
     link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
     link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may come in by the wrong plug, that switch, a clamp that could not be tried, or a probe whose contact ages. "" when there is nothing
+    link.lead(), link.lead_ends()       from now on the arm gives way to a hand that pushes at its tool, and no more. link.led says how far that is, a word of says["led"]: "rests" for its first second, in which nobody
+                                        may push. Meanwhile link.weights(holds) has to say every few ms what each joint has to give to hold the arm where it stands, N·m (planner.weighs), or it stands
     link.renew("T board at J1", program) gives one of our boards a new program (new_program.py), while the arm is "ready". link.renewing says how it stands, a word of says["program"], and
                                         link.renew_words the same for a person. Until the board has it nothing switches the arm on; then it is on trial, and has to be good for 10 s
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
@@ -616,6 +618,20 @@ class Link:
             told.append((self.leader, "limits", [j, 0, 0] if holds is None else [j, *(buses.share(about, self.text["push"]["spare"] + max(0.0, way * holds)) for way in (1, -1))]))
         self.answer, self._at, self._todo = None, None, told
 
+    @property
+    def led(self):
+        return self.says["led"][self.report["led"]] if self.state == "on" else "no"
+
+    def lead(self):
+        self._ask("lead", [1])
+
+    def lead_ends(self):
+        self._ask("lead", [0])
+
+    def weights(self, holds):
+        """Said once and not confirmed: the next one comes soon."""
+        self.leader.say("weights", mark=self.mark, holds=[round(1000 * x) for x in holds])
+
     def take_zero(self, joint):
         """Only when a person at the arm says that this joint's zero pin is in."""
         self._ask("zero", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
@@ -693,6 +709,8 @@ class Link:
             self._todo = [(getattr(self, who), step, [value]) for who, step, value in SET_UP]
         elif what == "zero" and self.watch:                         # which lets no joint take a zero that it has not heard of first
             self._todo = [(self.watch, what, value), (self.leader, what, value)]
+        elif what == "lead" and self.watch:                         # which has to know first that the arm is on no path, and last that it is on one again
+            self._todo = [(self.watch, what, value), (self.leader, what, value)][::1 if value[0] else -1]
         elif what in ("switch on", "switch on weak") and self.watch:    # which lets no joint be switched on before the clamp at the arm's foot has been tried
             self._todo = [(self.watch, "clamp", [0]), (self.leader, what, value)]
         else:

@@ -49,11 +49,11 @@ class _Frame(Structure):
 
 
 class _Joint(Structure):
-    _fields_ = [(n, c_int32) for n in ("angle", "target", "torque", "status", "fault", "motor_warm", "drive_warm", "volts", "index", "sub", "wanted", "found", "touched", "zero", "number", "raw", "turned")]
+    _fields_ = [(n, c_int32) for n in ("angle", "target", "torque", "status", "fault", "motor_warm", "drive_warm", "index", "sub", "wanted", "found", "touched", "zero", "number", "raw", "turned")]
 
 
 class Report(Structure):
-    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "box", "dead")), ("touched", c_bool), ("cycle", c_int32), ("joint_is", _Joint * 6)]
+    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "led", "strangers", "left_out", "box", "dead")), ("touched", c_bool), ("cycle", c_int32), ("joint_is", _Joint * 6)]
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)

@@ -8,6 +8,7 @@
 #include "described.h"
 #include "gravity.h"
 #include "joints.h"
+#include "led.h"
 #include "limits.h"
 #include "lines.h"
 #include "rule.h"
@@ -79,6 +80,7 @@ void control_start(void) {
     boards_start();
     sending_start();
     tool_start();
+    led_end();
     rule_tool((const int32_t[3]) {0});
     path_start(now.target);
     port_gates(true);
@@ -92,6 +94,7 @@ static void stop(why_t why, int joint, int detail) {
     if (now.state == STOPPING || now.state == STOPPED) {
         return;
     }
+    led_end();
     if (now.state == BRAKE_OPEN) {
         now.shuts = now.brake;
         joints_shut_brake(now.brake);
@@ -289,6 +292,11 @@ static void look_at_the_boards(void) {
     }
 }
 
+// Along a path, or led by a hand
+static bool goes(void) {
+    return path_moves() || led_says() != LED_NO;
+}
+
 static bool tool_lets_go_on(void) {
     return tool_fits() || (now.at_holder && (tool_looks_right() || tool_ring_open()));
 }
@@ -297,7 +305,7 @@ static bool tool_lets_go_on(void) {
 // while its lock ring is turned it has to come loose. At its holder it may be loose; one that hangs on is not carried away from there
 static void look_at_the_tool(void) {
     now.at_holder = now.at_holder && rule_at_holder(now.target);
-    if (!limits_locked() && now.state == ON && now.halts == WHY_NOTHING && path_moves() && !tool_lets_go_on()) {
+    if (!limits_locked() && now.state == ON && now.halts == WHY_NOTHING && goes() && !tool_lets_go_on()) {
         now.halts = WHY_TOOL;
         now.halts_for = NOBODY;
         now.halts_detail = tool.state;
@@ -355,6 +363,7 @@ static void look_for_the_touch(void) {
 
 static void halt_further(void) {
     if (now.halts != WHY_NOTHING) {
+        led_end();
         path_halt();
         if (now.halts == WHY_TOOL && !tool_fits()) {
             now.halts_detail = tool.state;                      // its supply goes at once, and why they went is known a moment later
@@ -430,7 +439,7 @@ static void shut_further(void) {
 static look_t look(void) {
     switch (now.state) {
     case ON:
-        return path_moves() ? LOOK_MOVES : now.soon ? LOOK_SOON : LOOK_STANDS;
+        return goes() ? LOOK_MOVES : now.soon ? LOOK_SOON : LOOK_STANDS;
     case READY:
         return now.soon ? LOOK_SOON : LOOK_RESTS;
     case SWITCHING_ON:
@@ -507,7 +516,12 @@ void control_cycle(void) {
         look_at_the_tool();
         look_for_the_touch();
         halt_further();
-        if (now.state == ON) {
+        if (now.state == ON && led_says() != LED_NO) {
+            led_cycle(now.target);
+            if (led_says() == LED_NO) {
+                new_path();
+            }
+        } else if (now.state == ON) {
             path_cycle(now.target);
             now.soon = now.soon && !path_moves();
         }
@@ -650,7 +664,7 @@ bool control_gates(bool yes) {
 }
 
 bool control_tool(const int32_t *tip, int kind) {
-    if (path_moves() || !tool_tell(kind, now.at_holder)) {
+    if (goes() || !tool_tell(kind, now.at_holder)) {
         return false;
     }
     rule_tool(tip);
@@ -659,7 +673,7 @@ bool control_tool(const int32_t *tip, int kind) {
 }
 
 bool control_at_holder(bool yes) {
-    if (now.state != ON || path_moves()) {
+    if (now.state != ON || goes()) {
         return false;
     }
     if (yes && !now.at_holder) {
@@ -683,11 +697,36 @@ bool control_lock(bool yes) {
 }
 
 bool control_soon(bool yes) {
-    if ((now.state != READY && now.state != ON) || path_moves()) {
+    if ((now.state != READY && now.state != ON) || goes()) {
         return false;
     }
     now.soon = yes;
     return true;
+}
+
+bool control_lead(bool yes) {
+    if (!yes) {
+        bool was = led_says() != LED_NO;
+        led_end();
+        if (was) {
+            new_path();
+        }
+        return true;
+    }
+    bool sure = gravity_says(GRAVITY_JOINT) == ZERO_AGREES;
+    for (int j = 0; j < JOINTS; j++) {
+        sure = sure && !zeros_doubt(j) && gravity_says(j) != ZERO_IN_DOUBT;
+    }
+    if (now.state != ON || goes() || path_ahead() > 0 || now.halts != WHY_NOTHING || now.at_holder || limits_locked() || !tool_fits() || !sure) {
+        return false;
+    }
+    new_path();
+    led_start();
+    return true;
+}
+
+void control_weights(const int32_t *holds) {
+    led_weights(holds);
 }
 
 bool control_limits(int j, int32_t forth, int32_t back) {
@@ -701,7 +740,7 @@ bool control_limits(int j, int32_t forth, int32_t back) {
 path_answer_t control_path(const int32_t *point, bool tested, bool last, until_t until, int *joint) {
     float step = until == UNTIL_PROBE ? TOUCH_STEP : tested && !now.at_holder ? ANY_STEP : UNTESTED_STEP;
     *joint = NOBODY;
-    if (now.state != ON) {
+    if (now.state != ON || led_says() != LED_NO) {
         return PATH_NOT_NOW;
     }
     if (now.touched) {
@@ -731,7 +770,7 @@ path_answer_t control_path(const int32_t *point, bool tested, bool last, until_t
 }
 
 bool control_forget_path(void) {
-    if (now.state != ON || path_moves()) {
+    if (now.state != ON || goes()) {
         return false;
     }
     new_path();
@@ -739,7 +778,7 @@ bool control_forget_path(void) {
 }
 
 void control_tell(report_t *report) {
-    *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = now.state == ON && path_moves(),
+    *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = now.state == ON && goes(), .led = led_says(),
                           .strangers = now.strangers, .left_out = now.left_out, .touched = now.sure, .cycle = (int32_t) now.cycle, .box = box};
     for (int line = 0; line < LINES; line++) {
         report->dead |= lines_dead(line) << line;
@@ -752,7 +791,6 @@ void control_tell(report_t *report) {
         report->joint_is[j].fault = joints[j].fault;
         report->joint_is[j].motor_warm = joints[j].motor_warm;
         report->joint_is[j].drive_warm = joints[j].drive_warm;
-        report->joint_is[j].volts = joints[j].volts;
         report->joint_is[j].index = joints[j].index;
         report->joint_is[j].sub = joints[j].sub;
         report->joint_is[j].wanted = (int32_t) joints[j].wanted;
