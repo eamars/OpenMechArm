@@ -18,7 +18,7 @@ An independent review, asked for by the owner with a checklist from another agen
 | 8. A look at the 48 V that nothing takes | taken: struck, nothing is built |
 | 9. Figures that get old | taken: a rule in [`dfmea.md`](../../../dfmea.md#how-a-line-is-weighed), and N8 counted anew |
 
-- **The guards of part 2 are weighed** in [`dfmea.md`](../../../dfmea.md#the-guards-that-v2-has): 77 stay, 19 come out on the owner's word, 6 wait for the tool changer.
+- **The guards of part 2 are weighed** in [`dfmea.md`](../../../dfmea.md#the-guards-that-v2-has). How many stay and what comes out stands there.
 - **Of the 183 points of part 3** 159 were in order, 21 belong to the nine findings, and 3 are turned down for good: they ask for lists and labels that would change no line.
 - **Of part 4** the old words are corrected, the UPS's minutes looked up. A cold trial of the brakes is enough to choose between two alike joints; whether the chosen one holds when it is warm, the arm's own trial shows, at its first power-off after work.
 
