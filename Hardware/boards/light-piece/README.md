@@ -1,6 +1,6 @@
 # Light board
 
-Four coloured lights on a stiff board, seated in the printed skin. They show people what the arm is about to do, and they are the marks by which the cameras check where each link really is. One board like all others: two to a link, plugged one behind the other. Circuit and copper are drawn and pass the checks; nobody but who drew them has read them yet.
+Four coloured lights on a stiff board, seated in the printed skin. They show people what the arm is about to do, and they are the marks by which the cameras check where each link really is. One board like all others: two to a link, plugged one behind the other.
 
 ## What it does
 
@@ -16,7 +16,7 @@ Four coloured lights on a stiff board, seated in the printed skin. They show peo
 | 3 | clock |
 | 4 | data |
 
-**Not the arm's usual GH plug:** the joints' safety line has 4 pins of that kind, with 24 V on the first. It would kill every light in the row and the board that feeds them. It does not fit an SH socket.
+**Not the arm's usual GH plug:** SH is a smaller kind, and no other cable of the arm has four pins of it.
 
 ## Where they go
 

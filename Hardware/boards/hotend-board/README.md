@@ -23,7 +23,7 @@ No two are of the same kind, so nothing goes into a wrong socket.
 | J4, fans and sensors | JST GH, 9 pins (GHR-09V-S) | 1 and 2: heatsink's fan, plus and minus; 3 and 4: cooling fan, plus and minus; 5, 6 and 7: filament switch, its zero, its signal and 5 V for it; 8 and 9: temperature sensor, either way round |
 
 - **Contacts:** Micro-Fit 43030-0007 for 20 to 24 AWG; XH SXH-001T-P0.6; GH as in all our plugs. The MR30's are soldered.
-- **J1's cable** has two wires of 18 AWG, 2.8 m from the power box, 0.9 V lost with the Rapido at full heat. The cable gets the half with the closed sockets, as it is the live side. The plug does not latch: the tube's two ties on the head's plate take the pull.
+- **J1's cable** has two wires of 18 AWG, 3.5 m from the power box, 0.9 V lost with the Rapido at full heat. The cable gets the half with the closed sockets, as it is the live side. The plug does not latch: the tube's two ties on the head's plate take the pull.
 - **J5's cable** has three thin wires from the [pad board](../pad-board/README.md)'s H, L and Z. The pad board gets no bridge: that is the hotend's sign, and so its large pads get no 48 V. Between its Z and the arm's return lie 2 kΩ, so that no heater's current goes back through the arm.
 - **There is no 120 Ω here,** as in no tool.
 - **The Orbiter's motor:** its maker names no colours. The meter finds the two wires of a coil: a few ohms between them, nothing to the other two. If it turns backwards, the two wires of one coil change places.

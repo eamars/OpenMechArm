@@ -180,9 +180,8 @@ Then on volts, in this order:
 
 ![The two halves of the mount, and a cut through both](pictures/tool-mount.png)
 
-**Every tool has the same back half** (owner, 2026-12-24). Ring open, push the tool on, turn the ring by 30° until it drops into its seat. No key, no plug, no cable, and the arm stays
-switched on. It goes on in one position only. By hand, or by the arm itself at the tool's own holder on the bench ([`mechanics.md`](mechanics.md), "Changing tools").
-How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `python CAD/tool_mount.py`.
+**Every tool has the same back half** (owner, 2026-12-24). It goes on in one position only, without a key, a plug or a cable, and a lock ring draws it tight. The arm does that itself at the tool's own holder on the bench, or a person does it by hand.
+How the lock works and holds: [`mechanics.md`](mechanics.md#the-tool-mount). How a tool is changed: [there too](mechanics.md#changing-tools).
 
 **Contacts:** spring pins on a round board in the arm's half ([contact block](../Hardware/boards/contact-block/README.md)), flat gold pads on another in the tool's half ([pad board](../Hardware/boards/pad-board/README.md)). Both sides wear.
 
@@ -195,16 +194,16 @@ How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `pyt
 | 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own. The pad board joins it to the tool's return by 2 kΩ, and nothing else does |
 | 2 small | free | no wires yet. Room for a fast data pair, should a tool need one |
 
-**"Tool present" is one thin wire** from the forearm board to the mount. In the tool a resistor joins it to the return. A small switch, pressed only by the fully shut ring, sits in the same line, with a second
-resistor across it. The forearm board allows 48 V only while it reads a resistor that belongs to a tool, **by circuit, not by program:**
+**"Tool present" is one thin wire** from the forearm board to the mount. In the tool a resistor joins it to the return. A small switch under the lock ring sits in the same line, with a second
+resistor across it, and is shut once the ring is turned. The forearm board allows 48 V only while it reads a resistor that belongs to a tool, **by circuit, not by program:**
 
-- a tool, ring shut: 48 V may go on. The resistor's value also names tools without electronics;
-- a tool, ring not fully shut; no tool; a broken wire: no 48 V;
+- a tool, ring turned: 48 V may go on. The resistor's value also names tools without electronics;
+- a tool, ring open; no tool; a broken wire: no 48 V;
 - the wire rubbed through to the metal: no 48 V, and a fault.
 
-The switch says "shut" only when the lock has latched. As the ring opens, it says "open" by 4.6° in 99 of 100 locks, while the tool still sits firm: the springs pull with all their force until 17°. So the power is off before any contact parts, and no spark meets powder on the bench. The 48 V never comes back by itself.
+The switch does not say that the lock is tight: that is [J6's torque to say](mechanics.md#the-tool-mount). It takes the 48 V away in time: they are off before a contact parts ([the sum](../Hardware/boards/forearm-board/README.md#the-tools-48-v)), and never come back by themselves.
 
-**A change:** ring open, 48 V gone, tool off, next tool on, ring shut. The controller switches the 48 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
+**A change:** 48 V off, ring open, tool off, next tool on, ring shut. The controller switches the 48 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
 an unknown one. The joints' own 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or at a holder the arm moves only at the slow speed of [`safety.md`](safety.md). Without a tool it may go faster only on a path the simulator has tested, as always.
 
 **What every tool keeps to, now and later:**
@@ -219,12 +218,12 @@ an unknown one. The joints' own 48 V is never touched. If the line opens while t
 | Air | none through the mount: a suction tool carries its own small pump |
 
 - **Not bought, but built into the flange.** Bought hand changers add 21 to 33 mm and 0.2 to 0.4 kg, against 4 mm and about 0.1 kg.
-- **After a hard knock** the tool falls back into its seat, and its tip touches the measuring ball again.
-- **Opened with the arm in the air, the tool falls.** The ring has to be pressed over an edge first; a hand holds the tool.
+- **After a hard knock** the tool falls back into its seat, and its tip is measured again.
+- **Opened with the arm in the air, the tool falls.** The ring has no catch: some 46 N at one of its lever ends can be enough. So one hand holds the tool before the other touches the ring.
 - **A hot hotend is not taken off:** its fan would stop with it. The controller calls it free only below 50 °C.
 - **Gripper first** (owner): our own ([`mechanics.md`](mechanics.md)). It has two small boards. [One](../Hardware/boards/gripper-board/README.md) says who the tool is and carries the motion sensor. [The other](../Hardware/boards/gripper-supply/README.md) makes the 24 V of its motor, which speaks on the tool's CAN line by a cable of its own from the pad board. The jaws take a second or more to close: the springs push the motor, and what it gives back must not lift its 24 V. When the power goes, springs hold what it has, a filled cup too.
 - **The hot tool has a board of its own** ([`hotend-board`](../Hardware/boards/hotend-board/README.md)) for heater, extruder, fans, sensor and motion sensor. Its 24 V come along the tube, its CAN from the mount. The heater has a switch in each of its wires. One of them opens by itself when the firmware hangs or the sensor reads over 320 °C, and both are tried before every heating. A third guard is the contact in the power box.
-- **The hotend sits 65° off the flange's axis** (tried with the toolhead's outline, 2026-12-25). Between 62° and 72° the nozzle reaches the whole plate, upright and leaning up to 30°. At 90°, straight off a flat plate, only 6 or 7 of 20 leaning test rings can be printed; on the axis, turning J6 only spins the nozzle, and leaning asks J4 for impossible speeds. So a bracket tilts the toolhead by 25° against the tool plate. A nozzle leaning 30° needs 10 mm of print under it first, or its duct touches the plate.
+- **The hotend sits 65° off the flange's axis** (tried with the toolhead's outline, 2026-12-25). Between 62° and 72° the nozzle reaches the whole plate, upright and leaning up to 30°. At 90°, straight off a flat plate, only 6 or 7 of 20 leaning test rings can be printed; on the axis, turning J6 only spins the nozzle, and leaning asks J4 for impossible speeds. So a bracket tilts the toolhead by 25° against the tool plate. A nozzle leaning 30° needs 13 mm of print under it first, or the tool and the lock ring touch the plate.
 
 ## Cameras
 
@@ -252,7 +251,7 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 - **Every board that does something has a processor,** a small module on a base board that carries the CAN part, the supply and the plugs: in low sockets on the T boards and the forearm board, on pins on the control board, soldered on flat on the tools' boards. None on the contact block, the pads, the clamp and the gripper's supply board. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
 - **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints, the [clamp](../Hardware/boards/clamp/README.md) beside the lowest, and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light boards](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin.
 - **Lights** sit in the skin, two boards of four in each part of the arm, wired to the board there.
-- **One fan** sits in the skin, at the shoulder: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). The board there comes to 64 °C with 2 kg held stretched out for good, and to 65 at work with 2 kg, by [a sum](accuracy.md#heat) for a room of 25; its weakest parts stand 85. The arm stands still at 70, but what it goes by are the two sensors, not the board: by the same sum they come to 41 beside the board and 56 on the bracket at work, so 14 degrees are left. Without the fan the board would come to 77 in the long hold. It hangs on the plug its T board has for the shell, together with the lights, and is switched there. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
+- **One fan** sits in the skin, at the shoulder: 25 x 25 x 10 mm, 5 V ([why there](skin.md), [how warm the boards get](accuracy.md#heat)). It hangs on the plug its T board has for the shell, together with the lights, and is switched there. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
 - **The bought braking module stays,** and with it the rest of the power box.
 
 **The [forearm board](../Hardware/boards/forearm-board/README.md)** is 74 x 92 mm and stands 8 mm off the forearm's bar. It is cut back where J4's plugs come out. The trunk comes in on the elbow's side. All other plugs stand up, so that no wire leaves the board across the arm and the shell over it stays slim. The wires are held on the bar, not on the board.

@@ -2,7 +2,7 @@
 
 What it rests on is decided in [ADR-013](../../../docs/developments_plans/ADR-013-v2/README.md), with [its wiring](../../../docs/developments_plans/ADR-013-v2/wiring.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md).
 
-One, on the forearm. Every line to the wrist and the tool starts here from a plug, so that the wrist comes off as one module. It gives J4, J5 and J6 their 48 V, each behind a fuse of its own; it gives the tool its 48 V, but only while a tool is on and locked; it passes messages on to the tool; and it senses and lights as a [T board](../t-board/README.md) does.
+One, on the forearm. Every line to the wrist and the tool starts here from a plug, so that the wrist comes off as one module. It gives J4, J5 and J6 their 48 V, each behind a fuse of its own; it gives the tool its 48 V, but only while a tool is on and the lock ring turned; it passes messages on to the tool; and it senses and lights as a [T board](../t-board/README.md) does.
 
 **Nothing that moves or stops the arm hangs on its processor.** The wrist's 48 V go through copper and fuses only, and CAN B passes as copper.
 
@@ -26,7 +26,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 - **The tool's plug does not snap in,** as there is no socket of its kind that does. A cable tie holds it: down through one of the two slots beside it, up through the other, and closed over the plug between its two wires. The forearm's bar ends before that corner of the board, so fingers reach behind it. To take the plug off, the tie is cut; a new one goes on after.
 - **On an XT30 the plus is the end with square corners.** The plug goes in one way only.
 - **No two GH plugs have the same number of pins.** The four XT30 with 48 V on them do fit each other. The three joints' pairs may be changed over: each still has a fuse of its kind. With the trunk on a joint's plug everything hangs on that one fuse of 5 A, which opens in heavy work; no wire is left without one.
-- **The tool's plug has no 48 V on it** until a tool is locked, and its other half fits none of the four.
+- **The tool's plug has no 48 V on it** until a tool is on, and its other half fits none of the four.
 
 ## What it must stand
 
@@ -36,7 +36,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 | Plus and minus of the trunk changed over | nothing is broken here, and the tool gets nothing. The joints have no protection of their own that we know of: the plug's shape is what prevents it |
 | A short in the 48 V of J4, J5 or J6 | its fuse blows, within half a second. Until then the whole arm has hardly any volts: it stops, and the tool goes off. The power box's own fuse may blow as well |
 | A short in the tool or in its wires | the switch lets go before the fuse, and stays off. In its first microsecond a dead short draws 100 to 400 A out of the board's own capacitors: 47 Ω before the switch's pin SENSE keep that from the controller |
-| Ring not fully shut, no tool, a broken wire, a wire rubbed through to the metal | no 48 V on the tool's contacts, by circuit |
+| Ring open, no tool, a broken wire, a wire rubbed through to the metal | no 48 V on the tool's contacts, by circuit |
 | "Tool present" touches 48 V | no 48 V for the tool; nothing is broken here. The resistor that names the tool burns if they stay |
 | A wire of the tool's line, or its zero, touches 48 V | that line is dead, nothing is broken, and it may stay so for good |
 | The same on CAN C | as on the T board |
@@ -51,9 +51,9 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 
 | What is there | What the wire has | 48 V |
 |---|---|---|
-| a tool, ring shut | 1.8 to 2.3 V for 2.2 kΩ, 3.2 to 3.7 V for 4.7 kΩ: inside the window of 1.4 to 7.7 V. The value names a tool without electronics | may go on |
+| a tool, ring turned | 1.8 to 2.3 V for 2.2 kΩ, 3.2 to 3.7 V for 4.7 kΩ: inside the window of 1.4 to 7.7 V. The value names a tool without electronics | may go on |
 | a tool plate that nobody bridged, 47 kΩ | 8.2 to 8.4 V: above it | off |
-| a tool, ring not fully shut | 9.1 V or more: above it | off |
+| a tool, ring open | 9.1 V or more: above it | off |
 | no tool, or a broken wire | 9.9 V: above it | off |
 | rubbed through to the metal | 0.5 V at most: below it | off, and a fault |
 | touching 48 V | above it | off, and a fault |
