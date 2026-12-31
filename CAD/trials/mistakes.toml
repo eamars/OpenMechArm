@@ -621,12 +621,12 @@ new = "{cone_deep} deep"
 says = "does not say from which face the depth counts"
 [[mistake]]
 check = "CAD/drawing.py current"
-what = "a word changed after the sheet was drawn"
+what = "a word changed on a sheet, and its Chinese forgotten"
 file = "CAD/drawings.toml"
 after = 'name = "holder plate"'
 old = "a tool slides in there"
 new = "a tool goes in there"
-says = "holder plate: older than the part, its words or its tolerances"
+says = "holder plate: no Chinese in CAD/drawings_zh.toml for"
 [[mistake]]
 check = "CAD/drawing.py current"
 what = "a tolerance that is tightened in the docs, and the sheets still ask for the old one"

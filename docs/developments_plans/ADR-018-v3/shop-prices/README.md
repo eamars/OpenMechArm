@@ -1,11 +1,53 @@
 # What the shops ask for our metal
 
 - **Asked:** What does the arm's machined metal cost at JLC and at 嘉立创, what do tight tolerances add to it, and which shop asks for what?
-- **Came out:** JLC: US$1,870 for 19 of the 21 parts. 嘉立创: ¥7,221 or US$1,084 for 18, a third less for the same parts, before 13 % tax. Neither prices the shoulder bracket at once or makes the lock ring. Tight sizes cost much at both.
-- **When:** 2026-12-31
+- **Came out:** On the metal of 1 January, reckoned from what both pages showed the day before: some US$1,230 at JLC for 15 parts, and some ¥4,930 or US$740 at 嘉立创 for 14 of them, a quarter and a fifth less than with the tight sizes. The shoulder bracket, the lock ring and its pads have no price yet. The holders' posts are bought for ¥95.
+- **When:** 2027-01-01, the prices themselves read on 2026-12-31
 - **Subject:** Metal and prices
 
-**All 21 machined parts at two shops, 31 December 2026,** as they are drawn on that day, uploaded to [JLC's quote page](https://jlccnc.com/cnc-machining-quote) and to that of [嘉立创](https://www.jlc-cnc.com/cncOrder/#/placeOrder), JLC's shop inside China, only to see the prices. Nothing was ordered or put into the cart, and nobody there was asked anything. PCBWay has not been asked yet.
+## The metal of 1 January 2027
+
+**These are reckoned, not read.** On 1 January both shops had signed us out, so nothing was uploaded. Both pages multiply the cutting by a factor for the tightest size, and leave material and "engineering fee" alone ([how that was found](#what-our-tolerances-cost)). So a part that only got a looser class can be reckoned from its price of the day before. Before tax and delivery, all pieces together:
+
+| Part | Pieces | Class, before | Class now | JLC, US$, before | now | 嘉立创, ¥, before | now |
+|---|---|---|---|---|---|---|---|
+| **The arm** | | | | | | | |
+| Base plate | 1 | ±0.02 | ±0.10 | 75.77 | **50.40** | 359.30 | **258.50** |
+| Base post | 4 | ±0.05 | ±0.05 | 111.68 | **111.68** | 494.32 | **494.32** |
+| Base top | 1 | ±0.02 | ±0.05 | 65.39 | **40.53** | 286.74 | **187.98** |
+| Shoulder bracket | 1 | ±0.02 | ±0.05 | by a person | open | by a person | open |
+| Upper arm | 1 | ±0.02 | ±0.05 | 239.53 | **148.85** | by a person | open |
+| Forearm | 1 | ±0.02 | ±0.05 | 150.67 | **91.96** | 606.13 | **395.31** |
+| Forearm's end wall | 1 | ±0.02 | ±0.05 | 94.92 | **57.22** | 411.04 | **259.93** |
+| Wrist bracket 1 | 1 | ±0.02 | ±0.05 | 197.50 | **120.18** | 881.76 | **561.42** |
+| Wrist bracket 2 | 1 | ±0.02 | ±0.05 | 164.36 | **100.20** | 734.45 | **468.60** |
+| Tool flange, drawn anew | 1 | ±0.02 | ±0.05 | 115.27 | about **67** | 488.37 | about **295** |
+| Lock ring, 7075 with a hard coat | 1 | | ±0.05 | | open | | open |
+| Lock pad, POM | 6 | | ±0.05 | | open | | open |
+| **The tools** | | | | | | | |
+| Tool plate | 2 | ±0.05 | ±0.05 | 76.30 | **76.30** | 336.68 | **336.68** |
+| Touch probe's foot | 1 | ±0.10 | ±0.10 | 25.17 | **25.17** | 116.71 | **116.71** |
+| **The bench** | | | | | | | |
+| Tool holder, plate | 3 | ±0.05 | ±0.05 | 149.58 | **149.58** | 691.08 | **691.08** |
+| Tool holder, foot | 3 | medium | medium | 44.64 | **44.64** | 212.28 | **212.28** |
+| Post under the touch probe's holder | 2 | ±0.05 | ±0.05 | 60.12 | **60.12** | 268.70 | **268.70** |
+| Bench strip, steel | 5 | medium | medium | 87.80 | **87.80** | 384.35 | **384.35** |
+| **Together, what has a price** | | | | 1,658.70 | **about 1,230** | 6,271.91 | **about 4,930, US$740** |
+
+- **The looser sizes save about US$430 at JLC and ¥1,340 at 嘉立创.** With its 13 % tax 嘉立创's sum is ¥5,570 or US$840.
+- **Another US$210 at JLC, or ¥950, is not spent at all:** the holders' posts and the pins that centre the parts are bought now, and the switch's bridge is printed.
+- **The tool flange is the least certain.** Its back is new, with three small pockets and a stop, and no posts any more. Small changes on the forearm, the upper arm, the end wall and the holder's plate are not in the figures either.
+- **The holders' posts cost ¥95.20 for four,** tax included, sent within 5 working days: [FPLC-C1N1-B-D20-L146-SC4-M8-N8 at 嘉立创FA](https://www.jlcfa.com/serial/1559729080013.html), read on 1 January without an account. Milled they were ¥500, or US$98 at JLC.
+- **The lock's metal and plastic can be picked at both.** Both order forms offered 7075 on 31 December. JLC lists a [hard coat for machined aluminium](https://jlccnc.com/finishes), 25 to 150 µm as a rule. [嘉立创's own guide](https://www.jlc-cnc.com/techArticleDetails/2479c9aa25164c908e651eeeffcfb449/1) names 0.02 to 0.04 mm that a hard coat adds on each side. Our 30 to 50 µm, of which about half stands out, lies at the lower end of both. Whether the order form takes it for 7075 is not seen yet. JLC [describes POM](https://jlccnc.com/help/article/pom-cnc-machining) on its help pages, and 嘉立创 offers it down to ±0.05.
+- **PCBWay shows no price** before a request is sent to its people. Its form has 6061-T651, 7075-T651 and POM-C.
+
+**To be read again once somebody has signed in at both shops:** all 18 parts, the shoulder bracket, the lock ring, its pads and the flange before all others. What each page remarks on a part is open for the new ones too.
+
+## The day before: 31 December 2026
+
+**From here on everything is about the metal of that day,** with its tight sizes, its steel ring and 21 parts. The base top's thin place, named below, is mended since.
+
+**All 21 machined parts at two shops, 31 December 2026,** as they are drawn on that day, uploaded to [JLC's quote page](https://jlccnc.com/cnc-machining-quote) and to that of [嘉立创](https://www.jlc-cnc.com/cncOrder/#/placeOrder), JLC's shop inside China, only to see the prices. Nothing was ordered or put into the cart, and nobody there was asked anything. PCBWay was not asked.
 
 | Without delivery | JLC, US$ | 嘉立创, ¥ | in US$ |
 |---|---|---|---|
