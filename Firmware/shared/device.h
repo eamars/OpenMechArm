@@ -1,5 +1,5 @@
-// What every board of ours on CAN C has in common: a small CANopen device (CiA 301). It says that it is there, answers who it is, goes with the sync, and calls out
-// when something is wrong. What it measures and what it does is the board's own. arm/buses.toml, [own], describes the line.
+// What every board of ours on CAN C has in common: a small CANopen device (CiA 301). It says that it is there, answers who it is, and goes with the sync.
+// What it measures and what it does is the board's own. arm/buses.toml, [own], describes the line.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -14,7 +14,6 @@ int device_frame(const frame_t *frame);                     // every frame heard
 bool device_runs(void);                                     // the leader has started it: it may send its telegrams
 bool device_led(void);                                      // it hears the leader, or has a moment ago
 bool device_say(uint16_t said, const void *what, int size); // a telegram, by its ..._SAID. false: no room, it is lost
-void device_alarm(uint16_t code, int16_t detail);           // 0 = it is over. The same one again says nothing
 
 // What it needs from the chip, besides the line (lines.h)
 void port_restart(void);

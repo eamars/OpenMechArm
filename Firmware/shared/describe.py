@@ -26,24 +26,21 @@ def packed(fields):
 def header():
     text = buses.load()
     own, period, plug = text["own"], text["cycle"]["period"], text["plug"]
-    lost = own["push"] / 1000 * 9.81 * period
     volts = lambda ohms: round(plug["supply"] * 1000 * ohms / (ohms + plug["over"]))
     out = ["// Written by Firmware/shared/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdbool.h>", "#include <stdint.h>", ""]
     for key, value in (("OWN_BOARDS", len(text["board"])), ("SYNC_MS", period), ("LEADER_NODE", text["controller"]["node"]),
                        ("BOARD_HEARTBEAT_MS", own["heartbeat"]), ("BOARD_SILENT_MS", own["silent_after"]), ("BEAT", own["beat"]), ("MEAN", own["mean"]),
-                       ("KNOCK", round(own["knock"] / lost)), ("KNOCK_UNIT", f"{lost:.6f}f    // mm/s for one count in one sample"), ("NO_VALUE", f"({own['no_value']})"),
-                       ("HOT", round(own["hot"] * 10)), ("FAN_FROM", round(own["fan"] * 10)), ("BRIGHT", own["bright"]), ("SYNC_NUMBERS", 240),
+                       ("NO_VALUE", f"({own['no_value']})"),
+                       ("FAN_FROM", round(own["fan"] * 10)), ("BRIGHT", own["bright"]), ("SYNC_NUMBERS", 240),
                        *((f"DEAD_LINE_{name(what)}_MS", ms) for what, ms in text["dead_line"].items())):
         out.append(f"#define {key} {value}")
-    out += [f"#define ALARM_{name(what)} 0x{code:04X}" for what, code in text["alarm"].items()]
     present, kinds = text["present"], list(dict.fromkeys(b["kind"] for b in text["board"]))
     out += [f"#define KIND_{name(kind)} {k}" for k, kind in enumerate(kinds, 1) if kind != "tool"]
     out += [f"#define AT_{name(b['name'])} {k}" for k, b in enumerate(text["board"]) if b["kind"] == b["name"]]
     for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), *((f"PRESENT_{name(what)}", round(present[what] * 1000)) for what in ("metal", "open", "none", "opens")),
                        ("TOOL_THERE", round(text["tool_power"]["there"] * 100)), ("CLAMP_BOARD", next(k for k, b in enumerate(text["board"]) if b["name"] == text["clamp"]["board"])), ("CLAMP_AMPS", round(text["clamp"]["amps"] * 100)),
                        ("BRAKE_OPEN_MS", text["by_hand"]["open"]), ("CLAMP_LEAST_MS", text["clamp"]["lasts"][0]), ("CLAMP_MOST_MS", text["clamp"]["lasts"][1]), ("CLAMP_PULSE_MS", text["clamp"]["pulse"]), ("CLAMP_JUDGED_MS", text["clamp"]["judged"]),
-                       ("TOOL_EMPTY", round(text["tool_power"]["empty"] * 100)), ("TOOL_MOST", round(text["tool_power"]["most"] * 100)),
-                       *((f"TOOL_{name(what)}_MS", text["tool_power"][what]) for what in ("steady", "gone", "comes", "off_for", "tried", "emptied")), *((f"TUBE_{name(what)}_MS", text["tube_power"][what]) for what in ("heard", "rests", "silent", "comes")), ("PRESENT_SETTLES_MS", present["settles"]), ("PRESENT_KNOWN_MS", present["known"]), ("PRESENT_OPENED_MS", present["opened"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"]),
+                       *((f"TOOL_{name(what)}_MS", text["tool_power"][what]) for what in ("gone", "comes", "off_for")), *((f"TUBE_{name(what)}_MS", text["tube_power"][what]) for what in ("heard", "rests", "silent", "comes")), ("PRESENT_SETTLES_MS", present["settles"]), ("PRESENT_KNOWN_MS", present["known"]), ("PRESENT_OPENED_MS", present["opened"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"]),
                        ("PROGRAM_AT", text["program"]["at"]), ("PROGRAM_PART", f"0x{text['program']['part']:03X}"), ("PROGRAM_MOST", text["program"]["most"]), ("PROGRAM_PATIENCE_MS", text["program"]["patience"]),
                        ("PROGRAM_TRIED_MS", text["program"]["tried"]), ("PROGRAM_GOOD_MS", text["program"]["good_after"]), ("PROGRAM_AGAIN_MS", text["program"]["again"])):
         out.append(f"#define {key} {value}")

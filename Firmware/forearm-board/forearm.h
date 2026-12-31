@@ -1,8 +1,7 @@
 // The forearm board: all that every board does (Firmware/shared/board.h), and what lies at the tool mount. It reads the wire "tool present", gives a tool that lives on them its 48 V, and passes
 // messages on between our line and the tool's own.
 //
-// That there are no 48 V without such a tool whose ring is shut is the circuit's to see to. This program asks for it, is a second guard beside the circuit, and tries now and then whether
-// that one still refuses. The circuit keeps what it has while the program starts anew, begins with "off" when it has been without power, and never switches on again by itself.
+// That there are no 48 V without such a tool whose ring is shut is the circuit's to see to. This program only asks for them. The circuit keeps what it has while the program starts anew, begins with "off" when it has been without power, and never switches on again by itself.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -13,9 +12,8 @@
 
 typedef struct {
     bool anew;                                              // measured since the last time. Each reading counts once: a single one may be wrong
-    int32_t reads;                                          // the wire "tool present", mV. Less than 0: nothing is measured, none of all this
+    int32_t reads;                                          // the wire "tool present", mV. Less than 0: nothing is measured
     uint16_t volts;                                         // of the 48 V at the tool, / 100
-    uint16_t between;                                       // of the 48 V between its two switches, / 100: nothing while they are off
     int16_t amps;                                           // / 100
     bool power;                                             // whether the circuit remembers "on"
 } mount_t;

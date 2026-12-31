@@ -128,7 +128,7 @@ bool tool_tell(int kind, bool at_holder) {
 }
 
 bool tool_power(bool on) {
-    if (on && (now.fed == FED_NONE || tool.power == POWER_UNSAFE || control_stops())) {
+    if (on && (now.fed == FED_NONE || control_stops())) {
         return false;
     }
     now.wanted = on ? tool.kind : 0;

@@ -61,7 +61,6 @@ BROKEN, KEEP = CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, POINTER(c_uint8), c_int
 SHOWN, NEW = b"\x55\x55\x55", b""                     # what the board keeps with its power off (Firmware/control/core/zeros.c): all six zero pins have shown where zero is, and nothing yet of where they stood; nothing at all
 YES, OPEN, POINT, GO = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool), CFUNCTYPE(c_int), CFUNCTYPE(c_bool, c_int)
 ZEROS = build.describe.zeros()                          # the circuit that shows whether the two sides are joined, as the board has it
-KNOWN = 7 * ZEROS.EACH      # s the board has had power before the arm gets its 48 V: by then the watch knows the sides to be apart
 
 
 @lru_cache(1)
@@ -96,8 +95,6 @@ class Watch:
         self.firmware.watch_start()
         for k, line in enumerate(board.lines):
             line.join("watch", lambda f, k=k: self._hear(k, f), listens=True)
-        for _ in range(round(KNOWN / 0.005)):
-            self._goes_on(0.005)
         board.arm.clock.every(ROUND, self._round)
 
     def _hear(self, line, frame):
@@ -130,7 +127,7 @@ class Watch:
         self.swing = 3.3 * high
 
     def _joins(self, on):
-        self.test = on or self.test and "relay sticks" in self.broken
+        self.test = on
 
     def _goes_on(self, seconds):
         self._sides(seconds)
@@ -328,7 +325,7 @@ class Board:
         return self.state
 
     def set_up(self):
-        return self.ask("set up", most=KNOWN) and self._until(("ready", "stopped"), 5.0) == "ready"
+        return self.ask("set up") and self._until(("ready", "stopped"), 5.0) == "ready"
 
     def switch_on(self, weak=False):
         """weak: as a person at the arm would ask for it when the shoulder's zero is in doubt."""

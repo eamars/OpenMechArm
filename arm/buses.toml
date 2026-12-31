@@ -63,16 +63,14 @@ over = 256                  # ms over which both are averaged, while the joint a
 askew = [3.0, 2.0]          # degrees the board below the joint and the one above it sit askew on their links at most, about its axis, in 997 arms of 1000: summed from the drawn
 #                             places, with 0.2 mm of play at each screw and 0.2 mm for each printed place (assumed)
 worst = 14.9                # degrees both boards and both sensors would be beside the truth together, were every one of these at its end at once and the same way
-late = 1.4                  # degrees the shoulder still goes on until it stands, when it does not give its torque back and only the watch stops it (simulated)
 rear_stop = -115.0          # degrees at which the rear stop's rings can touch at the earliest. As drawn they do at -116.2 (CAD/travel.py)
 off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet: typical, one standard deviation, no most given)
 lift = 40.0                 # N·m the shoulder may lift with although its zero is in doubt, and only while gravity itself says that the upper arm lies within `level` of level. Stretched out the arm
 #                             holds 30 there, with a tool 33 to 35, and the low limit is 33. The rear stops, which stand no more than that, are 70 degrees away then (ADR-016)
 level = 45.0                # degrees. Steeper than that the arm needs less than the low limit, whatever is on it
-watch_level = 60.0          # the same for the watch, which looks for itself
 enough = 0.9                # g it has to feel across the joint's axis. Less: the arm lies on its side, or something shakes it, and the angle would be worth little
 agrees = 8.0                # degrees the joint may be beside what gravity says
-watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes
+watch_agrees = 9.0          # degrees that the watch lets a weak shoulder past its front limit: a little more than `agrees`, so that it does not say no where the control board says yes
 watch_close = 7.0           # nearer than this the watch holds the joint to its turning limits whatever its torque: a little less than `agrees`, so that it does not where the control board doubts the zero
 wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, only a person can switch the arm on, and it stays weak
 
@@ -365,11 +363,8 @@ beat = 20                   # syncs: the beat the motion sensors sample on, 40 m
 mean = 4                    # samples of the motion sensor in each value sent. It samples once a sync
 push = 0.488                # thousandths of g for one count of the motion sensor, up to 16 g (LSM6DSV16X, datasheet)
 turn = 0.0175               # degrees a second for one count, up to 500
-knock = 50.0                # mm/s of speed lost or gained within 4 samples, 8 ms: something was hit. It counts while the arm moves. Speed and not g, because a hard thing gives as many g when it
-#                             is touched slowly. In the simulator, at whichever board feels it most: a touch at 15 mm/s 31, the quickest moves 20, a hard hit at 80 mm/s 158. A person who can give way costs 28 at 250 mm/s and is not noticed: this guards the arm and the work, nobody else
-touch = 20.0                # mm/s: whatever the arm touches on purpose it touches no faster. A board gets back twice that at most, which is less than a knock
 no_value = -32768           # what a board says in place of a temperature when that sensor is missing, broken or shorted
-hot = 70.0                  # °C at a sensor of a board: the arm comes to a stand. A first value, for the bench to settle
+touch = 20.0                # mm/s: whatever the arm touches on purpose it touches no faster, or the control board refuses the path
 fan = 45.0                  # °C from which its fan runs
 bright = 40                 # % of the 10 mA a colour that a light may have
 
@@ -398,13 +393,6 @@ tried = 40000               # ms from the start of a trial, and the leader gives
 good_after = 10000          # ms a board has to have been there without a break for that, with the arm on its brakes: while the chip writes it down, the board does nothing else for up to 0.85 s
 again = 1000                # ms until it is told again when it has not said yes
 
-[amps]                      # what one of our boards measures of the 48 V: all that flows in by its plug "48 V in". It feeds the joints and boards beyond, and itself.
-#                             What one joint takes is the difference between two boards. The plugs for 48 V fit each other: on a board that gets them by another one only what hangs on "48 V in" is
-#                             measured, backwards: it falls as the drives go on. The computer looks for that (Software/link.py; Hardware/boards/t-board/README.md and .../forearm-board/README.md,
-#                             "What the firmware has to keep")
-more = 0.05                 # A more that a joint takes with its drive on, 2.5 W: a guess, and at the least. The first joint on the bench shows it. Half of it for each joint behind a board is the limit
-settles = 200               # ms from when the drives are off, or on and the arm stands, until the amps count;
-mean = 300                  # ms, and over so long
 [by_hand]                   # the brake that a person opens from the arm's page to turn a joint by hand, its drive off. EYOU's joints do that by command, and forget it with their power (docs/joints.md)
 open = 300                  # ms the control board leaves it open for each time it is asked. Whoever wants it open goes on asking
 falls = ["J2", "J3"]        # the arm falls when one of these opens: only after a person has said that somebody holds it
@@ -456,10 +444,6 @@ amps = 3.0                  # A more than in the last mean over 64 ms: the push 
 lasts = [3, 20]             # ms: a shorter one, or none, and the clamp is dead; a longer one, and it is stuck on. The mean has followed that one after 34 ms at the least
 pulse = 50                  # ms the watch holds its pin up,
 judged = 350                # ms until it is known. The pin has then been down for 300, which the clamp needs between two trials
-[amps.flat]                 # what a person is told when they do not rise, by the kind of board
-"T board" = "The amps of {boards} did not rise as the drives went on. That harms nothing, and the arm may go on. When the 48 V are off, look: is the plug that brings them there in \"48 V in\"? If it is, the part that measures the amps is broken"
-"forearm board" = "The amps of {boards} did not rise as the drives went on. That harms nothing, and the arm may go on. When the 48 V are off, look: is the trunk's plug in \"48 V in\" there, and not on a joint's? If it is, the part that measures the amps is broken"
-
 [[board]]                   # in the order in which the 48 V come to them. ohms = the resistor in its plug, by which it knows where it sits; shape = its place in arm/bought.toml
 name = "T board at J1"
 kind = "T board"
@@ -514,19 +498,11 @@ ring = 100000
 window = [1560, 32100]
 
 [tool_power]                # the 48 V at the tool mount, by the same page. The circuit remembers "on" and "off"; it forgets "on" when the ring opens
-says = ["off", "coming", "on", "failed", "unsafe"]      # failed: asked for, and they did not come, or went though the ring is shut: a short, or a fuse. unsafe: something that has
-#                             to keep them off open contacts does not: the circuit took an "on" with no tool there, its first switch lets them through, or the tool is not emptied
-#                             after an "off". No tool gets them any more until the board has started anew
-unsafe = "no tool gets its 48 V: a part of the forearm board that has to keep them off the open contacts is broken. The board has to be changed"
+says = ["off", "coming", "on", "failed"]      # failed: asked for, and they did not come, or went though the ring is shut: a short, or a fuse
 there = 30.0                # V: from here on the tool has them
-empty = 5.0                 # V: under this there are none, at the tool and between the two switches,
-emptied = 300               # ms after an "off" at the latest
-most = 54.0                 # V on the line: with more they are not asked for, as somewhere a joint is braking hard
-steady = 50                 # ms the wire has to have read the same tool before they are asked for
 gone = 10                   # ms in a row without them until they count as gone. One low reading is no failure: a heater switches up to ten times a second, and a reading can be wrong. The switch lets go of a short by itself
 comes = 1000                # ms until they have to be there: the switch begins only then, and takes up to 350
 off_for = 700               # ms from their going until they may be asked for again: the switch forgets a short no sooner
-tried = 60000               # ms between two tries whether the circuit refuses them with no tool on; and once whenever a tool has gone. Each takes 1 ms, and the second switch waits 70 at the least before it begins
 
 [tube_power]                # the hot tool's 24 V, along its filament tube. The power box has a contact for them, and the control board's watch holds it shut
 heard = 3000                # ms: only while the leader has asked for them within this time, which it does once a second, and the forearm board has said within it that this tool is on with its ring shut
@@ -582,7 +558,7 @@ pdo = "Tx2"
 every = 4
 fields = [["push_yz", "i16", 2], ["magnet", "i16"]]
 [[own_telegram]]
-name = "senses"             # °C / 10, or `no_value`; V / 100; A / 100, see [amps]
+name = "senses"             # °C / 10, or `no_value`; V / 100; A / 100 of the 48 V: all that flows in by its plug "48 V in". It feeds the joints and boards beyond, and itself
 pdo = "Tx3"
 every = 50
 fields = [["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"]]
@@ -617,10 +593,6 @@ pdo = "Rx2"
 every = 500
 fields = [["on", "u8"]]
 
-[alarm]                     # what a board says at once, by CANopen's emergency message, with a number: mm/s, °C / 10. CiA 301 keeps 0xFFxx for the maker
-knock = 0xFF01
-hot = 0x4200
-
 [[look]]                    # the lights, the same on every board. how: "steady", "breathes", "blinks"
 name = "rests"              # the joints are off, on their brakes
 colour = [255, 255, 255]
@@ -652,11 +624,8 @@ how = "blinks"
 
 # ---- the second processor on the control board. It hears both lines and holds the leader's gates open: docs/developments_plans/ADR-003-who_controls_what
 [watch]
-patience = 50               # ms the leader has to stop the arm by itself when a joint fails or falls silent. After that the watch does it
+patience = 50               # ms the leader has to stop the arm when the computer asks for it. After that the watch does it
 says = 10                   # ms between two of its messages to the computer
-joined = 10                 # s from when it finds the control side joined to the arm until it shuts the gates: the computer brings the arm to a stand on its path meanwhile.
-#                             How it finds out: Hardware/boards/control/README.md, "Are the two sides apart?". Its numbers are in zeros.py beside it
-joined_off = 0.5            # the same while no joint is on, for which none is switched on: a person may have a brake open, and nothing shuts it any more once the gates are shut
 
 [box]                       # the power box's signals. The two quick contacts, which both processors of the control board read. They open when the emergency stop is pressed, the grip let go or the braking module
 #                             too hot, 0.43 s at least before the joints lose their power (sim/power_box.py). "Go" is both of them, after both have been seen at "stop": so one that is stuck is
@@ -697,7 +666,7 @@ fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "
 [[message]]
 name = "board"              # board to computer: one of our own boards, in turn with the joints' "joint". mark = the text its firmware was made from; program = which one it runs ([program], :6), 0 = not known
 kind = 6
-fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"], ["program", "u32"]]
+fields = [["board", "u8"], ["state", "u8"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"], ["program", "u32"]]
 [[message]]
 name = "tool"               # board to computer, in turn with those: what is at the tool mount. state = one of [says]; kind = by its resistor, said = by its own word, 0 = nothing;
 #                             told = the one the computer plans for; power = one of [tool_power]; number = the tool's own
@@ -738,7 +707,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          taken, and only while it is on the arm and its ring is shut. One that speaks has to have said itself who it is since it came on, so it needs its supply once: a worn
 #          contact in the probe makes it read like another tool. At a holder the wire is enough. Of "tool power": 1 = the tool gets its supply. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
-#          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
+#          of it, and takes "set up" only after all four came out right.
 #          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what opening the lock needs, 2 = what shuts it, for [push] lock_for at most and
 #          only while the arm stands at a holder; 0 = no more. Of "at holder": 1 = the arm stands at a tool's holder. From then on its lock ring may be open, and
 #          no path counts as tested, until the tool face is [holder] near away from there; 0 = not any more. "switch on weak" is for a person at the arm and nobody else, no job and no program: it is the only way to switch on an arm whose
@@ -751,7 +720,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          "tool": the bare flange comes down on a tool in its holder, and the wire that tells of a tool reads one; only at a holder
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
-# joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
+# joint    which one `why` is about; one of our own boards, counted from 0, for "board"; a line for "line"
 # holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
 # refused  why the board takes no more of this path, or "taken"
 #          Of "ours": a joint, its number and its raw zero, as "zero" says them. For a person and nobody else: it was only turned, or this control board is a new one and the joint is the one that
@@ -778,14 +747,14 @@ state = [
     "stopped",              # nothing moves until the joints are set up again, on purpose
     "brake open",           # a person has the brake of one joint open, its drive off, to turn it by hand
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box", "brake", "brake stays open"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box", "brake", "brake stays open"]
 ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake", "limits", "soon", "lead"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool", "behind"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
-no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined", "knock", "too strong", "in doubt", "new zero", "clamp", "led too fast"]
+no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "unwatched", "changed", "gates open", "gates shut",
+      "not heard", "new zero", "clamp", "led too fast"]
 lead = ["ends", "keeps", "free"]        # how the arm is to give way to a hand: no more; the tool keeps the direction it has, and only its place is led; every joint gives way, so that the tool turns as well
 led = ["no", "rests", "yes"]            # whether the arm gives way to a hand: not; not yet, as it finds out what it feels with nobody pushing; it does
 program = [                 # a new program for one of our boards
@@ -831,7 +800,7 @@ zero = [                    # does the joint stand where it says
 contact = ["off", "on", "stuck"]        # the watch, of the hot tool's 24 V. stuck: the tool speaks though their contact ought to be open
 clamp = ["not tried", "being tried", "good", "dead", "stuck on", "nobody to tell"]   # the watch, of the clamp at the arm's foot. nobody to tell: the T board there does not speak, and the arm goes without it as without any other
 box = ["stop", "not seen", "still on", "no 48 V", "go"]     # what the power box says, to each of the two processors; the third and the fourth only the leader can tell
-sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
+sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Only for a person: nothing stops for it
 
 [fault]                     # what a joint says of itself in 0x603F, for a person: what happened, and what to do. By EYOU's number there (their communication manual, pages 91 to 141). Not here: what only a joint
 #                             on EtherCAT or one with a torque sensor can report. The simulated joint says it in the same words
@@ -884,9 +853,6 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "not on" = "{joint} does not switch on, status {detail:04X}"
 "line" = "nothing gets through on {line}: one of its wires is broken, or touches 48 V"
 "computer" = "the computer has been away for too long"
-"knock" = "the {board} felt a knock"
-"hot" = "the {board} is too hot, or something beside it"
-"no warmth" = "the {board} cannot tell any more how warm it is: a temperature sensor or its wire is broken"
 "board" = "the {board} does not answer any more"
 "tool" = "{tool}"
 "brake" = "{joint}'s brake was open, and is shut again"
@@ -941,18 +907,11 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "off the path" = "a joint on {line} was sent somewhere that is not on the path"
 "past a limit" = "{joint} was sent past its turning limit"
 "elsewhere" = "{joint} was to be switched on with a target that is not where it stands"
-"left behind" = "{joint} is not where it is sent"
-"silent" = "{joint} does not say any more where it stands"
-"fault" = "{joint} has a fault, and the others were driven on"
 "unwatched" = "{joint} was to be switched on, and nobody has seen that it watches the heartbeat"
 "changed" = "something in the joints was changed while they were on"
 "gates open" = "the gates let something through when they should be shut"
 "gates shut" = "the gates are shut, and it did not shut them"
 "not heard" = "nothing of the control board gets through on {line}"
-"joined" = "the computer's side was joined to the metal of the arm"
-"knock" = "a board felt a knock, and the arm was driven on"
-"too strong" = "{joint} may push harder than it should where it stands, or does not say how hard it may"
-"in doubt" = "{joint} was given all its torque, and gravity does not bear out where it says it stands"
 "new zero" = "{joint} was told to take another zero, and nobody had asked for that"
 "led too fast" = "the arm was led by hand, and went faster than it may then"
 
@@ -979,7 +938,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "nobody to tell" = "the clamp at the arm's foot could not be tried, as the T board at J1 does not answer"
 
 [sides]                     # what a person has to know of the two sides
-"being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"
+"being tried" = ""
 "apart" = ""
-"joined" = "the computer's side was found joined to the metal of the arm. Look first for a debug probe without its isolator, then for something else with an earth on the computer, a monitor or a charger, then for a camera's wire that has rubbed through, and set the arm up again. If nothing is there, the part that finds this out is broken"
-"cannot tell" = "nobody can tell whether the computer's side is joined to the metal of the arm: a join made on purpose is not seen. The control board is broken there"
+"joined" = "something joins the computer's side to the metal of the arm: a monitor or a charger with an earth on the computer, a debug probe without its isolator, or a camera's wire that has rubbed through"
+"cannot tell" = "nobody can tell whether the computer's side is joined to the metal of the arm: a join made on purpose is not seen"

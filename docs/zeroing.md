@@ -145,7 +145,7 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 | the control board | none, if this computer has seen the joints before. The page asks about them, with a look at the two stripes. Else all six | yes |
 | a tool, wires that do not go through a joint | none | |
 | the wires through J4 or J6 | that joint: its pin goes in **before** the new wires go through, and stays in until they are tied on both sides | no |
-| a hard knock | the joint that was hit; if nobody knows which, all six | a knock stops the moving arm. Whether a link has slipped it feels at J2 and J3 only |
+| a hard knock | the joint that was hit; if nobody knows which, all six | the joint that falls behind stops the moving arm. Whether a link has slipped it feels at J2 and J3 only |
 
 **Another joint in its place,** or the same one put back:
 

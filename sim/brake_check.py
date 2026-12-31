@@ -133,16 +133,6 @@ def shut_by(joint="J2"):
             f"{what} hangs while a brake is open: nothing on the line shuts the brake, and the page says so. The grip let go does, {shut or 99:.2f} s later, as the joint loses its 48 V; {words}")
 
 
-def sides_are_joined():
-    """The watch shuts the gates then. While a brake is open it leaves the control board the time to shut that first."""
-    its = Person()
-    its.opens("J6")
-    its.board.watch.joined = 0.0
-    shut = its.shuts(12.0)
-    its.arm.clock.run(1.0)
-    say(shut is not None and "joined" in its.board.why and not its.loose() and "Let go of the grip" not in its.hand.failed, f"something on the computer's side touches the arm's metal while a brake is open: the brake is shut first, and then the lines; {its.board.why}")
-
-
 def does_not_say_it_is_shut():
     its = Person()
     its.opens("J6")
@@ -205,7 +195,7 @@ def past_its_travel():
     say("J6" in zero, f"J6 turned by hand to {at:.0f} degrees: {came}. {zero}")
 
 
-CHECKS = (each_joint, shut_by, sides_are_joined, does_not_say_it_is_shut, when_it_may_not, a_joint_that_fails, past_its_travel)
+CHECKS = (each_joint, shut_by, does_not_say_it_is_shut, when_it_may_not, a_joint_that_fails, past_its_travel)
 
 
 def found(k):

@@ -428,7 +428,7 @@ def another_lies_there():
     hand = by_hand.ByHand(there.board.link)
     asks = asked_by_hand(there, hand)
     went = asks("set up") or asks("switch on") or asks("lead out")
-    say("felt a knock" in its.failed and not went and there.locked and at_rest(there) and "Nobody has felt" in hand.came, f"another tool lies in its holder: {its.failed}. Led out afterwards: {went or hand.came}")
+    say("something was in its way" in its.failed and not went and there.locked and at_rest(there) and "Nobody has felt" in hand.came, f"another tool lies in its holder: {its.failed}. Led out afterwards: {went or hand.came}")
 
 
 def wrong_tool():

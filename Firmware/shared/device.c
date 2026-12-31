@@ -22,7 +22,6 @@ static struct {
     bool heard;                                             // of the leader, ever
     bool kept;                                              // it was told to keep its program, since it started, and has
     bool leaves;                                            // it has said yes to a new program, and goes on for a moment only
-    uint16_t alarm;
 } now;
 
 static bool say(uint16_t id, const void *what, int size) {
@@ -64,17 +63,9 @@ bool device_say(uint16_t said, const void *what, int size) {
     return now.state == RUNS && say(said + now.node, what, size);
 }
 
-void device_alarm(uint16_t code, int16_t detail) {
-    if (code != now.alarm) {
-        uint8_t data[8] = {(uint8_t) code, (uint8_t) (code >> 8), code != 0, (uint8_t) detail, (uint8_t) ((uint16_t) detail >> 8)};
-        now.alarm = say(SYNC + now.node, data, sizeof data) ? code : now.alarm;     // no room: said again the next time
-    }
-}
-
 static void order(uint8_t what) {
     if (what == GO) {
         now.state = RUNS;
-        now.alarm = 0;                                      // a leader that says this knows of none: what is wrong is said again
     } else if (what == STAND) {
         now.state = STOPPED;
     } else if (what == BACK_TO_WAITING) {
@@ -131,7 +122,7 @@ static void question(const uint8_t *data) {
     } else {
         switch (key) {
         case 0x100000: value = 0; break;                    // no profile of CiA's
-        case 0x100100: value = now.alarm != 0; break;
+        case 0x100100: value = 0; break;                    // it calls out nothing that is wrong
         case 0x101800: value = 4; break;
         case 0x101801: value = 0; break;                    // no maker's number: we have none from CiA
         case 0x101802: value = now.kind; break;

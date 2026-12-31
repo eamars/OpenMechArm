@@ -1,4 +1,4 @@
-"""Do our own boards say what they feel, do they keep in step, and does the arm stop as it should when one of them calls out or falls silent?
+"""Do our own boards say what they feel, do they keep in step, and does the arm stop as it should when one of them falls silent or something is in its way?
 
 Run:  python sim/boards_check.py        one line for each check; about half a minute
 
@@ -10,10 +10,8 @@ from __future__ import annotations
 
 import ctypes
 import math
-import struct
 import sys
 
-import mujoco
 import numpy as np
 
 from bus_arm import Arm, arm_model
@@ -23,7 +21,6 @@ from new_program import NewProgram
 import own_boards
 import traced
 from control_board import Board, build, buses, link
-from watch_check import goes_wrong
 from workers import side_by_side
 
 TEXT = buses.load()
@@ -94,7 +91,6 @@ def what_they_feel():
             fastest = max(fastest, np.abs(true[:3] * OWN["turn"]).max())
     say(all(f["have"] == 2 ** len(NAMES) - 1 for f in looked) and len(looked) > 700 and off < 1.6,
         f"in 6 s of swinging the computer has {len(looked)} values of each motion sensor, none missing, up to {fastest:.0f} degrees a second, each with the cycle it belongs to: {off:.1f} counts off at most")
-    say(board.state == "on" and not board.why, f"none of them takes the swing for a knock{why(board)}")
     say(share <= buses.own_busy(TEXT), f"their line was busy {share * 100:.0f} % of the time; arm/buses.py says at most {buses.own_busy(TEXT) * 100:.0f}")
     now = board.tell()
     say(not now.strangers and not now.left_out, "none says what nobody knows, and no round was left out")
@@ -107,15 +103,6 @@ def what_they_feel():
     still, one.warm = one.fan, [41.0, 25.0]
     arm.clock.run(0.1)
     say(heard["warm"] == [470, 250] and heard["volts"] == 4800 and runs and still and not one.fan, "warmth and volts reach the computer; the fan runs from 45 °C on, and until it is 3 degrees cooler")
-
-
-def leans_over():
-    arm, board, _ = ready()
-    arm.model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT        # the bench would be in the way: not looked at here
-    board.switch_on()
-    board.follow(lambda t: HOME + np.array([0, 1.0, 0, 0, 0, 0]) * min(88.0, 0.8 * board.about[1]["speed_limit"] * eased(t - 0.2)))
-    until(arm, lambda: arm.angles()[1] > HOME[1] + 85, 3.0)
-    say(board.state == "on" and arm.angles()[1] > HOME[1] + 85, f"the upper arm leans over by {arm.angles()[1] - HOME[1]:.0f} degrees: that gravity comes from elsewhere is no knock{why(board)}")
 
 
 def in_step():
@@ -336,234 +323,58 @@ def not_ours():
 
 
 def too_hot():
+    """The page shows how warm each board is. The arm goes on: the joints look after themselves."""
     arm, board = swinging()
-    board.own[NAMES[2]].warm = [25.0, 71.5]
-    took = until(arm, lambda: standing(arm))
-    arm.clock.run(0.02)
-    beside, words = beside_the_path(arm), board.why
-    stays = board.set_up() and not board.switch_on() and standing(arm) and "too hot" in board.why
-    board.own[NAMES[2]].warm = [25.0, 60.0]
-    arm.clock.run(0.1)
-    cool = board.set_up() and board.switch_on()
-    arm.clock.run(0.3)
-    say(took < 1.2 and beside < 0.05 and words.startswith(f"the {NAMES[2]} is too hot") and stays and cool and board.state == "on",
-        f"71.5 °C at a board: the arm comes to a stand on its path and is on its brakes after {took:.2f} s; {words}. Until it is cooler it cannot be switched on")
-
-
-def loses_a_sensor():
-    arm, board = swinging()
-    one = board.own[NAMES[1]]
-    one.warm = [25.0, None]
-    took = until(arm, lambda: standing(arm))
-    arm.clock.run(0.02)
-    beside, words, told = beside_the_path(arm), board.why, board.link.boards[NAMES[1]]["warm"]
-    say(took < 1.2 and beside < 0.05 and words.startswith(f"the {NAMES[1]} cannot tell") and told == [250, None] and one.fan, f"a temperature sensor's wire breaks: the arm comes to a stand on its path; {words}. Its fan runs")
-    good = board.set_up() and board.switch_on()
-    arm.clock.run(0.3)
-    say(good and board.state == "on", f"set up again it goes without that sensor{why(board)}")
+    hot, lost = (board.own[n] for n in (NAMES[2], NAMES[1]))
+    hot.warm, lost.warm = [25.0, 71.5], [25.0, None]
+    arm.clock.run(1.0)
+    told = [board.link.boards[one.name]["warm"] for one in (hot, lost)]
+    say(board.state == "on" and board.tell().moves and told == [[250, 715], [250, None]] and hot.fan and lost.fan, f"71.5 °C at a board, and a temperature sensor's wire broken at another: both reach the computer, both fans run, and the arm goes on{why(board)}")
 
 
 def post(softness):
     return f'<body name="post" pos="0.36 0.30 0.30"><geom name="post" type="cylinder" size="0.02 0.2" solref="{softness} 1" priority="1"/></body>'
 
 
-def runs_into(softness, deaf=False):
-    """The arm turns round J1 with a hand's width of post in its way."""
-    arm = Arm(start=FAR, world=post(softness))
-    board = Board(arm)
-    arm.power(48.0)
-    arm.clock.run(2.2)
-    assert board.set_up() and board.switch_on(), board.why
-    board.follow(lambda t: FAR + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * eased(t - 0.2, 0.2))
-    until(arm, lambda: arm.hit)
-    if deaf:
-        goes_wrong(board, "does not stop")
-    hit, arm.met = arm.clock.now, arm.angles()[0]
-    told = until(arm, lambda: board.link.report["why"])
-    until(arm, lambda: standing(arm))
-    stood = arm.clock.now - hit
-    arm.clock.run(0.02)
-    return arm, board, told, stood
-
-
-def touches():
-    """The same post, as hard, reached on purpose and slowly."""
-    begins = FAR.copy()
-    begins[0] = runs_into(0.002)[0].met - 0.6
-    arm = Arm(start=begins, world=post(0.002))
-    board, turns = Board(arm), np.degrees(OWN["touch"] / (1000 * np.hypot(0.36, 0.30)))         # degrees a second
-    arm.power(48.0)
-    arm.clock.run(2.2)
-    assert board.set_up() and board.switch_on(), board.why
-    board.follow(lambda t: begins + np.array([turns, 0, 0, 0, 0, 0]) * min(max(0.0, t - 0.2), 0.8 / turns), seconds=0.4 + 0.8 / turns)
-    until(arm, lambda: arm.hit, 3.0)
-    arm.clock.run(0.5)
-    say(arm.hit and board.state == "on" and not board.why, f"the arm touches it on purpose, at {OWN['touch']:.0f} mm/s: that is no knock{why(board)}")
-
-
 def something_is_hit():
+    """The arm turns round J1 with a hand's width of post in its way: J1 falls behind, and its own drive says so."""
     for softness, what in ((0.002, "a hard post"), (0.02, "a post that gives")):
-        arm, board, told, stood = runs_into(softness)
-        say("felt a knock" in board.why and told < 0.02 and stood < 0.6 and not any(m.fell for m in arm.motors), f"the arm runs into {what}: the control board stops it {told * 1000:.0f} ms later, it stands after {stood:.2f} s; {board.why}")
+        arm = Arm(start=FAR, world=post(softness))
+        board = Board(arm)
+        arm.power(48.0)
+        arm.clock.run(2.2)
+        assert board.set_up() and board.switch_on(), board.why
+        board.follow(lambda t: FAR + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * eased(t - 0.2, 0.2))
+        until(arm, lambda: arm.hit)
+        stood = until(arm, lambda: standing(arm))
+        arm.clock.run(0.02)
+        say(arm.hit and stood < 0.75 and "J1" in board.why and not any(m.fell for m in arm.motors), f"the arm runs into {what}: it stands after {stood:.2f} s; {board.why}")
     say(board.set_up() and board.switch_on(), f"it can be switched on again at once{why(board)}")
-    one = board.own[NAMES[1]]
-
-    def struck():
-        one.hit = np.array([3.0, 0.0, 0.0])
-        arm.clock.run(0.004)
-        one.hit = np.zeros(3)
-        arm.clock.run(0.05)
-        return board.link.boards[NAMES[1]]["alarm"] == TEXT["alarm"]["knock"]
-    felt = struck()
-    arm.clock.run(0.5)
-    stays = board.state == "on"
-    board.stop()
-    until(arm, lambda: board.state == "stopped")
-    ready_again = board.set_up()
-    board.link.ask("switch on")
-    until(arm, lambda: board.state == "switching on")
-    for _ in range(4):                                          # brakes open one after the other
-        felt = struck() and felt
-        arm.clock.run(0.2)
-    arm.clock.run(1.0)
-    say(felt and stays and ready_again and board.state == "on", f"a knock while it stands does not switch it off, nor do the brakes that open keep it from being switched on{why(board)}")
-    arm, board, told, stood = runs_into(0.002, deaf=True)
-    say(standing(arm) and stood < 0.75 and "knock" in board.why, f"the leader drives on all the same: the watch shuts the gates, and the arm stands {stood:.2f} s after the hit; {board.why}")
 
 
 # ---- the 48 V in the plug that is meant for them
-SHAKES, FAN = 0.035, 0.02       # A by which what a board measures may change by itself from before to after, at most: the sensor's noise, each time in the mean over 0.3 s; and the board's own
-#                                 fan, should it stop just then (Hardware/boards/t-board/README.md, "What the firmware has to keep")
-
-
-def drives_on(arm, board, shift=lambda b: 0.0):
-    """Stopped, set up and switched on. shift(board) = A by which its sensor goes off meanwhile. Whether that went well, and what a person is told to look at."""
-    if board.state != "ready":
-        board.stop()
-        until(arm, lambda: board.state == "stopped")
-    good = board.state == "ready" or board.set_up()
-    arm.clock.run(0.6)
-    good = board.switch_on() and good
-    for b in board.own.all:
-        b.zero += shift(b)
-    arm.clock.run(1.0)
-    return good and board.state == "on", board.link.look_at
-
-
-def names_only(told, name):
-    return [n for n in NAMES if n in told] == [name]
-
-
 def amps_add_up():
     arm, board, _ = ready()
-    good, told = drives_on(arm, board)
-    boards = board.own.all
-    for b in boards:
+    good = board.switch_on()
+    for b in board.own.all:
         b.zero = 0.0
     arm.clock.run(0.6)
     amps = [board.link.boards[n]["amps"] / 100 for n in NAMES]
     for k in range(3):
         one = (board.own.joint_takes(k) + own_boards.ITSELF) / board.own.volts
-        say(abs(amps[k] - amps[k + 1] - one) < 0.03, f"the {NAMES[k]} measures {amps[k]:.2f} A, the board after it {amps[k + 1]:.2f}: the difference is what {arm.about[k]['name']} and the board take, {one:.2f}")
-    say(good and not told, f"all wired right: nobody is told to look at anything{': ' + told if told else ''}")
+        say(good and abs(amps[k] - amps[k + 1] - one) < 0.03, f"the {NAMES[k]} measures {amps[k]:.2f} A, the board after it {amps[k + 1]:.2f}: the difference is what {arm.about[k]['name']} and the board take, {one:.2f}")
 
 
 def in_a_wrong_plug():
-    for k in range(1, 3):
-        arm, board, _ = ready()
-        one, seen = board.own[NAMES[k]], []
-        for wire, words in (("next board", "the plug that goes on to the next board in its \"48 V in\""), ("its joint", "its joint's plug in its \"48 V in\""), (None, "the part that measures its amps dead")):
-            one.on_in, one.measures = wire or "48 V", wire is not None
-            good, told = drives_on(arm, board)
-            say(good and names_only(told, one.name), f"the {one.name}, {words}: the drives go on all the same, and that board is named{'' if names_only(told, one.name) else ': ' + (told or 'not')}")
-            seen.append(told)
-        board.follow(swing)
-        arm.clock.run(1.7)
-        goes = board.state == "on" and board.tell().moves and board.link.look_at == seen[-1]
-        one.on_in, one.measures = "48 V", True
-        good, told = drives_on(arm, board)
-        say(goes and good and not told, f"the arm moves meanwhile as ever. Put right, the next time the drives go on nothing is said any more{': ' + told if told else ''}")
-        if k == 1:
-            first = seen[0]
-    say('in "48 V in"' in first, f"in words: {first}")
+    """The 48 V come to the board at the arm's foot by another plug than the one meant for them, or it does not measure what comes in: then it does not see the clamp's push."""
     arm, board, _ = ready()
     one = board.own[NAMES[0]]
     for wire, words in (("next board", "the plug that goes on to the next board in its \"48 V in\""), ("its joint", "its joint's plug in its \"48 V in\""), (None, "the part that measures its amps dead")):
         one.on_in, one.measures = wire or "48 V", wire is not None
         started = board.switch_on()
-        say(not started and board.state == "ready" and "48 V in" in board.why, f"the {one.name}, {words}: it does not see the clamp's trial either, and the arm does not switch on{'' if started else ': ' + board.why}")
+        say(not started and board.state == "ready" and "48 V in" in board.why, f"the {one.name}, {words}: it does not see the clamp's trial, and the arm does not switch on{'' if started else ': ' + board.why}")
     one.on_in, one.measures = "48 V", True
-    good, told = drives_on(arm, board)
-    say(good and not told, f"put right, the drives go on{': ' + told if told else ''}")
-
-
-def in_a_joints_plug():
-    """The forearm board. The trunk in the plug of a joint: the 48 V come in past the sensor, and the wrist and the tool are fed all the same."""
-    seen = []
-    for wire, words in (("nothing", "the trunk in a joint's plug"), (None, "the part that measures its amps dead")):
-        arm, board, _ = ready()
-        one = board.own[NAMES[3]]
-        one.on_in, one.measures = wire or "48 V", wire is not None
-        good, told = drives_on(arm, board)
-        seen.append(told)
-        board.follow(swing)
-        arm.clock.run(1.7)
-        goes = board.state == "on" and board.tell().moves and board.link.look_at == told
-        one.on_in, one.measures = "48 V", True
-        put_right, unsaid = drives_on(arm, board)
-        say(good and names_only(told, one.name) and goes and put_right and not unsaid,
-            f"the {one.name}, {words}: the drives go on, the arm moves as ever, and that board alone is named{'' if names_only(told, one.name) else ': ' + (told or 'not')}. Put right, nothing is said any more")
-    say("trunk's plug" in seen[0], f"in words: {seen[0]}")
-
-
-def with_the_worst_sensor():
-    """The joints take no more with their drives on than the pages count on at the least, and what each board measures goes off by the most, the bad way."""
-    was, own_boards.COPPER = own_boards.COPPER, [0.0] * 6
-    arm, board, _ = ready()
-    good, told = drives_on(arm, board, lambda b: -SHAKES - FAN)
-    say(good and not told, f"the sensors at their worst and the fans just stopped, all wired right: nothing is said{': ' + told if told else ''}")
-    for wire in ("next board", "its joint"):
-        for b in board.own.all[1:3]:
-            b.on_in = wire
-        board.own.all[3].on_in = "nothing"
-        good, told = drives_on(arm, board, lambda b: SHAKES)
-        named = [n for n in NAMES if n in told]
-        say(good and named == NAMES[1:], f"the same with the plug of {'the next board' if wire == 'next board' else 'its joint'} in \"48 V in\" at J2 and J3, and the trunk in a joint's at the forearm board: all three are named"
-            f"{'' if named == NAMES[1:] else '. NOT: only ' + (', '.join(named) or 'none')}")
-    own_boards.COPPER = was
-
-
-def tool_goes_off():
-    """A tool with its 48 V takes more than the joints do. When it goes off as the drives go on, a board that is wired right measures less than before."""
-    def fell(program=None):
-        was = link._Rises._is
-        link._Rises._is = program or was
-        arm = Arm(start=HOME)
-        board = Board(arm, tool="gripper")
-        arm.power(48.0)
-        arm.clock.run(2.2)
-        good = board.set_up() and board.ask("tool power", [1])
-        until(arm, lambda: board.own.mount.power, 3.0)
-        own_boards.TOOL, takes = 2.4, own_boards.TOOL           # A: a gripper that presses
-        arm.clock.run(0.6)
-        good = board.switch_on() and good
-        own_boards.TOOL = takes
-        arm.clock.run(1.0)
-        link._Rises._is = was
-        return good, board.link.look_at
-    good, told = fell()
-    say(good and not told, f"a gripper that presses and lets go as the drives go on: nothing is said, as nobody can tell then{': ' + told if told else ''}")
-    good, told = fell(lambda its: "off" if its.link.state in link.OFF else "on" if its.link.state == "on" else None)
-    say(good and "T board at J1" in told, "planted: a program that does not ask whether the tool had its 48 V takes that for a wrong plug, and the check sees it")
-
-
-def goes_out():
-    arm, board, _ = ready()
-    board.own[NAMES[1]].on_in = "next board"
-    good, told = drives_on(arm, board)
-    arm.power(0.0)
-    arm.clock.run(1.0)
-    say(good and names_only(told, NAMES[1]) and not board.link.look_at, "the 48 V go off: nothing is said any more, as somebody may be putting it right")
+    say(board.switch_on() and board.state == "on", f"put right, the drives go on{why(board)}")
 
 
 # ---- a new program for a board
@@ -838,7 +649,7 @@ def what_it_measures():
         "before the first 64 readings, and 20 ms after the measuring part has fallen silent, there is no temperature, and no volts or amps; and a wire that nobody has read is not taken for one at 0 V")
 
 
-CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, comes_over_the_line, lost_on_the_way, not_its_own, does_not_arrive, from_another_text, trial_is_cut_short, amps_add_up, in_a_wrong_plug, in_a_joints_plug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, comes_over_the_line, lost_on_the_way, not_its_own, does_not_arrive, from_another_text, trial_is_cut_short, amps_add_up, in_a_wrong_plug, what_they_feel, in_step, lights, falls_silent, dead_line, not_ours, too_hot, something_is_hit)
 
 
 def found(k):

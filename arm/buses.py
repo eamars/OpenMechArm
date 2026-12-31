@@ -262,8 +262,6 @@ def main() -> int:
     plug, tools, present = text["plug"], text["tool"], text["present"]
     reads = [0.0, *(plug["supply"] * b["ohms"] / (b["ohms"] + plug["over"]) for b in text["board"] if "ohms" in b), plug["supply"]]
     say(all(a + 3 * plug["near"] < b for a, b in zip(reads, reads[1:])), "the resistors by which our boards know their place cannot be taken for each other, nor for a plug that is not in")
-    own = text["own"]
-    say(own["knock"] > 2.2 * own["touch"], f"a touch on purpose, at {own['touch']:.0f} mm/s at most, is no knock: that begins at {own['knock']:.0f} mm/s lost, and a touch gives twice its speed at most")
     volts = lambda ohms: present["supply"] * ohms / (ohms + present["over"])
     ranges, probes = [(t["reads"], t["ohms"]) for t in tools], [t for t in tools if "touches" in t]
     edges = sorted([(0.0, present["metal"]), *(tuple(r) for r, _ in ranges), (present["open"], present["supply"])])
@@ -292,12 +290,11 @@ def main() -> int:
             f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
     holds, down = text["gravity"], gravity()
     j = all_joints[down["joint"]]
-    beside, two = gravity_beside(text), j["push"]["at_latest"] - holds["late"] - holds["rear_stop"]
-    one = j["push"]["behind"] - j["speed_limit"] * told - holds["rear_stop"]
-    say(holds["watch_close"] < holds["agrees"] and beside < holds["agrees"] < holds["watch_agrees"] < min(two - beside, one - holds["worst"]),
-        f"{j['name']} is held against gravity by the {down['below']['name']} and the {down['above']['name']}: {holds['agrees']:.0f} degrees apart it is in doubt, for the watch {holds['watch_agrees']:.0f}. The two boards "
-        f"are {beside:.1f} off by themselves at most, so {holds['watch_agrees'] + beside:.1f} can go unnoticed, and {holds['watch_agrees'] + holds['worst']:.1f} were everything at its worst. "
-        f"A wrong zero does harm from {one:.0f} on, and from {two:.1f} if the joint also keeps its torque")
+    beside, one = gravity_beside(text), j["push"]["behind"] - j["speed_limit"] * told - holds["rear_stop"]
+    say(holds["watch_close"] < holds["agrees"] and beside < holds["agrees"] < holds["watch_agrees"] < one - holds["worst"],
+        f"{j['name']} is held against gravity by the {down['below']['name']} and the {down['above']['name']}: {holds['agrees']:.0f} degrees apart it is in doubt. The two boards "
+        f"are {beside:.1f} off by themselves at most, so {holds['agrees'] + beside:.1f} can go unnoticed, and {holds['agrees'] + holds['worst']:.1f} were everything at its worst. "
+        f"A wrong zero does harm from {one:.0f} on")
     say(text["push"]["told"] > 3 * max(t["every"] for t in telegrams(text) if t["name"] in ("limits", "in force")) * text["cycle"]["period"], "a joint tells its torque limits often enough: two lost in a row stop nothing")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0

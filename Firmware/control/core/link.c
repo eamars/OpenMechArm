@@ -219,7 +219,7 @@ static void say_zero(const report_t *arm, int j) {
 }
 
 static void say_board(int b) {
-    board_message_t out = {.board = (uint8_t) b, .state = (uint8_t) boards[b].state, .alarm = boards[b].alarm, .detail = boards[b].detail, .volts = boards[b].senses.volts,
+    board_message_t out = {.board = (uint8_t) b, .state = (uint8_t) boards[b].state, .volts = boards[b].senses.volts,
                             .amps = boards[b].senses.amps, .mark = boards[b].mark, .program = boards[b].program};
     memcpy(out.warm, boards[b].senses.warm, sizeof out.warm);
     say(BOARD_KIND, &out, sizeof out);
@@ -295,7 +295,7 @@ void link_cycle(void) {
         now.reached = now.next - 1 - arm.ahead;
     }
     if (arm.why != now.why && arm.why != WHY_LINE && arm.joint >= 0) {
-        bool board = arm.why == WHY_KNOCK || arm.why == WHY_HOT || arm.why == WHY_NO_WARMTH || arm.why == WHY_BOARD, zero = arm.why == WHY_ZERO || arm.why == WHY_PAST_ITS_TRAVEL;
+        bool board = arm.why == WHY_BOARD, zero = arm.why == WHY_ZERO || arm.why == WHY_PAST_ITS_TRAVEL;
         now.turn = (board ? JOINTS : zero ? ZERO_TURN : 0) + arm.joint;      // what is wrong with it is wanted now
     }
     now.why = arm.why;

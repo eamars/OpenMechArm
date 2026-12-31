@@ -1,11 +1,11 @@
-"""Does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint or the program that leads the arm?
+"""Does each joint push no harder than it should where it stands, whichever goes wrong, the job or the joint?
 
 Run:  python sim/limits_check.py       one line for each check; about a minute
 
 The shoulder may lift with all it has only in front, as its rear stops do not stand it (docs/developments_plans/ADR-005-shoulder_stop). J6 gets what the tool's
 lock ring needs only while the arm stands at a holder. And the shoulder gets it only once gravity has said the same as its joint, or a wrong zero would leave it
-all it has right at the rear stops (Firmware/control/core/gravity.c, and Firmware/control/watch/down.c for the watch). The figures are in arm/arm.toml, the rule is in Firmware/control/core/limits.c, and the watch goes by what
-the joints themselves say (Firmware/control/watch/watch.c). The arm, its joints and the two programs are those of sim/bus_check.py and sim/watch_check.py.
+all it has right at the rear stops (Firmware/control/core/gravity.c). The figures are in arm/arm.toml, the rule is in Firmware/control/core/limits.c. The arm, its joints
+and the two programs are those of sim/bus_check.py and sim/watch_check.py.
 """
 
 from __future__ import annotations
@@ -201,61 +201,15 @@ def says_nothing_more(arm, j):
     arm.joints[j].od[0x1803, 1] |= 1 << 31
 
 
-def leader_wrong(board, limits, also=None, joint=None):
-    """From now on the leader tells joint `limits[0]` other limits, and minds nothing it hears. also = what else goes wrong with it, see watch_check."""
-    who, back, forth = limits
-    goes_wrong(board, also or "does not stop", joint, -1)
-    before, j = board.wrong, board.about[who]
-    mA = lambda newtonmetres: round(newtonmetres / j["geared"] / j["motor_torque"] * board.arm.joints[who].rated[1])
-
-    def wrong(line, cob, data):
-        return struct.pack("<ii", mA(forth), mA(back)) if cob == 0x300 + j["node"] else before(line, cob, data)
-    board.wrong = wrong
-
-
 def leader_goes_wrong():
+    """From now on the leader tells J1 other limits, and sends it away as well."""
     arm, board = on()
-    goes(board, IN_FRONT)
-    there(board)
-    follows(board, BACK)
-    arm.clock.run(0.1)
-    leader_wrong(board, (SHOULDER, HIGH, FORTH))
-    until(arm, lambda: standing(arm), 4.0)
-    say(standing(arm) and "J2 may push harder" in board.why and arm.angles()[SHOULDER] > planner.LIMITS[SHOULDER][0],
-        f"the leader leaves J2 its {HIGH:.0f} N·m on the way back, and minds nothing: the watch stops the arm, J2 stands at {arm.angles()[SHOULDER]:.1f} degrees, its rear end is {planner.LIMITS[SHOULDER][0]:.0f}; {board.why}")
-    arm, board = on()
-    follows(board, HOME)
-    arm.clock.run(0.1)
-    leader_wrong(board, (SHOULDER, LOW, HIGH))
-    took = until(arm, lambda: standing(arm), 3.0)
-    say(standing(arm) and took < 0.7 and "J2 may push harder" in board.why, f"it gives J2 {HIGH:.0f} N·m downwards: the watch stops the arm after {took:.2f} s; {board.why}")
-    arm, board = on()
-    follows(board, HOME)
-    arm.clock.run(0.1)
-    leader_wrong(board, (SHOULDER, LOW, FORTH))
-    says_nothing_more(arm, SHOULDER)
-    took = until(arm, lambda: standing(arm), 3.0)
-    say(standing(arm) and took < 0.7 and "J2 may push harder" in board.why, f"J2 says no more how hard it may push, and it does not mind: the watch stops the arm after {took:.2f} s")
-    arm, board = on()
-    leader_wrong(board, (0, 1.5 * PUSH[0]["back"], 1.5 * PUSH[0]["forth"]), "runs away", 5)
+    goes_wrong(board, "runs away", 5, -1)
+    before, j = board.wrong, board.about[0]
+    mA = lambda newtonmetres: round(newtonmetres / j["geared"] / j["motor_torque"] * arm.joints[0].rated[1])
+    board.wrong = lambda line, cob, data: struct.pack("<ii", mA(1.5 * PUSH[0]["forth"]), mA(1.5 * PUSH[0]["back"])) if cob == 0x300 + j["node"] else before(line, cob, data)
     arm.clock.run(0.05)
-    say(about(max(may(arm, 0)), PUSH[0]["forth"]), f"it gives J1 half as much again: J1 keeps to its {max(may(arm, 0)):.0f} N·m, as the most it may ever have is set in it")
-    arm, board = on()
-    follows(board, HOME + [20.0, 0, 0, 0, 0, 0], after=1.0)
-    arm.clock.run(0.1)
-    leader_wrong(board, (WRIST, LOCK, LOCK))
-    arm.clock.run(0.7)
-    holds = board.link.says["watch"][board.link.watch.report["state"]] == "yes" and about(max(may(arm, WRIST)), LOCK)
-    until(arm, lambda: standing(arm), 3.0)
-    say(holds and standing(arm) and abs(arm.angles()[0] - HOME[0]) < 0.05 and "J6 may push harder" in board.why,
-        f"it gives J6 the {LOCK:.0f} N·m that open the lock and moves J1: the watch stops the arm before J1 has turned {abs(arm.angles()[0] - HOME[0]) + 0.01:.2f} degrees; {board.why}")
-    arm, board = on()
-    follows(board, HOME)
-    arm.clock.run(0.1)
-    leader_wrong(board, (WRIST, LOCK, LOCK))
-    took = until(arm, lambda: standing(arm), 15.0)
-    longest = buses.load()["push"]["lock_for"]
-    say(longest < took < longest + 1.0 and "J6 may push harder" in board.why, f"it does not take them back: the watch stops the arm after {took:.1f} s")
+    say(about(max(may(arm, 0)), PUSH[0]["forth"]), f"the leader gives J1 half as much again as it may have: J1 keeps to its {max(may(arm, 0)):.0f} N·m, as the most it may ever have is set in it")
 
 
 def lock_ring():
@@ -335,7 +289,6 @@ def ring_opens():
 
 # ---- gravity
 GRAVITY, DOWN, ELBOW = buses.load()["gravity"], buses.gravity(), buses.gravity(which="also")
-LATER = 0.2             # s
 
 
 def crooked(board, way):
@@ -1103,9 +1056,9 @@ def person_moves_a_good_arm():
     say(not asks("switch on") and not asks("move", joint="J1", by=-5), "switched on again, which sets its joints up first, it goes on")
 
 
-def loses(board, port, now):
-    """What the motion sensors say does not get to one of the two programs, "controller" or "watch", as long as now() says so."""
-    its = next(p for p in board.own.line.ports if p.name == port)
+def loses(board, now):
+    """What the motion sensors say does not get to the leader as long as now() says so."""
+    its = next(p for p in board.own.line.ports if p.name == "controller")
     hears = its.hear
     its.hear = lambda frame: None if frame.id & 0x780 in (0x180, 0x280) and now() else hears(frame)
 
@@ -1118,7 +1071,7 @@ def gravity_comes_late():
     arm.clock.run(2.2)
     looks = []
     arm.clock.every(0.001, lambda: looks.append(arm.clock.now) if not looks and board.state == "looking" else None)
-    loses(board, "controller", lambda: not looks or arm.clock.now < looks[0] + 0.45)
+    loses(board, lambda: not looks or arm.clock.now < looks[0] + 0.45)
     good = board.set_up() and board.switch_on()
     arm.clock.run(0.3)
     say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2,
@@ -1137,14 +1090,9 @@ def nobody_feels():
     took = arm.clock.now - began
     say(good and took < 2.5 and board.switch_on(weak=True) and about(may(arm, SHOULDER)[0], LOW), f"without one of the two boards the arm is ready after {took:.1f} s. Switched on weak, J2 stays at {may(arm, SHOULDER)[0]:.0f} N·m")
     one.alive = True
-    agreed = []
-    arm.clock.every(0.001, lambda: agreed.append(arm.clock.now) if not agreed and board.link.zero == "agrees" else None)
-    loses(board, "watch", lambda: not agreed or arm.clock.now < agreed[0] + LATER)
     one._does(0, 0)                                             # its program starts anew
     took = until(arm, lambda: about(may(arm, SHOULDER)[0], HIGH), 3.0)
     say(took < 1.0 and board.state == "on", f"when it answers again J2 has its {HIGH:.0f} after {took:.1f} s")
-    arm.clock.run(1.0)
-    say(board.state == "on", f"the watch, which has heard of it {LATER * 1000:.0f} ms later, waits for its own look{'; ' + board.why if board.why else ''}")
 
 
 def link_slips():
@@ -1179,21 +1127,8 @@ def elbow_is_felt():
     say(not no and took < 0.8 and board.why.startswith("J3 does not stand where it says"), f"the forearm slips on its joint by 15 degrees while the arm stands: it is off after {took:.1f} s; {board.why}")
 
 
-def leader_minds_no_gravity():
-    for moves, name in ((False, "stands"), (True, "sets off")):
-        arm, board = stands_at(HOME, 20.0)
-        good = board.switch_on(weak=True)
-        here = arm_now(board)
-        follows(board, here + [0, 25.0 * moves, 0, 0, 0, 0], 0.95, after=0.5)
-        arm.clock.run(0.45)
-        leader_wrong(board, (SHOULDER, HIGH, FORTH))
-        took, was = until(arm, lambda: standing(arm), 3.0), arm.angles()[SHOULDER]
-        say(good and standing(arm) and took < 1.2 and "J2 was given all its torque" in board.why and abs(arm.angles()[SHOULDER] - (here[SHOULDER] - 20.0)) < 3.0,
-            f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
-
-
 CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, turned_without_power, stripe_is_too_far_round, another_joint, tells_no_number, raw_count_is_trusted, board_is_new, cut_in_motion, grip_let_go_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
-          pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, doubted_it_lifts_a_tool, no_more_than_the_rule, weight_and_a_little, tells_no_limit_while_they_change, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+          pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, doubted_it_lifts_a_tool, no_more_than_the_rule, weight_and_a_little, tells_no_limit_while_they_change, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

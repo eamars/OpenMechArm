@@ -118,11 +118,11 @@ def described():
                        ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
                        ("BOX_LOOKS", text["box"]["looks"]), ("BOX_STEADY_MS", text["box"]["steady"]), ("BOX_PATIENCE_MS", text["box"]["patience"]),
                        ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),
-                       ("JOINED_MS", text["watch"]["joined"] * 1000), ("JOINED_OFF_MS", round(text["watch"]["joined_off"] * 1000)), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
+                       ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
                        ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
                        ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_ALSO", also["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
-                       ("GRAVITY_WATCH_AGREES", f"{text['gravity']['watch_agrees']}f"), ("GRAVITY_WATCH_CLOSE", f"{text['gravity']['watch_close']}f"), ("GRAVITY_LEVEL", f"{text['gravity']['level']}f"), ("GRAVITY_WATCH_LEVEL", f"{text['gravity']['watch_level']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
+                       ("GRAVITY_WATCH_CLOSE", f"{text['gravity']['watch_close']}f"), ("GRAVITY_LEVEL", f"{text['gravity']['level']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
                        ("GRAVITY_BESIDE", turned(text["gravity"]["agrees"])), ("GRAVITY_WATCH_BESIDE", turned(text["gravity"]["watch_agrees"])),
                        ("ZERO_PAST", turned(text["new_zero"]["past"])), ("PAST_CYCLES", cycles(text["new_zero"]["for"])), ("ZERO_NEAR", turned(text["new_zero"]["near"])),
                        ("MODE", "0x6060"), ("MODE_IN_USE", next(s["value"] for s in joints[0]["settings"] if tuple(s["at"]) == (0x6060, 0))), ("MODE_OF_THE_ZERO", text["new_zero"]["mode"]),
@@ -153,7 +153,7 @@ def described():
     never, at = 2 ** 31 - 1, lambda degrees, else_: else_ if degrees is None else round(degrees / 360 * text["joint"]["pulses"])
     part = buses.share
     out += ["", "// how hard each may push, in millionths of its motor's rated current: with its angle rising; falling; falling in front of `front`; opening the tool's lock, and shutting it, 0 = never", "static const push_about_t PUSH[JOINTS] = {"]
-    out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock', 'shut'))}, {at(p['front'], never)}, {at(p['behind'], never)}, {at(p['at_latest'], -never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
+    out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock', 'shut'))}, {at(p['front'], never)}, {at(p['behind'], never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
     lifts = joints[down["joint"]]
     lock, turns = next((k, j) for k, j in enumerate(joints) if j["push"]["lock"])
     out += ["};", f"#define LIFT_BY_GRAVITY {part(lifts, text['gravity']['lift'])}       // GRAVITY_JOINT falling, its zero in doubt and gravity saying that it lies near level", f"#define LOCK_JOINT {lock}", "// thousandths of what its motor is rated for: it pushes so hard once the open ring is at its stop, and once the lock is shut. By lock_t",

@@ -160,7 +160,6 @@ static void says_who(int b, const uint8_t *data) {
     boards[b].mark = value;
     boards[b].state = boards[b].mark == OWN_MARK ? BOARD_THERE : BOARD_OTHER;
     if (boards[b].state == BOARD_THERE) {
-        boards[b].alarm = 0;                            // it says it again when it is started
         const uint8_t start[2] = {0x01, BOARD[b].node};
         lines_say(OWN_LINE, 0x000, 2, start);
         now.said.look = LOOKS;                          // and it is told the look at the next beat
@@ -181,10 +180,6 @@ bool boards_hear(const frame_t *frame) {
         is_alive(b, frame->data[0]);
     } else if (kind == 0x580 && frame->size == 8) {
         says_who(b, frame->data);
-    } else if (kind == 0x080 && frame->size == 8) {
-        boards[b].alarm = (uint16_t) get(frame->data, 2);
-        boards[b].detail = (int16_t) get(frame->data + 3, 2);
-        boards[b].struck = boards[b].struck || boards[b].alarm == ALARM_KNOCK;
     } else if (kind == MOTION_SAID && frame->size == sizeof(motion_said_t)) {
         memcpy(boards[b].felt, frame->data, sizeof(motion_said_t));
     } else if (kind == MOTION_REST_SAID && frame->size == sizeof(motion_rest_said_t)) {
@@ -197,7 +192,6 @@ bool boards_hear(const frame_t *frame) {
         gravity_felt(b, &boards[b].felt[3]);
     } else if (kind == SENSES_SAID && frame->size == sizeof(senses_said_t)) {
         memcpy(&boards[b].senses, frame->data, sizeof(senses_said_t));
-        boards[b].warmth = (boards[b].senses.warm[0] != NO_VALUE) | (boards[b].senses.warm[1] != NO_VALUE) << 1;
     } else if (kind == AT_THE_TOOL_SAID && b == AT_FOREARM_BOARD && frame->size == sizeof(at_the_tool_said_t)) {
         memcpy(&boards[b].at_the_tool, frame->data, sizeof(at_the_tool_said_t));
         boards[b].at_the_tool_known = true;

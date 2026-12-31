@@ -19,10 +19,10 @@ typedef struct {
 } side_t;
 
 static struct {
-    side_t of[2], runs[2];                          // while the joint and those below it stand; and all the time
-    uint64_t since, ran;
+    side_t of[2];                                   // while the joint and those below it stand
+    uint64_t since;
     int32_t angles[GRAVITY_JOINT + 1];
-    bool agrees, close, level;
+    bool close;
 } now;
 
 void down_start(void) {
@@ -46,10 +46,8 @@ void down_frame(const frame_t *frame) {
             const float felt[3] = {it->first, said.push_yz[0], said.push_yz[1]};
             for (int i = 0; i < 3; i++) {
                 it->felt[i] += felt[i];
-                now.runs[k].felt[i] += felt[i];
             }
             it->one += ONE_G;
-            now.runs[k].one += ONE_G;
             it->waits = false;
         }
     }
@@ -74,26 +72,16 @@ static float between(const side_t of[2], float by) {
     return ((c * up[0] + s * side[0]) * up[1] + (c * side[0] - s * up[0]) * side[1]) / (long_[0] * long_[1]);
 }
 
-static bool nearer(float cosine, float degrees) {
-    return cosine > cosf(degrees * TURN / 360.0f);
-}
-
 // The joint's own angle has to be what lies between the two
 static void look(void) {
     float cosine = between(now.of, TURN / PULSES * (float) now.angles[GRAVITY_JOINT]);
     if (cosine != NOT_FELT) {
-        now.agrees = nearer(cosine, GRAVITY_WATCH_AGREES);
-        now.close = nearer(cosine, GRAVITY_WATCH_CLOSE);
+        now.close = cosine > cosf(GRAVITY_WATCH_CLOSE * TURN / 360.0f);
     }
 }
 
 // Turned by a joint below, the two boards would feel more than gravity
 void down_round(uint64_t clock, const int32_t angles[]) {
-    if (clock - now.ran >= LOOKS_FOR) {
-        now.level = nearer(between(now.runs, 0.0f), GRAVITY_WATCH_LEVEL);
-        memset(now.runs, 0, sizeof now.runs);
-        now.ran = clock;
-    }
     bool still = true;
     for (int j = 0; j <= GRAVITY_JOINT; j++) {
         still = still && abs(angles[j] - now.angles[j]) <= STANDS_STILL;
@@ -107,14 +95,6 @@ void down_round(uint64_t clock, const int32_t angles[]) {
     memset(now.of, 0, sizeof now.of);
     now.since = clock;
     memcpy(now.angles, angles, sizeof now.angles);
-}
-
-bool down_agrees(void) {
-    return now.agrees;
-}
-
-bool down_level(void) {
-    return now.level;
 }
 
 bool down_doubts(void) {

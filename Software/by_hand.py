@@ -41,7 +41,7 @@ COUNTED = ["none", "one", "two", "three", "four", "five"]
 RENEWED = 70.0                  # s until a board has kept its new program or has its old one back, at the very worst: the control board gives up before (arm/buses.toml, [program])
 STAYS_OPEN = "Let go of the grip"
 HELD, SHUTS = 0.6, 0.35         # s that a brake stays open after a person last said that they hold its button; until it holds again, and has said so
-SOON, COMES, APART, AWAKE, READY, KNOWN, ON, ANEW = 0.5, 2.5, 20.0, 4.0, 5.0, 1.5, 3.0, 15.0        # s: until the power box says "go" after reset; until it says that its 48 V are there; until the watch knows that the computer's side and the arm's are not joined, which it tries first of all; until the joints have woken up; until they have their settings; until gravity has been asked as well; until they are switched on
+SOON, COMES, ANSWERS, AWAKE, READY, KNOWN, ON, ANEW = 0.5, 2.5, 5.0, 4.0, 5.0, 1.5, 3.0, 15.0        # s: until the power box says "go" after reset; until it says that its 48 V are there; until the gates are tried; until the joints have woken up; until they have their settings; until gravity has been asked as well; until they are switched on
 NAMES = [j["name"] for j in planner.JOINTS]
 PARTS = ["base", "shoulder", "elbow", "forearm", "wrist", "tool"]       # what each joint turns, for a person
 # the joints that take the arm up, down, out or in, each with the point it carries that a person looks at, in the zero pose: the elbow, the tool face, and 120 mm in front of that
@@ -327,9 +327,9 @@ class ByHand(UpFirst, Steps):
             if self.link.box_words:
                 raise Stuck(self.link.box_words)
             while True:
-                self.says = "setting the joints up" if self.link.sides != "being tried" else self.link.text["sides"]["being tried"]
+                self.says = "setting the joints up"
                 self.link.ask("set up")
-                yield from self._until(lambda: self.link.answer is not None, APART)
+                yield from self._until(lambda: self.link.answer is not None, ANSWERS)
                 if self.link.answer == "done":
                     break
                 if self.link.now - began > AWAKE:
@@ -475,7 +475,7 @@ class ByHand(UpFirst, Steps):
             if link.state != "brake open":
                 raise Stuck(link.why or f"{joint}'s brake does not open")
             self._stood, self.says = self._is_at()[NAMES.index(joint)], f"{joint}'s brake is open"
-            while held() and link.state == "brake open" and link.sides == "apart":        # else the watch shuts its gates soon, and nothing would get through to the joint
+            while held() and link.state == "brake open":
                 if link.now - asked >= planner.TEXT["by_hand"]["open"] / 3000:
                     asked = link.now
                     link.open_brake(joint, falls)

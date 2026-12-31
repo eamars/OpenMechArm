@@ -1,16 +1,12 @@
 #include "board.h"
 
-#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "lines.h"
 
 #define FULL_BRIGHT 15                      // of 31: 10 mA for each colour, what the board's fuse and supply are counted with
-#define FOLLOWS 16                          // samples: how fast it takes a new push for the usual one. 30 ms
-#define KNOCK_IN 4                          // samples
-#define KNOCK_LASTS 200                     // ms until the next one counts as another
-#define COOLER 30                           // °C / 10 less, and it is no longer too warm
+#define COOLER 30                           // °C / 10 less, and its fan stops
 
 static struct {
     bool known, waits;
@@ -19,12 +15,7 @@ static struct {
     int count;
     int32_t magnet;                         // mV, the readings since then
     int magnets;
-    int32_t usual[3];                       // times FOLLOWS
-    int32_t off[KNOCK_IN][3];               // how far the last samples were off the usual push
-    int last;
-    bool settled, hot, fan, struck;
-    uint32_t knocked;
-    int16_t how_hard;                       // mm/s
+    bool fan;
     look_said_t look;
     bool was_led;                           // since it started
     int until_picture;                      // beats
@@ -95,30 +86,12 @@ void board_frame(const frame_t *frame) {
     }
 }
 
-// A knock is speed lost in a moment, not a high push: a hard thing pushes as hard when it is touched slowly, but there is little speed to lose
 void board_felt(const int16_t turn[3], const int16_t push[3]) {
-    int64_t away = 0;
-    now.last = (now.last + 1) % KNOCK_IN;
     for (int i = 0; i < 3; i++) {
         now.turn[i] += turn[i];
         now.push[i] += push[i];
-        now.usual[i] = now.settled ? now.usual[i] : push[i] * FOLLOWS;
-        int32_t *off = &now.off[now.last][i], lost = 0;
-        *off = push[i] - now.usual[i] / FOLLOWS;
-        now.usual[i] += *off;
-        for (int k = 0; k < KNOCK_IN; k++) {
-            lost += now.off[k][i];
-        }
-        away += (int64_t) lost * lost;
     }
-    now.settled = true;
     now.count++;
-    if (away > (int64_t) KNOCK * KNOCK && !now.struck) {
-        now.struck = true;
-        now.knocked = now.ms;
-        now.how_hard = (int16_t) fminf(sqrtf((float) away) * KNOCK_UNIT, INT16_MAX);
-        device_alarm(ALARM_KNOCK, now.how_hard);
-    }
 }
 
 void board_magnet(int32_t millivolts) {
@@ -151,13 +124,6 @@ void board_tick(uint32_t ms, const senses_said_t *senses) {
         return;
     }
     device_tick(ms);
-    now.hot = warmest >= HOT || (now.hot && warmest > HOT - COOLER);
-    now.struck = now.struck && ms - now.knocked < KNOCK_LASTS;
-    if (now.struck) {
-        device_alarm(ALARM_KNOCK, now.how_hard);            // it goes before the heat, and is said again if the line had no room for it
-    } else {
-        device_alarm(now.hot ? ALARM_HOT : 0, (int16_t) warmest);
-    }
     if (ms % (SENSES_EVERY * SYNC_MS) == 0) {
         device_say(SENSES_SAID, senses, sizeof *senses);
     }

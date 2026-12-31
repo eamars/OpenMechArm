@@ -23,9 +23,6 @@
 #define LISTENS (4 * HEARTBEAT_CYCLES * PERIOD_MS * MS)     // the leader's heartbeat would come several times
 #define HEARTBEAT_SETTING 0x1016
 #define RATED_CURRENT 0x2008
-#define LIMITS_PATIENCE (LIMIT_TOLD_MS * MS + PATIENCE)     // the leader finds out for itself that a joint has other limits than it was told, or does not say
-#define DOWN_PATIENCE (2 * GRAVITY_OVER_MS * MS + LIMITS_PATIENCE)      // it begins to look at another moment than the leader
-#define MAY_LAG(j) (2 * (int64_t) LAG[j])                   // a joint itself allows LAG, counted from its smoothed way there, which comes later than the target
 #define LED_LOOKS (50 * MS)                                 // over so long it reckons how fast the tool goes while it is led by hand
 #define LED_SLACK 1.0f                                      // mm: a round may come late, and the two lines' targets do not come at once
 #define NOBODY (-1)
@@ -33,7 +30,6 @@
 
 #define DRIVES(word) (((word) & 0x0F) == 0x0F)              // CiA 402: only this one switches a drive on
 #define PREPARES(word) (((word) & 0x07) == 0x06)            // and only after this one
-#define HAS_FAULT(status) (((status) & 0x08) != 0)
 
 enum { STAYS_LOW, STAYS_HIGH, CHANGES, CHANGES_ALONE, WAYS };       // of the pin, while the gates are tried
 
@@ -51,20 +47,15 @@ static struct {
         int32_t turns;                                      // pulses to add to what it says, and to what it is told (turns.h)
         int32_t target, angle;
         int32_t was;                                        // its target at the beat before
-        uint64_t moved, heard, fails, lags;                 // when its target last changed; its last answer; since when it has a fault, and is behind
+        uint64_t moved;                                     // when its target last changed
         int32_t rated, forth, back;                         // mA: what its motor is rated for, and how hard it may push with its angle rising and falling. All by its own word
-        uint64_t limits, strong, locks;                     // when it last said so; since when it may push harder than it ever should, and as hard as only the lock ring needs
     } joints[JOINTS];
     box_t box;                                              // what the power box's two quick contacts say
     uint64_t alike;                                         // since when they read as they do
     bool both, opened[2];                                   // whether that is "go"; and which of them has been open since it last was
     uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
     uint64_t stop_by, shut_since, said;
-    uint64_t trusted;                                       // since when GRAVITY_JOINT may push harder than it should as long as gravity has not borne out where it stands
-    int32_t trusted_at;                                     // and where it stood then
-    uint64_t knocked;                                       // when a board of ours felt a knock while the arm moved
-    sides_t sides;                                          // is the control side joined to the arm
-    uint64_t joined;                                        // since when it is
+    sides_t sides;                                          // is the control side joined to the arm: for a person, nothing stops for it
     bool wanted, may_ask, hot, feeds;                       // the hot tool's 24 V: the leader asks for them; and has said "off" since it last asked for a tool that is gone, or for another one; one is on and its ring shut; the pin
     uint64_t wanted_at, hot_at, spoke;                      // when that was heard last, and the tool itself
     contact_t contact;
@@ -75,7 +66,6 @@ static struct {
     uint8_t lasted;                                         // ms: the longest push it has told of since
     int zero_of;                                            // the joint that may take a new zero, as the computer has said
     unsigned anywhere;                                      // one bit for each joint that counts from anywhere, as a person has said through the computer: it has no limits
-    uint32_t tried_for;                                     // the number of the question that had this tried again
     int way;                                                // the gates are being tried like this
     uint64_t from, until;
     uint32_t trial;                                         // the number it was asked for with
@@ -92,11 +82,8 @@ void watch_start(void) {
     memset(&now, 0, sizeof now);
     now.no = NO_RESTARTED;
     now.joint = now.zero_of = NOBODY;
-    now.stop_by = now.shut_since = now.joined = now.knocked = now.trusted = NOT_YET;
+    now.stop_by = now.shut_since = NOT_YET;
     down_start();
-    for (int j = 0; j < JOINTS; j++) {
-        now.joints[j].fails = now.joints[j].lags = now.joints[j].strong = now.joints[j].locks = NOT_YET;
-    }
     sides_start(0);
 }
 
@@ -143,7 +130,7 @@ static void shut(no_t no, int joint) {
     now.joint = joint;
     now.holds = now.led = false;
     now.tried = 0;
-    now.stop_by = now.shut_since = now.joined = NOT_YET;
+    now.stop_by = now.shut_since = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {
         now.joints[j].on = false;
     }
@@ -189,7 +176,6 @@ static void commanded(int j, const uint8_t *data) {
         now.joints[j].moved = now.clock;
     }
     if (on && !any_on()) {
-        now.knocked = NOT_YET;                              // what was hit before does not count any more
         now.zero_of = NOBODY;
     }
     now.joints[j].target = target;
@@ -208,8 +194,6 @@ static void commanded(int j, const uint8_t *data) {
     if (!before && (on || PREPARES(word))) {
         if (!clamp_allows()) {
             shut(NO_CLAMP, j);
-        } else if (now.sides != SIDES_APART) {
-            shut(NO_JOINED, NOBODY);
         } else if (!now.joints[j].watches) {
             shut(NO_UNWATCHED, j);                          // it would not stop when the gates shut
         } else if (apart(target, now.joints[j].angle) > NEXT_TO) {
@@ -226,17 +210,6 @@ static void answered(int j, const uint8_t *data) {
         now.joints[j].counted = now.joints[j].known = true;
     }
     now.joints[j].angle = says + now.joints[j].turns;
-    now.joints[j].heard = now.clock;
-    if (!HAS_FAULT(get(data + STATUS_WORD_AT, 2))) {
-        now.joints[j].fails = NOT_YET;
-    } else if (now.joints[j].fails == NOT_YET) {
-        now.joints[j].fails = now.clock;
-    }
-    if (apart(now.joints[j].angle, now.joints[j].target) <= MAY_LAG(j)) {
-        now.joints[j].lags = NOT_YET;
-    } else if (now.joints[j].lags == NOT_YET) {
-        now.joints[j].lags = now.clock;
-    }
 }
 
 static bool more(int j, int32_t says, uint32_t share) {
@@ -244,26 +217,9 @@ static bool more(int j, int32_t says, uint32_t share) {
     return says > may + may / LIMIT_SAME_PART + 1;
 }
 
-// The shoulder may lift with a little more than the low limit while its zero is in doubt, as long as gravity says that the upper arm lies near level
-static bool lifts_by_gravity(void) {
-    return down_level() && !more(GRAVITY_JOINT, now.joints[GRAVITY_JOINT].back, LIFT_BY_GRAVITY);
-}
-
-static void since(uint64_t *when, bool so) {
-    *when = !so ? NOT_YET : *when == NOT_YET ? now.clock : *when;
-}
-
 static void limits(int j, const uint8_t *data) {
-    const push_about_t *may = &PUSH[j];
-    int32_t forth = now.joints[j].forth = abs((int32_t) get(data + MAY_FORWARDS_AT, 4)), back = now.joints[j].back = abs((int32_t) get(data + MAY_BACKWARDS_AT, 4));
-    bool over = more(j, forth, may->forth) || more(j, back, may->strong);
-    now.joints[j].limits = now.clock;
-    if (j == GRAVITY_JOINT) {
-        now.trusted_at = now.trusted == NOT_YET ? now.joints[j].angle : now.trusted_at;
-        since(&now.trusted, more(j, back, may->back) && !down_agrees() && !lifts_by_gravity());
-    }
-    since(&now.joints[j].locks, over && may->lock != 0);
-    since(&now.joints[j].strong, over && (may->lock == 0 || more(j, forth, may->lock) || more(j, back, may->lock)));
+    now.joints[j].forth = abs((int32_t) get(data + MAY_FORWARDS_AT, 4));
+    now.joints[j].back = abs((int32_t) get(data + MAY_BACKWARDS_AT, 4));
 }
 
 static void written(int j, const uint8_t *data) {
@@ -292,7 +248,7 @@ static bool past_a_limit(int j, int32_t from, int32_t target) {
     if (now.anywhere >> j & 1 && j != GRAVITY_JOINT) {
         return false;
     }
-    bool weak = j == GRAVITY_JOINT && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && (!more(j, now.joints[j].back, PUSH[j].back) || lifts_by_gravity());
+    bool weak = j == GRAVITY_JOINT && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && !more(j, now.joints[j].back, LIFT_BY_GRAVITY);
     int32_t high = JOINT[j].high + (weak ? GRAVITY_WATCH_BESIDE : 0);
     return ((target < JOINT[j].low && target < from) || (target > high && target > from)) && !(weak && down_doubts());
 }
@@ -415,9 +371,6 @@ void watch_frame(int line, const frame_t *frame) {
             now.lasted = frame->data[2] > now.lasted ? frame->data[2] : now.lasted;
             now.peak_at = now.clock;
         }
-        if (kind == 0x080 && node != 0 && frame->size == 8 && get(frame->data, 2) == ALARM_KNOCK && now.knocked == NOT_YET && !now.led && !stands()) {
-            now.knocked = now.clock;
-        }
         return;
     }
     if (frame->id == 0x080) {
@@ -498,7 +451,7 @@ static asked_t do_it(const ask_message_t *ask) {
     if (ask->what != ASK_SET_UP) {
         return ASKED_UNKNOWN;
     }
-    if (any_on() || now.tried != (1u << WAYS) - 1 || now.sides != SIDES_APART || now.box != BOX_GO) {
+    if (any_on() || now.tried != (1u << WAYS) - 1 || now.box != BOX_GO) {
         return ASKED_NOT_NOW;
     }
     now.state = WATCH_YES;
@@ -522,19 +475,7 @@ static void take_ask(const ask_message_t *ask) {
     }
     int32_t way;
     memcpy(&way, ask->value, sizeof way);
-    bool gates = ask->what == ASK_GATES && ask->mark == MARK && way >= 0 && way < WAYS && !any_on();
-    if (gates && now.sides != SIDES_APART) {
-        if (now.sides != SIDES_BEING_TRIED && now.tried_for != ask->number) {
-            now.sides = SIDES_BEING_TRIED;
-            sides_start(now.clock);
-        }
-        now.tried_for = ask->number;
-        if (now.sides == SIDES_BEING_TRIED) {
-            return;                                         // the computer asks again until this is known
-        }
-        gates = false;
-    }
-    if (gates) {
+    if (ask->what == ASK_GATES && ask->mark == MARK && way >= 0 && way < WAYS && !any_on()) {
         now.state = WATCH_TRYING;
         now.way = way;
         now.trial = ask->number;
@@ -633,69 +574,12 @@ static void try_the_gates(void) {
     now.answer = ASKED_DONE;
 }
 
-static bool too_long(uint64_t since) {
-    return since != NOT_YET && now.clock - since > PATIENCE;
-}
-
-// Nobody knows how hard it may push; or it may lift with all it has although it stands too far back for that (docs/developments_plans/ADR-005-shoulder_stop); or it
-// has the lock ring's torque and another joint is moved, which would twist a tool that is stuck off its balls, or has it for too long
-static bool too_strong(int j) {
-    const push_about_t *may = &PUSH[j];
-    if (now.joints[j].rated <= 0 || now.clock - now.joints[j].limits > LIMITS_PATIENCE) {
-        return true;
-    }
-    if (now.joints[j].angle < may->at_latest && more(j, now.joints[j].back, may->back) && !(j == GRAVITY_JOINT && lifts_by_gravity())) {
-        return true;
-    }
-    uint64_t locks = now.joints[j].locks;
-    for (int k = 0; locks != NOT_YET && k < JOINTS; k++) {
-        if (k != j && now.joints[k].moved > locks) {
-            return true;
-        }
-    }
-    return (locks != NOT_YET && now.clock - locks > LOCK_FOR_MS * MS + LIMITS_PATIENCE) || (now.joints[j].strong != NOT_YET && now.clock - now.joints[j].strong > LIMITS_PATIENCE);
-}
-
-// The leader looks at gravity itself before it gives the shoulder all its torque, and does not move it until then
-static bool in_doubt(void) {
-    return now.trusted != NOT_YET && (now.clock - now.trusted > DOWN_PATIENCE || apart(now.joints[GRAVITY_JOINT].angle, now.trusted_at) > NEXT_TO);
-}
-
-static void look_at_the_joints(void) {
-    for (int j = 0; j < JOINTS; j++) {
-        if (too_long(now.joints[j].heard)) {
-            shut(NO_SILENT, j);
-        } else if (too_long(now.joints[j].fails)) {
-            shut(NO_FAULT, j);
-        } else if (too_long(now.joints[j].lags)) {
-            shut(NO_LEFT_BEHIND, j);
-        } else if (too_strong(j)) {
-            shut(NO_TOO_STRONG, j);
-        }
-    }
-    if (in_doubt()) {
-        shut(NO_IN_DOUBT, GRAVITY_JOINT);
-    }
-    if (too_long(now.knocked)) {
-        shut(NO_KNOCK, NOBODY);
-    }
+static void look_whether_it_has_to_stop(void) {
     if (now.box != BOX_GO && (now.stop_by == NOT_YET || now.stop_by > now.clock + BOX_PATIENCE_MS * MS)) {
         now.stop_by = now.clock + BOX_PATIENCE_MS * MS;     // the joints lose their power soon: the leader has less time for this than for any other stop
     }
     if (now.stop_by != NOT_YET && now.clock > now.stop_by) {
         shut(NO_ASKED, NOBODY);
-    }
-}
-
-static void look_at_the_sides(void) {
-    if (now.sides == SIDES_APART) {
-        return;
-    }
-    if (now.joined == NOT_YET) {
-        now.joined = now.clock;
-    }
-    if (now.clock - now.joined > (uint64_t) (any_on() ? JOINED_MS : JOINED_OFF_MS) * MS) {
-        shut(NO_JOINED, NOBODY);
     }
 }
 
@@ -718,17 +602,14 @@ void watch_round(uint64_t clock) {
     if (now.state == WATCH_TRYING) {
         try_the_gates();
     } else if (now.state == WATCH_YES && any_on()) {
-        look_at_the_joints();
-    }
-    if (now.state == WATCH_YES) {
-        look_at_the_sides();
+        look_whether_it_has_to_stop();
     }
     if (now.state == WATCH_YES) {
         if (port_open()) {
             now.shut_since = NOT_YET;
         } else if (now.shut_since == NOT_YET) {
             now.shut_since = now.clock;
-        } else if (now.clock - now.shut_since > 2 * SETTLES) {     // before the joints count as silent, which they are because of this
+        } else if (now.clock - now.shut_since > 2 * SETTLES) {
             shut(NO_GATES_SHUT, NOBODY);
         }
     }

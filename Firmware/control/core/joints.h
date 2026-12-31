@@ -13,7 +13,6 @@ typedef struct {
     uint32_t strong;            // falling, in front of `front`
     uint32_t lock, shut;        // while it opens the tool's lock, and while it shuts it. 0 = it never does
     int32_t front, behind;      // pulses: from `front` on it is given `strong`, and at `behind` it is taken back
-    int32_t at_latest;          // and by here it has to be back
 } push_about_t;
 
 // CHECK: read back as well. SHARE: that, in millionths of the motor's rated current, which the joint is asked for. NEAR: only read, and it may be so far from 0. KEEP: written, and may take long. TELL: only read, for zeros.c, and it may refuse. PAUSE: nothing is said for so many ms

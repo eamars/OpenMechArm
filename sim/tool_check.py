@@ -418,10 +418,6 @@ def works_like_the_others():
     arm, board = working()
     late = np.array(board.own.tool.beats[-30:]) - np.array(board.own[NAMES[0]].beats[-30:])
     say(0 < late.max() < 0.0004 and board.link.felt["have"] == 31, f"the tool's motion sensor is on the same beat, {late.max() * 1000:.2f} ms behind the arm's at most, and its values come with theirs")
-    board.own.tool.hit = np.array([3.0, 0.0, 0.0])
-    told = until(arm, lambda: board.link.report["why"])
-    until(arm, lambda: standing(arm))
-    say(board.why == "the tool felt a knock" and told < 0.01, f"a knock on the tool stops the arm after {told * 1000:.0f} ms; {board.why}")
     arm, board = working()
     power, own = [], board.own
     arm.clock.every(0.001, lambda: power.append(own.mount.power))
@@ -468,7 +464,7 @@ def asked_at_once():
     until(arm, lambda: is_on(board) == ("off", "gripper"))
     asked = board.ask("tool power", [1])
     until(arm, lambda: is_on(board) == ("on", "gripper"))
-    say(not early and asked and is_on(board) == ("on", "gripper") and mount.tries == 1 and not mount.too_soon, "asked for the moment the ring is shut, they are given only when the wire has read the same for 50 ms")
+    say(not early and asked and is_on(board) == ("on", "gripper") and mount.tries == 1, "asked for the moment the ring is shut, they are refused until it is known which tool is on, and then they come")
     own = board.own
     own.tool.alive = False                                      # it takes its frames, and says nothing by itself
     own.tool.port.take_back()
@@ -495,42 +491,15 @@ def an_old_wish():
     say(not mount.power and is_on(board) == ("off", "gripper"), "the forearm board starts anew after the ring was open, and first hears that the 48 V are wanted: it stays off all the same")
 
 
-def the_circuit_breaks():
-    """The part that keeps the 48 V off open contacts is dead. The forearm board's program is the second guard, and finds it out when no tool is on."""
-    for name, breaks, words in (("the ring opens", lambda own: setattr(own.mount, "ring", False), "lock ring is not shut"), ("the tool is torn off", lambda own: own.mount.put_on(None), "the lock ring was not seen to open"),
-                                ("its wire touches metal", lambda own: setattr(own.mount, "wire", "metal"), "touches the arm's metal")):
-        arm, board = working()
-        board.own.mount.guards = False
-        arm.clock.run(0.1)
-        kept = board.own.mount.power
-        breaks(board.own)
-        took = until(arm, lambda: not board.own.mount.power, 1.0)
-        until(arm, lambda: standing(arm))
-        say(kept and took < 0.009 and words in board.why and not board.own.mount.power, f"the circuit no longer sees the tool, and {name}: the program takes the 48 V away after {took * 1000:.0f} ms; {board.why}")
-    arm, board = working()
-    board.own.mount.misread = 1400
-    took = until(arm, lambda: not board.own.mount.power, 1.0)
-    until(arm, lambda: standing(arm))
-    say(took < 0.009 and standing(arm), f"what the wire reads leaves the gripper's range, with the circuit content: the 48 V go after {took * 1000:.0f} ms{why(board)}")
-
-
 def measures_nothing():
     """The forearm board's part with the eight inputs falls silent: it sees neither the wire nor the 48 V."""
     arm, board = working()
     mount, one = board.own.mount, board.own["forearm board"]
     one.eight = False
-    arm.clock.run(0.2)
-    kept = mount.power
-    one.eight = True
-    arm.clock.run(0.5)
-    again = is_on(board)
-    one.eight = False
-    took = until(arm, lambda: not mount.power, 1.0)
-    until(arm, lambda: standing(arm))
-    arm.clock.run(0.3)
-    state, words = is_on(board), board.link.tool_words
-    say(kept and again == ("on", "gripper") and 0.28 < took < 0.32 and standing(arm) and state[0] != "on" and board.link.tool["state"] == "doubt",
-        f"the forearm board measures nothing for 0.2 s: the tool keeps its 48 V. When that stays, they go after {took:.2f} s and the arm stands: {words}")
+    arm.clock.run(1.0)
+    kept, goes, stays = mount.power, board.tell().moves, is_on(board)
+    off = board.ask("tool power", [0]) and until(arm, lambda: not mount.power, 1.0) < 0.1
+    say(kept and goes and stays == ("on", "gripper") and off, f"the forearm board measures nothing any more: all stays as it was read last, the arm goes on, and the tool's 48 V go when they are asked to{why(board)}")
 
 
 def misread_after_writing():
@@ -571,51 +540,6 @@ def new_program_for_the_tool():
     again = "" if board.switch_on() else "it does not switch on"
     again = again or tries(arm, board)
     say(power and board.link.renewing == "kept" and tool.program is new and again == "", f"the {tool.name} gets a new program through the forearm board in {took:.1f} s, keeps it, and the arm goes on: {board.link.renew_words}{again}")
-
-
-def tries_the_circuit():
-    arm, board = up()
-    mount, had = board.own.mount, []
-    arm.clock.every(0.001, lambda: had.append(mount.power))
-    once = mount.tested
-    arm.clock.run(61.0)
-    twice = mount.tested
-    by_hand(arm, mount, "gripper")
-    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "gripper")) < 1.0
-    comes_off(arm, mount)
-    del had[:]
-    arm.clock.run(2.0)
-    say((once, twice, mount.tested) == (1, 2, 3) and good and not any(had) and not mount.too_soon and board.link.tool["power"] == "off",
-        f"with no tool on, the program tries whether the circuit refuses an \"on\": at its start, once a minute, and when a tool has gone, {mount.tested} times here. It does, no 48 V appear, and a tool gets its own as before")
-    mount.guards = False
-    by_hand(arm, mount, "gripper")
-    comes_off(arm, mount)
-    arm.clock.run(1.7)
-    found, words, moves = board.link.tool["power"], board.link.tool_words, tries(arm, board)
-    mount.put_on("gripper")
-    arm.clock.run(0.3)
-    refused = not board.ask("tool power", [1])
-    with tempfile.TemporaryDirectory() as folder:
-        jobs.Job.kept(folder, link.Path_(np.round(np.array([HOME] * 100) / 360 * PULSES), tested=True), TIP, tool="gripper")
-        runner = jobs.Runner(board.link, folder, lambda *_: None)
-        for _ in range(100):
-            runner.tick()
-            arm.clock.run(0.005)
-    say(found == "unsafe" and moves == "" and refused and not any(had) and "is broken" in runner.says, f"the circuit takes the \"on\": the arm goes on without a tool, none gets its 48 V, and a job says why: {runner.says}")
-    mount.tells = False
-    mount.put_on(None)
-    before = mount.tested
-    board.own["forearm board"]._does(0, 0)
-    arm.clock.run(2.5)
-    say(mount.tested == before + 1 and not any(had), "and when it cannot be read either what the circuit remembers, a try still brings no 48 V onto the open contacts")
-    mount.put_on("gripper")
-    mount.tells = True
-    arm.power(0.0)
-    mount.guards = True
-    arm.clock.run(0.5)
-    arm.power(48.0)
-    arm.clock.run(2.2)
-    say(board.set_up() and board.switch_on() and board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "gripper"), 3.0) < 3.0, "mended, with the power off meanwhile, the gripper has its 48 V again")
 
 
 def along_its_tube():
@@ -704,55 +628,7 @@ def their_contact_sticks():
         say(goes and took < 1.1 and still and pulled and well, f"the contact {what}: the arm goes on, and {took:.1f} s after the next \"off\" it is known; {words}. Mended, the hotend gets them again")
 
 
-def the_switches_break():
-    """What keeps the 48 V off open contacts behind the circuit's memory: two switches, and the part that empties the tool."""
-    for name, breaks in (("the first of the two switches lets everything through", lambda mount: setattr(mount, "first_sticks", True)), ("the part that empties the tool is dead", lambda mount: setattr(mount, "empties", False))):
-        arm, board = up("gripper")
-        mount = board.own.mount
-        well = board.ask("tool power", [1]) and until(arm, lambda: is_on(board)[0] == "on") < 1.0
-        breaks(mount)
-        arm.clock.run(0.5)
-        goes_on_ = is_on(board)[0] == "on"
-        board.ask("tool power", [0])
-        took = until(arm, lambda: board.link.tool["power"] == "unsafe", 2.0)
-        arm.clock.run(1.0)
-        say(well and goes_on_ and took < 0.5 and not board.ask("tool power", [1]) and not mount.power, f"{name}: {took:.2f} s after the next \"off\" the forearm board knows it, and no tool gets them any more; {board.link.tool_words}")
-    arm, board = up("gripper")
-    arm.volts = 57.0
-    board.own.power(57.0)
-    asked = board.ask("tool power", [1])
-    arm.clock.run(0.5)
-    waits = not board.own.mount.power
-    board.own.power(48.0)
-    say(asked and waits and until(arm, lambda: is_on(board)[0] == "on", 1.0) < 1.0, "asked for while the line stands at 57 V, as when a joint brakes hard, they come once that is over")
-
-
-def put_on_during_a_try():
-    from own_boards import POWER
-    arm, board = up("gripper")
-    mount, one, hit = board.own.mount, board.own["forearm board"], []
-
-    def switch(on):
-        if on and mount.name is None:                           # after the program has read the wire, before its pulse
-            hit.append(arm.clock.now)
-            mount.put_on("gripper")
-        mount.switch(on)
-    one._keep_too = POWER(switch)
-    one._does(0, 0)
-    arm.clock.run(0.1)
-    mount.put_on(None)
-    until(arm, lambda: hit, 3.0)
-    arm.clock.run(1.0)
-    left_off = not mount.power and is_on(board) == ("doubt", None) and board.link.tool["power"] == "off"        # it can only come so when the ring's switch is stuck
-    mount.ring = False
-    arm.clock.run(0.16)
-    mount.ring = True
-    arm.clock.run(0.2)
-    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "gripper"), 3.0) < 3.0
-    say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 48 V stay off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
-
-
-CHECKS = (along_its_tube, their_contact_sticks, the_switches_break, put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, measures_nothing, misread_after_writing, new_program_for_the_tool, tries_the_circuit, put_on_during_a_try)
+CHECKS = (along_its_tube, their_contact_sticks, put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, measures_nothing, misread_after_writing, new_program_for_the_tool)
 
 
 def found(k):

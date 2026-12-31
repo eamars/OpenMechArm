@@ -11,8 +11,9 @@
 #define FULL 2048.0f                        // of 4096: with the sides apart the point swings half as far as the pin
 
 static struct {
-    enum { AS_THEY_ARE, JOINED_ON_PURPOSE, AS_BEFORE, GOES_ON } step;
+    enum { AS_THEY_ARE, JOINED_ON_PURPOSE, GOES_ON } step;
     sides_t found;
+    bool blind;                             // a join made on purpose was not seen
     bool high;
     uint64_t began;
     uint32_t sum, count;                    // whole periods of the mains, so that its hum falls out of the mean
@@ -29,23 +30,17 @@ void sides_start(uint64_t now) {
 
 static void swung(float share) {
     bool apart = share >= SIDES_LEAST && share <= SIDES_MOST;
-    if (sides.found != SIDES_BEING_TRIED && sides.found != SIDES_APART) {
-        return;
-    }
     if (sides.step == JOINED_ON_PURPOSE) {
         port_join(false);
-        if (apart) {
-            sides.found = SIDES_CANNOT_TELL;
-        }
+        sides.blind = apart;
+        sides.step = GOES_ON;
     } else if (!apart) {
-        sides.found = SIDES_JOINED;
+        sides.found = SIDES_JOINED;                         // until they are apart again: the plug is out
     } else if (sides.step == AS_THEY_ARE) {
         port_join(true);
-    } else if (sides.step == AS_BEFORE) {
-        sides.found = SIDES_APART;
-    }
-    if (sides.step != GOES_ON) {
-        sides.step++;
+        sides.step = JOINED_ON_PURPOSE;
+    } else {
+        sides.found = sides.blind ? SIDES_CANNOT_TELL : SIDES_APART;
     }
 }
 

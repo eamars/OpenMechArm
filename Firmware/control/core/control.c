@@ -45,7 +45,6 @@ static struct {
     unsigned cycle;
     int strangers, left_out;
     bool counted[OWN_BOARDS];                   // the boards that have been there since the arm was switched on
-    int warmth[OWN_BOARDS];                     // and their temperature sensors that have given a value since
     why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
     int halts_for, halts_detail;
     bool soon;                                  // it is about to move by itself, and its lights say so
@@ -260,31 +259,12 @@ static void look_at_the_joints(void) {
     }
 }
 
-// A knock stops the arm at once, when it moves: while it stands, it is a brake that opens, or somebody who touches it. A board that falls silent, is too hot, or
-// cannot tell any more how warm it is, does not: the arm comes to a stand on its path first. What was missing already when it was switched on it goes without
+// A board that falls silent brings the arm to a stand on its path. One that was missing already when it was switched on it goes without
 static void look_at_the_boards(void) {
     for (int b = 0; b < OWN_BOARDS; b++) {
-        if (boards[b].struck) {
-            boards[b].struck = false;
-            if (now.state == ON && path_moves()) {
-                stop(WHY_KNOCK, b, boards[b].detail);
-            }
-        }
         bool there = boards[b].state == BOARD_THERE;
-        int gone = there ? now.warmth[b] & ~boards[b].warmth : 0;
-        now.warmth[b] |= there ? boards[b].warmth : 0;
         now.counted[b] = there || (now.counted[b] && b != AT_TOOL);     // a tool may lose its power on purpose: look_at_the_tool() knows
-        if (now.halts != WHY_NOTHING) {
-            continue;
-        } else if (there && boards[b].alarm == ALARM_HOT) {
-            now.halts = WHY_HOT;
-            now.halts_for = b;
-            now.halts_detail = boards[b].detail;
-        } else if (gone) {
-            now.halts = WHY_NO_WARMTH;
-            now.halts_for = b;
-            now.halts_detail = gone;
-        } else if (now.counted[b] && !there) {
+        if (now.halts == WHY_NOTHING && now.counted[b] && !there) {
             now.halts = lines_dead(OWN_LINE) ? WHY_LINE : WHY_BOARD;
             now.halts_for = lines_dead(OWN_LINE) ? OWN_LINE : b;
             now.halts_detail = 0;
@@ -640,7 +620,6 @@ asked_t control_switch_on(bool weak) {
     }
     for (int b = 0; b < OWN_BOARDS; b++) {
         now.counted[b] = boards[b].state == BOARD_THERE;
-        now.warmth[b] = now.counted[b] ? boards[b].warmth : 0;
     }
     zeros_drive();
     now.halts = WHY_NOTHING;

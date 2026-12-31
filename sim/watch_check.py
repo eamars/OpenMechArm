@@ -1,4 +1,4 @@
-"""Does the watch stop an arm whose leader is alive but wrong, does it find broken gates and a join between the board's two sides, and does it leave a good arm alone?
+"""Does the watch stop an arm whose leader is alive but wrong, does it find broken gates, does it tell of a join between the board's two sides, and does it leave a good arm alone?
 
 Run:  python sim/watch_check.py        one line for each check; about a minute
 
@@ -19,14 +19,14 @@ from bus_check import HOME, PULSES, ready, standing, swing, until
 from can_bus import Frame
 from eyou_joint import BITES
 import traced
-from control_board import Board, Swing, build
+from control_board import Board, build
 import own_boards
 from workers import side_by_side
 
 ON = 0x0F
 WHEN = (0.9, 1.3, 1.7, 2.2, 2.6, 3.1, 3.7, 4.4)      # s into the swing
 RUNS_AWAY = [("runs away", j, way) for j in range(6) for way in (-1, 1)]
-FAULTS = [*RUNS_AWAY, *(("jumps", j, 1) for j in (0, 1, 3)), ("goes on", 3, 0)]
+FAULTS = [*RUNS_AWAY, *(("jumps", j, 1) for j in (0, 1, 3))]
 IN_TIME = 0.75                                        # s until all six stand
 AT_ONCE = 0.42                                        # the same when the watch notices in a few cycles: a joint waits 0.05 s for the heartbeat and slows down for 0.2, then the brake bites
 
@@ -57,7 +57,7 @@ def goes_wrong(board, what, joint=None, way=0):
             word, aim = ON, target[k]
         elif what == "jumps" and k == joint:
             word, aim = ON, stood[k] + way * int(40 / 360 * PULSES)
-        elif what in ("goes on", "does not stop"):              # as if nothing were wrong
+        elif what == "does not stop":                           # as if nothing were wrong
             word, aim = ON, along(at + cycles, k)
         elif what == "hurries":
             aim = along(at + 2 * cycles, k)
@@ -67,8 +67,6 @@ def goes_wrong(board, what, joint=None, way=0):
             aim = stood[k]
         return struct.pack("<Hi", word, aim)
     board.wrong = wrong
-    if what == "goes on":
-        board.arm.joints[joint].fail("E123")
 
 
 def watched(board, seconds=4.0, stops=False):
@@ -127,15 +125,6 @@ def wrong_along_the_path():
         goes_wrong(board, what, joint)
         out.append(told(name, watched(board), says, AT_ONCE))
     arm, board = swinging()
-    goes_wrong(board, "goes on", 3)
-    out.append(told("J4 fails, and it goes on with the others", watched(board), "J4 has a fault"))
-    arm, board = swinging()
-    arm.joints[1].freeze()
-    goes_wrong(board, "does not stop")
-    until(arm, lambda: board.link.watch.report["state"] == 0)
-    took = until(arm, lambda: all(m.how == "held" for k, m in enumerate(arm.motors) if k != 1))
-    out.append((took < AT_ONCE and board.link.says["no"][board.link.watch.report["no"]] == "silent", f"J2's processor hangs, and it goes on with the others: the other five stand {took:.2f} s after the watch noticed; {board.why}"))
-    arm, board = swinging()
     writes(board, 1, 0x2107, 0, 1)
     out.append(told("it changes one of J2's settings", watched(board), "changed"))
     arm, board = swinging()
@@ -157,9 +146,6 @@ def wrong_along_the_path():
         limit, r = board.about[j]["limit"][way > 0], watched(board)
         out.append((r["stood"] and way * (arm.angles()[j] - limit) < 5.0 and f"J{j + 1} was sent past" in r["says"],
                     f"the path runs past J{j + 1}'s limit, and the leader takes it all the same: stands at {arm.angles()[j]:.1f} degrees, the limit is {limit:.0f}; {r['says']}"))
-    arm, board = swinging()
-    arm.joints[2].od[0x2301, 0] = 0
-    out.append(told("J3 stands still by itself and says all is well", watched(board), "J3 is not where it is sent", 1.5))
     return out
 
 
@@ -246,43 +232,31 @@ def broken_watch():
 
 
 def two_sides():
-    """Something earthed on the computer, or a camera's wire rubbed through, joins the control side to the arm."""
+    """Something earthed on the computer, or a camera's wire rubbed through, joins the control side to the arm. That harms nothing by itself: a person is told, and the arm goes on."""
     out = []
-    for name, spoil, says in (("the sides are joined before the start", lambda w: setattr(w, "joined", 0.0), "joined to the metal"), ("joined by a poor contact of 5 MOhm", lambda w: setattr(w, "joined", 5e6), "joined to the metal"),
-                              ("the part that reads it is dead", lambda w: w.broken.add("follower"), "joined to the metal"), ("the test's relay is stuck", lambda w: w.broken.add("relay stuck"), "joined to the metal"),
-                              ("it closes and does not open again", lambda w: w.broken.add("relay sticks"), "joined to the metal"),
-                              ("the test's relay does not close", lambda w: w.broken.add("relay"), "nobody can tell")):
+    JOINED, UNKNOWN = "Something joins the computer's side", "Nobody can tell"
+    for name, spoil, says in (("the sides are joined before the start", lambda w: setattr(w, "joined", 0.0), JOINED), ("joined by a poor contact of 5 MOhm", lambda w: setattr(w, "joined", 5e6), JOINED),
+                              ("the part that reads it is dead", lambda w: w.broken.add("follower"), JOINED), ("the test's relay is stuck", lambda w: w.broken.add("relay stuck"), JOINED),
+                              ("the test's relay does not close", lambda w: w.broken.add("relay"), UNKNOWN)):
         arm = Arm(start=HOME)
         board = Board(arm)
         spoil(board.watch)
         board.watch.restart()                                   # it has power for the first time with this
         arm.power(48.0)
         arm.clock.run(2.2)
-        up, said = board.set_up(), board.why
-        out.append((not up and not board.switch_on() and standing(arm) and says in said, f"{name}: the arm stays off; {said}"))
-        if board.watch.joined == 0.0:
-            arm.clock.run(1.0)
-            board.watch.joined = None
-            arm.clock.run(12.0)
-            out.append((standing(arm) and board.state == "asleep", f"it is found and taken away: nothing starts by itself; {board.why}"))
-            began = arm.clock.now
-            out.append((board.set_up() and board.switch_on() and not board.why, f"set up on purpose, the arm goes on, {arm.clock.now - began:.0f} s later{'; ' + board.why if board.why else ''}"))
-    for name, heeds, for_good in (("the sides are joined while the arm moves", True, True), ("the same, only for six seconds", True, False), ("the same, and the computer sends the path all the same", False, True)):
-        arm, board = swinging()
-        if not heeds:
-            board.restart_computer()
-            arm.clock.run(0.02)
-            board.link.__class__ = type("Deaf", (type(board.link),), {"sides": "apart"})
-            board.link.run(Swing(swing, None, board.period, PULSES, True), number=board.link.report["path"])
-        board.watch.joined = 0.0
-        seen = until(arm, lambda: board.link.says["sides"][board.link.watch.report["sides"]] == "joined", 8.0)
-        slows = until(arm, lambda: not board.tell().moves, 1.0)
-        holds, said = board.state == "on" and not standing(arm) and (not board.tell().moves) == heeds, board.why
-        if not for_good:
-            board.watch.joined = None
-        braked = slows + until(arm, lambda: standing(arm), 15.0)
-        fine = holds and seen < 7.6 and 9.9 < braked < 11 and not arm.hit and not any(m.fell for m in arm.motors) and (not heeds or "joined to the metal" in said)
-        out.append((fine, f"{name}: noticed after {seen:.1f} s, " + (f"the arm stands on its path {slows:.2f} s later and holds, " if heeds else "the arm moves on, ") + f"and is on its brakes after {braked:.1f} s; {board.why}"))
+        goes = board.set_up() and board.switch_on()
+        board.follow(swing)
+        arm.clock.run(16.0)                                     # it joins them on purpose once, to see whether that is seen
+        said = board.link.look_at
+        out.append((goes and board.state == "on" and board.tell().moves and not board.why and says in said, f"{name}: the arm goes, and the page says: {said}{'; ' + board.why if board.why else ''}"))
+    arm, board = swinging()
+    arm.clock.run(16.0)
+    quiet = not board.link.look_at
+    board.watch.joined = 0.0
+    seen = until(arm, lambda: JOINED in board.link.look_at, 8.0)
+    board.watch.joined = None
+    gone = until(arm, lambda: not board.link.look_at, 8.0)
+    out.append((quiet and seen < 7.6 and gone < 7.6 and board.state == "on" and board.tell().moves, f"joined while the arm moves: the page says so after {seen:.1f} s, and no more {gone:.1f} s after it is taken away. The arm goes on{'; ' + board.why if board.why else ''}"))
     return out
 
 
@@ -404,7 +378,7 @@ def main() -> int:
             for fine, line in lines.result():
                 say(fine, line)
         rows = list(rows)
-    for kind, name in (("runs away", "the leader sends one joint away at full speed, each joint, both ways"), ("jumps", "it sends one joint 40 degrees away at once"), ("goes on", "J4 fails, and it goes on with the others")):
+    for kind, name in (("runs away", "the leader sends one joint away at full speed, each joint, both ways"), ("jumps", "it sends one joint 40 degrees away at once")):
         its = [r for r in rows if r["case"][0] == kind]
         fine = [r for r in its if good(r)]
         stood = [r["stood"] for r in its if r["stood"]]

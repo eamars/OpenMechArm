@@ -8,12 +8,8 @@
 
 typedef struct {
     board_t state;                          // silent, other or there
-    uint16_t alarm;
-    int16_t detail;
-    bool struck;                            // it has called out a knock. Whoever has seen to it takes this back
     uint32_t kind, number, mark, program;   // who it is, what text its firmware was made from, and which program it runs, as it says. 0: it does not know
     senses_said_t senses;
-    int warmth;                             // which of its temperature sensors give a value, one bit each
     at_the_tool_said_t at_the_tool;         // the forearm board alone says this
     bool at_the_tool_known;
     int16_t nozzle;                         // °C / 10 or NO_VALUE: a tool that heats says this
