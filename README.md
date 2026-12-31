@@ -55,9 +55,10 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | Run | What it does |
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. The best part of an hour, as the arm's tool change alone is tried for half an hour or more; a fresh copy makes the simulator's shapes first, and after a part has changed the strength simulation runs again |
-| `behind.py` | who is behind: whether the STEP files, the tool paths, the pages on how each part is made, the shop drawings, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not. Some seconds; two to four minutes the first time after a part has changed |
+| `behind.py` | who is behind: whether the STEP files, the tool paths, the pages on how each part is made, the shop drawings, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not; and which figure on a page is not what the value or the script that it links to says any more. Some seconds; two to four minutes the first time after a part has changed |
 | `behind.py "wrist bracket 2"` | asked before a part, a board or a cable is changed: all that is made from it, each with the command that makes it follow, and whose it is. Ten seconds; two minutes the first time after the arm's data has changed |
 | `behind.py make mechanical` | after a change: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look, and says what is left. Some minutes |
+| `behind.py make pages` | runs the scripts again from which a page has a figure, where they have read something else since; puts new values from the arm's data into the pages; makes the [index of the decisions and studies](docs/developments_plans/README.md). How a page links a figure to its source: [`arm/pages.py`](arm/pages.py) |
 | `arm/noted.py <script>` | runs a script that draws a page's pictures, and notes in [`arm/notes/`](arm/notes/) which files it read and wrote: that is how `behind.py` knows which pictures follow from which part |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
 | `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it by hand, park it, lead it out of a tool's holder, bring its shoulder to the zero pin |
@@ -162,7 +163,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins |
 | [`docs/toolpath.md`](docs/toolpath.md) | printing in curved layers, and a pipe that bends until it lies level: how a path is made, what it can and cannot do |
 | [`docs/looks.md`](docs/looks.md) | the arm's look |
-| [`docs/developments_plans/`](docs/developments_plans/) | the larger decisions, one folder each, with the options that were weighed |
+| [`docs/developments_plans/`](docs/developments_plans/) | the larger decisions, one folder each, with the options that were weighed; its page is an index by what was asked |
 | [`docs/team.md`](docs/team.md) | how a team of agents works on the arm side by side, and how it is started |
 | [`docs/todo.md`](docs/todo.md) | what is open |
 
