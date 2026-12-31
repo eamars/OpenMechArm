@@ -151,7 +151,6 @@ A slip ring, a new look, anything for trained models, software polish and securi
 - [`research/probe-search.md`](research/probe-search.md): a touch probe from Taobao, with the check of its listing.
 - [`research/reach-and-repair.md`](research/reach-and-repair.md): making's nine rules for the wiring.
 - [`research/ends-made-on-the-arm.md`](research/ends-made-on-the-arm.md): making on ends made and remade on the arm: the room a hand and a tool need, the spare length and where it lies, what v1 shows, and its pick of a terminal.
-- [`research/manual-ends-at-the-arm.md`](research/manual-ends-at-the-arm.md): what making's page on ends made at the arm leaves open: what the parts list still needs for them, and what nobody has tried. The page's own words (soldering an XT30 clear of the arm, the meter before the first plugging, the loop and its tie, a new wire drawn in by the old one) are in `arm/order.toml` since 2026-12-29.
 - [`research/mechanical-room-and-heat.md`](research/mechanical-room-and-heat.md): mechanical on heat without the converter, room for the boards, the marks' places at J1 to J3, the touch on the probe's holder, and which camera views were bad.
 - [`research/v2-candidates.md`](research/v2-candidates.md): every candidate from the record, with its source, by an independent researcher.
 - [`research/mechanical-on-tool-power.md`](research/mechanical-on-tool-power.md): mechanical's word on the tool's power, with electronics' corrections.
