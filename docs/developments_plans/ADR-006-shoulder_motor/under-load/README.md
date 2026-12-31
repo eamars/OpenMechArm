@@ -127,8 +127,8 @@ What it costs stands in [the decision's own page](../README.md#what-a-phu25-cost
 Before there is an arm: on the bench, with nothing on the joint's output. The motor sits on the same shaft as the brake, so it can push against it. That takes about an hour for both joints and no other tool. Proposed by the [reviewer of the spring](../../ADR-018-v3/spring/review.md), 2026-12-31; nobody has tried it.
 
 1. The brake open, the joint turns slowly: its friction is read.
-2. The brake by command and shut (0x2110 at 0, 0x2111 at 1), then the drive on, in torque mode, its speed held low. By EYOU's manual such a command opens and shuts the brake whether the drive is on or not [5].
-3. The torque goes up slowly to 756 thousandths of the rated one: 0.64 N·m at the motor, 65 at the output. That is 1.3 times what the stretched arm asks, as the German accident insurers want a holding brake tried [8].
+2. The brake by command and shut (0x2110 at 0, 0x2111 at 1), then the drive on, its speed held low: in torque mode from our own board, or in current mode from EYOU's program, which has a torque mode only for joints with a torque sensor ([its manual](../../../../Hardware/vendor/manuals/servo-studio-manual-v1.0.md), 3.3.1.3). Whether the speed limit holds in that program is not known: a small current with the brake open shows it first. By EYOU's manual a command opens and shuts the brake whether the drive is on or not [5].
+3. The torque goes up slowly, in small steps, to 756 thousandths of the rated one: 0.64 N·m at the motor, 65 at the output. In amperes that is 0.756 times the rated current, which the joint names itself (0x6075, in mA). That is 1.3 times what the stretched arm asks, as the German accident insurers want a holding brake tried [8].
 4. The motor's own encoder stands still: the brake holds. If it moves, the torque at which it did is what the brake holds, to about a tenth, as the motor's torque is known no better (assumed).
 5. The drive off, the brake back to following the drive (0x2110 at 1), and that is read back.
 
