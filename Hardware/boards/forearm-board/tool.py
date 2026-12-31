@@ -1,4 +1,4 @@
-"""The tool's 48 V: do they go on when they may, softly, and are they gone in time, whatever happens at the tool or in this circuit?
+"""The tool's 48 V: do they go on when they may, softly, and are they off before a contact parts, whatever happens at the tool or in this circuit?
 
 Run:  python Hardware/boards/forearm-board/tool.py          some seconds
 
@@ -9,13 +9,16 @@ short's first microseconds, which are faster than that switch. Last, each part s
 
 import math
 import sys
+import tomllib
 from itertools import product
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[k] / folder) for k, folder in ((1, ""), (3, "CAD"))]
+import dims  # noqa: E402
 import spice  # noqa: E402
+import tool_mount  # noqa: E402
 
 LINE = (46.5, 48.0, 57.5)                                                # V here: the least with every joint at work, usual, the most the clamp at the arm's foot lets through
 CALM = 54.0                                                              # V: up to here with no hard stop under way; there the box's braking module begins
@@ -48,7 +51,9 @@ READS_TOOL = 124e3                                                       # ohm a
 BITES = ((80e-3, .44e-6, .11), (130e-3, 1.2e-6, .045))                   # its quick way off, usual and slow: V across SENSE, s until it acts, A out of the gate
 GATE_HOLDS = 35e-9                                                       # C out of the gate until the transistor lets go
 TO_PIN, PIN_MOST = 47.0, .1                                              # ohm before its pin SENSE; A we let into that pin, whose sheet allows 0.3 V and names no current
-GONE, IN_TIME = 5.0, .2                                                  # V: nothing sparks below; s from the ring let go to the contacts apart, by a quick hand
+GONE, EMPTY_BY = 5.0, .3                                                 # V left on a tool that counts as empty; s that takes at most
+ARCS = .38                                                               # A: with less, gold contacts hold no arc (US 7129434 B2, which quotes the literature)
+J6_OPENS = 30.0                                                          # degrees/s as J6 opens the lock (sim/apps/tool_change.toml, ring)
 STEP = 10e-6
 
 
@@ -183,6 +188,12 @@ def found(stuck, on):
     return "at the next tool: no 48 V" if not contacts(stuck, on, True, True)[1] else ""
 
 
+def lock_leaves():
+    """Degrees the lock ring still turns, in 99 locks of 100, from where its switch says "open" to where the first screw head comes free. Until then the heads hold the tool, and the spring pins,
+    pressed by 1.2 mm, follow what little it moves."""
+    return float(np.percentile(tool_mount.switch_turns()[1], 1)) - math.degrees((dims.STUD_WAY - dims.STUD_HEAD) / 2 / dims.MOUNT_AT)
+
+
 def main():
     bad = 0
 
@@ -254,11 +265,18 @@ def main():
     say(Switch(0).amps > 1.4 * NEEDS / LINE[0], f"it holds {Switch(0).amps:.1f}, {Switch(1).amps:.1f} or {Switch(2).amps:.1f} A; a tool may take {NEEDS / LINE[0]:.1f}")
 
     print("Going off:")
+    told = 1.11 * FILTER * math.log((ring - seen[0][0]) / (ring - high[1]))
+    opens, leaves = told + late, lock_leaves()
+    hand = math.radians(leaves) * dims.RING_LEVER[0] / 1000 / opens
+    say(opens < leaves / J6_OPENS / 5 and hand > .5, f"ring opens: this board has let go {opens * 1e3:.1f} ms after the ring's switch. The first screw head comes free {leaves:.1f} degrees later: "
+        f"J6 takes {leaves / J6_OPENS * 1e3:.0f} ms for them, and only a hand quicker than {hand:.1f} m/s at the lever's end is there sooner")
+    drains = LINE[2] / (.95 * EMPTIES / 1.05)
+    say(drains < ARCS / 2, f"what still flows through the contacts then goes into the two resistors: {drains:.2f} A at most, and gold holds no arc with less than {ARCS}")
     for load, name in ((0.0, "nothing drawn"), (NEEDS, "120 W drawn")):
         s = Switch(tool=TOOL_MOST * TOLERANCE, line=LINE[2]).go(1e-3, ask=True).go(.4, load=load)
         s.wire = reads(TOOLS["4.7 k"], False)
         t = s.until(GONE, load=load)
-        say(t < IN_TIME, f"ring opens at {LINE[2]:g} V, {name}: below {GONE:.0f} V after {t * 1e3:.0f} ms, for {IN_TIME * 1e3:.0f}")
+        say(t < EMPTY_BY, f"the tool is empty: from {LINE[2]:g} V, {name}, below {GONE:.0f} V after {t * 1e3:.0f} ms, for {EMPTY_BY * 1e3:.0f}")
     s.wire = reads(TOOLS["4.7 k"])
     s.go(1.0)
     say(s.v < GONE and not s.memory, "ring shut again, nobody asks: it stays off")
@@ -267,7 +285,7 @@ def main():
     s = Switch().go(1e-3, ask=True).go(.4).go(1.0)
     say(s.v > 47, "the processor starts anew, neither 'on' nor 'off': it stays on")
     t = s.go(1e-3, logic=False).until(GONE, logic=False)
-    say(t < IN_TIME, f"the board loses its own supply: off, below {GONE:.0f} V after {t * 1e3:.0f} ms")
+    say(t < EMPTY_BY, f"the board loses its own supply: off, below {GONE:.0f} V after {t * 1e3:.0f} ms")
     left = LINE[1] * math.exp(-.3 / (TOOL_MOST * READS_TOOL))
     say(left > 3 * GONE, f"what empties it is dead: {left:.0f} V are still there 0.3 s after 'off'. The program sees that by input 6")
     each = LINE[1] ** 2 / 1e3
