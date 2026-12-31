@@ -1,59 +1,66 @@
 # What the shops ask for our metal
 
-- **Asked:** What does the arm's machined metal cost at JLC, what do tight tolerances add to it, and which shop asks for what?
-- **Came out:** US$1,870 at JLC: 1,259 the arm's own metal, 101 the tools', 509 the bench's. The shoulder bracket has no price yet, and JLC cannot make the lock ring. Tight sizes add 424 on eight parts. One hole in the base top should move.
+- **Asked:** What does the arm's machined metal cost at JLC and at 嘉立创, what do tight tolerances add to it, and which shop asks for what?
+- **Came out:** JLC: US$1,870 for 19 of the 21 parts. 嘉立创: ¥7,221 or US$1,084 for 18, a third less for the same parts, before 13 % tax. Neither prices the shoulder bracket at once or makes the lock ring. Tight sizes cost much at both.
 - **When:** 2026-12-31
 
-**All 21 machined parts at JLC, 31 December 2026,** as they are drawn on that day, uploaded to [JLC's quote page](https://jlccnc.com/cnc-machining-quote) only to see the prices. Nothing was ordered or put into the cart, and nobody there was asked anything. PCBWay has not been asked yet.
+**All 21 machined parts at two shops, 31 December 2026,** as they are drawn on that day, uploaded to [JLC's quote page](https://jlccnc.com/cnc-machining-quote) and to that of [嘉立创](https://www.jlc-cnc.com/cncOrder/#/placeOrder), JLC's shop inside China, only to see the prices. Nothing was ordered or put into the cart, and nobody there was asked anything. PCBWay has not been asked yet.
 
-| US dollars, without delivery | |
-|---|---|
-| The arm's own metal, **without the shoulder bracket and the lock ring** | **1,259** |
-| Two tool plates and the touch probe's foot | **101** |
-| The bench: holders, posts, feet, strips, plugs | **509** |
-| Together | **1,870** |
+| Without delivery | JLC, US$ | 嘉立创, ¥ | in US$ |
+|---|---|---|---|
+| The arm's own metal, **without the shoulder bracket, the upper arm and the lock ring** | 1,020 | 4,449 | **668** |
+| Two tool plates and the touch probe's foot | 101 | 453 | **68** |
+| The bench: holders, posts, feet, strips, plugs | 509 | 2,318 | **348** |
+| These 18 parts together | 1,630 | 7,221 | **1,084** |
+| The upper arm | 240 | goes to a person | |
+| All that has a price | **1,870** | **7,221** | **1,084** |
 
-- **The shoulder bracket gets no price from the page.** It says "Manual Quote": a person there has to look at it, and that begins with a request, which was not sent. The page does not say why. Judged by the two wrist brackets it may come to 250 to 330. That is a guess, and it is in no sum here.
-- **JLC does not take the lock ring:** its steels begin at 4 mm, and the ring is 3 mm thick.
+One US dollar is ¥6.6621, the European Central Bank's rate of 30 December, read at [frankfurter.dev](https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY).
+
+- **嘉立创 asks two thirds of JLC's price for the same parts,** 58 to 76 % from part to part.
+- **A tax of 13 % most likely comes on top there.** The page does not mention it. The price it shows is the bare sum of its items, and the page's data carry the 13 % beside it. With it the 18 parts are ¥8,159 or US$1,225, three quarters of JLC's price.
+- **Delivery outside China: not a word,** neither on the quote page nor on the help pages read. The address is asked for only with an order, and that page was not opened.
+- **The shoulder bracket gets no price from either page.** A person there has to look at it, and that begins with a request, which was not sent. 嘉立创 sends the upper arm that way too, and gives the reason for both: its computed price may be far from the real one. So it is no refusal. Judged by the other parts the shoulder bracket may come to US$250 to 330 at JLC and 170 to 220 at 嘉立创, and the upper arm to 160 there. These are guesses, and they are in no sum here.
+- **Neither takes the lock ring:** their steels begin at 4 mm, and the ring is 3 mm thick. 嘉立创 offers stainless 304 at 3 mm, for ¥280 at ±0.05, but that is not the hardened steel the ring needs.
 - **One place in the metal should change:** in the base top only 0.46 mm stays between two cuts. [What JLC marks, and what we make of it](#what-their-analysis-says).
 - **The tightest size sets the price.** Eight parts would cost 424 less, one class looser, and even the dearest class does not promise their fits. [What our tolerances cost](#what-our-tolerances-cost).
 
 ## The prices
 
-For "Standard: 6 days", and "for reference only" until a person at JLC has reviewed the part. **Picked for every part: aluminium 6061, no surface finish, "Standard" appearance, no sub-assembly,** and the class in the table. The steel strip is Q235. Threads cost nothing, see [how it is done](#how-it-is-done). The base plate's price was read with a surface finish, and the finish taken off.
+Both pages call their prices "for reference" until a person has reviewed the part. JLC's are for "Standard: 6 days"; 嘉立创 reckons with 5 days, on the two parts where that was looked at. **Picked for every part at both: aluminium 6061, no surface finish, "Standard" appearance, no sub-assembly,** and the class in the table. The steel strip is Q235. Threads cost nothing, see [how it is done](#how-it-is-done). The base plate's price at JLC was read with a surface finish, and the finish taken off.
 
-| Part | Pieces | Class picked | One piece | All pieces |
-|---|---|---|---|---|
-| **The arm** | | | | |
-| Base plate | 1 | ±0.02 | 75.77 | **75.77** |
-| Base post | 4 | ±0.05 | 37.70 | **111.68** |
-| Base top | 1 | ±0.02 | 65.39 | **65.39** |
-| Shoulder bracket | 1 | ±0.02 | "Manual Quote" | no price |
-| Upper arm | 1 | ±0.02 | 239.53 | **239.53** |
-| Forearm | 1 | ±0.02 | 150.67 | **150.67** |
-| Forearm's end wall | 1 | ±0.02 | 94.92 | **94.92** |
-| Wrist bracket 1 | 1 | ±0.02 | 197.50 | **197.50** |
-| Wrist bracket 2 | 1 | ±0.02 | 164.36 | **164.36** |
-| Tool flange | 1 | ±0.02 | 115.27 | **115.27** |
-| Switch's bridge | 2 | ±0.02 | 25.26 | **44.32** |
-| Lock ring, in 45# steel as a stand-in | 1 | ±0.05, the tightest it offers for steel | 46.29 | not to be had |
-| **The tools** | | | | |
-| Tool plate | 2 | ±0.05 | 45.55 | **76.30** |
-| Touch probe's foot | 1 | ±0.10 | 25.17 | **25.17** |
-| **The bench** | | | | |
-| Tool holder, plate | 3 | ±0.05 | 59.41 | **149.58** |
-| Tool holder, post | 4 | ±0.05 | 33.53 | **98.36** |
-| Tool holder, foot | 3 | ISO 2768 medium | 19.52 | **44.64** |
-| Post under the touch probe's holder | 2 | ±0.05 | 36.59 | **60.12** |
-| Bench strip, steel Q235 | 5 | ISO 2768 medium | 22.67 | **87.80** |
-| Centring plug, thick | 1 | ±0.02 | 34.96 | **34.96** |
-| Centring plug, thin | 1 | ±0.02 | 33.30 | **33.30** |
+| Part | Pieces | Class picked | JLC, one piece, US$ | JLC, all pieces, US$ | 嘉立创, all pieces, ¥ |
+|---|---|---|---|---|---|
+| **The arm** | | | | | |
+| Base plate | 1 | ±0.02 | 75.77 | **75.77** | **359.30** |
+| Base post | 4 | ±0.05 | 37.70 | **111.68** | **494.32** |
+| Base top | 1 | ±0.02 | 65.39 | **65.39** | **286.74** |
+| Shoulder bracket | 1 | ±0.02 | "Manual Quote" | no price | "人工报价", no price |
+| Upper arm | 1 | ±0.02 | 239.53 | **239.53** | "人工报价", no price |
+| Forearm | 1 | ±0.02 | 150.67 | **150.67** | **606.13** |
+| Forearm's end wall | 1 | ±0.02 | 94.92 | **94.92** | **411.04** |
+| Wrist bracket 1 | 1 | ±0.02 | 197.50 | **197.50** | **881.76** |
+| Wrist bracket 2 | 1 | ±0.02 | 164.36 | **164.36** | **734.45** |
+| Tool flange | 1 | ±0.02 | 115.27 | **115.27** | **488.37** |
+| Switch's bridge | 2 | ±0.02 | 25.26 | **44.32** | **186.94** |
+| Lock ring, in 45# steel as a stand-in | 1 | ±0.05, the tightest it offers for steel | 46.29 | not to be had | not to be had |
+| **The tools** | | | | | |
+| Tool plate | 2 | ±0.05 | 45.55 | **76.30** | **336.68** |
+| Touch probe's foot | 1 | ±0.10 | 25.17 | **25.17** | **116.71** |
+| **The bench** | | | | | |
+| Tool holder, plate | 3 | ±0.05 | 59.41 | **149.58** | **691.08** |
+| Tool holder, post | 4 | ±0.05 | 33.53 | **98.36** | **499.84** |
+| Tool holder, foot | 3 | ISO 2768 medium | 19.52 | **44.64** | **212.28** |
+| Post under the touch probe's holder | 2 | ±0.05 | 36.59 | **60.12** | **268.70** |
+| Bench strip, steel Q235 | 5 | ISO 2768 medium | 22.67 | **87.80** | **384.35** |
+| Centring plug, thick | 1 | ±0.02 | 34.96 | **34.96** | **134.31** |
+| Centring plug, thin | 1 | ±0.02 | 33.30 | **33.30** | **127.60** |
 
-At these numbers one more tool costs 38 for its plate, and its place on the bench 114: a holder's plate, two posts and a foot. For one piece of each part, 11.2 kg, the page put the delivery at 140 by DHL.
+At these numbers one more tool costs US$38 at JLC for its plate, and its place on the bench 114: a holder's plate, two posts and a foot. For one piece of each part, 11.2 kg, the page put the delivery at 140 by DHL.
 
 ## What our tolerances cost
 
-The page has four classes and multiplies the cutting by them, the same on every part: medium 1, ±0.10 1.1, ±0.05 1.3, **±0.02 2.5.** Material and "engineering fee" stay. The middle column is worked out with these factors; at the tool flange it was read.
+Both pages have the same four classes and multiply the cutting by the same factors, at JLC on every part, at 嘉立创 on the three where it was read: medium 1, ±0.10 1.1, ±0.05 1.3, **±0.02 2.5.** Material and "engineering fee" stay. In the table, JLC's prices in US dollars. The middle column is worked out with these factors; at the tool flange it was read.
 
 | One piece | Medium | ±0.05 | ±0.02, as drawn |
 |---|---|---|---|
@@ -66,6 +73,8 @@ The page has four classes and multiplies the cutting by them, the same on every 
 | Wrist bracket 2 | 84.16 | 100.20 | 164.36 |
 | Tool flange | 54.77 | 66.87 | 115.27 |
 | **These eight** | **574** | **680** | **1,103** |
+
+**At 嘉立创** seven of these eight have a price: ¥3,768 as drawn, and by the same factors ¥2,441 at ±0.05. That is ¥1,327 or US$199 less.
 
 The shoulder bracket would be the ninth. The switch's bridge and the two plugs are in the same class: one piece each at ±0.05 would be 14.68, 20.40 and 19.35.
 
@@ -82,9 +91,13 @@ The shoulder bracket would be the ninth. The switch's bridge and the two plugs a
 
 All other sizes on these parts are asked to ±0.05 or wider.
 
-**And ±0.02 does not promise them.** It is the finest JLC does: anything tighter "shall be processed as ±0.02mm", which may use 0.04 mm. H7, H8, both of the zero pin's holes and the plugs' ±0.015 are all narrower than that. So these have to be asked about before an order, or loosened. That belongs to the round in which every tight size is gone through again.
+**And ±0.02 does not promise them.** It is the finest that either page offers: at both, anything tighter is made as ±0.02, which may use 0.04 mm. H7, H8, both of the zero pin's holes and the plugs' ±0.015 are all narrower than that. So these have to be asked about before an order, or loosened. That belongs to the round in which every tight size is gone through again.
+
+**嘉立创 says it can do better, on request.** Under [its page on standards](https://www.jlc-cnc.com/serviceGuidance/detail?id=36114&orderType=cnc) its staff write in July 2026 that it now has a group for precise parts, which goes down to ±0.01. The order form has no such class, so it would have to be asked for. ±0.01 would do for the pockets, the slot, the plug's holes and the plugs. For the Ø4 H7 of the zero pin even that is too wide: 0.02 against 0.012. [Its table for precise parts](https://www.jlc-cnc.com/serviceGuidance/detail?id=61278&orderType=cnc), thin ones left out, names 0.02 mm for how flat, parallel or square a face can be up to 100 mm, and 0.03 up to 200. So our 0.03 under a joint is within its reach.
 
 ## What their analysis says
+
+**All of this is JLC's.** 嘉立创 marks nothing: its check passed all 21 parts without a remark, and its 3D view can measure and cut a part open but has no map of thin metal.
 
 After the upload the page works out size, volume and "thin wall: yes or no", which was "no" for all 21. A click on a part's picture opens a 3D view with "Analysis Results": a map of thin metal, yellow from 0.5 to 1.2 mm, red below 0.5. It gives no words and no sizes, and it colours whole facets, so a mark is larger than the thin place. The view belongs to JLC's 3D printing site, so its limits may be meant for prints. For milled metal JLC's own guide advises 0.8 mm.
 
@@ -137,7 +150,7 @@ As JLC's page says nothing about fits, the parts were held against [嘉立创's 
 | Lock ring on its hub | 0.05 to 0.10 for what slides | 0.10 to 0.18 | No: the ring must never bind, and its hard skin changes its size |
 | A tool in its holder | 0.05 to 0.10 for what slides | 0.20 to 0.35 | No: the arm sets it down, not a hand |
 | The switch's bridge in its bay | 0.05 to 0.10 for what slides | 0.025 to 0.075 | Not for the fit: it is slid once, while the switch is set. For the price it is worth a look: with 0.05 to 0.13 the bridge could be asked to ±0.05 and would leave the dearest class |
-| Pitch written beside a thread, "M6×1" | yes | "M3", which by the standard means the coarse pitch | **Yes, in the last run of the drawings:** "coarse pitch" beside "Threads 6H". It costs one word |
+| Pitch written beside a thread, "M6×1" | yes | "M3", which by the standard means the coarse pitch | No: the shop's own rules for ordering say that a coarse pitch need not be written |
 | Wire inserts where screws are often undone in aluminium | yes | none | No: no thread in our metal is undone often. Tools change by the lock ring |
 | An assembly drawing sent along | yes | one sheet for each part | No: every part can be measured by its own sheet. If a shop asks about a fit, it gets the page of the manual that shows it |
 
@@ -147,25 +160,28 @@ Read on their own pages on 31 December 2026.
 
 | | [JLC](https://jlccnc.com) | [嘉立创](https://www.jlc-cnc.com), JLC's shop inside China | [PCBWay](https://www.pcbway.com) |
 |---|---|---|---|
-| Price | at once, for reference | not looked at | the form showed none, so it may take a request to their people |
+| Price | at once, for reference | at once, for reference, up to 20 pieces of a part; what goes to a person is priced within 24 hours | the form showed none, so it may take a request to their people |
 | Files | a STEP file and a PDF drawing of the same name, 10 files at a time | the same, 20 at a time, with a sign-in of its own | a STEP file and a drawing for each part, no ZIP |
 | What rules | the STEP file for the shape; the drawing for threads, tolerances and roughness; what is picked on the page rules over the drawing | the same. If the picks and the drawing differ, the picks are made and nobody asks | the STEP file and the picks rule over the drawing |
-| Without a tolerance | ISO 2768-m | GB/T 1804-m, the same values as ours | |
-| Our metals | 6061; steels Q235 and 45#, from 4 mm | 6061-T6, 7075-T6, brass H59, copper T2, plastics; the order form also offers steel, without naming it | 6061-T651; alloy steel 4140 at 28 to 32 HRC |
-| Also | | a hole too wide for its thread gets a wire insert | |
+| Without a tolerance | ISO 2768-m | GB/T 1804-m, the same values as ours; flat and square by GB/T 1184-K; Ra 3.2 | |
+| Our metals | 6061; steels Q235 and 45#, from 4 mm | 6061-T6, 7075-T6, brass H59, copper T2; steels 45# and Q235, above 4 mm; stainless 304 | 6061-T651; alloy steel 4140 at 28 to 32 HRC |
+| POM | not looked at | "赛钢-POM", white or black, down to ±0.05 | |
+| Also | | a hole too wide for its thread gets a wire insert; parts that fit together have to be named as such in the order | |
 
 **All three refuse parts of weapons,** and 嘉立创 names ammunition too: it closes the account and reports it to the police. So nothing of the powder job ever goes to a shop.
 
 ## What surprised us
 
-- **Threads cost nothing,** and neither does the drawing. Fixturing stood at 0 on every part, however often it has to be clamped.
+- **Threads cost nothing,** and neither does the drawing, at JLC. At 嘉立创 the tool plate, the one part tried, cost the same with threads. Fixturing stood at 0 on every part, however often it has to be clamped.
 - **Our minutes do not tell their price.** At the medium class the flange's cutting costs 40 for our 69 minutes, the foot's 10 for not quite 2.
 - **More of the same saves a quarter to a third:** each further piece of a part costs 64 to 76 % of the first.
 - **A price is not finished while its cutting stands at 0.** For some seconds after a change the page shows material and fee alone, or the price from before. "Detail" beside the price shows it.
 
 ## How it is done
 
-About a minute and a half for each part, signed in at JLC in the app's own browser. For 嘉立创 later, [the table](#the-prices) has every pick.
+[The table](#the-prices) has every pick, for both shops.
+
+**At JLC,** about a minute and a half for each part, signed in there in the app's own browser:
 
 1. The STEP files go into the page's first file field, one after the other, some 8 seconds each. The page's sizes are held against ours. A new part may say "Manual Quote" for a while before its price comes.
 2. "Edit Specifications" on a part. Material, then surface finish "No".
@@ -173,3 +189,12 @@ About a minute and a half for each part, signed in at JLC in the app's own brows
 4. Threads "Yes" where the part has any: a box opens, and the PDF drawing goes in there. Without a drawing the page goes back to "No". The price stayed the same on all four parts where it was tried. So **only the drawings of the tool flange, tool plate, holder's plate and holder's post were uploaded;** the other prices were read with threads at "No". For an order each drawing has to go in, or nothing tells the shop of the threads.
 5. The window is closed with "Discard". "Save" wants a description for the customs, which is for whoever orders, so nothing was saved. The page therefore showed other delivery times only for its own settings: the flange at 55.73 in 6 days would be 75.90 in 3 days and 49.68 in 11.
 6. The map of thin walls: a click on the part's picture opens it in a new window, which the app's browser blocks when a program clicks. Its address stands as `previewUrl` in the page's answer `pollAnalysisFileResult`. Opened in a tab of its own, "Analysis Results" can be clicked about half a minute later; before that the click does nothing. Look at both sides of the part and from below.
+
+**At 嘉立创,** with a sign-in of its own:
+
+1. One STEP file after the other, each only when the one before is through: a file that comes too early pushes the other out. A part that stays at 99 % is taken off the list and uploaded again.
+2. "修改参数" on a part. Material "铝合金-6061" first, and only then "表面不做处理", no finish: a change of the material puts the anodising back. Then the class under "最严公差" and the pieces.
+3. The price on the right is taken apart into material, "工程费", clamping and cutting. "工程费" is for a first order only, a repeat is free of it. The window was closed with its ×, so nothing was changed on the list.
+4. For an order: "是否有螺纹" to "是" with the PDF drawing for every part with threads, a drawing for every class but the medium one, and "是否有装配关系" to "是". Their rules want a note that the parts fit together.
+5. "提交询价" sends the parts to a person. "人工报价" on a part means that it gets no price otherwise.
+6. The uploaded parts stay in the account under "历史上传记录". They can be deleted there.
