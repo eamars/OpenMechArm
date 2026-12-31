@@ -27,7 +27,7 @@ from lead_check import Leads  # noqa: E402
 from situations import Situation, heard  # noqa: E402
 
 PICTURES = 1 / 30                   # s between two in the window
-MOST = 80.0                         # N: harder than somebody would push. MuJoCo's own pull has no end
+MOST, TWISTS = 80.0, 8.0            # N, N·m: harder than somebody would push or twist. MuJoCo's own pull has no end
 HOW = "Double click the gripper\nCtrl + right button: pull it up, down, out, in\nCtrl + Shift + right button: along the bench"
 HARDER = 4                          # times MuJoCo's own pull, or 100 mm of the mouse would hardly start the arm
 CLOSED = "MuJoCo's window was closed: without it nobody can pull at the arm, so the program has ended. python sim/pull.py starts it again."
@@ -41,8 +41,8 @@ def pulled(arm, by):
     d.xfrc_applied[:] = 0.0
     if by.active and by.select > 0:
         mujoco.mjv_applyPerturbForce(m, d, by)
-        pull = np.linalg.norm(d.xfrc_applied[by.select, :3])
-        d.xfrc_applied[by.select] *= min(1.0, MOST / max(pull, 1e-9))
+        pull, twist = np.linalg.norm(d.xfrc_applied[by.select].reshape(2, 3), axis=1)
+        d.xfrc_applied[by.select] *= min(1.0, MOST / pull if pull else TWISTS / max(twist, 1e-9))
 
 
 def to_be_led():
@@ -60,9 +60,9 @@ def to_be_led():
 
     def shows():
         if window.is_running():
+            window.sync(state_only=True)                    # this puts the window's whole pull onto the arm, so what caps it comes after
             with window.lock():
                 pulled(there.arm, window.perturb)
-            window.sync(state_only=True)
         elif "server" in shown and not shown["server"].ends:
             print(CLOSED, flush=True)
             shown["server"].ends = True
