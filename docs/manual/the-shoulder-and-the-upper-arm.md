@@ -1,6 +1,6 @@
 # The shoulder and the upper arm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 26026afd59ba2e56478a3da2b5950ef8 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model ec6c5d751c3efca16d1a48a3d6c72d47 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -56,7 +56,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Slim long-nose pliers, straight, about 200 mm long: 3 mm at the tip, no thicker than 7 mm at 60 mm and 14 mm at 130 mm
-- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm, with a stand and 2 m of lead or more
 - Solder with flux core, 0.8 mm, 100 g
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
@@ -64,7 +64,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Multimeter with a beeper and a range for capacitors up to 1000 µF, for 230 V mains (CAT II or better)
 - Crimping tool for JST GH contacts, 26 to 30 AWG
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
-- Centring plug, thick, for bores of Ø13.0 then Ø13.5
+- Pin gauges Ø12.97, 12.95 and 12.93, 50 long, hardened steel, one of each
 - Files, flat and half-round, second cut
 - Metal strip, 0.5 mm thick, 8 mm wide, 0.1 m or longer, brass or soft steel
 - Epoxy for metal, two parts, without solvent, holds at 100 °C
@@ -230,7 +230,7 @@ The elbow's stop screw, M8 x 40, into the upper arm from its outer face, the arm
 
 - **mark's sensor, J3**, mark, not drawn: from the mark's sensor at J3 to the T board at J3 (its socket "sensors").
 
-The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick centring plug, a turned pin, goes through the arm's hole into the joint's bore, its end with the thread outwards, and centres the arm until all screws are tight. Then it comes out; any M3 screw in that thread is a handle to pull it by. J2's magnet is glued into the arm's stop dog before that, and J3's sensor sits in the arm on its printed plug, one M3 x 10 through the plug's ear; its three wires, with their contacts on, are held by a strip of tape on the arm's outer face until the elbow's T board is there.
+The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick centring pin, a plain pin gauge 50 mm long, goes through the arm's hole into the joint's bore and centres the arm until all screws are tight. There are three, 12.97, 12.95 and 12.93 mm thick: the largest that slides into the joint's bore by hand is taken, tried before the arm is on. Tape round its last 4 mm stops it, and by that end it is pulled out again. J2's magnet is glued into the arm's stop dog before that, and J3's sensor sits in the arm on its printed plug, one M3 x 10 through the plug's ear; its three wires, with their contacts on, are held by a strip of tape on the arm's outer face until the elbow's T board is there.
 
 **Bag 40**
 

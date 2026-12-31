@@ -1,6 +1,6 @@
 # The wrist
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model be235f100f5f1a576621921217707d12 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 75efe9c68117f03aabe9a56006dc67f3 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -12,6 +12,7 @@
 | Wire clamp behind J4 | 1 | Printed lying on its long back edge, no support. An arm along J4 to a column on its axis, 22 behind it. Leaves with the wrist. Two cable ties |
 | Wire clamp behind J5 | 1 | Printed lying on its side, no support. Two cable ties. The lower screw's key goes through its whole length |
 | Wire cradle between J5 and J6 | 1 | Printed standing on its two ears, with a little support from the bed under both sides of its groove. Three cable ties: two in its groove, one at the finger |
+| Bridge of the lock ring's switch, 25 x 16 x 2.2 | 1 | Printed flat, as it lies, in layers of 0.2, no support. The M2 cut their own thread into its holes. Under a gram: one spare |
 
 ## Parts
 
@@ -22,11 +23,10 @@
 | Wrist bracket 1 | 1 | CNC, 6061-T651, as machined |
 | Wrist bracket 2 | 1 | CNC, 6061-T651, as machined |
 | Tool flange, Ø82 x 14: the arm's half of the quick tool mount | 1 | CNC, 6061-T651, as machined |
-| Lock ring of the quick tool mount, Ø84 with two levers, 3 thick | 1 | 42CrMo4 steel (4140) bought quenched and tempered, about 30 HRC, cut from thicker stock and ground on both faces to 3.0. Ramps, seats, bore and lever ends milled; the other openings and the outline milled or cut by laser or water jet, as the shop likes. Nitrocarburised as the last step, in a salt bath (QPQ) or in gas |
 | Bearing roller Ø6 x 10, flat ends, bearing steel (GCr15), HRC 58 or more | 6 | bought |
-| Disc spring 12.5 x 6.2 x 0.35 mm, 0.8 high, spring steel | 9 | bought |
-| Washer M3, wide: 3.2 x 9 x 0.8 mm | 3 | bought |
-| Bridge of the lock ring's switch, 26 x 15 x 1.5 | 1 | CNC from 1.5 mm sheet, 6061-T6, as machined |
+| Lock pad, 8 x 8 x 3.5, its face slanted | 3 | CNC, POM (Delrin, acetal), natural or black |
+| Lock ring of the quick tool mount, Ø84 with two levers, 5 thick | 1 | CNC from 6 mm plate, 7075-T651, one clamping, its back as the plate is supplied; hard coated all round, 30 to 50 µm, as the last step |
+| Disc magnet Ø5 x 2, N35 or stronger, magnetised through its thickness | 3 | bought |
 | Small switch, 12.8 x 6.5 x 5.8 mm, with a lever whose bent end is round | 1 | bought |
 | Contact block: round board Ø28 with eleven spring pins and the 120 Ω of the tool's CAN line | 1 | own board |
 
@@ -34,9 +34,10 @@
 
 | Name | Quantity |
 | --- | --- |
+| M2 x 3 socket head cap screw | 3 |
 | M2 x 6 socket head cap screw | 2 |
 | M3 x 6 socket head cap screw | 2 |
-| M3 x 10 socket head cap screw, class 12.9 | 27 |
+| M3 x 10 socket head cap screw, class 12.9 | 24 |
 | M3 x 10 socket head cap screw | 11 |
 | M3 x 20 socket head cap screw, class 12.9 | 24 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 14 |
@@ -59,7 +60,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
-- Centring plug, thin, for bores of Ø10.8 then Ø11.0
+- Pin gauges Ø10.77, 10.75 and 10.73, 50 long, hardened steel, one of each
 - Zero pin Ø4 x 60, needle roller, bearing steel
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 - USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins
@@ -67,13 +68,12 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Multimeter with a beeper and a range for capacitors up to 1000 µF, for 230 V mains (CAT II or better)
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
-- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm, with a stand and 2 m of lead or more
 - Solder with flux core, 0.8 mm, 100 g
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Epoxy for metal, two parts, without solvent, holds at 100 °C
-- Grease with MoS2, small tube
-- Washer M3, wide: 3.2 x 9 x 0.8 mm
+- Grease that plastics stand, without MoS2 and without PTFE, small tube
 
 ## Cables
 
@@ -130,7 +130,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 52
 
-Wrist bracket 1 onto J4: it hides J4's screws. The thin centring plug goes through the bracket's middle hole into J4's bore while they are tightened, then it comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket. Once it has been told its zero and shows it again, the pin goes back in, from the front, and stays there until the hold behind J4 is closed.
+Wrist bracket 1 onto J4: it hides J4's screws. The thin centring pin, from here on always the one of 10.77 mm, goes through the bracket's middle hole into J4's bore while they are tightened, then it comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket. Once it has been told its zero and shows it again, the zero pin goes back in, from the front, and stays there until the hold behind J4 is closed.
 
 **Bag 52**
 
@@ -279,7 +279,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 59
 
-Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin plug as before, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets.
+Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin centring pin as before, which then comes out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets.
 
 **Bag 59**
 
@@ -395,7 +395,7 @@ Plugged in now, laid before:
 - **48 V, to J6** into J6 (its first power socket); its other end is at the forearm board.
 - **CAN B, J5 to J6** into J6 (its first CAN socket); its other end is at J5.
 
-J6's plugs. A 48 V plug is soldered onto its pair, as at J5, and goes into the first of J6's two power sockets, the lower one. Its wire lies beside the finger of the cradle, and the tie that waits in the notch closes round both: never round the wires below, which turn with J6. The CAN pair into its housing and into the first CAN socket; into the second the [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line). Now the meter, before these joints get power together. From the three power plugs for the forearm board, which hang out behind J4, to the free power sockets of J4, J5 and J6, whose empty plugs come off for it: each pair goes to its own joint, plus to plus, minus to minus, and to no other. And between pins 1 and 2 of the 3-pin plug for that board 120 Ω: so the line passes all three. Then the empty plugs go on again, J6's now too. J6's bore stays free for the plug that centres the tool flange.
+J6's plugs. A 48 V plug is soldered onto its pair, as at J5, and goes into the first of J6's two power sockets, the lower one. Its wire lies beside the finger of the cradle, and the tie that waits in the notch closes round both: never round the wires below, which turn with J6. The CAN pair into its housing and into the first CAN socket; into the second the [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line). Now the meter, before these joints get power together. From the three power plugs for the forearm board, which hang out behind J4, to the free power sockets of J4, J5 and J6, whose empty plugs come off for it: each pair goes to its own joint, plus to plus, minus to minus, and to no other. And between pins 1 and 2 of the 3-pin plug for that board 120 Ω: so the line passes all three. Then the empty plugs go on again, J6's now too. J6's bore stays free for the pin that centres the tool flange.
 
 The 48 V wire is no longer than the page on cables says. Alone of all it never gets [length to spare](rules.md#30-mm-to-spare) at this end: its plug may reach 60 mm past the last tie at most, or it comes near the gripper motor's socket, which it fits.
 
@@ -407,46 +407,54 @@ Mind: [Power plugs](rules.md#power-plugs).
 
 ### Step 65
 
-The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, one of the three that the tool plate gets later, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: nine in all, each a shallow cone: the first with its wide rim away from the flange, the next the other way round, so that the two rims meet, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed.
+The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, one of the three that the tool plate gets later, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: the three pads of white or black plastic into the pockets in its wall's back, the slanted side up. Each has its hole a little out of the middle and goes on one way round only; no screw goes in by force. An M2 x 3 through each, a small drop of thread glue on it, 0.1 N·m: its head lies below the pad's face.
 
 **Bag 65**
 
-- 3x M3 x 10: 1.2 N·m, thread glue on its end.
+- 3x M2 x 3: 0.1 N·m, thread glue on its end: it presses on 0.8 mm of plastic; the pocket holds the pad, and the lock ring presses it home.
 
 ![Step 65](65-the-tool-mount-beside-the.png)
 
-*Seen from the front and the right.*
+*Seen from the rear and the right.*
 
 ### Step 66
 
-The tool flange onto J6, eight screws, centred by the thin centring plug. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's power plug in J6's free power socket, whose empty one is off meanwhile. J6's own plug for the forearm board, behind J4, is live then: a strip of tape over it. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. The pin stays in, or goes back in from the front once J6 has been told its zero, until the cradle's ties behind J6 are closed, in the step after the contact block. The lug's pocket beside the flange's middle stays empty: the earth goes to the contact block.
+The lock ring. First the pads on the flange are counted: three, each under its screw, as nothing on the arm notices later that one is missing. Then the ring's three magnets, each into the hole at the deep end of a ramp, in epoxy, a day: they lie a little below the ramp's floor, and which way round does not matter, as they only pull at the pads' steel screws. Last a thin film of grease on the pads, the ramps and the flange's hub, and the ring over the hub from behind, its ramps towards the pads, its two lever ends clear of the stop on the flange. Until the flange is on J6 it lies there loose. Turned back to the stop, the magnets hold it.
 
-**Bag 66**
-
-- 8x M3 x 20: 2 N·m, thread glue on its end.
-
-Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
-
-![Step 66](66-the-tool-flange-onto-j6.png)
+![Step 66](66-the-lock-ring-first-the.png)
 
 *Seen from the front and the right.*
 
 ### Step 67
 
-- **lock ring's switch**, other, not drawn: from the contact block ("SW") to the lock ring's switch.
-
-The switch that feels the lock ring, under its bridge. First, on the bench, its two short thin wires, soldered to the legs C and NO, which is the middle one, the iron at 300 °C and no longer than 3 seconds on a leg: on NC the arm would take an open ring for a shut one. The switch under the bridge, its lever towards the ring as in the picture, by two M2 x 6 through the switch's own holes, a small drop of thread glue on each. Then the bridge onto its shelf in the flange, the switch's lever towards the ring's bore, and its M3 x 10 through the slot, thread glue on it, but only so far that the bridge still slides out and in. The 0.45 N·m in the picture come in step 72. The switch goes in before the contact block, as its legs reach a little under that one's edge; and the block comes out before the switch does.
+The tool flange onto J6, eight screws, centred by the thin centring pin. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The centring pin out. For the zero pin the lock ring is turned by hand, from open on past where it shuts with a tool, nearly a quarter turn, until the notch in its bore stands behind the pin's slot in the flange and light comes through. J6 to its zero: the service lead in J6, the bench lead's power plug in J6's free power socket, whose empty one is off meanwhile. J6's own plug for the forearm board, behind J4, is live then: a strip of tape over it. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. The pin stays in, or goes back in from the front once J6 has been told its zero, until the cradle's ties behind J6 are closed, in the step after the contact block. The lug's pocket beside the flange's middle stays empty: the earth goes to the contact block.
 
 **Bag 67**
 
-- 2x M2 x 6, the lock's switch under its bridge: 0.09 N·m, thread glue on its end.
-- 1x M3 x 10: 0.45 N·m, thread glue on its end.
+- 8x M3 x 20: 2 N·m, thread glue on its end.
 
-![Step 67](67-the-switch-that-feels-the.png)
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
+
+![Step 67](67-the-tool-flange-onto-j6.png)
 
 *Seen from the front and the right.*
 
 ### Step 68
+
+- **lock ring's switch**, other, not drawn: from the contact block ("SW") to the lock ring's switch.
+
+The switch that feels the lock ring, under its bridge. First, on the bench, its two short thin wires, soldered to the legs C and NO, which is the middle one, the iron at 300 °C and no longer than 3 seconds on a leg: on NC the arm would take an open ring for a shut one. Two M2 x 6 go into the printed bridge from above, on its side with the step for the larger screw's head, by hand and without glue: they cut their own thread there. The switch is pushed onto their ends by its own two holes, its lever towards the ring as in the picture; it only hangs there, as later the floor of its place in the flange carries it. Then the bridge onto its shelf in the flange, the switch's lever towards the ring's bore, and its M3 x 10 through the slot, no thread glue here either, but only so far that the bridge still slides out and in. The 0.45 N·m in the picture come in step 73. The switch goes in before the contact block, as its legs reach a little under that one's edge; and the block comes out before the switch does.
+
+**Bag 68**
+
+- 2x M2 x 6, the lock's switch under its bridge: by hand until the head sits, no thread glue: they cut their thread into plastic, which gives, and which thread glue cracks.
+- 1x M3 x 10: 0.45 N·m, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+![Step 68](68-the-switch-that-feels-the.png)
+
+*Seen from the front and the right.*
+
+### Step 69
 
 - **tool's 48 V, on to the contact block**, tool's power, drawn blue: from the plug behind J6 to the contact block (blue on "+", white on "-").
 - **tool's CAN, on to the contact block**, CAN, drawn yellow: from the plug behind J6 to the contact block (yellow on "H", green on "L", white on "Z", grey on "P").
@@ -457,11 +465,11 @@ The contact block with its wires, on the bench beside the wrist: a bare board, w
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable).
 
-![Step 68](68-the-contact-block-with-its.png)
+![Step 69](69-the-contact-block-with-its.png)
 
 *Seen from below.*
 
-### Step 69
+### Step 70
 
 Held here with the rest, 1 cable:
 
@@ -475,19 +483,19 @@ The contact block onto the flange, its two holes marked SW beside the switch, an
 
 Its small spring pins last about 10,000 tool changes by their maker's figure; then the block is changed, with its wires, which are made ready on the bench. On the finished arm: no tool on it, the main switch off, the shell of the wrist's second half off. The plug behind J6 is parted, the block's contacts come out of its housing, and the block's green wire is cut at its lug. The cradle's two ties behind J6 and the block's own are cut, the switch's two wires taken off, the two screws out, and the block comes forward with its wires. The new one goes in as here and in the next step. The switch keeps its place and need not be set again.
 
-**Bag 69**
+**Bag 70**
 
 - 2x M3 x 6: 0.45 N·m, thread glue on its end.
 
 Mind: [At its zero](rules.md#at-its-zero), [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
-![Step 69](69-the-contact-block-onto-the.png)
+![Step 70](70-the-contact-block-onto-the.png)
 
-![Step 69, the wires](69-the-contact-block-onto-the-wires.png)
+![Step 70, the wires](70-the-contact-block-onto-the-wires.png)
 
 *Seen from the front.*
 
-### Step 70
+### Step 71
 
 Into the cradle's groove, over the others, 3 cables:
 
@@ -499,11 +507,11 @@ The hold behind J6 is closed, now that the block is in. [The ring](rules.md#the-
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero), [The ring on the earth wire](rules.md#the-ring-on-the-earth-wire).
 
-![Step 70](70-the-hold-behind-j6-is.png)
+![Step 71](71-the-hold-behind-j6-is.png)
 
 *Seen from the rear and the left.*
 
-### Step 71
+### Step 72
 
 
 Plugged in now, laid before:
@@ -514,26 +522,26 @@ Plugged in now, laid before:
 
 Behind J6 the last ends of the wrist. The tool's wires that came through J5 go into one half of the latching plug with 6 pins, the block's into the other, each wire into the pin that [the page on cables](cables.md) gives, and the two halves are joined. The green wire from J5 and the one from J6 come back beside the cradle, the first in a loop as long as the strand drawn above says for it. Each gets its lug, and both go under one M3 x 10 onto wrist bracket 2, one on the other in a V. Its screw goes into the thread that lies under the lug in the picture, right in line with the screw drawn there, in the bracket and not in J6. The two wires lie flat against the bracket and leave its small round hole beside them free: through that J4's zero pin is reached later. Now the meter, from the contact block's pins to the plugs behind J4: + and - to the two of the tool's power plug, H, L, Z and P to pins 1, 2, 3 and 5 of the plug with 5 pins, and E to the lug that goes to the forearm. Each beeps to its own and to no other. Last a cable tie round the plug and the tool's wires that pass under it: round the block's half, as the other has the latch's lever, its head on top or on the side away from J6, as on J6's side the block's wires turn past it.
 
-**Bag 71**
+**Bag 72**
 
 - 1x M3 x 10: 0.45 N·m, thread glue on its end.
 
 Mind: [An earth lug](rules.md#an-earth-lug).
 
-![Step 71](71-behind-j6-the-last-ends.png)
+![Step 72](72-behind-j6-the-last-ends.png)
 
 *Seen from the rear and the left.*
 
-### Step 72
-
-The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the lock ring's stops. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is slid outwards until the meter just beeps. Then its screw is tightened: the bridge slides between two walls of the flange, so the key need not keep it from turning. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. The proof comes with the first tool, step 133: about one switch in twenty does not pass it, as they differ. That one is set again, or the spare one takes its place. Whoever takes the flange off sets the switch again.
-
 ### Step 73
 
-The camera's plug goes onto its four wires only now, behind the last bore, by the pattern kept from its own cable. Our four, by the plug's pins: 1 and 4, the 5 V and its zero, red and black; 2 and 3, the data, white and orange. In the cable of the bench's cameras, by its data sheet, 1 is red, 2 white, 3 green and 4 black; where the pattern differs, the pattern counts. With no camera yet, tape over the ends.
+The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. The gauge is the 6 mm hex key. 1. The key laid between the stop on the flange, where the open ring ends, and the neck of the lever beside it, and the ring turned towards open until it holds the key fast. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is pushed outwards until the meter just beeps. Then its screw is tightened: the bridge slides between two walls of the flange, so it does not turn along. It still has to beep; if not, the screw has dragged the bridge along, and it is done again. 2. The proof: the 3 mm hex key in the place of the 6 mm one. The ring turned towards shut, it beeps; turned open again until it holds this key fast, it has to be silent. So the tool loses its power long before its first screw head comes free, which is where 1 mm is left in that gap. A switch that still beeps there is set once more, and if that does not help the spare one takes its place. Whoever takes the flange off sets the switch again.
 
 ### Step 74
 
-The three wrist joints run once, one after the other, here on the bench, on the bench lead and the service lead, as at each one's first power. The bench lead's power plug goes into the second power socket of the joint that runs, its empty plug off meanwhile. The power is off whenever a plug changes over, and that joint's own plug for the forearm board, behind J4, is live meanwhile: a strip of tape over it. Each joint goes slowly 10° one way, 20° back and 10° home, by hand on the jog buttons; J4 and J6 never further than these 10°. It passes if it turns evenly both ways, nothing knocks or scrapes, no wire is pulled, and the program shows no fault. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros, by the way they came and never round the other way, as neither has a stop, and J5 a quarter turn aside. Then the power off, and the proof that neither went round once. At J4 and at J6 the zero pin goes in, and the ring behind it still looks up; the pin comes out again.
+The camera's plug goes onto its four wires only now, behind the last bore, by the pattern kept from its own cable. Our four, by the plug's pins: 1 and 4, the 5 V and its zero, red and black; 2 and 3, the data, white and orange. In the cable of the bench's cameras, by its data sheet, 1 is red, 2 white, 3 green and 4 black; where the pattern differs, the pattern counts. With no camera yet, tape over the ends.
+
+### Step 75
+
+The three wrist joints run once, one after the other, here on the bench, on the bench lead and the service lead, as at each one's first power. The bench lead's power plug goes into the second power socket of the joint that runs, its empty plug off meanwhile. The power is off whenever a plug changes over, and that joint's own plug for the forearm board, behind J4, is live meanwhile: a strip of tape over it. Each joint goes slowly 10° one way, 20° back and 10° home, by hand on the jog buttons; J4 and J6 never further than these 10°. It passes if it turns evenly both ways, nothing knocks or scrapes, no wire is pulled, and the program shows no fault. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros, by the way they came and never round the other way, as neither has a stop, and J5 a quarter turn aside. Then the power off, and the proof that neither went round once. At J4 and at J6 the zero pin goes in, at J6 once the lock ring is turned to its notch again, and the ring on the earth wire behind it still looks up; the pin comes out again.
 
 Mind: [Turning a joint](rules.md#turning-a-joint).

@@ -1,6 +1,6 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its picture is of the model 18f288d5d2cd46bc8fb8c5c27ee0124c -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its picture is of the model a4ca0b94587981f4098311bbc465b8c7 -->
 
 ![The base with its joint](31-all-six-stop-rings-of.png)
 
@@ -20,14 +20,14 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 | [The base](the-base.md) | 10 to 31 |
 | [The shoulder and the upper arm](the-shoulder-and-the-upper-arm.md) | 32 to 46 |
 | [The elbow and the forearm](the-elbow-and-the-forearm.md) | 47 to 50 |
-| [The wrist](the-wrist.md) | 51 to 74 |
-| [The wrist on the forearm, and the forearm's wires](the-wrist-on-the-forearm-and-the-forearms-wires.md) | 75 to 81 |
-| [The upper arm's wires](the-upper-arms-wires.md) | 82 to 88 |
-| [The first power](the-first-power.md) | 89 to 94 |
-| [The cameras](the-cameras.md) | 95 to 97 |
-| [The skin](the-skin.md) | 98 to 116 |
-| [The gripper](the-gripper.md) | 117 to 123 |
-| [Tools, their holders and the mast](tools-their-holders-and-the-mast.md) | 124 to 134 |
+| [The wrist](the-wrist.md) | 51 to 75 |
+| [The wrist on the forearm, and the forearm's wires](the-wrist-on-the-forearm-and-the-forearms-wires.md) | 76 to 82 |
+| [The upper arm's wires](the-upper-arms-wires.md) | 83 to 89 |
+| [The first power](the-first-power.md) | 90 to 95 |
+| [The cameras](the-cameras.md) | 96 to 98 |
+| [The skin](the-skin.md) | 99 to 117 |
+| [The gripper](the-gripper.md) | 118 to 124 |
+| [Tools, their holders and the mast](tools-their-holders-and-the-mast.md) | 125 to 135 |
 
 - [Cables](cables.md): how each is made and measured, before the arm is begun
 - [Rules](rules.md): what holds at every step
@@ -40,7 +40,7 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 These steps rest on something that does not exist yet. The rest of the manual does not wait for it.
 
 - **[Step 5](before-the-arm.md#step-5):** no module has gone through this yet: it is taken from the papers of its makers (docs/todo.md, 'The chip's own layer of all our programs').
-- **[Step 93](the-first-power.md#step-93):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
-- **[Step 95](the-cameras.md#step-95):** Where on the camera's board the resistor's other end goes. It has to be the camera's own supply, 1.8 to 3.3 V and never the 5 V of its cable. The maker does not say where that is found: it is measured on the first camera, while that runs, and this step then names the place.
-- **[Step 132](tools-their-holders-and-the-mast.md#step-132):** how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did.
-- **[Step 133](tools-their-holders-and-the-mast.md#step-133):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe.
+- **[Step 94](the-first-power.md#step-94):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
+- **[Step 96](the-cameras.md#step-96):** Where on the camera's board the resistor's other end goes. It has to be the camera's own supply, 1.8 to 3.3 V and never the 5 V of its cable. The maker does not say where that is found: it is measured on the first camera, while that runs, and this step then names the place.
+- **[Step 133](tools-their-holders-and-the-mast.md#step-133):** how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did.
+- **[Step 134](tools-their-holders-and-the-mast.md#step-134):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe.

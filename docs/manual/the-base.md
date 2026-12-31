@@ -1,6 +1,6 @@
 # The base
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 6053973a4cdb1fb7715847f6c631f4de -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 432a51efbfca8201b592fd432a74234e -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -25,7 +25,7 @@
 | Base post, Ø34 x 101.3, one end flat on two sides, 22 across | 4 | turned, 6061 |
 | Base top plate, 124 x 124 x 15 | 1 | CNC, 6061-T651, as machined |
 | Post, Ø20 x 84, M8 in both ends, two flats 17 across | 2 | turned, 6061 |
-| Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart | 2 | steel, as cut and tapped |
+| Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart | 2 | flat steel bar 40 x 10, sawn, drilled and tapped by its seller |
 | Clamp: burns what a hard stop sends back into the 48 V | 1 | own board |
 | Resistor 6.8 ohm, 5 %, 50 W, in an aluminium case with two holes 39.7 x 21.4 mm apart | 1 | bought |
 | T board, three alike | 1 | own board |

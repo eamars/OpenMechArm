@@ -1,6 +1,6 @@
 # The elbow and the forearm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 4d46e983c70ced839df972ac70c112f0 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 11efbcc378183a82f26e7c9083c009a3 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -41,11 +41,11 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
-- Centring plug, thin, for bores of Ø10.8 then Ø11.0
+- Pin gauges Ø10.77, 10.75 and 10.73, 50 long, hardened steel, one of each
+- Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 - Files, flat and half-round, second cut
 - Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Zero pin Ø4 x 60, needle roller, bearing steel
-- Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 - USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins
 - USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it
 - Slim long-nose pliers, straight, about 200 mm long: 3 mm at the tip, no thicker than 7 mm at 60 mm and 14 mm at 130 mm
@@ -76,7 +76,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 48
 
-The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The thin centring plug goes through the forearm's middle hole into the joint's bore, its thread outwards, and stays there until all screws are tight. Then it comes out; no wire goes through the elbow before that. Now the elbow joint to its zero, while all its sockets are still free: on the bench lead and the service lead, somebody holding the forearm, until the zero pin goes through upper arm and forearm. J3's magnet is glued into the forearm's inner face before that, and stands 1.5 mm out of it.
+The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The thin centring pin goes through the forearm's middle hole into the joint's bore and stays there until all screws are tight. Here too the largest of the three that slides into the bore by hand, 10.77, 10.75 or 10.73 mm, with tape round its last 4 mm. Then it comes out; no wire goes through the elbow before that. Now the elbow joint to its zero, while all its sockets are still free: on the bench lead and the service lead, somebody holding the forearm, until the zero pin goes through upper arm and forearm. J3's magnet is glued into the forearm's inner face before that, and stands 1.5 mm out of it.
 
 **Bag 48**
 

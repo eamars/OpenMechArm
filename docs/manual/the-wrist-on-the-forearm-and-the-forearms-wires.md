@@ -1,6 +1,6 @@
 # The wrist on the forearm, and the forearm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 2e0d6e236d59ff72eed40a403ea176c9 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model d89b9af5ff4f5aa5317556c61f122736 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -29,7 +29,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Multimeter with a beeper and a range for capacitors up to 1000 µF, for 230 V mains (CAT II or better)
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Zero pin Ø4 x 60, needle roller, bearing steel
-- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm, with a stand and 2 m of lead or more
 - Solder with flux core, 0.8 mm, 100 g
 - Slim long-nose pliers, straight, about 200 mm long: 3 mm at the tip, no thicker than 7 mm at 60 mm and 14 mm at 130 mm
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
@@ -55,38 +55,38 @@ What goes through one joint together is drawn here laid out flat, at one scale, 
 
 ![The strand through J3, laid out flat](strand-j3.png)
 
-*The strand through J3: all of it is in at step 76.*
+*The strand through J3: all of it is in at step 77.*
 
-### Step 75
+### Step 76
 
 The wrist onto the forearm as one piece. Its wires are held back over the wrist meanwhile, and the printed arm behind J4 goes ahead over the bar, past the board's cut-out. Then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on as for J5 before, in its second power socket. The prop stays until all six are in. Then J5 to its zero, the power off, the leads out, the empty plugs back on. A dummy joint is turned by hand.
 
-**Bag 75**
+**Bag 76**
 
 - 6x M3 x 20: 2 N·m, thread glue on its end.
 
 Mind: [Turning a joint](rules.md#turning-a-joint).
 
-![Step 75](75-the-wrist-onto-the-forearm.png)
+![Step 76](76-the-wrist-onto-the-forearm.png)
 
 *Seen from the front and the right.*
 
-### Step 76
+### Step 77
 
 - **trunk, J3 to the forearm**, 48 V, drawn red: from the T board at J3 (its socket "48 V on") to the forearm board (its socket "48 V in").
 - **CAN B and C, J3 to the forearm**, CAN, drawn yellow: from the T board at J3 (its socket "CAN on") to the forearm board (its socket "CAN in").
 - **wrist camera's USB and 5 V, elbow to the forearm**, USB, drawn orange: from the camera's plug at the elbow to the plug beside the forearm board.
 - **earth, to the forearm**, earth, drawn green: from the earth lug on the upper arm to the earth lug on the forearm.
 
-The wires through the elbow. Until now none could go through it, as the plug that centres the forearm was in its bore. They go in from the upper arm's side, their front ends first, which are bare or have only their contacts: the trunk's two and the green one, then the thin ones, the camera's four last, whose Teflon sleeve stays inside the bore. Their other ends have their plugs and their lug already and are held there by a strip of tape, until the elbow's T board comes. Out of the elbow they all turn towards J4.
+The wires through the elbow. Until now none could go through it, as the pin that centres the forearm was in its bore. They go in from the upper arm's side, their front ends first, which are bare or have only their contacts: the trunk's two and the green one, then the thin ones, the camera's four last, whose Teflon sleeve stays inside the bore. Their other ends have their plugs and their lug already and are held there by a strip of tape, until the elbow's T board comes. Out of the elbow they all turn towards J4.
 
 Mind: [Ends that wait](rules.md#ends-that-wait), [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
-![Step 76](76-the-wires-through-the-elbow.png)
+![Step 77](77-the-wires-through-the-elbow.png)
 
 *Seen from the right.*
 
-### Step 77
+### Step 78
 
 In the hold at the elbow's end, 5 cables:
 
@@ -100,11 +100,11 @@ The hold on the forearm at the elbow's end, for all that comes out of the elbow.
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
 
-![Step 77](77-the-hold-on-the-forearm.png)
+![Step 78](78-the-hold-on-the-forearm.png)
 
 *Seen from the right.*
 
-### Step 78
+### Step 79
 
 
 Plugged in now, laid before:
@@ -118,11 +118,11 @@ The ends of what came through the elbow. The trunk gets its 48 V plug here, sold
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [30 mm to spare](rules.md#30-mm-to-spare).
 
-![Step 78](78-the-ends-of-what-came.png)
+![Step 79](79-the-ends-of-what-came.png)
 
 *Seen from the right.*
 
-### Step 79
+### Step 80
 
 
 Plugged in now, laid before:
@@ -131,17 +131,17 @@ Plugged in now, laid before:
 
 The earth's two lugs on the forearm, one on the other in a V, under one M3 x 10, near the end wall: that of the wire from the elbow, which runs along the lower part of the board and is crimped on only now, and that of the wire to the wrist, which has had its own since the bench. So the wrist comes off one day without a cut wire.
 
-**Bag 79**
+**Bag 80**
 
 - 1x M3 x 10: 0.45 N·m, thread glue on its end.
 
 Mind: [An earth lug](rules.md#an-earth-lug).
 
-![Step 79](79-the-earth-s-two-lugs.png)
+![Step 80](80-the-earth-s-two-lugs.png)
 
 *Seen from the right.*
 
-### Step 80
+### Step 81
 
 
 Plugged in now, laid before:
@@ -157,10 +157,10 @@ The wrist's plugs into the forearm board. Along its upper edge, from the elbow's
 
 Mind: [Power plugs](rules.md#power-plugs).
 
-![Step 80](80-the-wrist-s-plugs-into.png)
+![Step 81](81-the-wrist-s-plugs-into.png)
 
 *Seen from the right.*
 
-### Step 81
+### Step 82
 
 The forearm board's four fuses. First the meter on its beeper, while the trunk's other end is still in no socket, on the upper arm's side: from the board's hole '48 V' to its hole '0 V'. It may chirp once, as capacitors fill, but not go on. Then the fuses by hand into their holders at the board's upper edge, 5 A in each: the tool, J5, J4, J6. Never a larger one: it does not blow before the one in the power box, and then the whole arm is without power.

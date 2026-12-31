@@ -1,6 +1,6 @@
 # The upper arm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model b67033873e17308147ab28f7be252be5 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model ccba7a2e7ad2797e96ce40413f559c14 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -46,7 +46,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
-- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm, with a stand and 2 m of lead or more
 - Solder with flux core, 0.8 mm, 100 g
 - Crimping tool for JST GH contacts, 26 to 30 AWG
 - Heat-shrink sleeve, Ø2 to 6, mixed
@@ -64,7 +64,7 @@ In the pictures the wires lie as they do on the finished arm, each as thick as i
 
 ![What the colours mean](wire-colours.png)
 
-### Step 82
+### Step 83
 
 Held here with the rest, 6 cables:
 
@@ -84,20 +84,20 @@ The wires on the upper arm's outer face, as they come out of the shoulder joint 
 
 With our own boards two temperature sensors first, on one plug, glued to the bar: the one cut to 100 mm at the shoulder's end, as the T board's plug for them will sit on that side, the one with the longer wire at the elbow's. Together they tell the bar's length as it warms.
 
-**Bag 82**
+**Bag 83**
 
 - 2x M3 x 10, wire clamp (its length is not settled yet): by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 1x M3 x 10, earth lug (its length is not settled yet): 0.45 N·m, thread glue on its end.
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [An earth lug](rules.md#an-earth-lug), [At its zero](rules.md#at-its-zero), [Temperature sensors](rules.md#temperature-sensors).
 
-![Step 82](82-the-wires-on-the-upper.png)
+![Step 83](83-the-wires-on-the-upper.png)
 
-![Step 82, the wires](82-the-wires-on-the-upper-wires.png)
+![Step 83, the wires](83-the-wires-on-the-upper-wires.png)
 
 *Seen from the left.*
 
-### Step 83
+### Step 84
 
 
 Plugged in now, laid before:
@@ -108,7 +108,7 @@ The ends of what came along the upper arm. The trunk gets its 48 V plug here, so
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [Crimping a GH contact](rules.md#crimping-a-gh-contact).
 
-### Step 84
+### Step 85
 
 In the hold behind the elbow joint, 5 cables:
 
@@ -120,19 +120,19 @@ In the hold behind the elbow joint, 5 cables:
 
 The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue; two ties through its slots, still open. Into its groove go all the wires that go through the elbow, in the order of the list above. The trunk and the two CAN lines come from the T board's place, from outside, round and in with the others. The zero pin goes in once more, as a check, and comes out; the two ties, and the pull test.
 
-**Bag 84**
+**Bag 85**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
 
-![Step 84](84-the-hold-behind-the-elbow.png)
+![Step 85](85-the-hold-behind-the-elbow.png)
 
-![Step 84, the wires](84-the-hold-behind-the-elbow-wires.png)
+![Step 85, the wires](85-the-hold-behind-the-elbow-wires.png)
 
 *Seen from the left.*
 
-### Step 85
+### Step 86
 
 - **tap to J3**, 48 V, drawn red: from the T board at J3 (its socket "48 V joint") to J3 (its first power socket).
 - **J3's CAN**, CAN, drawn yellow: from the T board at J3 (its socket "joint CAN") to J3 (its first CAN socket).
@@ -141,39 +141,39 @@ J3's sockets. The CAN plug into the first of the two CAN sockets, an empty plug 
 
 Mind: [Ends that wait](rules.md#ends-that-wait), [Power plugs](rules.md#power-plugs).
 
-![Step 85](85-j3-s-sockets-the-can.png)
-
-*Seen from the left.*
-
-### Step 86
-
-With our own boards: the printed carrier of the elbow's T board, one piece, like a bridge over the wires on the upper arm: four M3 x 10 into the bar, without thread glue. The board will hide the wires, so before it each is pulled and measured once more..
-
-**Bag 86**
-
-- 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
-
-Mind: [Before it is hidden](rules.md#before-it-is-hidden).
-
-![Step 86](86-with-our-own-boards-the.png)
+![Step 86](86-j3-s-sockets-the-can.png)
 
 *Seen from the left.*
 
 ### Step 87
 
-The upper arm's band and frame, of the printed skin that otherwise comes last: later the T board stands in the band's way. First, on the bench, four threaded inserts into the dark frame, two in each half, as step 98 says. Then from outside the white band, whose two halves meet in a fine joint, and over it the dark frame, also in two halves: each bridges the band's joint or the other's. All ends that wait there for the T board come off their tape and out through the middle, and the thin wires of the sensors stay flat on the bar: none lies under band or frame. Three M3 x 10 through each half of the frame into the bar, then ten more through the frame into the band, by hand and only until the head sits.
-
-The band comes off again only after the T board, the frame also past it.
+With our own boards: the printed carrier of the elbow's T board, one piece, like a bridge over the wires on the upper arm: four M3 x 10 into the bar, without thread glue. The board will hide the wires, so before it each is pulled and measured once more..
 
 **Bag 87**
 
-- 16x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 87](87-the-upper-arm-s-band.png)
+Mind: [Before it is hidden](rules.md#before-it-is-hidden).
+
+![Step 87](87-with-our-own-boards-the.png)
 
 *Seen from the left.*
 
 ### Step 88
+
+The upper arm's band and frame, of the printed skin that otherwise comes last: later the T board stands in the band's way. First, on the bench, four threaded inserts into the dark frame, two in each half, as step 99 says. Then from outside the white band, whose two halves meet in a fine joint, and over it the dark frame, also in two halves: each bridges the band's joint or the other's. All ends that wait there for the T board come off their tape and out through the middle, and the thin wires of the sensors stay flat on the bar: none lies under band or frame. Three M3 x 10 through each half of the frame into the bar, then ten more through the frame into the band, by hand and only until the head sits.
+
+The band comes off again only after the T board, the frame also past it.
+
+**Bag 88**
+
+- 16x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+![Step 88](88-the-upper-arm-s-band.png)
+
+*Seen from the left.*
+
+### Step 89
 
 
 Plugged in now, laid before:
@@ -190,14 +190,14 @@ Plugged in now, laid before:
 
 The elbow's T board onto its carrier, its parts outwards: two M3 x 10 into the plastic, as at the shoulder. Then its plugs. On the side towards the shoulder what comes from there, '48 V in' and 'CAN in', and the 10-pin plug, into whose housing the mark's sensor, the two temperature sensors and J3's resistor go now. On the side towards the elbow '48 V on', J3's tap, and 'CAN on', whose plug also holds the resistor and the fuse that end CAN A. On top J3's CAN. What the trunk's piece from the shoulder is longer lies beside the board in one flat loop, as drawn, and a cable tie holds both its legs, within 30 mm of the plug. Last the two halves of the wrist camera's plug, beside the board towards the shoulder, on top of the trunk, and a cable tie round both: round the half on the elbow's side, as the other has the latch's lever.
 
-**Bag 88**
+**Bag 89**
 
 - 2x M3 x 10, T boards and the clamp's board, into their printed carriers: by hand until the head sits, no thread glue: they cut their thread into plastic, which gives, and which thread glue cracks.
 
 Mind: [The T board's plugs](rules.md#the-t-boards-plugs), [Temperature sensors](rules.md#temperature-sensors).
 
-![Step 88](88-the-elbow-s-t-board.png)
+![Step 89](89-the-elbow-s-t-board.png)
 
-![Step 88, the wires](88-the-elbow-s-t-board-wires.png)
+![Step 89, the wires](89-the-elbow-s-t-board-wires.png)
 
 *Seen from the left.*

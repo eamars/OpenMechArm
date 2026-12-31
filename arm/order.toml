@@ -365,6 +365,7 @@ do = "On the tray's posts the T board behind and the clamp's small board in fron
 adds = ["T board, base, pins", "T board, base, room for its plugs, bottom, 48 V", "T board, base, room for its plugs, bottom, thin", "T board, base, room for its plugs, bottom, thin, upwards", "T board, base, room for its plugs, right, thin", "T board, base, room for its plugs, right, thin, upwards", "T board, base, room for its plugs, top, 48 V", "T board, base, room for its plugs, top, thin, upwards", "clamp board", "clamp board, pins", "clamp board, room for its plugs, bottom, thin", "clamp's resistor", "clamp's resistor, tag *", "T board, base", "wires, clamp's 48 V", "wires, clamp's resistor, near tag", "wires, clamp's resistor, far tag"]
 cables = ["clamp's 48 V", "clamp's resistor", "clamp's trial"]
 way = { "clamp's resistor*" = [0, 0, 60], "clamp board*" = [0, 0, 60], "T board, base*" = [0, 0, 60] }
+near = ["base post*"]
 see = [1.2, -0.32, 0.7]
 tools = ["BLD-CLEANER"]
 mind = ["The T board's plugs"]
@@ -515,7 +516,7 @@ do = "The shoulder bracket onto the base joint, fourteen screws. It fits on in s
 cables = ["mark's sensor, J2"]
 adds = ["mark's magnet, J1", "mark's sensor, J2", "mark's sensor, J2, plug", "mark's sensor, J2, ear"]
 screws = ["shoulder bracket to base joint"]
-way = { "mark's magnet, J1" = [0, 0, 60], "shoulder bracket" = [0, 0, 60], "mark's sensor, J2*" = [0, -30, 0] }
+way = { "mark's magnet, J1" = [0, 0, 25], "shoulder bracket" = [0, 0, 60], "mark's sensor, J2*" = [0, -30, 0] }
 see = [0.75, -1, 0.55]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
@@ -581,8 +582,8 @@ cables = ["mark's sensor, J3"]
 adds = ["stop ring 2", "stop ring 3", "mark's magnet, J2", "mark's sensor, J3", "mark's sensor, J3, plug", "mark's sensor, J3, ear"]
 tools = ["PIN-12.97x50", "BLD-TAPE", "BLD-FILE", "BLD-CLEANER"]
 screws = ["upper arm to shoulder joint"]
-way = { "mark's magnet, J2" = [0, 80, 0], "stop ring*" = [0, 40, 0], "upper arm" = [0, 80, 0], "mark's sensor, J3*" = [0, 40, 0] }
-see = [0.75, 1, 0.55]
+way = { "mark's magnet, J2" = [0, 80, 0], "stop ring*" = [0, 40, 0], "upper arm" = [0, 130, 0], "mark's sensor, J3*" = [0, 90, 0] }
+see = [0.75, 1, 1.1]
 mind = ["Ends that wait", "Faces at a joint", "Screws into a joint"]
 [[step]]
 do = "Are both rings met together? That is felt with a piece of the 0.5 mm strip, cut 20 mm long, and a piece of paper as large, each with a tail of tape to hold it by. The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm all the time; a dummy joint has no brake to open. The arm is turned to a hand's breadth before one end of its travel. The metal piece is laid on the flat of the one key, where that will meet its ring, half of it standing out; the paper on the other key in the same way. Then the arm is pushed gently by hand until it stops. Right is: the metal is held fast. Now metal and paper change places, and again it has to be the metal that is held. The same two tries at the other end of the travel. If once the metal is loose and the paper held, the ring at the paper is met too early. It is turned on its screw, or another one taken: the screw comes out to the right, the ring sideways out of the gap, and the screw goes back with new thread glue. When all four tries are right, the arm is turned away from both rings, each ring is pushed 1 mm off the bracket, epoxy goes under it from the side, and it is pushed back. Then the shoulder joint to its zero, while all its sockets are still free, somebody holding the arm, until the zero pin goes through shoulder bracket and upper arm; and the leads off. All of this again whenever the upper arm has been off"
@@ -649,8 +650,8 @@ mind = ["Faces at a joint", "Screws into a joint"]
 do = "The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The thin centring pin goes through the forearm's middle hole into the joint's bore and stays there until all screws are tight. Here too the largest of the three that slides into the bore by hand, 10.77, 10.75 or 10.73 mm, with tape round its last 4 mm. Then it comes out; no wire goes through the elbow before that. Now the elbow joint to its zero, while all its sockets are still free: on the bench lead and the service lead, somebody holding the forearm, until the zero pin goes through upper arm and forearm. J3's magnet is glued into the forearm's inner face before that, and stands 1.5 mm out of it"
 adds = ["stop ring 4", "forearm", "mark's magnet, J3"]
 screws = ["forearm to elbow joint"]
-way = { "mark's magnet, J3" = [0, -80, 0], "stop ring 4" = [0, -40, 0], "forearm" = [0, -80, 0] }
-see = [0.75, -1, 0.55]
+way = { "mark's magnet, J3" = [0, -50, 0], "stop ring 4" = [0, -40, 0], "forearm" = [0, -120, 0] }
+see = [0.75, -1, 1.0]
 near = ["forearm", "upper arm"]
 tools = ["PIN-10.77x50", "BLD-TAPE", "BLD-FILE", "BLD-CLEANER", "BLD-EPOXY"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
@@ -831,7 +832,7 @@ tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER"]
 apart = "mount"
 do = "The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, one of the three that the tool plate gets later, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: the three pads of white or black plastic into the pockets in its wall's back, the slanted side up. Each has its hole a little out of the middle and goes on one way round only; no screw goes in by force. An M2 x 3 through each, a small drop of thread glue on it, 0.1 N·m: its head lies below the pad's face"
 adds = ["tool flange", "tool mount, seat pin*", "lock pad*"]
-way = { "tool mount, seat pin*" = [30, 0, 0], "lock pad*" = [-30, 0, 0] }
+way = { "tool mount, seat pin*" = [70, 0, 0], "lock pad*" = [-30, 0, 0] }
 see = [-0.75, -1, 0.55]
 uses = { "BAL-8" = 3 }
 tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-KEYS"]
@@ -839,8 +840,8 @@ tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-KEYS"]
 apart = "mount"
 do = "The lock ring. First the pads on the flange are counted: three, each under its screw, as nothing on the arm notices later that one is missing. Then the ring's three magnets, each into the hole at the deep end of a ramp, in epoxy, a day: they lie a little below the ramp's floor, and which way round does not matter, as they only pull at the pads' steel screws. Last a thin film of grease on the pads, the ramps and the flange's hub, and the ring over the hub from behind, its ramps towards the pads, its two lever ends clear of the stop on the flange. Until the flange is on J6 it lies there loose. Turned back to the stop, the magnets hold it"
 adds = ["lock ring", "lock ring, magnet*"]
-way = { "lock ring*" = [-50, 0, 0] }
-see = [-0.75, -1, 0.55]
+way = { "lock ring, magnet*" = [-55, 0, 0], "lock ring" = [-75, 0, 0] }
+see = [0.55, -1, 0.45]
 tools = ["BLD-EPOXY", "BLD-GREASE"]
 [[step]]
 apart = "wrist"
@@ -864,7 +865,7 @@ cables = ["lock ring's switch"]
 label = { "lock switch" = "the lock switch" }
 see = [0.75, -1, 0.55]
 near = ["switch bridge", "lock switch"]
-tools = ["BLD-SOLDER", "BLD-KEYS"]
+tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-KEYS"]
 [[step]]
 apart = "contact block with its wires"
 do = "The contact block with its wires, on the bench beside the wrist: a bare board, whose five large pins are soldered in first, by hand, from the top, each flat on its collar: the four of 7.3 mm in two pairs, left and right, the longest one, 8.1 mm, alone into the large hole beside E, as the earth has to touch first. Then its seven wires, bared for 3 mm, bent into their holes from below and soldered on top, by the names printed on its underside: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. At their other ends the thin ones and the two thick ones get their contacts now, and no housing; the green one stays bare"
@@ -1436,7 +1437,8 @@ adds = []
 open = "how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did"
 screws = ["tools' holders to the bench"]
 shows = { "bench strip, holder*" = [0, 0, -60] }
-see = [0.75, -1, 0.55]
+near = ["holder of the gripper*", "holder of the hotend*", "bench strip, holder*"]
+see = [0.35, 1, 0.4]
 [[step]]
 do = "The first tool, taken by the arm. First the gripper comes off by hand, the way it went on, and is laid into the recess of its holder, its motor hanging down through the opening. Then on the arm's page 'Switch on', and after it 'Take the gripper', the grip held, nobody within 1.2 m, the other hand on the stop button. J6 turns until the ring is as tight as it has to be, and only then, and if the lock switch says shut, does the gripper get its power. If the page says that the switch does not, the gripper stays in its holder and the switch is set again, {step: The lock switch is set}"
 adds = []
@@ -1567,12 +1569,14 @@ At the end the three joints run, {step: The three wrist joints run once}, before
 """
 
 [[beside]]
-page = "Ends made at the arm"
+page = "Ends made at the arm"      # the steps for the plug follow a dealer's manual for the XT30U: https://www.rotorama.com/assets/docs/b44c1efac18d74bc06d6cbcc02bbcd47/45426-1/manual-xt30u-en.pdf. A pair lasts 100 matings (Amass)
 about = "how a 48 V plug is soldered on beside the arm, how plugs come out and go in, and how a new wire is drawn through a joint"
 text = """
 Three ends are made at the arm and not at the bench: the 48 V plug behind J1, behind J2 and behind J3, as no plug goes through a bore. J5's and J6's are soldered on the same way, with the wrist on the bench. The same page serves later, when an end has gone bad or a wire through one of the first three joints is broken. A bad wire in the wrist is another job: [the wrist comes off](mending-the-wrist.md) and is mended on the bench.
 
 Nobody has done any of this on a real arm yet. The figures for heat, seconds and force are a guess: first a try on a piece of scrap wire.
+
+**At hand for a plug:** the soldering iron on its stand, the heavy holder with its two clamps, two spare plug halves that are marked and never go onto the arm, shrink sleeve and hot air, the cotton cloth, the meter. **For a new wire, too:** the polyester thread, the polyimide tape, and the nylon line if the old wire is broken. **For a contact of a 3.0 mm plug,** behind J6 or at the wrist camera's wires, the release tool.
 
 ## On the finished arm, first
 
@@ -1599,7 +1603,7 @@ While the arm is still being built none of this is needed: go on with [the plug]
 ## A 48 V plug soldered on
 
 1. **The wires are through the bore and gripped:** the hold behind the bore is closed, the pull test done. At J1, J2 and J3 there are 100 mm or more beyond the last tie.
-2. **Bring the end out** towards you, clear of board and metal. If it lies in its loop already, cut the loop's tie, the cutter's flat side on the wires. A dry cotton cloth, folded twice, over the board and the printed parts. The alcohol is out of reach: it burns.
+2. **Bring the end out** towards you, clear of board and metal. If it lies in its loop already, cut the loop's tie, the cutter's flat side on the wires. The dry cotton cloth, folded twice, over the board and the printed parts. The alcohol is out of reach: it burns.
 3. **An old plug first comes off:** cut close behind its sleeves, both wires to the same length. The strands have to be bright; dark or stiff ones are cut back further. **Less than 70 mm left beyond the last tie, or less than 130 for the shoulder's '48 V in', which lies further off: a new wire goes in instead,** as below.
 4. **A sleeve on each wire now,** 12 mm of Ø4 shrink tube, pushed 25 mm back. Afterwards none goes on.
 5. **The new plug onto a spare half,** and the spare half into a clamp. It keeps the pins straight while the plastic is hot, and nothing else is connected to it.
@@ -1641,8 +1645,8 @@ For J1, J2 and J3. Nobody has tried whether the new wire follows; J3 is tried fi
 1. The new pair is made and measured at the bench, contacts on both ends, to the length on the page of cables.
 2. **The zero pin goes in:** the joint stands at its zero since before the power went off. Every tie along the old pair is cut, at the holds on both sides of the bore and elsewhere. All wires in these two holds are loose now; only the old pair is moved.
 3. **The old pair's contacts out of their housings,** at both ends, with a thin needle. The other wires stay in. Write down which pin each colour came from.
-4. **Try each of the two wires by itself,** to and fro by a few millimetres. One whose far end moves with it is whole enough to draw. If one of them does not, the other draws alone, and the broken one is taken out at both ends afterwards. If neither does, both are taken out, and a stiff nylon line goes through from one side, its end rounded with a flame away from the arm, slowly and turned a little, so that it slides along the other wires and not between them. Then the line is the old wire in what follows.
-5. **Join them on the side where there is more room.** Cut the old contacts off there. Lay old and new side by side for 40 mm, the new contacts against the old wire. Bind them with thread before and behind the contacts, then one layer of thin smooth tape over all of it, no thicker than 5 mm in all.
+4. **Try each of the two wires by itself,** to and fro by a few millimetres. One whose far end moves with it is whole enough to draw. If one of them does not, the other draws alone, and the broken one is taken out at both ends afterwards. If neither does, both are taken out, and the nylon line goes through from one side, its end rounded with a flame away from the arm, slowly and turned a little, so that it slides along the other wires and not between them. Then the line is the old wire in what follows.
+5. **Join them on the side where there is more room.** Cut the old contacts off there. Lay old and new side by side for 40 mm, the new contacts against the old wire. Bind them with the thread before and behind the contacts, then one layer of the polyimide tape over all of it, no thicker than 5 mm in all.
 6. **One hand draws at the far side, the other feeds in straight.** Never harder than a full one-litre bottle weighs. If it sticks: back a little, turn, again.
 7. Tape and thread off. A look at each contact: straight, its small tongue standing out. Then into the housings by your notes, until each clicks.
 8. **The meter, before the housings are plugged in:** each colour from its pin at one end to its pin at the other has to beep. Each of the two against the other, against every other pin of its housing and against bare metal has to stay silent.

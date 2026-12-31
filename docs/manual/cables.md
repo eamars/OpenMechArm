@@ -46,7 +46,7 @@ The plugs and sleeves of these cables. The empty ones that only cover a socket a
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Bench vice with jaws 100 mm wide, and soft jaws
 - Cordless drill, a 9 mm bit for wood and 100 mm deep, a 30 mm one, a step drill 4 to 32 mm for sheet steel
-- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm, with a stand and 2 m of lead or more
 - Solder with flux core, 0.8 mm, 100 g
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
@@ -835,7 +835,7 @@ Used in step 53. 28 AWG Teflon, 810 mm.
 3. Cut a red and a black wire, 790 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeves](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 115 mm for J4's bore, 123 mm for J5's bore, 108 mm for J6's bore.
 5. At the plug beside the forearm board: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
-6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J4 to J6, and its camera stands there, in step 97.
+6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J4 to J6, and its camera stands there, in step 98.
 7. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 8. Mark both ends with its name on a small flag of cloth tape: wrist camera's USB and 5 V.
 
@@ -918,7 +918,7 @@ Used in step 60. 28 AWG Teflon, 360 mm.
 
 ### lock ring's switch
 
-Used in step 67. Two short wires, 28 AWG Teflon.
+Used in step 68. Two short wires, 28 AWG Teflon.
 
 | Carries | At the contact block | At the lock ring's switch |
 | --- | --- | --- |
@@ -934,7 +934,7 @@ Used in step 67. Two short wires, 28 AWG Teflon.
 
 ### tool's 48 V, on to the contact block
 
-Used in step 68. 20 AWG soft, 260 mm.
+Used in step 69. 20 AWG soft, 260 mm.
 
 | Wire | Carries | At the plug behind J6 | At the contact block |
 | --- | --- | --- | --- |
@@ -950,7 +950,7 @@ Used in step 68. 20 AWG soft, 260 mm.
 
 ### tool's CAN, on to the contact block
 
-Used in step 68. 28 AWG Teflon, 270 mm.
+Used in step 69. 28 AWG Teflon, 270 mm.
 
 | Wire | Carries | At the plug behind J6 | At the contact block |
 | --- | --- | --- | --- |
@@ -971,7 +971,7 @@ Used in step 68. 28 AWG Teflon, 270 mm.
 
 ### earth, to the tool flange
 
-Used in step 68. 20 AWG soft, 280 mm.
+Used in step 69. 20 AWG soft, 280 mm.
 
 | Wire | Carries | At the earth lug on wrist bracket 2 | At the contact block |
 | --- | --- | --- | --- |
@@ -987,7 +987,7 @@ Used in step 68. 20 AWG soft, 280 mm.
 
 ### trunk, J3 to the forearm
 
-Used in step 76. 16 AWG soft, 450 mm.
+Used in step 77. 16 AWG soft, 450 mm.
 
 | Wire | Carries | At the T board at J3, its socket "48 V on" | At the forearm board, its socket "48 V in" |
 | --- | --- | --- | --- |
@@ -1002,7 +1002,7 @@ Used in step 76. 16 AWG soft, 450 mm.
 
 ### CAN B, J3 to the forearm
 
-Used in step 76. 28 AWG Teflon, 430 mm.
+Used in step 77. 28 AWG Teflon, 430 mm.
 
 | Wire | Carries | At the T board at J3, its socket "CAN on" | At the forearm board, its socket "CAN in" |
 | --- | --- | --- | --- |
@@ -1021,7 +1021,7 @@ Used in step 76. 28 AWG Teflon, 430 mm.
 
 ### CAN C, J3 to the forearm
 
-Used in step 76. 28 AWG Teflon, 440 mm.
+Used in step 77. 28 AWG Teflon, 440 mm.
 
 | Wire | Carries | At the T board at J3, its socket "CAN on" | At the forearm board, its socket "CAN in" |
 | --- | --- | --- | --- |
@@ -1039,7 +1039,7 @@ Used in step 76. 28 AWG Teflon, 440 mm.
 
 ### wrist camera's USB and 5 V, elbow to the forearm
 
-Used in step 76. 28 AWG Teflon, 490 mm.
+Used in step 77. 28 AWG Teflon, 490 mm.
 
 | Wire | Carries | At the camera's plug at the elbow | At the plug beside the forearm board |
 | --- | --- | --- | --- |
@@ -1059,7 +1059,7 @@ Used in step 76. 28 AWG Teflon, 490 mm.
 
 ### earth, to the forearm
 
-Used in step 76. 20 AWG soft, 620 mm.
+Used in step 77. 20 AWG soft, 620 mm.
 
 | Wire | Carries | At the earth lug on the upper arm | At the earth lug on the forearm |
 | --- | --- | --- | --- |
@@ -1075,7 +1075,7 @@ Used in step 76. 20 AWG soft, 620 mm.
 
 ### sensors, upper arm
 
-Used in step 82. The sensors' own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end.
+Used in step 83. The sensors' own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end.
 
 | Carries | At the two temperature sensors | At the T board at J3, its socket "sensors" |
 | --- | --- | --- |
@@ -1095,7 +1095,7 @@ Used in step 82. The sensors' own wires. The first sensor is the one at the bar'
 
 ### tap to J3
 
-Used in step 85. 16 AWG soft, 210 mm.
+Used in step 86. 16 AWG soft, 210 mm.
 
 | Wire | Carries | At the T board at J3, its socket "48 V joint" | At J3, its first power socket |
 | --- | --- | --- | --- |
@@ -1110,7 +1110,7 @@ Used in step 85. 16 AWG soft, 210 mm.
 
 ### J3's CAN
 
-Used in step 85. 28 AWG Teflon, 260 mm.
+Used in step 86. 28 AWG Teflon, 260 mm.
 
 | Wire | Carries | At the T board at J3, its socket "joint CAN" | At J3, its first CAN socket |
 | --- | --- | --- | --- |
@@ -1128,7 +1128,7 @@ Used in step 85. 28 AWG Teflon, 260 mm.
 
 ### lights, base, to the first
 
-Used in step 100. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
+Used in step 101. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
 
 | Carries | At the T board at J1, its socket "shell" | At light 1, its socket "in" |
 | --- | --- | --- |
@@ -1145,14 +1145,14 @@ Used in step 100. A ready-made cable with JST SH at both ends, one of them cut o
 
 ### lights, base, 1 to 2
 
-Used in step 100. Ready-made, JST SH at both ends.
+Used in step 101. Ready-made, JST SH at both ends.
 
 1. The one of 20 cm. What is too long is folded in at a tie.
 2. The meter, before it goes in: pin 1 to pin 1, and so on to 4. They are sold crossed over too, and the colours of their wires tell nothing.
 
 ### lights, shoulder, to the first
 
-Used in step 102. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
+Used in step 103. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
 
 | Carries | At the T board at J2, its socket "shell" | At light 1, its socket "in" |
 | --- | --- | --- |
@@ -1170,14 +1170,14 @@ Used in step 102. A ready-made cable with JST SH at both ends, one of them cut o
 
 ### lights, shoulder, 1 to 2
 
-Used in step 102. Ready-made, JST SH at both ends.
+Used in step 103. Ready-made, JST SH at both ends.
 
 1. The one of 20 cm. What is too long is folded in at a tie.
 2. The meter, before it goes in: pin 1 to pin 1, and so on to 4. They are sold crossed over too, and the colours of their wires tell nothing.
 
 ### fan, shoulder
 
-Used in step 102. The fan's own wires, crimped into the same plug as the shoulder's lights: the shell comes off with one plug.
+Used in step 103. The fan's own wires, crimped into the same plug as the shoulder's lights: the shell comes off with one plug.
 
 | Carries | At the fan at the shoulder | At the T board at J2, its socket "shell" |
 | --- | --- | --- |
@@ -1193,7 +1193,7 @@ Used in step 102. The fan's own wires, crimped into the same plug as the shoulde
 
 ### lights, upper arm, to the first
 
-Used in step 104. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
+Used in step 105. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
 
 | Carries | At the T board at J3, its socket "shell" | At light 1, its socket "in" |
 | --- | --- | --- |
@@ -1210,14 +1210,14 @@ Used in step 104. A ready-made cable with JST SH at both ends, one of them cut o
 
 ### lights, upper arm, 1 to 2
 
-Used in step 104. Ready-made, JST SH at both ends.
+Used in step 105. Ready-made, JST SH at both ends.
 
 1. The one of 15 cm. What is too long is folded in at a tie.
 2. The meter, before it goes in: pin 1 to pin 1, and so on to 4. They are sold crossed over too, and the colours of their wires tell nothing.
 
 ### lights, forearm, to the first
 
-Used in step 106. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
+Used in step 107. A ready-made cable with JST SH at both ends, one of them cut off: its wires get the contacts of the board's plug.
 
 | Carries | At the forearm board, its socket "shell" | At light 1, its socket "in" |
 | --- | --- | --- |
@@ -1234,7 +1234,7 @@ Used in step 106. A ready-made cable with JST SH at both ends, one of them cut o
 
 ### lights, forearm, 1 to 2
 
-Used in step 106. Ready-made, JST SH at both ends.
+Used in step 107. Ready-made, JST SH at both ends.
 
 1. The one of 15 cm. What is too long is folded in at a tie.
 2. The meter, before it goes in: pin 1 to pin 1, and so on to 4. They are sold crossed over too, and the colours of their wires tell nothing.
@@ -1243,7 +1243,7 @@ Used in step 106. Ready-made, JST SH at both ends.
 
 ### gripper's 48 V, to its supply
 
-Used in step 118. 2 x 20 AWG, 110 mm.
+Used in step 119. 2 x 20 AWG, 110 mm.
 
 | Wire | Carries | At the gripper's pad board | At the gripper's supply board |
 | --- | --- | --- | --- |
@@ -1257,7 +1257,7 @@ Used in step 118. 2 x 20 AWG, 110 mm.
 
 ### gripper motor's 24 V
 
-Used in step 118. The motor's own two thick wires, cut to 80 mm.
+Used in step 119. The motor's own two thick wires, cut to 80 mm.
 
 | Wire | Carries | At the gripper's supply board | At the gripper's motor |
 | --- | --- | --- | --- |
@@ -1271,13 +1271,13 @@ Used in step 118. The motor's own two thick wires, cut to 80 mm.
 
 ### gripper motor's cable
 
-Used in step 119. The motor's own two thin wires, its CAN. Never its thick ones: the pad board has 48 V, and the motor stands 28.
+Used in step 120. The motor's own two thin wires, its CAN. Never its thick ones: the pad board has 48 V, and the motor stands 28.
 
 Nothing to make: it is bought as it is.
 
 ### gripper board's cable
 
-Used in step 119. 4 x 28 AWG Teflon.
+Used in step 120. 4 x 28 AWG Teflon.
 
 | Wire | Carries | At the gripper's pad board | At the gripper's board, its socket "+ - H L" |
 | --- | --- | --- | --- |
@@ -1294,7 +1294,7 @@ Used in step 119. 4 x 28 AWG Teflon.
 
 ### gripper's earth
 
-Used in step 119. 20 AWG.
+Used in step 120. 20 AWG.
 
 | Wire | Carries | At the gripper's pad board | At the earth lug on the gripper's plate |
 | --- | --- | --- | --- |
@@ -1310,13 +1310,13 @@ Used in step 119. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 125. The camera's own cable, ordered with 3 m of it; the camera comes with 1. Its plug sits in a small adapter from USB-C to USB A, which stays on it.
+Used in step 126. The camera's own cable, ordered with 3 m of it; the camera comes with 1. Its plug sits in a small adapter from USB-C to USB A, which stays on it.
 
 Nothing to make: it is bought as it is.
 
 ### mast's camera's trigger
 
-Used in step 125. 2 x 28 AWG Teflon, 3 m.
+Used in step 126. 2 x 28 AWG Teflon, 3 m.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1333,7 +1333,7 @@ Used in step 125. 2 x 28 AWG Teflon, 3 m.
 
 ### front camera's trigger
 
-Used in step 125. 2 x 28 AWG Teflon, 3 m.
+Used in step 126. 2 x 28 AWG Teflon, 3 m.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1349,13 +1349,13 @@ Used in step 125. 2 x 28 AWG Teflon, 3 m.
 
 ### front camera's USB
 
-Used in step 126. The camera's own cable, ordered with 3 m of it; the camera comes with 1.
+Used in step 127. The camera's own cable, ordered with 3 m of it; the camera comes with 1.
 
 Nothing to make: it is bought as it is.
 
 ### touch probe's earth
 
-Used in step 128. 20 AWG.
+Used in step 129. 20 AWG.
 
 | Wire | Carries | At the touch probe's pad board | At the earth lug on the touch probe's plate |
 | --- | --- | --- | --- |
@@ -1369,7 +1369,7 @@ Used in step 128. 20 AWG.
 
 ### touch probe's plug, from the pad board
 
-Used in step 129. 2 x 28 AWG Teflon, 60 mm from the plate's slot, for the tallest foot.
+Used in step 130. 2 x 28 AWG Teflon, 60 mm from the plate's slot, for the tallest foot.
 
 | Wire | Carries | At the touch probe's pad board, its socket "B" | At the touch probe's plug |
 | --- | --- | --- | --- |
@@ -1383,7 +1383,7 @@ Used in step 129. 2 x 28 AWG Teflon, 60 mm from the plate's slot, for the talles
 
 ### touch probe's contact
 
-Used in step 129. The probe's own cable, two cores.
+Used in step 130. The probe's own cable, two cores.
 
 | Carries | At the touch probe's plug | At the touch probe |
 | --- | --- | --- |

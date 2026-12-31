@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import itertools
 import json
 import math
 import os
@@ -130,11 +131,11 @@ def small_screws():
     rows += [(name, np.array(at, float), np.array(into, float)) for name, at, into, _ in skin.seat_screws()]
     rows += [(b, at, into) for b in ("T board, base", "T board, shoulder", "T board, elbow", "clamp board") for at, into in harness.holes(b)]
     drilled = lambda part, r: [h for s in its(part) for h in solids.Probe(s).rounds() if abs(h["r"] - r) < .01]
-    for thing, part, r, thick in (("lock switch", "switch bridge", .8, None), ("camera, wired", "camera bracket", .9, 1.6), ("front camera", "front camera, post, foot", 1.15, 1.6), ("fixed camera", "fixed camera, head, foot", 1.15, 1.6)):
+    for thing, part, r, thick in (("lock switch", "switch bridge", .9, 0.0), ("camera, wired", "camera bracket", .9, 1.6), ("front camera", "front camera, post, foot", 1.15, 1.6), ("fixed camera", "fixed camera, head, foot", 1.15, 1.6)):
         for h in drilled(part, r):
             own = thing if thing != "camera, wired" or abs(h["axis"][0]) > .9 else "camera, wired, head"
             into = h["axis"] * np.sign(h["axis"] @ (h["at"] - ends_(own).mean(axis=0)))
-            if own != thing:                                                # it presses on the head's side, from outside
+            if own != thing or thing == "lock switch":                       # on the camera head's side it presses from outside; through the bridge it goes on into the switch's own holes
                 into, thick = -into, 0.0
             far = h["at"] - (h["height"] / 2 + thick) * into if thick is not None else h["at"] + ((ends_(own) @ into).min() - h["at"] @ into) * into
             rows.append((thing, far, into))
@@ -535,6 +536,13 @@ def on_it(name, point, see):
     return any(not probe.free(point + 1000.0 * d, -d) for probe, _ in bodies(name))
 
 
+def in_view(p, name, point):
+    """Whether the eye of a picture meets this thing first at a place of the picture, nothing before it."""
+    d = np.array(p["step"]["see"], float) / np.linalg.norm(p["step"]["see"])
+    met = [(gone, n) for n in {*p["old"], *p["new"]} for probe, _ in bodies(n) if not probe.free(point + 1000.0 * d - p["new"].get(n, np.zeros(3)), -d) for gone in [min(probe._ray.WParameter(i) for i in range(1, probe._ray.NbPnt() + 1))]]
+    return bool(met) and min(met)[1] == name
+
+
 @lru_cache(maxsize=None)
 def _aim(picture, name):
     p = next(p for p in pictures() if p["name"] == picture)
@@ -547,7 +555,15 @@ def _aim(picture, name):
         return near + .04 * (its.mean(axis=0) - near) + off if base in drawn else None
     if name in drawn:
         there = [middle] if on_it(name, middle, see) else [q for _, q in bodies(name) if on_it(name, q, see)] or points_of(name)       # beside its middle, where it bends or is a ring
-        return min(there, key=lambda q: np.linalg.norm(q - middle)) + off
+        best = min(there, key=lambda q: np.linalg.norm(q - middle)) + off
+        if not in_view(p, name, best):                                      # something stands before it: the nearest place of it that one sees well
+            d = np.array(see, float) / np.linalg.norm(see)
+            faces = [q + off for probe, _ in bodies(name) for f in solids.faces(probe.shape) for q, out in probe.samples(f) if out @ d > .2]
+            u = np.linalg.svd(d[None])[2][1:]                               # across the picture
+            round_ = lambda q, r: all(in_view(p, name, q + r * (math.cos(t) * u[0] + math.sin(t) * u[1])) for t in np.arange(6) * math.pi / 3)
+            open_ = sorted((q for q in faces if in_view(p, name, q)), key=lambda q: np.linalg.norm(q - best))
+            best = next((q for r in (4.0, 2.0, .5, 0.0) for q in open_ if round_(q, r)), best)       # rather on its open face than through a hole in what stands before it
+        return best
     return middle + off if any(on_it(n, middle + off - p["new"].get(n, np.zeros(3)), see) for n in drawn if not n.startswith("screws, ")) else None       # a piece of what is drawn
 
 
@@ -606,6 +622,7 @@ AROUND = 60                             # px round an end that no label covers: 
 ONE = 6.0                               # mm: the two ends of a pair that lie nearer together have one pointer, and so have more than two
 DOT_AIR, DOT_BACK = 16.0, 160           # px: so far from another coloured cable stands the dot of a cable's end, and so far back along its wire it may go for that
 RIM = 30                                # px: a cable that leaves the picture ends so far from its edge
+PAIR = 14                               # px between the count of some screws and how they are tightened, where the two stand as one block
 ASTRAY = 300                            # px: a screw's label rather lies on a spare hole than so much farther off
 ALONG = 8                               # what a mm of pointer over a cable costs, against one over anything else
 PAST = 40, 10, 8                        # px: what a black line costs that a pointer crosses, and each bit of its way, 3 px long, over something blue and over one of our boards: it goes past them where it can
@@ -824,28 +841,47 @@ def labels(p, raw):
         for a, b, _ in g["rods"][::2]:                                      # each screw by its own length: what holds one thing may be of two
             groups.setdefault((g["size"], round(float(np.linalg.norm(np.subtract(b, a)))), tightened(n)), []).append((n, (np.add(a, b)) / 2))
 
-    def put(label, near):
-        x0, y0, x1, y1 = (ma.pill_box if label["type"] == "pill" else ma.note_box)(draw, label)[0]
-        at = free_place(ink, x1 - x0, y1 - y0, near)
-        close, far = free_place(bare, x1 - x0, y1 - y0, near, CLEAR), lambda q: math.hypot(q[0] - near[0], q[1] - near[1])
-        if at is None or close and far(at) > far(close) + ASTRAY:                # nearer to a cable and on a spare hole, where there is no room elsewhere
-            at, label["over"] = close, True
+    def put(near, *stack):
+        """Labels that belong together, one under the other, as one block."""
+        boxes = [(ma.pill_box if e["type"] == "pill" else ma.note_box)(draw, e)[0] for e in stack]
+        sizes = [(x1 - x0, y1 - y0) for x0, y0, x1, y1 in boxes]
+        wide, high = max(w for w, _ in sizes), sum(h for _, h in sizes) + PAIR * (len(stack) - 1)
+        at = free_place(ink, wide, high, near)
+        close, far = free_place(bare, wide, high, near, CLEAR), lambda q: math.hypot(q[0] - near[0], q[1] - near[1])
+        if over_ := at is None or close and far(at) > far(close) + ASTRAY:       # nearer to a cable and on a spare hole, where there is no room elsewhere
+            at = close
         if at is None:
-            raise SystemExit(f"{p['name']}: no clear place for \"{label.get('text') or label['title']}\"")
-        label["at"] = list(at) if label["type"] == "pill" else [at[0] - (x1 - x0) // 2, at[1] - (y1 - y0) // 2]
-        x0, y0, x1, y1 = (ma.pill_box if label["type"] == "pill" else ma.note_box)(draw, label)[0]
+            raise LookupError(f"{p['name']}: no clear place for \"{stack[0].get('text') or stack[0]['title']}\"")
+        left, top = at[0] - wide // 2, at[1] - high // 2
+        for e, (w, h) in zip(stack, sizes):
+            e["at"] = [left + w // 2, top + h // 2] if e["type"] == "pill" else [left, top]
+            top += h + PAIR
+            out.append(e | (dict(over=True) if over_ else {}))
         for to in (ink, bare):
-            ImageDraw.Draw(to).rectangle((x0, y0, x1, y1), fill=1)
-        out.append(label)
+            ImageDraw.Draw(to).rectangle((left, at[1] - high // 2, left + wide, at[1] + high // 2), fill=1)
         return at
 
-    for (size, long, how), names in groups.items():
-        middle = np.mean([at + p["new"][f"screws, {n}"] for n, at in names], axis=0)
-        at = put(dict(type="pill", text=f"{len(names)}x {size}x{long} SHCS", at=[0, 0]), ma.to_px(cam, middle))
-        title = (how.split(",")[0] if "N·m" in how else "BY HAND") + (", NO THREAD GLUE" if "no thread glue" in how else ", THREAD GLUE")
-        at = put(dict(type="note", title=title, lines=[f"{KEYS[every_screw()[names[0][0]]['rods'][0][2]]:g} mm hex key"], at=[0, 0]), at)
+    paper, full = (ink.copy(), bare.copy()), None
+    for order_ in itertools.permutations(groups.items()):                   # where one block took the only room another has, the other goes first
+        ink, bare = (q.copy() for q in paper)
+        out.clear()
+        try:
+            for (size, long, how), names in order_:
+                near = ma.to_px(cam, np.mean([at + p["new"][f"screws, {n}"] for n, at in names], axis=0))
+                title = (how.split(",")[0] if "N·m" in how else "BY HAND") + (", NO THREAD GLUE" if "no thread glue" in how else ", THREAD GLUE")
+                count = dict(type="pill", text=f"{len(names)}x {size}x{long} SHCS", at=[0, 0])
+                note = dict(type="note", title=title, lines=[f"{KEYS[every_screw()[names[0][0]]['rods'][0][2]]:g} mm hex key"], at=[0, 0])
+                if len(groups) > 1:                                         # as one block: apart, a note may come to stand beside the other screws
+                    put(near, note, count)
+                else:
+                    put(put(near, count), note)
+            break
+        except LookupError as lost:
+            full = full or lost
+    else:
+        raise SystemExit(str(full))
     if "turned" in p["step"]:
-        put(dict(type="note", title="TURNED OVER", lines=[p["step"]["turned"]], at=[0, 0]), (260, 120))
+        put((260, 120), dict(type="note", title="TURNED OVER", lines=[p["step"]["turned"]], at=[0, 0]))
     return out
 
 
@@ -1630,7 +1666,7 @@ def draw_pictures(first=""):
     import manual_draw
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, empties, plug_at, short, together, also, soldered, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading, on_it, _aim)).encode()).hexdigest()
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, empties, plug_at, short, together, also, soldered, plug_rows, parted, off_the_others, clear_place, free_place, labels, heading, on_it, in_view, _aim)).encode()).hexdigest()
     drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, camera_of = OUT / "ready.png", lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
     if lost := [f"step {p['number']}: {w}" for p in pictures() for w in loose(p)]:

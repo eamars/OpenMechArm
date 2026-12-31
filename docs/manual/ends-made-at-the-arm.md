@@ -8,6 +8,8 @@ Three ends are made at the arm and not at the bench: the 48 V plug behind J1, be
 
 Nobody has done any of this on a real arm yet. The figures for heat, seconds and force are a guess: first a try on a piece of scrap wire.
 
+**At hand for a plug:** the soldering iron on its stand, the heavy holder with its two clamps, two spare plug halves that are marked and never go onto the arm, shrink sleeve and hot air, the cotton cloth, the meter. **For a new wire, too:** the polyester thread, the polyimide tape, and the nylon line if the old wire is broken. **For a contact of a 3.0 mm plug,** behind J6 or at the wrist camera's wires, the release tool.
+
 ## On the finished arm, first
 
 While the arm is still being built none of this is needed: go on with [the plug](#a-48-v-plug-soldered-on).
@@ -33,7 +35,7 @@ While the arm is still being built none of this is needed: go on with [the plug]
 ## A 48 V plug soldered on
 
 1. **The wires are through the bore and gripped:** the hold behind the bore is closed, the pull test done. At J1, J2 and J3 there are 100 mm or more beyond the last tie.
-2. **Bring the end out** towards you, clear of board and metal. If it lies in its loop already, cut the loop's tie, the cutter's flat side on the wires. A dry cotton cloth, folded twice, over the board and the printed parts. The alcohol is out of reach: it burns.
+2. **Bring the end out** towards you, clear of board and metal. If it lies in its loop already, cut the loop's tie, the cutter's flat side on the wires. The dry cotton cloth, folded twice, over the board and the printed parts. The alcohol is out of reach: it burns.
 3. **An old plug first comes off:** cut close behind its sleeves, both wires to the same length. The strands have to be bright; dark or stiff ones are cut back further. **Less than 70 mm left beyond the last tie, or less than 130 for the shoulder's '48 V in', which lies further off: a new wire goes in instead,** as below.
 4. **A sleeve on each wire now,** 12 mm of Ø4 shrink tube, pushed 25 mm back. Afterwards none goes on.
 5. **The new plug onto a spare half,** and the spare half into a clamp. It keeps the pins straight while the plastic is hot, and nothing else is connected to it.
@@ -75,8 +77,8 @@ For J1, J2 and J3. Nobody has tried whether the new wire follows; J3 is tried fi
 1. The new pair is made and measured at the bench, contacts on both ends, to the length on the page of cables.
 2. **The zero pin goes in:** the joint stands at its zero since before the power went off. Every tie along the old pair is cut, at the holds on both sides of the bore and elsewhere. All wires in these two holds are loose now; only the old pair is moved.
 3. **The old pair's contacts out of their housings,** at both ends, with a thin needle. The other wires stay in. Write down which pin each colour came from.
-4. **Try each of the two wires by itself,** to and fro by a few millimetres. One whose far end moves with it is whole enough to draw. If one of them does not, the other draws alone, and the broken one is taken out at both ends afterwards. If neither does, both are taken out, and a stiff nylon line goes through from one side, its end rounded with a flame away from the arm, slowly and turned a little, so that it slides along the other wires and not between them. Then the line is the old wire in what follows.
-5. **Join them on the side where there is more room.** Cut the old contacts off there. Lay old and new side by side for 40 mm, the new contacts against the old wire. Bind them with thread before and behind the contacts, then one layer of thin smooth tape over all of it, no thicker than 5 mm in all.
+4. **Try each of the two wires by itself,** to and fro by a few millimetres. One whose far end moves with it is whole enough to draw. If one of them does not, the other draws alone, and the broken one is taken out at both ends afterwards. If neither does, both are taken out, and the nylon line goes through from one side, its end rounded with a flame away from the arm, slowly and turned a little, so that it slides along the other wires and not between them. Then the line is the old wire in what follows.
+5. **Join them on the side where there is more room.** Cut the old contacts off there. Lay old and new side by side for 40 mm, the new contacts against the old wire. Bind them with the thread before and behind the contacts, then one layer of the polyimide tape over all of it, no thicker than 5 mm in all.
 6. **One hand draws at the far side, the other feeds in straight.** Never harder than a full one-litre bottle weighs. If it sticks: back a little, turn, again.
 7. Tape and thread off. A look at each contact: straight, its small tongue standing out. Then into the housings by your notes, until each clicks.
 8. **The meter, before the housings are plugged in:** each colour from its pin at one end to its pin at the other has to beep. Each of the two against the other, against every other pin of its housing and against bare metal has to stay silent.

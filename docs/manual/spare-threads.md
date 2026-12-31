@@ -1,6 +1,6 @@
 # Spare threads
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 094be45dba6f1f46c2c86ebed3fc3be2 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model b5fc0ac9184c0622951f6034da1323f6 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

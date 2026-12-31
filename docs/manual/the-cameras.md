@@ -1,6 +1,6 @@
 # The cameras
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 12e3c0090285a599d3a57bb4ff28a843 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 266f498456b5d09ed3566e5cdc5d61d2 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -34,25 +34,25 @@ In the pictures the wires lie as they do on the finished arm, each as thick as i
 
 ![What the colours mean](wire-colours.png)
 
-### Step 95
+### Step 96
 
 The bench's two cameras, first alone at a computer, both with the front camera's uncut cable. Each lens is turned until the picture is sharp at about 0.8 m, the distance it will look at. Then, soldered to its board, two thin wires for the trigger, to F and G, while S between them stays empty, and the resistor from F to the camera's own voltage, which holds F up.
 
 **Not there yet:** Where on the camera's board the resistor's other end goes. It has to be the camera's own supply, 1.8 to 3.3 V and never the 5 V of its cable. The maker does not say where that is found: it is measured on the first camera, while that runs, and this step then names the place.
 
-### Step 96
+### Step 97
 
 The wrist's camera onto its printed mount, on the bench. Its lens head and its small board hang together by a flat cable. This comes out of its connector on the board now, once; how that opens, the camera itself shows. The head goes into the seat on top of the wall, from the front, the flat cable to the side where the seat is open, and one M2 x 6 from the side holds it: only until it no longer moves. The cable's free end goes down the wall, through the slit in the shelf and back into its connector, the same side up as before. Then the board under the shelf, in from outside, the socket for its plug towards the foot, and what the cable is longer rolled up between the two, in wide bends and never folded sharply: four M2 x 6 through the board's holes. All five screws cut their own thread into the plastic: no thread glue. From now on camera and mount are one piece.
 
-**Bag 96**
+**Bag 97**
 
 - 5x M2 x 6, the wrist camera's board, four, and its head, one, in their printed bracket: by hand until the head sits, no thread glue: they cut their own thread into the plastic: only until board and head lie firm.
 
-![Step 96](96-the-wrist-s-camera-onto.png)
+![Step 97](97-the-wrist-s-camera-onto.png)
 
 *Seen from the rear and the right.*
 
-### Step 97
+### Step 98
 
 
 Plugged in now, laid before:
@@ -61,12 +61,12 @@ Plugged in now, laid before:
 
 The camera and its mount onto the flange's ear. First, with the mount held beside the ear, the four wires, which come up out of their slot, go through the opening in its foot, and their plug into the camera's board. Then the mount onto the ear, from outside, the wires drawn along without a kink: two M3 x 10, without thread glue. It comes off the same way, two screws and one plug. An arm without this camera goes without these two steps.
 
-**Bag 97**
+**Bag 98**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 97](97-the-camera-and-its-mount.png)
+![Step 98](98-the-camera-and-its-mount.png)
 
-![Step 97, the wires](97-the-camera-and-its-mount-wires.png)
+![Step 98, the wires](98-the-camera-and-its-mount-wires.png)
 
 *Seen from the front and the right.*
