@@ -3,6 +3,7 @@
 Run:  python check.py             the best part of an hour: the tool change alone is tried for half an hour or more (sim/change_check.py). The strength simulation runs only if a part changed or the copy is fresh
       python check.py -v          also shows each check's full output
 
+It takes no other word. A check that this computer lacks the tools for is not tried, which its line says, and that is no fail.
 A check's own program can be run alone; its first lines say what it does.
 """
 
@@ -36,6 +37,7 @@ CHECKS = [
     ("the cables as they lie: bends, clear of every part, as long as cut", ["Hardware/cables/check.py"]),
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
     ("every processor has the pins its firmware needs", ["Firmware/pins.py"]),
+    ("the boards' programs build for their own chip", ["Firmware/build.py", "chip"]),
     ("the joints' zeros outlast a power cut", ["Firmware/control/kept_check.py"]),
     ("programs that work side by side take no memory they do not use", ["arm/workers.py"]),
     ("every picture on the pages has its maker, and is the one it made", ["arm/noted.py"]),
@@ -86,6 +88,7 @@ CHECKS = [
 # With starts() no check asks Windows what machine this is, of which programs die when it is as full as this makes it, and one that dies says where it stood: arm/workers.py
 ENVIRONMENT = starts({**os.environ, "PYTHONIOENCODING": "utf-8", "MKL_NUM_THREADS": "4"})
 LEFT = []                                                       # (time, GB) while the checks run
+NOT_TRIED = 3                                                   # what a check ends with when this computer lacks what it needs. Its last line says what
 
 
 def watch_memory():
@@ -109,7 +112,10 @@ def run(check, strength=None):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    failed = 0
+    if strange := [word for word in sys.argv[1:] if word != "-v"]:
+        print(f"check.py does not know {' '.join(strange)}, so nothing was run. It takes -v, which shows each check's full output as well, or no word at all. Either way all {len(CHECKS)} checks run, the best part of an hour")
+        return 2
+    failed = not_tried = 0
     if sys.platform == "win32":
         threading.Thread(target=watch_memory, daemon=True).start()
     taken = subprocess.run([sys.executable, "CAD/meshes.py"], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -123,6 +129,10 @@ def main() -> int:
             jobs[check[0]] = pool.submit(run, check, jobs.get("strength: stress simulation"))
         for name, command in CHECKS:
             code, text, seconds, left = jobs[name].result()
+            if code == NOT_TRIED:
+                not_tried += 1
+                print(f"{'-':<6}{name:<44}   not tried: {(text.strip().splitlines() or [''])[-1]}", flush=True)
+                continue
             failed += code != 0
             print(f"{'pass' if code == 0 else 'FAIL':<6}{name:<44}{seconds:4.0f} s   python {' '.join(command)}", flush=True)
             if code != 0 and not text.strip():
@@ -134,7 +144,7 @@ def main() -> int:
             elif code != 0:
                 lines = [line for line in text.splitlines() if "FAIL" in line and not line.startswith("Verdict")]
                 print("\n".join("        " + line.replace("FAIL  ", "") for line in lines or text.splitlines()[-5:]))
-    print(f"\n{len(CHECKS) - failed} of {len(CHECKS)} checks pass")
+    print(f"\n{len(CHECKS) - failed - not_tried} of {len(CHECKS)} checks pass{f', {not_tried} not tried' if not_tried else ''}")
     return 1 if failed else 0
 
 
