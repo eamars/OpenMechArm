@@ -352,12 +352,12 @@ def in_words(c, minutes):
     rows = []
     for step, took in zip(c["steps"], minutes):
         kind, _, size = step["tool"].rpartition(" ")
-        tool = {"mill": "end mill", "spot": "centre drill", "bevel": "bevel cutter", "ream": "reamer"}.get(kind, kind) + f" {size}"
+        tool = {"mill": "end mill", "spot": "centre drill", "bevel": "bevel cutter"}.get(kind, kind) + f" {size}"
         if " out " in step["tool"]:                                         # it stands further out of its chuck than the shop's table says
             tool = "mill {}, {} out".format(*re.findall(r"\d+", step["tool"]))
         what, n = SAYS.get(step["strategy"]), len(step.get("faces", []))
         if what is None:
-            what = {"centre": "centre", "drill": "drill", "sink": "sink", "floor": "floor of", "bore": "bore", "ream": "ream", "tap": "tap"}.get(step["name"].split()[0], step["name"])
+            what = {"centre": "centre", "drill": "drill", "sink": "sink", "floor": "floor of", "bore": "bore", "tap": "tap"}.get(step["name"].split()[0], step["name"])
             what += f" {n} hole{'s' * (n > 1)}"
         if step["name"].startswith("centre") and rows and rows[-1][1] == tool:
             n += int(rows[-1][0].split()[1])
@@ -416,7 +416,7 @@ def milled(name, tall=82.0):
             over, under = (next((c["side"].split(",")[0] for c in job["clampings"] if mill.AXES[c["up"]] == (k, way)), None) for way in (s, -s))
             kept.append(over or (f"the side opposite {under}" if under else "one of its sides"))
     used = sorted({(kind, float(size.split(" ")[0].strip("M"))) for t in job["tools"] for kind, size in [t.split(" ", 1) if not t.startswith("flat") else ("drill", t.split()[-1])]})
-    names = dict(mill="end mills", drill="drills", ream="reamer", tap="taps", spot="centre drill", bevel="bevel cutter")
+    names = dict(mill="end mills", drill="drills", tap="taps", spot="centre drill", bevel="bevel cutter")
     tools = "; ".join(f"{names[k]} {', '.join(f"{'M' * (k == 'tap')}{d:g}" for kind, d in sorted(used, reverse=True) if kind == k)}" for k in names if any(kind == k for kind, _ in used))
     rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", re.sub(r"^CNC( from [^,]*)?, ", "", line["how"])), ("Block", f"{by(block[1] - block[0])}, {weighs(np.prod(block[1] - block[0]) / 1000 * DENSITY[metal])}"),
             ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(moved, 'clamping')}{''.join(f", {'number ' + i[:-1] if moved > 1 else 'the part'} held in two ways one after the other" for i in numbered(job['clampings']) if i.endswith('b'))}. The arrows show where the tool comes from"),

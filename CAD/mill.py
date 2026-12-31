@@ -290,8 +290,6 @@ class Job:
                 minutes += (4 + deep / 5.0) / 60
                 kinds[name] = kinds.get(name, 0) + 1
             elif d in PIN:
-                tools.add(f"ream {d:g}")
-                minutes += (4 + deep / 4.0) / 60
                 kinds[f"pin Ø{d:g}"] = kinds.get(f"pin Ø{d:g}", 0) + 1
             else:
                 kinds[f"Ø{d:g}"] = kinds.get(f"Ø{d:g}", 0) + 1

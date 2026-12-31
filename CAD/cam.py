@@ -106,8 +106,6 @@ def tool(name):
         return dict(name=name, kind="chamfer mill", d=d, tip=90, flutes=3, reach=30, flute=d / 2, rpm=10000, feed=1000, holder=28)
     if kind == "tap":
         return dict(name=name, kind="tap right hand", d=d, tip=0, flutes=3, reach=10 + 8 * d, flute=3 * d, rpm=1000, feed=round(1000 * THREAD[size], 1), pitch=THREAD[size], holder=28)
-    if kind == "ream":
-        return dict(name=name, kind="reamer", d=d, tip=0, flutes=4, reach=15 + 8 * d, flute=5 * d, rpm=1500, feed=300, holder=28)
     raise ValueError(name)
 
 
@@ -157,11 +155,11 @@ def hole_steps(holes):
     magnets, sensors = [h for h in holes if blind(h, MAGNET)], [h for h in holes if blind(h, SENSOR)]
     holes = [h for h in holes if not blind(h, MAGNET)]
     seats, plain = [h for h in holes if h["seat"]], [h for h in holes if not h["seat"] and not blind(h, SENSOR)]
-    kind = lambda h: "tap" if size(h) in TAP else "ream" if size(h) in mill.PIN else "bore" if size(h) >= 10 else "plain"
+    kind = lambda h: "tap" if size(h) in TAP else "bore" if size(h) >= 10 else "plain"
     relief = lambda h: bool(h["seat"] and h["inner"]) and (size(h), size(h["inner"])) in RELIEF
     open_ = lambda h: h["inner"] and h["inner"]["clamping"] < h["clamping"]                # the hole in it is there from an earlier clamping: it leads the drill
     sunk = lambda h: h["seat"] and (h["height"] > .6 * size(h) or relief(h))      # deep enough to be drilled first
-    before = lambda h: {"ream": size(h) - .2, "bore": size(h) - 1.0}.get(kind(h), size(h))      # the drill that goes first
+    before = lambda h: size(h) - 1.0 * (kind(h) == "bore")      # the drill that goes first. A pin's hole, 4.00 to 4.10, is the drill's own
     groups = lambda hs, key: [(k, [h for h in hs if key(h) == k]) for k in sorted({key(h) for h in hs})]
     for d, hs in groups([h for h in holes if id(h) not in under and not open_(h) and (sunk(h) or not h["seat"])], lambda h: min(size(h), 6.0)):
         add(f"centre Ø{d:g}", "spot 6", hs, bottomHeight_mode="'from hole top'", bottomHeight_offset=f"-{.45 * d:.2f}mm")
@@ -181,8 +179,6 @@ def hole_steps(holes):
     for d, hs in groups([h for h in plain if kind(h) == "bore"], size):
         m = max(k for k in MILLS if k <= .8 * d and MILLS[k]["reach"] >= max(h["height"] for h in hs))
         add(f"bore Ø{d:g}", f"mill {m}", hs, strategy="bore", plungeAngle="3deg", **(dict(bottomHeight_offset="-0.3mm") if hs[0]["through"] else {}))
-    for d, hs in groups([h for h in plain if kind(h) == "ream"], size):
-        add(f"ream Ø{d:g}", f"ream {d:g}", hs, cycleType="'reaming'", bottomHeight_offset="-0.3mm" if hs[0]["through"] else "0.5mm")
     for (d, through), hs in groups([h for h in plain if kind(h) == "tap"], lambda h: (size(h), h["through"])):
         add(f"tap {TAP[d]}", f"tap {TAP[d]}", hs, cycleType="'tapping'", bottomHeight_offset=f"-{TAPERED * THREAD[TAP[d]]:.2f}mm" if through else "1mm")
     return steps
