@@ -7,7 +7,7 @@
   ],
   "number": "MET-BASE-PLATE",
   "cut": "12 mm plate, 6061-T651",
-  "of": "6d5aae13ad78"
+  "of": "b7d9224f3e04"
  },
  "base-post-1": {
   "name": "base post 1",
@@ -17,7 +17,7 @@
   ],
   "number": "MET-BASE-POST",
   "cut": "round bar Ø35, 6061-T6",
-  "of": "15e545dd01be"
+  "of": "bbdb3df8ae25"
  },
  "base-top": {
   "name": "base top",
@@ -27,7 +27,7 @@
   ],
   "number": "MET-BASE-TOP",
   "cut": "15 mm plate, 6061-T651",
-  "of": "506a232155b3"
+  "of": "09aaabcb561c"
  },
  "bench-strip": {
   "name": "bench strip",
@@ -37,7 +37,7 @@
   ],
   "number": "MET-BENCH-STRIP",
   "cut": "flat steel bar 40 x 10",
-  "of": "664c1e63389b"
+  "of": "de08e365718f"
  },
  "forearm": {
   "name": "forearm",
@@ -48,7 +48,7 @@
   ],
   "number": "MET-FOREARM",
   "cut": "block 219 x 98 x 35, 6061-T651",
-  "of": "b8e811573c6b"
+  "of": "54c118e0b7ff"
  },
  "forearm-end-wall": {
   "name": "forearm end wall",
@@ -58,7 +58,7 @@
   ],
   "number": "MET-FOREARM-END-WALL",
   "cut": "25 mm plate, 6061-T651",
-  "of": "027ea57a12f2"
+  "of": "aa070eeffd64"
  },
  "holder-foot": {
   "name": "holder foot",
@@ -68,7 +68,7 @@
   ],
   "number": "MET-HOLDER-FOOT",
   "cut": "12 mm plate, 6061-T651",
-  "of": "bcbb7f793997"
+  "of": "1676294b0a11"
  },
  "holder-plate": {
   "name": "holder plate",
@@ -78,17 +78,17 @@
   ],
   "number": "MET-HOLDER-PLATE",
   "cut": "30 mm plate, 6061-T651",
-  "of": "83b3909d4a41"
+  "of": "77421f100d14"
  },
- "holder-post": {
-  "name": "holder post",
-  "file": "holder-post",
+ "lock-pad": {
+  "name": "lock pad",
+  "file": "lock-pad",
   "pictures": [
-   "holder-post.png"
+   "lock-pad.png"
   ],
-  "number": "MET-HOLDER-POST",
-  "cut": "round bar Ø20, 6061-T6",
-  "of": "c1639a694638"
+  "number": "MET-LOCK-PAD",
+  "cut": "POM plate",
+  "of": "cc0a558679c3"
  },
  "lock-ring": {
   "name": "lock ring",
@@ -97,8 +97,8 @@
    "lock-ring.png"
   ],
   "number": "MET-LOCK-RING",
-  "cut": "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm",
-  "of": "a0f20362bc2a"
+  "cut": "6 mm plate, 7075-T651",
+  "of": "1847eb6746c7"
  },
  "probe-foot": {
   "name": "probe foot",
@@ -108,7 +108,7 @@
   ],
   "number": "MET-PROBE-FOOT",
   "cut": "20 mm plate, 6061-T651",
-  "of": "213d7b2698c5"
+  "of": "5ec3e94503d9"
  },
  "probe-post": {
   "name": "probe post",
@@ -118,7 +118,7 @@
   ],
   "number": "MET-PROBE-POST",
   "cut": "round bar Ø20, 6061-T6",
-  "of": "5499b40c5142"
+  "of": "85be3ee35b6f"
  },
  "shoulder-bracket": {
   "name": "shoulder bracket",
@@ -129,37 +129,7 @@
   ],
   "number": "MET-SHOULDER-BRACKET",
   "cut": "block 127 x 126 x 85, 6061-T651",
-  "of": "47cee6090cf9"
- },
- "switch-bridge": {
-  "name": "switch bridge",
-  "file": "switch-bridge",
-  "pictures": [
-   "switch-bridge.png"
-  ],
-  "number": "MET-SWITCH-BRIDGE",
-  "cut": "1.5 mm sheet, 6061-T6",
-  "of": "a320c238eed1"
- },
- "thick-centring-plug": {
-  "name": "thick centring plug",
-  "file": "thick-centring-plug",
-  "pictures": [
-   "thick-centring-plug.png"
-  ],
-  "number": "MET-PLUG-THICK",
-  "cut": "round bar Ø16, 6061-T6",
-  "of": "24b37649d78e"
- },
- "thin-centring-plug": {
-  "name": "thin centring plug",
-  "file": "thin-centring-plug",
-  "pictures": [
-   "thin-centring-plug.png"
-  ],
-  "number": "MET-PLUG-THIN",
-  "cut": "round bar Ø16, 6061-T6",
-  "of": "6a4358fe1ca0"
+  "of": "ce29e40c4a9f"
  },
  "tool-flange": {
   "name": "tool flange",
@@ -170,7 +140,7 @@
   ],
   "number": "MET-TOOL-FLANGE",
   "cut": "20 mm plate, 6061-T651",
-  "of": "fc4d77b5fce2"
+  "of": "d0c750e4d728"
  },
  "tool-plate": {
   "name": "tool plate",
@@ -180,7 +150,7 @@
   ],
   "number": "MET-TOOL-PLATE",
   "cut": "8 mm plate, 6061-T651",
-  "of": "4213389740e8"
+  "of": "81f2291babe4"
  },
  "upper-arm": {
   "name": "upper arm",
@@ -191,7 +161,7 @@
   ],
   "number": "MET-UPPER-ARM",
   "cut": "block 410 x 102 x 45, 6061-T651",
-  "of": "2a59036b732f"
+  "of": "82ce256ab39d"
  },
  "wrist-bracket-1": {
   "name": "wrist bracket 1",
@@ -202,7 +172,7 @@
   ],
   "number": "MET-WRIST-BRACKET-1",
   "cut": "block 108 x 100 x 81, 6061-T651",
-  "of": "a7e7819d21b1"
+  "of": "f31bcd3eabbb"
  },
  "wrist-bracket-2": {
   "name": "wrist bracket 2",
@@ -213,6 +183,6 @@
   ],
   "number": "MET-WRIST-BRACKET-2",
   "cut": "block 106 x 93 x 81, 6061-T651",
-  "of": "3c2f9565cd01"
+  "of": "4369fe09cfd4"
  }
 }

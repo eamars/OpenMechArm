@@ -1,4 +1,4 @@
-# How the turned parts and the sawn strip are made. CAD/sheet.py draws their making sheets from it; the sizes it measures on the drawn part.
+# How the turned parts, the sawn strip and the lock's small pads of plastic are made. CAD/sheet.py draws their making sheets from it; the sizes it measures on the drawn part.
 #
 #   name      as in arm/arm.toml
 #   called    what the sheet calls it, where that name is one of several alike
@@ -29,28 +29,12 @@ steps = ["mill the two flats at this end"]
 held = "in the chuck again, against the same stop"
 steps = ["face to length", "break the edges"]
 
-[holder-post]
-name = "holder post"
-axis = "z"
-stock = "round bar Ø20: the outside may stay as the bar is supplied"
-last = "Nothing. Both ends flat, and square to the axis."
-more = "The two under one holder should come out alike, so all are cut to length against the same stop. The two flats are for a spanner only: ±0.2."
-[[holder-post.clamping]]
-held = "in the chuck, short, the bar through the spindle"
-steps = ["face", "centre, drill 6.8, tap M8", "break the edge"]
-[[holder-post.clamping]]
-held = "turned round, against a stop in the chuck"
-steps = ["face to length", "centre, drill 6.8, tap M8", "break the edge"]
-[[holder-post.clamping]]
-held = "lying in a vice"
-steps = ["mill the two flats near one end", "break their edges"]
-
 [probe-post]
 name = "probe post"
 axis = "z"
 stock = "round bar Ø20: the outside may stay as the bar is supplied"
 last = "Nothing. Both ends flat, and square to the axis."
-more = "As the longer posts of the other holders, and best cut together with them. The two flats are for a spanner only: ±0.2."
+more = "The two should come out alike, so both are cut to length against the same stop. The two flats are for a spanner only: ±0.2."
 [[probe-post.clamping]]
 held = "in the chuck, short, the bar through the spindle"
 steps = ["face", "centre, drill 6.8, tap M8", "break the edge"]
@@ -70,3 +54,16 @@ more = "Sides and faces stay as rolled. It lies under a wooden bench top, agains
 [[bench-strip.clamping]]
 held = "in a vice"
 steps = ["saw to length", "drill 6.8 right through, twice", "tap M8 right through", "break all edges"]
+
+[lock-pad]
+name = "lock pad"
+axis = "z"
+stock = "POM plate or strip of 6 mm, all pads side by side out of one piece"
+last = "The slanted face: a flank of a screw thread, 3.2 over the back in the middle, ±0.05. The ring slides on it and has to bear on all of its width."
+more = "It slants one way only, and the screw's hole stands 0.6 beside the middle, so a pad goes in one way round. POM gives: a sharp cutter, light cuts, no coolant needed. Not printed: a printed pad creeps under the ring's pull."
+[[lock-pad.clamping]]
+held = "the strip in a vice or on the table, all pads in one row"
+steps = ["face", "the slanted faces with a flat end mill, three axes at once, in steps no higher than 0.02", "drill 2.4, the head's hole 4.2 with a flat floor", "the outlines with a 4 mm end mill, 3.6 deep", "break the burr"]
+[[lock-pad.clamping]]
+held = "turned over, the strip on tape or in soft jaws that hold the pads' sides"
+steps = ["face the back until the pads are free, 3.2 in the middle"]

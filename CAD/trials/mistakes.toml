@@ -575,10 +575,10 @@ says = "base top: 1 faces that no word"
 check = "CAD/drawing.py current"
 what = "another slope than the part has"
 file = "CAD/drawings.toml"
-after = 'name = "lock ring"'
-old = "slopes = 8.13"
-new = "slopes = 8.3"
-says = "slopes of 8.3: 0 on the part"
+after = 'name = "shoulder bracket"'
+old = "slopes = 45.0, cones = 6.0"
+new = "slopes = 45.3, cones = 6.0"
+says = "slopes of 45.3: 0 on the part"
 [[mistake]]
 check = "CAD/drawing.py current"
 what = "a hole more than the part has"
@@ -591,10 +591,10 @@ says = "5 holes at H, 6 meant"
 check = "CAD/drawing.py current"
 what = "a tongue of another width"
 file = "CAD/drawings.toml"
-after = 'name = "switch bridge"'
-old = "of = [0.0, 14.15]"
-new = "of = [0.0, 14.2]"
-says = "x 14.2: 0 on the part"
+after = 'name = "forearm end wall"'
+old = "of = [-21.8, 21.8]"
+new = "of = [-21.8, 21.75]"
+says = "y 21.75: 0 on the part"
 [[mistake]]
 check = "CAD/drawing.py current"
 what = "a letter that hangs in the air"
@@ -631,15 +631,15 @@ says = "holder plate: older than the part, its words or its tolerances"
 check = "CAD/drawing.py current"
 what = "a tolerance that is tightened in the docs, and the sheets still ask for the old one"
 file = "docs/accuracy.md"
-old = "| within Ø0.2 of true |"
-new = "| within Ø0.15 of true |"
+old = "| within Ø0.2 of true;"
+new = "| within Ø0.15 of true;"
 says = "Ø0.2 is asked"
 [[mistake]]
 check = "CAD/drawing.py current"
 what = "a tolerance that gets a second condition in the docs after the sheets were drawn"
 file = "docs/accuracy.md"
-old = "| within Ø0.2 of true |"
-new = "| within Ø0.2 of true, of the base plate Ø0.1 |"
+old = "| within Ø0.2 of true;"
+new = "| within Ø0.2 of true, of the base plate Ø0.1;"
 says = "base plate: older than the part, its words or its tolerances"
 [[mistake]]
 check = "CAD/drawing.py current"
@@ -1428,7 +1428,7 @@ what = "a metal part that nobody drew for the shop"
 file = "CAD/turning.toml"
 old = 'name = "probe post"'
 new = 'name = "probe post 2"'
-says = "probe post 2: a shop makes it from metal, and it has no drawing"
+says = "probe post 2: a shop makes it, and it has no drawing"
 
 [[mistake]]
 check = "CAD/drawing.py current"
@@ -1444,8 +1444,8 @@ check = "CAD/drawing.py current"
 what = "words on a shop drawing that run over its border"
 file = "CAD/drawings.toml"
 after = 'name = "lock ring"'
-old = 'at = [176, 178], text = "The slots'
-new = 'at = [50, 176], text = "The slots'
+old = 'at = [172, 128], text = "3 ramps'
+new = 'at = [30, 128], text = "3 ramps'
 says = "runs over the sheet's border"
 
 [[mistake]]

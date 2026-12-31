@@ -13,12 +13,16 @@ says so only as long as nothing on it has changed since. Where little changed af
 sheet says that instead.
 Nor does it see a condition that is added to a note in docs/mechanics.md: of such a note it looks up the figures that a sheet asks, and nothing else.
 
+Each sheet is there twice in its PDF, in English and then in Chinese, for shops that read that: the same lines, sizes and tolerances, and every word from CAD/drawings_zh.toml. A word that has
+none there stops the drawing. So the two never say different things, but for a wrong word.
+
 The same sheet gives the same picture each time, to the byte. But the pictures in docs/drawings are kept in 96 colours, and one changed letter shifts that choice of colours:
 then greys all over the sheet differ by up to 9 of 255, and no line has moved. So two versions are held against each other in full colour, both drawn anew, and not by these files.
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import io
 import json
@@ -26,6 +30,7 @@ import math
 import re
 import sys
 import tomllib
+from datetime import datetime
 from functools import lru_cache
 
 import matplotlib.pyplot as plt
@@ -65,8 +70,47 @@ HIT = .006                       # mm: a size on the part is the one that is mea
 LETTERS = "BCDEFGHJKLNPR"        # of the holes. No M, as "M3" beside a hole reads as a thread. A, X, Y and Z are faces that others are measured from, S to W cuts
 PLAIN = .5                       # of its diameter: so much at the floor of a closed thread may stay without one (skill design-for-cnc), unless its screw goes further in
 SIGNS = {"flat": "⏥", "square": "⊥", "parallel": "∥"}
+HAN = "DengXian"                 # the font for Chinese, which comes with Windows; all other signs stay in the first one
+plt.rcParams["font.family"] = ["DejaVu Sans", HAN]
 plt.rcParams["pdf.fonttype"] = 42
 plt.rcParams["hatch.linewidth"] = .35
+
+
+# ------------------------------------------------------------------ its two languages
+
+tongue, lacking = "en", []          # the one that is drawn just now; and the words that have no Chinese yet
+
+
+@lru_cache
+def chinese():
+    from matplotlib import font_manager
+    if not any(q.name == HAN for q in font_manager.fontManager.ttflist):
+        raise SystemExit(f"no font {HAN} here, for the Chinese sheets")
+    return tomllib.loads((solids.REPO / "CAD" / "drawings_zh.toml").read_text(encoding="utf-8"))
+
+
+def tell(words):
+    """These words in the language that is drawn. A part's own go through here before their places are filled in, the script's own too."""
+    if tongue == "en":
+        return words
+    if words not in chinese() and re.search(r"[a-z]{2}", re.sub(r"[{<]\w+[}>]", "", words)):
+        lacking.append(words)
+    return chinese().get(words, words)
+
+
+def told(job):
+    """A part's words in the language that is drawn."""
+    said = ("text", "title", "is", "says", "also", "through", "beside", "from")
+    turn = lambda v, k="": {q: turn(w, q) for q, w in v.items()} if isinstance(v, dict) else [turn(w, k) for w in v] if isinstance(v, list) else tell(v) if isinstance(v, str) and k in said else v
+    return {k: tell(v) if k in ("edges", "surface", "waits", "from", "metal") else [tell(n) for n in v] if k == "notes" else turn(v, k) for k, v in job.items()}
+
+
+def amount(ask):
+    return ask if tongue == "en" else ask.replace(" to ", "～")
+
+
+def joined(words):
+    return (" and " if tongue == "en" else "、").join(words)
 
 
 # ------------------------------------------------------------------ the part
@@ -77,10 +121,10 @@ is_ = lambda a, b: abs(a - b) < HIT
 
 class Part:
     def __init__(self, job):
-        self.job, self.name, self.file = job, job["name"], cam.step_file(job["name"])
+        self.raw, self.job, self.name, self.file = job, job, job["name"], cam.step_file(job["name"])
         self.shape = solids.step(self.file)
         self.faces = list(solids.faces(self.shape))
-        self.named, self.said = set(), []
+        self.named, self.said, self.seen = set(), [], {}         # `seen`: its lines and cuts, which both languages have alike
         self.middle = np.array([(a + b) / 2 for a, b in zip(*self.box())])
 
     def box(self, face=None):
@@ -133,7 +177,7 @@ class View:
         a = BRepAdaptor_Surface(face)
         ends = np.array([self.flat(p) for p in (self.part.box(face) if (np.abs(self.y) > .999).any() and (np.abs(self.away) > .999).any() else self.part.rim(face))])
         lo, hi = ends.min(0), ends.max(0)
-        out, kind = dict(low=lo[2], high=hi[2], box=(lo[:2], hi[:2])), a.GetType()
+        out, kind = dict(face=face, low=lo[2], high=hi[2], box=(lo[:2], hi[:2])), a.GetType()
         side = -1 if face.Orientation() == TopAbs_REVERSED else 1
         if kind == KIND.GeomAbs_Plane:
             pl = a.Plane()
@@ -169,6 +213,9 @@ class View:
 
     def lines(self, shape=None, eye=None, right=None):
         """What one sees: the lines without the hidden ones, as points in the picture's own x and y."""
+        same = (self.key, None if shape is None else id(shape), None if eye is None else tuple(eye), None if right is None else tuple(right))
+        if same in self.part.seen:
+            return self.part.seen[same]
         algo = HLRBRep_Algo()
         algo.Add(self.part.shape if shape is None else shape)
         algo.Projector(HLRAlgo_Projector(gp_Ax2(solids.pnt(self.zero), solids.direction(-self.away if eye is None else eye), solids.direction(self.x if right is None else right))))
@@ -183,6 +230,7 @@ class View:
             while e.More():
                 out.append(points(TopoDS.Edge(e.Current()))[:, :2])
                 e.Next()
+        self.part.seen[same] = out
         return out
 
 
@@ -292,14 +340,11 @@ def of_the_arm():
 
 
 def driven(name):
-    """The screws of the arm, or for a tool holder's post those of the holders: under its head and at its tip, in the frame the part is drawn in."""
-    if name not in ("holder post", "probe post"):
+    """The screws of the arm, or for the touch probe's post those of its holder: under its head and at its tip, in the frame the part is drawn in."""
+    if name != "probe post":
         return of_the_arm()
-    out, long, at = [], HOLDERS["touch probe's holder, plate to its posts" if name == "probe post" else "tools' holders, plate and foot to the posts"][0], room.tool_change.HOLDERS
-    for tool in [at["on_base"]] if name == "probe post" else at["at"]:
-        pieces, posts, top = room.tool_change.holder_parts(tool)
-        out += [(np.array([x, y, z]), np.array([x, y, z + way * long])) for x, y in posts for z, way in ((dims.POST_HEAD_SINK, 1), (top - pieces[1][2][2], -1))]
-    return out
+    long, (pieces, posts, top) = HOLDERS["touch probe's holder, plate to its posts"][0], room.tool_change.holder_parts(room.tool_change.HOLDERS["on_base"])
+    return [(np.array([x, y, z]), np.array([x, y, z + way * long])) for x, y in posts for z, way in ((dims.POST_HEAD_SINK, 1), (top - pieces[1][2][2], -1))]
 
 
 def says(g, cones):
@@ -309,27 +354,30 @@ def says(g, cones):
     first, last = here["low"] if here else p[0]["top"], there["high"] if there else p[-1]["end"]            # its depths count from the face, not from the foot of a bevel
     small = min(p, key=lambda q: q["d"])
     thread, i = cam.TAP.get(small["d"]), p.index(small)
-    deep = number(small["end"] - first)
+    deep, d = number(small["end"] - first), number(small["d"])
+    if "fit" in g["rule"]:                      # how wide it has to come out: two sizes, or what may be off
+        fit = amount(g["rule"]["fit"]["ask"])
+        d = fit if fit[0].isdigit() else f"{d} {fit}"
     if "says" in g["rule"]:
         if cones and "{end}" not in g["rule"]["says"]:
             raise SystemExit(f"CAD/drawings.toml: hole {g['mark']} has a bevel at its mouth that its words leave out")
-        return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1), last=number(small["end"] - small["top"], 1),
+        return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=d, end=number(min((c["end"] for c in cones), default=0), 1), last=number(small["end"] - small["top"], 1), floor=number(p[-1]["end"]),
                                         wide=number(p[0]["d"]), before=number(p[0]["end"] - first), left=f"{g['left']:.1f}", ask=g["rule"].get("ask", ""))
+    through = g["rule"].get("through", tell("through"))
     if thread:
-        core = f"core Ø{number(small['d'])}"
-        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN * float(thread[1:]), g['tip']) - first, 1)} deep, {core} {deep} deep"
+        out = tell("{thread} {through}, core Ø{d}") if not g["closed"] else tell("{thread}, thread at least {full} deep, core Ø{d} {deep} deep")
+        out = out.format(thread=thread, through=through, d=d, deep=deep, full=number(max(small["end"] - PLAIN * float(thread[1:]), g["tip"]) - first, 1))
     else:
-        fit = " H7, reamed, Ra 1.6," if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
-        out = f"Ø{number(small['d'])}{fit} {g['rule'].get('through', 'through') if not g['closed'] else deep + ' deep'}"
+        out = (tell("Ø{d} {through}") if not g["closed"] else tell("Ø{d} {deep} deep")).format(d=d, through=through, deep=deep)
     for q in p[:i]:
-        out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first)} deep, flat floor"
+        out += tell("; before it Ø{d}, {deep} deep" if thread else "; sunk Ø{d}, {deep} deep, flat floor").format(d=number(q["d"]), deep=number(q["end"] - first))
     for q in p[i + 1:]:
-        out += f"; from the other side Ø{number(q['d'])}, {number(last - q['top'])} deep" + (", flat floor" if not thread else "")
-    for c, where in ((here, "its mouth"), (there, "on the other side its mouth")):
-        out += f"; {where} bevelled {number(c['high'] - c['low'])} × {number(c['half'], 1)}°" if c else ""
+        out += tell("; from the other side Ø{d}, {deep} deep" if thread else "; from the other side Ø{d}, {deep} deep, flat floor").format(d=number(q["d"]), deep=number(last - q["top"]))
+    for c, where in ((here, "; its mouth bevelled {deep} × {half}°"), (there, "; on the other side its mouth bevelled {deep} × {half}°")):
+        out += tell(where).format(deep=number(c["high"] - c["low"]), half=number(c["half"], 1)) if c else ""
     if first > HIT and g["rule"].get("tell_from", False):
-        out += f"; it begins {number(first, 1)} deep"
-    return out + ("; " + g["rule"]["also"] if "also" in g["rule"] else "")
+        out += tell("; it begins {first} deep").format(first=number(first, 1))
+    return out + (tell("; ") + g["rule"]["also"] if "also" in g["rule"] else "")
 
 
 # ------------------------------------------------------------------ what the sheet says
@@ -344,11 +392,11 @@ def with_letters(part, groups):
     typed = re.compile(rf"(?<![\w{{.<])(?!J[1-6]\b|H[78]\b|M\d|R[\d{{ ])[{letters or '-'}]\d?(?![\w}}°])")
 
     def put(text):
-        if by_hand := typed.search(text):
+        if tongue == "en" and (by_hand := typed.search(text)):
             part.stop(f"\"{by_hand[0]}\" in \"{text[:60]}\" is a row's letter typed by hand. Give the row a `key` and write <key>")
         if lost := [k for k in re.findall(r"<(\w+)>", text) if k not in marks]:
             part.stop(f"no row has the key {lost[0]}, which \"{text[:60]}\" names")
-        return re.sub(r"<(\w+)>", lambda m: " and ".join(marks[m[1]]), text)
+        return re.sub(r"<(\w+)>", lambda m: joined(marks[m[1]]), text)
     job = part.job
     for k in ("from", "edges", "surface", "waits"):
         if k in job:
@@ -405,14 +453,14 @@ def tolerance(part, spec):
     text = spec["ask"]
     if spec.get("open"):
         part.said.append(spec.get("text", text))
-        return text
+        return amount(text)
     line = asked().get(spec.get("row"))
     if line is None:
         part.stop(f"neither docs/accuracy.md nor the notes in docs/mechanics.md have \"{spec.get('row')}\"")
     for proof in (spec.get("proof", text), *spec.get("stands", [])):
         if not re.search((r"(?<![\d.])" if proof[0].isdigit() else "") + re.escape(proof.replace(" ", "")) + r"(?![\d.]*\d)", line.replace(" ", "")):
             part.stop(f"{proof} is asked, and \"{spec['row']}\" in docs/accuracy.md or docs/mechanics.md does not say so")
-    return text
+    return amount(text)
 
 
 class Words(dict):
@@ -427,7 +475,7 @@ def measured(part, view, spec):
         for i, d in enumerate(one("rounds")):
             got = view.take(f"Ø{d}", lambda f: f["kind"] == "round" and is_(2 * f["r"], d) and ("at" not in spec or min(np.linalg.norm(f["at"] - p) for p in np.reshape(spec["at"], (-1, 2))) < .02))
             out |= {f"d{i or ''}": number(2 * got[0]["r"]), f"r{i or ''}": number(got[0]["r"]), f"n{i or ''}": len({tuple(f["at"].round(2)) for f in got}), f"x{i or ''}": number(got[0]["at"][0]), f"y{i or ''}": number(got[0]["at"][1]),
-                    f"places{i or ''}": " and ".join(sorted({f"{number(f['at'][0])} | {number(f['at'][1])}" for f in got}))}
+                    f"places{i or ''}": joined(sorted({f"{number(f['at'][0])} | {number(f['at'][1])}" for f in got}))}
     if "floors" in spec:
         for i, d in enumerate(one("floors")):
             got = view.take(f"a floor {d} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], d))
@@ -464,10 +512,22 @@ def measured(part, view, spec):
         for i, d in enumerate(one("cones")):
             got = view.take(f"a cone Ø{d}", lambda f: f["kind"] == "cone" and is_(f["wide"], d))
             out |= {f"cone{i or ''}": number(got[0]["wide"]), f"cone_deep{i or ''}": number(got[0]["high"] - got[0]["low"]), f"half{i or ''}": number(got[0]["half"], 1)}
+    if "lead" in spec:                                  # flanks of a screw thread round an axis at this place: how deep a point lies goes with how far round it is
+        got = view.take(f"a thread's flank about {spec['lead']}", lambda f: f["kind"] == "other" and lead(view, f, spec["lead"]))
+        out |= dict(lead=number(np.mean([lead(view, f, spec["lead"]) for f in got])), axis=" | ".join(number(q) for q in spec["lead"]))
     if "slopes" in spec:
         got = view.take(f"slopes of {spec['slopes']}", lambda f: f["kind"] == "slope" and abs(f["lean"] - spec["slopes"]) < .06)
         out |= dict(slope=number(got[0]["lean"], 1), slopes=len(got))
     return out
+
+
+def lead(view, f, about):
+    """The lead of the thread that this face is a flank of; none if it is not one about this axis."""
+    p = np.array([view.flat(q) for q in view.part.rim(f["face"])])
+    round_ = np.unwrap(np.arctan2(p[:, 1] - about[1], p[:, 0] - about[0]))
+    round_ = (round_ - round_[0] + math.pi) % (2 * math.pi) - math.pi
+    (a, b), *_ = np.linalg.lstsq(np.column_stack([np.ones(len(p)), round_]), p[:, 2], rcond=None)
+    return abs(b) * 2 * math.pi if np.abs(a + b * round_ - p[:, 2]).max() < HIT and abs(b) > HIT else None
 
 
 # ------------------------------------------------------------------ the sheet
@@ -501,9 +561,19 @@ class Sheet(sheet.Page):
         self.axes.text(x, y, text, fontsize=size, ha=across, va=up, color=colour, rotation=turn, rotation_mode="anchor", fontweight=weight, zorder=6,
                        **(dict(bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none")) if clear else {}))
 
-    def text(self, x, y, words, *how, **more):
+    def text(self, x, y, words, size=8.5, wide=None, colour=DARK, weight="normal"):
         self.count(words)
-        return super().text(x, y, words, *how, **more)
+        if tongue == "en" or not wide:
+            return super().text(x, y, words, size, wide, colour, weight)
+        rows = [""]                                 # Chinese has no gaps to break at: after any sign, but no row begins with a comma or a full stop
+        for bit in re.findall(r"\s*(?:[^\s⺀-￯]+|[（“]*[⺀-￯])[，。；：、）”]*", words):
+            if rows[-1] and self.wide(rows[-1] + bit, size, weight) > wide:
+                rows.append(bit.strip())
+            else:
+                rows[-1] = (rows[-1] + bit).lstrip()
+        for row in rows:
+            y = super().text(x, y, row, size, None, colour, weight)
+        return y
 
     def count(self, text):
         if "{" in str(text):
@@ -573,6 +643,12 @@ class Sheet(sheet.Page):
 
 def section(view, spec):
     """The part cut along a line of a view: what stands in the cut, and the lines seen behind it. x along the cut from its `through`, y the depth."""
+    if spec["key"] not in view.part.seen:
+        view.part.seen[spec["key"]] = section_(view, spec)
+    return view.part.seen[spec["key"]]
+
+
+def section_(view, spec):
     part, d = view.part, out_at(spec["angle"], 1.0)
     along = d[0] * view.x + d[1] * view.y
     start = view.zero + spec.get("through", [0, 0])[0] * view.x + spec.get("through", [0, 0])[1] * view.y
@@ -658,13 +734,13 @@ def labels(s, to, k, groups, lines):
             s.words(*best[1], text, 6.5, across="center", weight="bold", clear=best[0] > 4)
 
 
-def stands(part, lines, tip, what):
+def stands(part, lines, tip, what, near=.15):
     """A sign that names a face has to touch one of its lines."""
     p = np.array(tip, float)
     for l in lines:
         a, d = l[:-1], np.diff(l, axis=0)
         k = np.clip(((p - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
-        if np.linalg.norm(a + k[:, None] * d - p, axis=1).min() < .15:
+        if np.linalg.norm(a + k[:, None] * d - p, axis=1).min() < near:
             return
     part.stop(f"{what} at {tip} touches no line of the part")
 
@@ -767,11 +843,11 @@ def table(s, groups, x, y, wide):
     if any("ties" in g["rule"] for g in groups):
         many = int((wide - 6 - 43) // each)         # room for the frame beside them
     for i in range(min(many, max((len(g["spots"]) for g in groups), default=0))):
-        s.words(x + 6 + each * i + first, y - 2.2, "right", 6, across="right", colour=GREY), s.words(x + 6 + each * i + second, y - 2.2, "up", 6, across="right", colour=GREY)
+        s.words(x + 6 + each * i + first, y - 2.2, tell("right"), 6, across="right", colour=GREY), s.words(x + 6 + each * i + second, y - 2.2, tell("up"), 6, across="right", colour=GREY)
     for g in groups:
         n, r = len(g["spots"]), g["rule"]
         s.words(x + .5, y + high / 2, g["mark"], 8, weight="bold")
-        head = f"{n} × " * (n > 1) + g["says"] + (f"; on Ø{number(g['round'], 1)}" if g["round"] else "")
+        head = f"{n} × " * (n > 1) + g["says"] + (tell("; on Ø{d}").format(d=number(g["round"], 1)) if g["round"] else "")
         if "ties" in r:                             # these rows are one pattern: one frame for all of them, and a line along them
             its = groups[groups.index(g):][:r["ties"]]
             tied = dict(rule=r, last=its[-1], top=y, many=sum(len(q["spots"]) for q in its))
@@ -791,25 +867,49 @@ def table(s, groups, x, y, wide):
         if tied and g is tied["last"]:
             m, blue = (tied["top"] + y) / 2, OPEN if tied["rule"].get("open") else DARK
             s.line((x + wide - 41, tied["top"] + .8), (x + wide - 42.5, tied["top"] + .8), (x + wide - 42.5, y - .8), (x + wide - 41, y - .8), wide=.35, colour=blue)
-            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7, blue) + 1, m, f"{tied['many']} as one", 6.5, colour=blue, clear=True)
+            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7, blue) + 1, m, tell("{n} as one").format(n=tied["many"]), 6.5, colour=blue, clear=True)
             tied = None
         y += .5
     return y
 
 
 def draw(name):
-    """The whole of it: every word is held against the part first, then it is drawn."""
-    job = jobs()[cam.slug(name)]
-    part = Part(job)
-    views = [View(part, v) for v in job["view"]]
-    by = {v.key: v for v in views}
+    """The whole of it, in English and then in Chinese: every word is held against the part first, then it is drawn."""
+    global tongue
+    raw = jobs()[cam.slug(name)]
+    part, sets, lacking[:] = Part(raw), [], []
+    views = [View(part, v) for v in raw["view"]]
+    for tongue in ("en", "zh"):
+        part.job, part.named, part.said = told(copy.deepcopy(raw)), set(), []
+        for v, spec in zip(views, part.job["view"]):
+            v.spec = spec
+        sets.append((*sheets(part, views), part.job))
+    pages = [s for _, ones, _ in sets for s in ones]
+    part.mark = mark(part, pages)
+    for (groups, ones, part.job), tongue in zip(sets, ("en", "zh")):
+        for i, s in enumerate(ones):
+            title(s, part, i + 1, len(ones), views)
+            for w in (w for w in s.axes.texts if w.get_text().strip()):
+                (x0, y0), (x1, y1) = s.axes.transData.inverted().transform(w.get_window_extent(s.pen))
+                if min(x0, y1) < 7 or x1 > A3[0] - 7 or y0 > A3[1] - 7:
+                    part.stop(f"\"{w.get_text().splitlines()[0]}\" runs over the sheet's border")
+    tongue = "en"
+    if lacking:
+        part.stop("no Chinese in CAD/drawings_zh.toml for\n" + "\n".join(json.dumps(w, ensure_ascii=False) for w in dict.fromkeys(lacking)))
+    return part, sets[0][0], pages
+
+
+def sheets(part, views):
+    """Its sheets in the language that is drawn, but for the title block, which carries the mark of all of them."""
+    job, by = part.job, {v.key: v for v in views}
     for v in views:
         v.others, v.first = [o for o in views if o is not v], v is views[0]
     groups = listed(part, views)
     with_letters(part, groups)
     for g in groups:
-        if "ask" in g["rule"]:
-            tolerance(part, g["rule"])
+        for ask in (g["rule"], g["rule"].get("fit", {})):
+            if "ask" in ask:
+                tolerance(part, ask)
     signs = [d["letter"] for d in job.get("datum", [])] + [c["key"] for c in job.get("cut", []) if c.get("line", True)] + [v.key for v in views if lettered(v)]
     if twice := sorted({q for q in signs if signs.count(q) > 1 or q in [g["mark"] for g in groups]}):
         part.stop(f"{', '.join(twice)} stands for two things: a row of the table, a face, a cut or a view")
@@ -833,7 +933,9 @@ def draw(name):
             v = by[cuts[z["on"]]["view"]]
             if z["along"] == "deep":
                 for q in (a, b):
-                    if not z.get("free"):
+                    if z.get("touch"):              # a face that slants: here it has this depth
+                        stands(part, drawn[z["on"]], (z["at"], q), f"the size {a} to {b}", .01)
+                    elif not z.get("free"):
                         v.take(f"a face {q} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], q) or f["kind"] in ("round", "cone") and (is_(f["low"], q) or is_(f["high"], q)))
                 ends = [(z["at"], a), (z["at"], b)]
             else:
@@ -865,7 +967,7 @@ def draw(name):
         if "ask" in w:
             found["ask"] = tolerance(part, w)
         text = w["text"].format_map(found)
-        if w["on"] in cuts and " deep" in text and "from" not in text:
+        if tongue == "en" and w["on"] in cuts and " deep" in text and "from" not in text:
             raise SystemExit(f"{part.name}: \"{text}\" stands in a cut and does not say from which face the depth counts")
         if "tip" in w:
             if "rounds" in w.get("of", {}):
@@ -913,14 +1015,7 @@ def draw(name):
         eye = -v.away * .75 + v.x * a + v.y * b
         for l in v.lines(None, eye, np.cross(v.y, eye)):
             s.line(*[(w["at"][0] + w["scale"] * p[0], w["at"][1] - w["scale"] * p[1]) for p in l], over=2)
-    part.mark = mark(part, pages)
-    for i, s in enumerate(pages):
-        title(s, part, i + 1, len(pages), views)
-        for t in (t for t in s.axes.texts if t.get_text().strip()):
-            (x0, y0), (x1, y1) = s.axes.transData.inverted().transform(t.get_window_extent(s.pen))
-            if min(x0, y1) < 7 or x1 > A3[0] - 7 or y0 > A3[1] - 7:
-                part.stop(f"\"{t.get_text().splitlines()[0]}\" runs over the sheet's border")
-    return part, groups, pages
+    return groups, pages
 
 
 def ball(places, by, cuts, part, b):
@@ -944,26 +1039,27 @@ def notes(pages, part, views, groups):
     job = part.job
     at = job.get("notes_at", dict(at=[222, 196], wide=184))
     s, (x, y), wide = pages[at.get("sheet", 1) - 1], at["at"], at["wide"]
-    zeros = {v.spec["is"] if "is" in v.spec else f"the middle of Ø{number(v.spec['middle'])}" if "middle" in v.spec else v.spec["zero"]["is"] if "zero" in v.spec else "the left and lower edge" for v in views if any(g["view"] is v for g in groups)}
+    zeros = {v.spec["is"] if "is" in v.spec else tell("the middle of Ø{d}").format(d=number(v.spec["middle"])) if "middle" in v.spec else v.spec["zero"]["is"] if "zero" in v.spec else tell("the left and lower edge") for v in views if any(g["view"] is v for g in groups)}
     tied = max((len(g["rule"]["frame"]) for g in groups if "ties" in g["rule"]), default=0)            # its sign, its value, its letters
-    closed = any(g["closed"] and re.match(r"M\d", g["says"]) for g in groups)
-    rows = [f"The shape is {part.file.name}{', threads there at core size' * any(re.match(r'M[1-9]', g['says']) for g in groups)}. This sheet says what has to be hit; what has no size here is as the file has it. Sizes in mm; without a tolerance: ISO 2768-m "
-            "(±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120, ±0.5 up to 400).",
-            *([f"The holes' places count from {' and '.join(sorted(zeros)) if len(zeros) == 1 else 'the cross in their view'}, to the right and up as their view shows it."] if groups else []),
-            "A hole's depths count from its own mouth; every other depth in words from the face nearest the eye in that view.",
-            *(["In a closed hole the thread is full as deep as it says; below that the core may stay plain."] if closed else []),
-            *([" ".join(f"{d['letter']}: {d['is']}." for d in job["datum"] if "is" in d)] if any("is" in d for d in job.get("datum", [])) else []),
-            *(["Rows with one frame are one pattern: the value holds between all their places" + f", and from the pattern as a whole to the letter{'s' * (tied > 3)}." * (tied > 2) + "." * (tied == 2)] if tied else []),
+    threads, closed = (any(re.match(r"M\d", g["says"]) for g in some) for some in (groups, [g for g in groups if g["closed"]]))
+    rows = [tell("The shape is {file}, threads there at core size." if threads else "The shape is {file}.").format(file=part.file.name) + " " +
+            tell("This sheet says what has to be hit; what has no size here is as the file has it. Sizes in mm; without a tolerance: ISO 2768-m (±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120, ±0.5 up to 400)."),
+            *([tell("The holes' places count from {zero}, to the right and up as their view shows it.").format(zero=min(zeros) if len(zeros) == 1 else tell("the cross in their view"))] if groups else []),
+            tell("A hole's depths count from its own mouth; every other depth in words from the face nearest the eye in that view."),
+            *([tell("In a closed hole the thread is full as deep as it says; below that the core may stay plain.")] if closed else []),
+            *([" ".join(tell("{letter}: {what}.").format(letter=d["letter"], what=d["is"]) for d in job["datum"] if "is" in d)] if any("is" in d for d in job.get("datum", [])) else []),
+            *([tell({2: "Rows with one frame are one pattern: the value holds between all their places.", 3: "Rows with one frame are one pattern: the value holds between all their places, and from the pattern as a whole to the letter.",
+                  4: "Rows with one frame are one pattern: the value holds between all their places, and from the pattern as a whole to the letters."}[tied])] if tied else []),
             *(n.format(ball=job.get("_ball", "")) for n in job.get("notes", [])),
-            job.get("edges", "Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand."),
-            "Threads 6H. " * any(re.match(r"M[1-9]", g["says"]) for g in groups) + "Cut faces Ra 3.2, finer where it says so. " + job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
+            job.get("edges", tell("Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand.")),
+            (tell("Threads 6H.") + " " if threads else "") + tell("Cut faces Ra 3.2, finer where it says so.") + " " + job.get("surface", tell("Bare metal as machined, no coating, no blasting. Delivered clean and free of oil."))]
     for i, n in enumerate(rows):
         s.words(x, y + .2, f"{i + 1}", 7.5, up="top", weight="bold")
         y = s.text(x + 5, y, n, 7.5, wide) + .7
     if "waits" in job:
-        y = s.text(x + 5, y + .4, f"Waits: {job['waits']}.", 7.5, wide, weight="bold")
+        y = s.text(x + 5, y + .4, tell("Waits: {what}.").format(what=job["waits"]), 7.5, wide, weight="bold")
     if part.said:
-        y = s.text(x + 5, y + .4, "Blue: proposed, not decided yet.", 7.5, wide, OPEN, "bold")
+        y = s.text(x + 5, y + .4, tell("Blue: proposed, not decided yet."), 7.5, wide, OPEN, "bold")
     if y > at.get("until", 255):
         part.stop(f"the notes run {y - at.get('until', 255):.1f} mm too far down")
 
@@ -973,32 +1069,42 @@ def title(s, part, page, pages, views):
     s.axes.add_patch(plt.Rectangle((x, y), w, h, fc="white", ec=DARK, lw=THICK / 25.4 * 72, zorder=1))
     for a, b in [((x + 78, y), (x + 78, y + h)), ((x + 146, y), (x + 146, y + h)), ((x, y + 17), (x + w, y + 17))]:
         s.line(a, b)
-    s.words(x + 3, y + 6, called(part.name), 15, weight="bold")
+    s.words(x + 3, y + 6, tell(called(part.name)), 15, weight="bold")
     s.words(x + 3, y + 13, f"{sheet.line_of(part.name)['sku']}   ·   OpenMechArm", 8, colour=GREY)
-    s.words(x + 81, y + 3.5, "Material", 6.5, colour=GREY)
+    s.words(x + 81, y + 3.5, tell("Material"), 6.5, colour=GREY)
     s.text(x + 81, y + 5.4, part.job.get("metal", "EN AW-6061-T651"), 9, weight="bold")
     s.text(x + 81, y + 10, part.job["from"], 6.5, 63)
-    s.words(x + 149, y + 3.5, "Sheet", 6.5, colour=GREY)
-    s.text(x + 149, y + 5.4, f"A3, {page} of {pages}", 9)
-    s.words(x + 149, y + 13, f"scale {scale(views[0].spec.get('scale', 1.0))}", 8)
-    s.words(x + 3, y + 20.5, "File", 6.5, colour=GREY)
+    s.words(x + 149, y + 3.5, tell("Sheet"), 6.5, colour=GREY)
+    s.text(x + 149, y + 5.4, tell("A3, {page} of {pages}").format(page=page, pages=pages), 9)
+    s.words(x + 149, y + 11.2, tell("scale {scale}").format(scale=scale(views[0].spec.get("scale", 1.0))), 7.5)
+    s.words(x + 149, y + 14.6, f"中文见第 {pages + page} 页" if tongue == "en" else f"English: page {page}", 6.5, colour=GREY)
+    s.words(x + 3, y + 20.5, tell("File"), 6.5, colour=GREY)
     s.words(x + 3, y + 25, part.file.name, 8.5)
-    s.words(x + 3, y + 28.5, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
-    s.words(x + 3, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.name)}", 6.5, colour=GREY)
-    read, accepted = day(was_read(part.name, part.mark)), day(said_of(part.name, part.mark, "accepted"))
-    s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
+    s.words(x + 3, y + 28.5, tell("its fingerprint {mark}").format(mark=hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]), 6.5, colour=GREY)
+    s.words(x + 3, y + 31.8, tell("the part as drawn on {day}").format(day=dated(sheet.drawn_on(part.name))), 6.5, colour=GREY)
+    read, accepted = was_read(part.name, part.mark), said_of(part.name, part.mark, "accepted")
+    s.words(x + 81, y + 20.5, tell("State"), 6.5, colour=GREY)
     if accepted and not read:
-        state, at = ("Accepted by the coordinator", "a second reader's yes; what changed since,", "gone over by the coordinator"), (24.2, 27.3, 29.8, 32.3)
+        state, at = (tell("Accepted by the coordinator"), tell("a second reader's yes; what changed since,"), tell("gone over by the coordinator")), (24.2, 27.3, 29.8, 32.3)
     else:
-        state, at = ("Gone over by a second reader", read) if read else ("Not for a shop yet", "no second reader has gone over it"), (25, 28.5, 31.8)
-    for i, (line, low) in enumerate(zip((*state, f"this sheet's mark {part.mark}"), at)):
+        state, at = (tell("Gone over by a second reader"), dated(day(read))) if read else (tell("Not for a shop yet"), tell("no second reader has gone over it")), (25, 28.5, 31.8)
+    for i, (line, low) in enumerate(zip((*state, tell("this sheet's mark {mark}").format(mark=part.mark)), at)):
         s.words(x + 81, y + low, line, 6.5 if i else 8.5, **(dict(colour=GREY) if i else dict(weight="bold")))
-    s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
+    s.words(x + 149, y + 20.5, tell("First angle"), 6.5, colour=GREY)
     a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
     s.line((a, m - 2), (a + 8, m - 3.4), (a + 8, m + 3.4), (a, m + 2), (a, m - 2))
     for r in (2.0, 3.4):
         s.line(*[(a + 16 + r * math.cos(t), m + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 50)])
     s.line((a - 1.5, m), (a + 21, m), colour=GREY, dash=(3, .8, .8, .8))
+
+
+def dated(words):
+    """A day, or that there is none yet, in the language that is drawn."""
+    try:
+        d = datetime.strptime(words, "%d %B %Y")
+    except ValueError:
+        return tell(words)
+    return words if tongue == "en" else f"{d.year} 年 {d.month} 月 {d.day} 日"
 
 
 def called(name):
@@ -1018,12 +1124,15 @@ def keep(part, pages):
         for i, s in enumerate(pages):
             shot = io.BytesIO()
             pdf.savefig(s.figure)
+            if i >= len(pages) / 2:             # the Chinese ones: only in the PDF
+                plt.close(s.figure)
+                continue
             s.figure.savefig(shot, format="png", dpi=150)
             plt.close(s.figure)
             shots.append(f"{to.name}{f'-{i + 1}' if i else ''}.png")
             Image.open(shot).convert("RGB").quantize(96, dither=Image.Dither.NONE).save(DOCS / shots[-1], optimize=True)
     row = dict(name=part.name, file=to.name, pictures=shots, number=sheet.line_of(part.name)["sku"], cut=part.job["cut_from"], of=part.mark)
-    MADE.write_text(json.dumps(dict(sorted((made() | {cam.slug(part.name): row}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    MADE.write_text(json.dumps({k: v for k, v in sorted((made() | {cam.slug(part.name): row}).items()) if k in jobs()}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{part.name}: docs/drawings/{to.name}.pdf. Not answered yet: {', '.join(part.said) or 'nothing'}")
 
 
@@ -1032,7 +1141,7 @@ def made():
 
 
 def wanted():
-    """Every part that a shop makes for us from metal: the milled, the turned and the sawn ones."""
+    """Every part that a shop makes for us: the milled, the turned, the sawn ones and the lock's pads."""
     return [p["name"] for kind in ("clampings", "turning") for p in tomllib.loads((solids.CAD / f"{kind}.toml").read_text(encoding="utf-8")).values()]
 
 
@@ -1045,7 +1154,7 @@ def settled(row):
 def first_page():
     there, names = made(), wanted()
     rows = [there[cam.slug(n)] for n in names if cam.slug(n) in there]
-    out = ["# Shop drawings", "An A3 sheet for each metal part that a shop makes for us, or two for a large one, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. "
+    out = ["# Shop drawings", "An A3 sheet for each part that a shop makes for us, or two for a large one, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. Each PDF has its sheets twice, in English and then in Chinese. "
            "A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).",
            "They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), "
            "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
@@ -1068,7 +1177,7 @@ def day(d):
 def behind():
     """Which drawings do not belong to the parts, words and tolerances as they are now; nothing if all do. Draws them all to see it."""
     there, now = made(), {k: v["name"] for k, v in jobs().items()}
-    out = [f"{n}: a shop makes it from metal, and it has no drawing in CAD/drawings.toml" for n in wanted() if cam.slug(n) not in now]
+    out = [f"{n}: a shop makes it, and it has no drawing in CAD/drawings.toml" for n in wanted() if cam.slug(n) not in now]
     for slug, n in now.items():
         try:
             part, _, pages = draw(n)

@@ -11,6 +11,7 @@
 #   frame, datum    the signs for flat, square, parallel, and the faces they are measured from
 #   sheet   on which sheet it stands, where a part takes two
 #
+# `fit` in a hole: how wide it has to come out, as an `ask` of its own.
 # `ask` is a tolerance. `row` names the row in docs/accuracy.md, or the note in docs/mechanics.md, that asks for it, and the tolerance has to stand there.
 # `stands`: more figures of those words, typed there, that have to stand in that row as well.
 # `open = true` instead: proposed and not answered yet; the sheet shows it in blue.
@@ -20,7 +21,6 @@
 
 [tool-plate]
 name = "tool plate"
-accepted = { on = 2026-12-29, of = "4213389740e8", after = "eb4a6c16c5ae" }
 cut_from = "8 mm plate, 6061-T651"
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
 notes = ["A: the back. Y: the middle of the bore Ø31.5. Z: the plane through three points of the back, each within 3 mm of one of the threads <hold>, the plate lying free.",
@@ -67,7 +67,6 @@ table = [{ at = [11, 212.5], wide = 200 }]
 
 [holder-foot]
 name = "holder foot"
-read = { on = 2026-12-28, of = "bcbb7f793997" }
 cut_from = "12 mm plate, 6061-T651"
 from = "12 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["No tight size on this part: the general class holds for all of it.",
@@ -106,7 +105,6 @@ hole = [{ view = "V", d = 3.4, deep = 14.0, frame = ["place", "Ø0.2"], beside =
 
 [base-top]
 name = "base top"
-accepted = { on = 2026-12-29, of = "506a232155b3", after = "f5b010801607" }
 cut_from = "15 mm plate, 6061-T651"
 from = "15 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["Pocket, grooves, holes and outline come from one clamping. That keeps them true to each other.",
@@ -117,12 +115,12 @@ datum = [{ on = "S", tip = [45.0, 3.0], way = "left", letter = "A", is = "the mi
 frame = [{ on = "S", tip = [42.0, 10.0], at = [112, 233], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" }]
 view = [{ key = "V", title = "From below", look = "+z", up = "+y", middle = 90.0, at = [108, 104], scale = 1.25 }]
 cut = [{ key = "S", view = "V", angle = 90.0, at = [108, 226], scale = 1.25, title_off = 17 }]
-hole = [{ d = 3.4, ties = 2, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-        { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+hole = [{ d = 3.4, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 4.0, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" } },
         { d = 6.5, deep = 14.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the face that this view does not show. That is what is measured, not the depth, {deep} as drawn" }]
 size = [{ on = "V", along = "x", of = [-62.0, 62.0], at = -62.0, off = -10 },
         { on = "V", along = "y", of = [-62.0, 62.0], at = -62.0, off = 10 },
-        { on = "S", along = "x", of = [-45.0, 45.0], at = 0.0, off = 8, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true },
+        { on = "S", along = "x", of = [-45.0, 45.0], at = 0.0, off = 8, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "x", of = [-39.0, 39.0], at = 15.0, off = -9, text = "Ø{}", free = true },
         { on = "S", along = "deep", of = [0.0, 10.0], at = -45.0, off = 14 },
         { on = "S", along = "deep", of = [0.0, 15.0], at = 62.0, off = 9, supplied = true }]
@@ -133,7 +131,6 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [forearm-end-wall]
 name = "forearm end wall"
-accepted = { on = 2026-12-31, of = "027ea57a12f2", after = "71c7b1e0ba0a" }
 cut_from = "25 mm plate, 6061-T651"
 from = "25 mm plate, milled to 20"
 notes = ["Seat, tongue and all holes come from one clamping. That keeps them true to each other.",
@@ -142,15 +139,15 @@ notes = ["Seat, tongue and all holes come from one clamping. That keeps them tru
 notes_at = { at = [222, 104], wide = 184 }
 view = [{ key = "V", title = "The side with J4's seat and the tongue", look = "+x", up = "+z", middle = 70.0, at = [90, 88], scale = 1.4 }]
 cut = [{ key = "S", view = "V", angle = 90.0, at = [90, 206], scale = 1.4, title_off = 24 }]
-hole = [{ d = 3.4, key = "joint", deep = 5.0, ties = 3, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-        { d = 4.0, key = "pin", ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-        { d = 3.4, key = "bar", deep = 12.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
+hole = [{ d = 3.4, key = "joint", deep = 5.0, ties = 2, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 3.4, key = "bar", deep = 12.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 4.0, key = "pin", frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" } }]
 size = [{ on = "V", along = "x", of = [-42.5, 46.0], at = -46.0, off = -10 },
         { on = "V", along = "y", of = [-46.0, 46.0], at = 46.0, off = -20 },
-        { on = "V", along = "y", of = [-21.9, 21.9], at = -42.5, off = 15, ask = "±0.05", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" },
+        { on = "V", along = "y", of = [-21.8, 21.8], at = -42.5, off = 15, ask = "±0.05", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" },
         { on = "S", along = "x", of = [-42.5, 0.0], at = 0.0, off = 19, free = true },
         { on = "S", along = "x", of = [-42.5, -36.5], at = 0.0, off = 9 },
-        { on = "S", along = "x", of = [-35.0, 35.0], at = 20.0, off = -17, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint" },
+        { on = "S", along = "x", of = [-35.0, 35.0], at = 20.0, off = -17, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint" },
         { on = "S", along = "x", of = [-26.0, 26.0], at = 20.0, off = -8, text = "Ø{}" },
         { on = "S", along = "deep", of = [0.0, 8.0], at = 46.0, off = 9 },
         { on = "S", along = "deep", of = [8.0, 20.0], at = 46.0, off = 9 },
@@ -158,7 +155,7 @@ size = [{ on = "V", along = "x", of = [-42.5, 46.0], at = -46.0, off = -10 },
         { on = "S", along = "deep", of = [8.0, 11.0], at = 20.0, off = 0 }]
 word = [{ on = "V", tip = [32.5, 32.5], at = [172, 22], text = "R{r}", of = { rounds = 92.0 } },
         { on = "S", tip = [35.5, 9.5], at = [172, 196], text = "Ø{d}", of = { rounds = 71.0 } },
-        { on = "V", tip = [-36.5, -8.0], at = [62, 96], text = "the tongue's middle within {ask}\nof the pattern <joint>, <pin>, <bar>", ask = "0.1", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" }]
+        { on = "V", tip = [-36.5, -8.0], at = [62, 96], text = "the tongue's middle within {ask}\nof the middle of the holes <bar>", ask = "0.1", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" }]
 datum = [{ on = "S", tip = [35.0, 13.0], way = "left", letter = "A", is = "the middle of the pocket Ø70" }, { on = "S", tip = [40.0, 8.0], way = "up", letter = "X", is = "the face that sits on the forearm" }]
 frame = [{ on = "S", tip = [-30.0, 15.0], at = [58, 212], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", at = [58, 206.4], cells = ["parallel", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
@@ -166,46 +163,68 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [lock-ring]
 name = "lock ring"
-accepted = { on = 2026-12-29, of = "a0f20362bc2a", after = "86e814adcedd" }
 metal = "EN AW-7075-T651"
 cut_from = "6 mm plate, 7075-T651"
 from = "6 mm plate. The back stays as supplied: not milled, not polished"
-view = [{ key = "V", title = "The back, with ramps and seats, which faces J6", look = "+x", up = "+z", middle = 53.25, at = [92, 112], scale = 1.5 }]
-cut = [{ key = "S", view = "V", through = [0.0, -39.0], angle = 90.0, ends = [-16.5, 13.0], only = [-16.0, 13.0], at = [108, 232], scale = 5, title_off = 20 }]
-hole = [{ d = 10.5, key = "heads", ties = 3, frame = ["place", "Ø0.1", "A"], ask = "Ø0.1", row = "The tool mount's places", also = "a screw's head goes in here" }]
-spot = [{ view = "V", d = 5.8, says = "end of a curved slot {d} wide, which begins at <heads>", ask = "Ø0.1", row = "The tool mount's places" },
-        { view = "V", d = 6.6, says = "end of a curved slot {d} wide, through", ask = "Ø0.1", row = "The tool mount's places" }]
-datum = [{ on = "V", tip = [-26.62, 0.0], way = "right", letter = "A", is = "the middle of the bore" }]
-size = [{ on = "V", along = "y", of = [-55.0, 55.0], at = 0.0, off = 74 },
-        { on = "S", along = "deep", of = [0.0, 3.0], at = -16.0, off = -9, ask = "±0.02", row = "Lock ring, the blank" },
-        { on = "S", along = "deep", of = [0.0, 0.2], at = 11.0, off = 14, smooth = true, ask = "±0.05", row = "The tool mount's heights" },
-        { on = "S", along = "deep", of = [0.0, 0.87], at = -14.0, off = 8 }]
-word = [{ on = "V", tip = [18.8, 18.8], at = [168, 44], text = "Ø{ask}, Ra 1.6, as cut,", of = { rounds = 53.25 }, ask = "53.21 to 53.25", row = "Lock ring, the bore" },
-        { on = "V", at = [169, 47.9], text = "Ø{ask} after the hard skin", ask = "53.20 to 53.30", row = "Lock ring, the bore" },
-        { on = "V", tip = [36.4, -21.0], at = [176, 168], text = "Ø{d}", of = { rounds = 84.0 } },
-        { on = "V", tip = [5.1, -51.6], at = [130, 196], text = "{n} × lever end R{r} about {places};\nR and place {ask}. Necks R{r1}", of = { rounds = [11.0, 8.0] }, ask = "±0.15", row = "The lock ring on its hub, and what sets its switch" },
-        { on = "V", tip = [10.0, 26.6], at = [150, 22], text = "Bay for the switch: R{r}, run out\nwith R{r1} about {places1}\nand R{r2} about {places2}", of = { rounds = [56.8, 8.4, 5.0], walls = 2.5 } },
-        { on = "V", tip = [16.4, -29.8], at = [176, 178], text = "The slots' ends, which stop the\nring: {ask} along the slot. The\nframe holds across it", ask = "±0.1", row = "The tool mount's places" },
-        { on = "S", tip = [-3.5, 0.4], at = [78, 219], text = "3 × ramp {slope}°, Ra 1.6", of = { slopes = 8.53, rounds = [62.2, 73.8, 61.4, 74.6] } },
-        { on = "S", tip = [2.3, 0.1], at = [138, 219], text = "3 × edge {slope}°, Ra 1.6", of = { slopes = 8.13 } },
-        { on = "S", at = [112, 224], text = "", of = { walls = [8.76, 14.1], floors = [0.0, 0.2, 0.87, 3.0] } }]
-notes = ["All of it is cut from the front, and the back stays as the plate is supplied: flat within 0.1, lying free.",
-         "The three ramps are flanks of a screw thread of 14.94 mm lead, its hand as the 3D file shows, and not three tilted planes. Three axes at once with a flat end mill of 4 mm or less, in steps no higher than 0.02. No ball nose: it leaves a ridge along the grooves' walls, and a pad would stand on that.",
+notes = ["All of it is cut from the front, and the back stays as the plate is supplied.",
+         "The three ramps are flanks of a screw thread, its hand as the 3D file shows, and not three tilted planes. They are cut with three axes at once and a flat end mill of 4 mm or less, in steps no higher than 0.02. No ball nose: it leaves a ridge along the grooves' walls, and a pad would stand on that.",
+         "The grooves with their ramps belong to the pattern <heads>, within the same Ø0.2.",
          "Hard coated on every side, 30 to 50 µm, as the last step. Every size counts with the coat on. All edges broken 0.3 before it: the coat chips on a sharp one."]
 edges = "It is never turned over, so the edges of the back are broken by hand."
 surface = "Hard coated, delivered clean and free of oil."
+view = [{ key = "V", title = "The front, with the three ramps", look = "-x", up = "+z", middle = 53.4, at = [106, 106], scale = 1.4, title_at = [106, 16] }]
+cut = [{ key = "S", view = "V", angle = 103.0, ends = [26.7, 42.0], only = [25.0, 43.0], at = [-75, 226], scale = 5, title_at = [97, 210] }]
+hole = [{ d = 5.2, says = "Ø{d} for a magnet, flat floor {floor} deep from the front" },
+        { d = 10.5, key = "heads", ties = 2, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", row = "The tool mount's places", also = "a screw's head goes in here" }]
+spot = [{ view = "V", d = 5.8, says = "end of a curved slot {d} wide, which begins at <heads>", ask = "Ø0.2", row = "The tool mount's places" }]
+datum = [{ on = "V", tip = [-18.88, -18.88], way = "right", letter = "A", is = "the middle of the bore" }]
+size = [{ on = "S", along = "deep", of = [0.0, 5.0], at = 42.0, off = 9, ask = "±0.05", row = "The tool mount's heights" },
+        { on = "S", along = "deep", of = [0.0, 1.2], at = 29.4, off = -24, ask = "±0.05", row = "The tool mount's heights" }]
+word = [{ on = "V", tip = [-25.09, -9.13], at = [36, 128], text = "Ø{d} {ask}", of = { rounds = 53.4 }, ask = "±0.1", row = "The lock ring on its hub, and what stops it" },
+        { on = "V", tip = [-36.4, -21.0], at = [36, 148], text = "Ø{d}", of = { rounds = 84.0 } },
+        { on = "V", tip = [11.6, 52.8], at = [150, 26], text = "2 × lever end R{r} about\n{places};\nR and place {ask}.\nNecks R{r1}", of = { rounds = [11.0, 6.0], at = [[7.74, 48.89], [-7.74, -48.89], [0.19, 45.0], [13.73, 42.85], [-0.19, -45.0], [-13.73, -42.85]] }, ask = "±0.15", row = "The lock ring on its hub, and what stops it" },
+        { on = "V", tip = [30.0, -17.3], at = [172, 128], text = "3 ramps, each the flank\nof a screw thread of\n{lead} lead about A,\nRa 1.6", of = { lead = [0.0, 0.0] } },
+        { on = "V", tip = [37.59, -13.68], at = [172, 92], text = "3 grooves from\nR{r1} to R{r},\ncorners R{r2}, their\nstraight ends\npointing at A", of = { rounds = [80.0, 58.8, 6.0], walls = 0.0 } },
+        { on = "V", tip = [-10.95, 26.31], at = [62, 24], text = "Bay for the switch: out to R{r},\ncorners R{r1}, one flank pointing\nat A, the other {off} from A", of = { rounds = [57.0, 3.0], walls = 25.392 } },
+        { on = "V", tip = [14.8, 28.9], at = [172, 56], text = "Notch {wide} wide, its end\nabout {places};\nthe flank beside it\n{off} from A", of = { rounds = 5.0, wide = 5.0, walls = 25.736 } },
+        { on = "V", at = [0, 0], text = "", of = { rounds = [62.2, 73.8], floors = 3.4 } },
+        { on = "S", tip = [34.0, 5.0], at = [118, 262], text = "Ra 1.6, as the plate is supplied" }]
+frame = [{ on = "S", tip = [31.0, 5.0], at = [58, 262], cells = ["flat", "0.1"], beside = "lying free", ask = "0.1", row = "The tool mount's heights" }]
+whole = { view = "V", at = [320, 212], scale = 0.7 }
 notes_at = { at = [222, 104], wide = 184 }
 table = [{ at = [222, 14], wide = 184 }]
 
+[lock-pad]
+name = "lock pad"
+metal = "POM, natural or black"
+cut_from = "POM plate"
+from = "POM plate, milled on both faces. Homopolymer or copolymer"
+notes = ["The slanted face slides on a hard coated ring and has to bear on it with all of its width. It is a flank of a screw thread, as the ring's ramps are, and not a tilted plane: cut with three axes at once, in steps no higher than 0.02.",
+         "It slants one way only. Hole and slant lie to each other as the view shows.",
+         "Milled, not printed."]
+edges = "Only the burr is taken off: no edge broken by more than 0.2."
+surface = "No coating. Delivered clean and free of oil."
+view = [{ key = "V", title = "The slanted face", look = "+z", up = "+y", depth_from = 3.4888, at = [70, 120], scale = 8, title_off = 18 }]
+cut = [{ key = "S", view = "V", through = [0.0, 4.0], angle = 90.0, at = [70, 190], scale = 8, title_at = [102, 150] },
+       { key = "T", view = "V", through = [6.8, 0.0], angle = 0.0, at = [236, 90], scale = 8, title_at = [268, 50] }]
+hole = [{ d = 2.4, says = "Ø{d} through; before it Ø{wide}, its flat floor {last} above the back" }]
+size = [{ on = "V", along = "x", of = [0.0, 8.0], at = 0.0, off = -10, ask = "+0 / -0.1", row = "The lock's pads in their pockets" },
+        { on = "V", along = "y", of = [0.0, 8.0], at = 0.0, off = 10, ask = "+0 / -0.1", row = "The lock's pads in their pockets" },
+        { on = "S", along = "deep", of = [-3.2, 0.0], at = 8.0, off = 9, touch = true, ask = "±0.05", row = "The tool mount's heights" }]
+word = [{ on = "V", tip = [7.36, 7.36], at = [150, 52], text = "4 × R{r}", of = { rounds = 4.4 } },
+        { on = "V", tip = [6.8, 2.0], at = [150, 108], text = "The slanted face: a flank of a\nscrew thread of {lead} lead\nabout an axis square to the back,\nat {axis}", of = { lead = [38.7, 4.0], floors = 0.0 } }]
+notes_at = { at = [222, 170], wide = 184 }
+table = [{ at = [11, 232], wide = 195 }]
+whole = { view = "V", at = [330, 90], scale = 6 }
+
 [holder-plate]
 name = "holder plate"
-accepted = { on = 2026-12-31, of = "83b3909d4a41", after = "589cd31a1139" }
 cut_from = "30 mm plate, 6061-T651"
 from = "30 mm plate, milled on both faces"
 notes = ["Recess, studs, holes and outline come from one clamping. Turned over, the part lies on its milled upper side, and the underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
          "No burr on the recess's edge or on the studs: a tool slides in there."]
 notes_at = { at = [222, 150], wide = 184 }
-view = [{ key = "V", title = "From above", look = "-z", up = "+y", middle = 81.6, depth_from = 15.5, at = [104, 66], scale = 1.1, title_at = [104, 18] }]
+view = [{ key = "V", title = "From above", look = "-z", up = "+y", middle = 82.2, depth_from = 14.1, at = [104, 66], scale = 1.1, title_at = [104, 18] }]
 cut = [{ key = "S", view = "V", angle = 90.0, at = [308, 44], scale = 1.05, title_at = [308, 18] },
        { key = "B", view = "V", angle = 90.0, at = [456, 92], scale = 4, only = [-47.5, -28.0], line = false, title = "The recess's edge, left arm", title_at = [307, 80] }]
 hole = [{ d = 9.0, count = 4 }]
@@ -216,24 +235,23 @@ size = [{ on = "V", along = "x", of = [-74.0, 81.0], at = -88.0, off = -8 },
         { on = "V", along = "x", of = [0.0, 40.0], at = -44.0, off = 0, from_zero = true },
         { on = "V", along = "x", of = [-37.0, 0.0], at = -3.0, off = 0, from_zero = true },
         { on = "S", along = "deep", of = [0.0, 8.0], at = 81.0, off = 9 },
-        { on = "S", along = "deep", of = [-15.5, 0.0], at = 81.0, off = 9 },
-        { on = "B", along = "deep", of = [0.0, 4.0], at = -47.5, off = -9 },
-        { on = "B", along = "deep", of = [4.0, 8.0], at = -47.5, off = -17, free = true }]
+        { on = "S", along = "deep", of = [-14.1, 0.0], at = 81.0, off = 9 },
+        { on = "B", along = "deep", of = [0.0, 4.3], at = -47.5, off = -9 },
+        { on = "B", along = "deep", of = [4.3, 8.0], at = -47.5, off = -17, free = true }]
 spot = [{ view = "V", key = "studs", d = 10.0, hollow = false, says = "end R{r} of a stud {d} thick; <studs>1 and <studs>2 make one, <studs>3 and <studs>4 the next", frame = ["place", "Ø0.4", "A"], ask = "Ø0.4", row = "A tool's place in its holder" }]
-word = [{ on = "V", tip = [-36.0, 19.2], at = [58, 24], text = "Recess Ø{d}\n{ask}", of = { rounds = 81.6 }, ask = "+0 / -0.1", row = "A tool's place in its holder" },
+word = [{ on = "V", tip = [-36.26, 19.34], at = [58, 24], text = "Recess Ø{d}\n{ask}", of = { rounds = 82.2 }, ask = "+0 / -0.1", row = "A tool's place in its holder" },
         { on = "V", tip = [78.0, 23.1], at = [206, 30], text = "{n} × R{r}", of = { rounds = 20.0 } },
         { on = "V", tip = [37.66, -63.66], at = [118, 126], text = "{n} × R{r}", of = { rounds = 16.0 } },
         { on = "V", tip = [-34.0, 6.9], at = [84, 52], text = "R{r} about\n{places}", of = { rounds = 11.0 } },
-        { on = "V", at = [0, 0], text = "", of = { walls = [16.6, 6.6], floors = [-15.5, 0.0, 4.0, 8.0] } },
-        { on = "B", tip = [-42.3, 1.5], at = [322, 87], text = "{half}° all round,\n{cone_deep} deep from the top face", of = { cones = 87.6 } }]
-datum = [{ on = "B", tip = [-40.8, 3.5], way = "right", letter = "A", is = "the middle of the recess Ø81.6" }]
-frame = [{ on = "B", tip = [-38.2, 4.0], at = [320, 114], cells = ["flat", "0.1"], beside = "both arms\nas one", ask = "0.1", row = "Tool holder" }]
+        { on = "V", at = [0, 0], text = "", of = { walls = [16.75, 6.75], floors = [-14.1, 0.0, 4.3, 8.0] } },
+        { on = "B", tip = [-42.6, 1.5], at = [322, 87], text = "{half}° all round,\n{cone_deep} deep from the top face", of = { cones = 88.2 } }]
+datum = [{ on = "B", tip = [-41.1, 3.7], way = "right", letter = "A", is = "the middle of the recess Ø82.2" }]
+frame = [{ on = "B", tip = [-38.2, 4.3], at = [320, 114], cells = ["flat", "0.1"], beside = "both arms\nas one", ask = "0.1", row = "Tool holder" }]
 whole = { view = "V", at = [376, 112], scale = 0.34 }
 table = [{ at = [11, 190], wide = 200 }]
 
 [base-plate]
 name = "base plate"
-read = { on = 2026-12-29, of = "6d5aae13ad78" }
 cut_from = "12 mm plate, 6061-T651"
 from = "12 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["All holes and the outline come from one side, the underside, in one clamping. It need not be turned over; then the edges of the upper side are broken by hand.",
@@ -242,7 +260,7 @@ datum = [{ on = "V", tip = [0.0, -20.0], way = "up", letter = "A", is = "the mid
 view = [{ key = "V", title = "From below", look = "+z", up = "+y", middle = 40.0, at = [115, 118], scale = 0.625 }]
 cut = [{ key = "S", view = "V", through = [0.0, 45.0], angle = 90.0, at = [115, 244], scale = 0.625, title_off = 12 },
        { key = "T", view = "V", through = [95.0, 0.0], angle = 0.0, ends = [12.0, 38.0], only = [20.5, 31.0], at = [232, 205], scale = 3 }]
-hole = [{ d = 9.0, deep = 12.0, wide = 9.0 }, { d = 9.0, wide = 15.0 }, { d = 4.0, ties = 2, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+hole = [{ d = 9.0, deep = 12.0, wide = 9.0 }, { d = 9.0, wide = 15.0 }, { d = 4.0, ties = 2, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "+0.2 / 0", row = "Holes a pin slides in" } },
         { d = 2.5, key = "m3" }]
 size = [{ on = "V", along = "x", of = [-150.0, 150.0], at = -150.0, off = -10 },
         { on = "V", along = "y", of = [-150.0, 150.0], at = -150.0, off = 9 },
@@ -256,7 +274,6 @@ notes_at = { at = [222, 122], wide = 184 }
 
 [shoulder-bracket]
 name = "shoulder bracket"
-accepted = { on = 2026-12-31, of = "47cee6090cf9", after = "1952e8bc22f8" }
 sheets = 2
 cut_from = "block 127 x 126 x 85, 6061-T651"
 from = "Sawn block 127 x 126 x 85, milled all over"
@@ -270,8 +287,8 @@ view = [{ key = "F", title = "The front, towards the upper arm", look = "-y", up
         { key = "B", title = "The back, where the shoulder joint goes in", look = "+y", up = "+z", middle = 90.0, at = [278, 82], scale = 1, title_at = [278, 14] },
         { key = "U", title = "From below, the seat on the base joint", look = "+z", up = "+y", middle = 70.0, at = [104, 72], scale = 1, sheet = 2, aside = -26, title_at = [104, 20] }]
 cut = [{ key = "S", view = "F", angle = 0.0, at = [328, 50], scale = 1, sheet = 2, title_at = [324, 20] }]
-hole = [{ d = 3.4, wide = 6.5, ties = 2, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-        { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 2.5, key = "ear", wide = 3.4 },
+hole = [{ d = 3.4, wide = 6.5, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 4.0, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" } }, { d = 2.5, key = "ear", wide = 3.4 },
         { d = 6.8, key = "stops", wide = 9.0, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "The shoulder's pair of stops", also = "a drill's point is allowed there" }, { d = 6.8, deep = 17.0 },
         { view = "B", key = "edge", d = 2.5, deep = 8.0, starts = 0.0 }, { view = "B", d = 2.5, deep = 8.0 }, { d = 2.5, key = "earth", deep = 10.7 },
         { d = 6.5, key = "sensor", deep = 16.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the front. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", stands = ["0.8"], says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread. In the middle of the stop, with at least 0.8 of metal on both sides. Only the burr taken off, no broken edge" },
@@ -285,12 +302,12 @@ size = [{ on = "F", along = "x", of = [-55.0, 65.0], at = -65.7, off = -20 },
         { on = "U", along = "y", of = [-41.0, 37.5], at = -55.0, off = 9 },
         { on = "U", along = "x", of = [-55.0, 55.0], at = -41.0, off = -9 },
         { on = "U", along = "y", of = [20.5, 37.5], at = 65.0, off = -8 },
-        { on = "S", along = "x", of = [-45.0, 45.0], at = 17.0, off = -11, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true },
+        { on = "S", along = "x", of = [-45.0, 45.0], at = 17.0, off = -11, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "x", of = [-65.7, -58.2], at = 75.5, off = -14 },
         { on = "S", along = "x", of = [-65.7, -54.7], at = 78.5, off = -19 },
         { on = "S", along = "x", of = [-54.7, -49.7], at = 78.5, off = -11 },
         { on = "S", along = "x", of = [-58.2, 0.0], at = 78.5, off = -28, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
-        { on = "S", along = "deep", of = [2.5, 72.5], at = -65.2, off = -10, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true },
+        { on = "S", along = "deep", of = [2.5, 72.5], at = -65.2, off = -10, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "deep", of = [0.0, 7.0], at = 36.0, off = -7 },
         { on = "S", along = "deep", of = [17.0, 78.5], at = -49.7, off = 12 },
         { on = "S", along = "deep", of = [0.0, 17.0], at = 55.0, off = 9 }]
@@ -304,15 +321,16 @@ word = [{ on = "F", tip = [-38.89, 38.89], at = [36, 30], text = "R{r}", of = { 
         { on = "U", tip = [-26.87, 26.87], at = [54, 26], text = "Ø{d} outside, {cone_deep} × 45°\nat the mouth of Ø70", of = { rounds = [76.0, 70.0], cones = 71.0 } },
         { on = "U", tip = [48.0, 3.0], at = [180, 58], text = "Stop, 12 wide, from 48 to\nthe edge, stands 10 out\nof the foot", of = { floors = [1.0, 11.0], x = 48.0, y = [6.0, -6.0] } },
         { on = "U", tip = [10.0, 0.0], at = [180, 76], text = "For the wires: {wide} wide,\nends about {places}", of = { rounds = 20.0, wide = 20.0 } },
-        { on = "U", tip = [47.67, -26.41], at = [180, 92], text = "Slot for the zero pin, through:\n{ask} wide over the 5\nnext to this face, 5 long,\npointing at Y, ends about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
-        { on = "U", tip = [53.39, -39.39], at = [180, 118], text = "2 × R{r}", of = { rounds = 11.0 } },
+        { on = "U", tip = [46.36, -25.70], at = [180, 92], text = "Slot for the zero pin, through:\n{ask} wide over the 5\nnext to this face, 5 long,\npointing at Y, ends about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
+        { on = "U", tip = [53.39, -39.39], at = [180, 122], text = "2 × R{r}", of = { rounds = 11.0 } },
         { on = "U", at = [330, 128], text = "Y lies {off} {ask} from X", of = { walls = 30.5 }, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "U", at = [330, 131.9], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
 datum = [{ on = "S", tip = [45.0, 14.0], way = "left", letter = "A", is = "the middle of the pocket Ø90" },
          { on = "S", tip = [-46.0, 7.0], way = "down", letter = "X", is = "the floor of that pocket, where the shoulder joint sits" },
          { on = "S", tip = [-62.0, 2.5], way = "down", letter = "Y", is = "the middle of the bore Ø70" },
          { on = "S", tip = [-58.2, 18.0], way = "left", letter = "Z", is = "the floor of that bore, the seat on the base joint" }]
-frame = [{ on = "S", tip = [-37.5, 7.0], at = [298, 96], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+frame = [{ on = "U", at = [182, 112.5], cells = ["place", "Ø0.1", "Z", "Y"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "S", tip = [-37.5, 7.0], at = [298, 96], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [-58.2, 60.0], at = [298, 112], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", at = [298, 117.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 180], wide = 195, views = ["F", "B"] }, { at = [11, 160], wide = 195, views = ["U"], sheet = 2 }]
@@ -321,70 +339,72 @@ notes_at = { at = [222, 174], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
-accepted = { on = 2026-12-31, of = "fc4d77b5fce2", after = "8fbf917fcf75" }
 sheets = 2
-bores = 10.9
+bores = 10.7
 cut_from = "20 mm plate, 6061-T651"
 from = "20 mm plate, milled on both faces"
-notes = ["Turned over for the back, the part lies on its milled front. The middle is taken from the bore Ø11, the angle from one of the holes <heads>. The rim is only 5.6 thick: it is held lightly, and X is measured flat with the part out of the jaws.",
-         "The posts stand round the threads <posts> and lie in the same Ø0.1. They are square at the foot, R0.1 at most: a spring stands there.",
-         "The hub Ø53 is cut last of all, with the finished lock ring at hand. A ring that turns stiffly is not touched, the hub gives way.",
+notes = ["Turned over for the back, the part lies on its milled front. The middle is taken from the bore Ø10.8, the angle from one of the holes <heads>. The rim is only 5.2 thick: it is held lightly in jaws bored to it, and X is measured flat with the part out of the jaws.",
+         "The three pockets in the back lie within the same Ø0.2 as <heads>, their floors in one plane, cut in one go with the wall's back. Hub and wall are cut with the rest: nothing is fitted.",
          "In the floor of the wires' slot two bevels are made by hand, 1 mm where it opens into the middle and 0.5 mm round the hole <sunk> it runs over. All its edges are broken by hand: the wires lie on them.",
-         "No burr where a hole comes out on X.", "Right and up are turned so that the 6 places <posts> and <heads> fit best. All other places and angles count in them, the angles from the right, against the clock."]
-view = [{ key = "F", title = "The front, where a tool comes on", look = "-x", up = "+z", middle = 11.0, at = [160, 100], scale = 1.6, title_at = [160, 14] },
-        { key = "B", title = "The back, which sits on J6", look = "+x", up = "+z", middle = 11.0, at = [100, 90], scale = 1.6, sheet = 2, title_at = [100, 12] }]
+         "No burr where a hole comes out on X.", "Right and up are turned so that the 3 places <heads> fit best. All other places and angles count in them, the angles from the right, against the clock.",
+         "Bore Ø10.8: once bevelled, both its mouths are rounded by hand until a finger feels no edge. Wires pass there."]
+view = [{ key = "F", title = "The front, where a tool comes on", look = "-x", up = "+z", middle = 10.8, at = [160, 100], scale = 1.6, title_at = [160, 14] },
+        { key = "B", title = "The back, which sits on J6", look = "+x", up = "+z", middle = 10.8, at = [118, 100], scale = 1.6, sheet = 2, title_at = [118, 12] }]
 cut = [{ key = "S", view = "F", angle = 87.0, at = [308, 50], scale = 1.6, sheet = 2, title_at = [308, 22] },
        { key = "T", view = "F", angle = 122.5, ends = [-51.0, 47.0], at = [308, 132], scale = 1.6, sheet = 2, title_at = [308, 112] }]
 hole = [{ d = 3.4, key = "sunk", wide = 6.5, ties = 2, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 3.4, says = "Ø3.4 through, the eighth of them, its head in an open pocket 6.5 wide, 8 deep from the front", ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-        { d = 2.5, key = "posts", deep = 10.4, ties = 2, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "The tool mount's places", also = "in the posts" }, { d = 10.5, key = "heads", ask = "Ø0.1", row = "The tool mount's places", also = "a shoulder screw's head passes here" },
-        { d = 2.5, key = "rim", deep = 5.6 }, { d = 2.5, key = "pair", deep = 8.0, tell_from = true }, { d = 2.5, key = "one", starts = 4.0, tell_from = true }, { d = 2.5, tell_from = true }]
-spot = [{ view = "F", d = 9.0, hollow = false, says = "rest for a lever of the ring, R{r}; R and place ±0.15", ask = "±0.15", row = "The lock ring on its hub, and what sets its switch" }]
+        { d = 10.5, key = "heads", frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "The tool mount's places", also = "a shoulder screw's head passes here" },
+        { d = 1.6, key = "pads", also = "in the floor of each pocket of the back" }, { d = 2.5, key = "rim", deep = 5.2 }, { d = 2.5, key = "pair", deep = 8.0, tell_from = true }, { d = 2.5, tell_from = true }]
+spot = [{ view = "F", d = 9.0, hollow = false, says = "rest for a lever of the ring, R{r}; R and place ±0.15", ask = "±0.15", row = "The lock ring on its hub, and what stops it" }]
 size = [{ on = "S", along = "deep", of = [0.0, 3.5], at = -39.4, off = -12, ask = "±0.05", row = "The tool mount's heights" },
-        { on = "T", along = "deep", of = [0.0, 5.6], at = -47.9, off = -9, ask = "±0.05", row = "The tool mount's heights" },
+        { on = "T", along = "deep", of = [0.0, 5.2], at = -47.9, off = -9, ask = "±0.05", row = "The tool mount's heights" },
         { on = "S", along = "deep", of = [0.0, 14.0], at = 41.0, off = 9, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "T", along = "deep", of = [0.0, 11.0], at = 3.0, off = 0, free = true },
         { on = "S", along = "x", of = [-16.5, 16.5], at = 0.0, off = 7, text = "Ø{}", free = true },
-        { on = "S", along = "x", of = [-5.5, 5.5], at = 14.0, off = -8, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
-        { on = "S", along = "x", of = [-26.5, 26.5], at = 14.0, off = -17, text = "Ø{}", ask = "+0 / -0.05", row = "The lock ring on its hub, and what sets its switch", smooth = true },
-        { on = "T", along = "deep", of = [5.6, 10.4], at = 34.0, off = 9, ask = "±0.05", row = "The tool mount's heights" }]
+        { on = "S", along = "x", of = [-5.4, 5.4], at = 14.0, off = -8, text = "Ø{}", ask = "+0.1 / 0", row = "The hole the centring pin goes through" },
+        { on = "S", along = "x", of = [-26.5, 26.5], at = 14.0, off = -17, text = "Ø{}", ask = "±0.1", row = "The lock ring on its hub, and what stops it" },
+        { on = "T", along = "deep", of = [0.0, 2.8], at = 38.0, off = 14, ask = "±0.05", row = "The tool mount's heights" }]
 word = [{ on = "F", tip = [-28.99, -28.99], at = [84, 158], text = "Ø{d}", of = { rounds = 82.0 } },
-        { on = "F", tip = [39.0, 26.2], at = [248, 52], text = "3 rests, out to Ø{d},\nrun in with R{r1}", of = { rounds = [94.0, 8.0] } },
+        { on = "F", tip = [32.05, 34.38], at = [248, 52], text = "3 rests, out to Ø{d},\nrun in with R{r1}", of = { rounds = [94.0, 8.0] } },
         { on = "F", tip = [17.89, 35.11], at = [248, 26], text = "3 pockets for rollers at {angles}:\n{wide} {ask} wide, {deep} deep, from {off1} to\n{off} off the middle, corners R{r}", of = { walls = [39.4, 26.6], wide = 15.9, floors = 3.5, rounds = 3.0 }, ask = "±0.05", row = "The tool mount's heights" },
-        { on = "F", tip = [-4.95, 28.07], at = [80, 24], text = "Bay for the switch, at {angles}: {wide} {ask} wide,\n{deep} deep, out to {off}, corners R{r}", of = { walls = 28.5, wide = 14.2, floors = 10.8, rounds = 4.0, at = [[0.42, 26.98], [-9.62, 25.21]] }, ask = "+0.05/0", row = "Tool flange, the bay of the lock's switch" },
-        { on = "F", tip = [-15.6, 25.7], at = [66, 38], text = "Slot for the zero pin, through:\n{ask} wide, 5 long,\npointing at A, ends about\n{places}", of = { rounds = 4.0, wide = 4.0, at = [[-16.96, 24.14], [-17.54, 24.95]] }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
+        { on = "F", tip = [-4.95, 28.07], at = [80, 24], text = "Bay for the switch, at {angles}: {wide} wide,\n{deep} deep, out to {off}, corners R{r}", of = { walls = 28.5, wide = 14.2, floors = 10.8, rounds = 4.0, at = [[0.42, 26.98], [-9.62, 25.21]] } },
+        { on = "F", tip = [-15.6, 25.7], at = [66, 38], text = "Slot for the zero pin, through:\n{ask} wide, 5 long,\npointing at A, ends about\n{places}", of = { rounds = 4.0, wide = 4.0, at = [[-16.96, 24.14], [-17.54, 24.95]] }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
         { on = "F", tip = [-46.5, 13.0], at = [66, 64], text = "At <rim>: {wide} wide, out to {off},\ncorners R{r}", of = { wide = 22.0, walls = [48.0, 11.0], rounds = 6.0, at = [[-44.88, 8.66], [-39.14, 23.6]] } },
         { on = "F", tip = [-23.0, -6.5], at = [66, 128], text = "At <pair> 2 pockets {wide} wide,\n{deep} deep, open to Ø33", of = { wide = 9.0, floors = 6.0 } },
-        { on = "F", tip = [8.8, -17.0], at = [248, 132], text = "At <one> {wide} wide, {deep} deep, open to Ø33", of = { wide = 10.0, floors = 4.0 } },
         { on = "F", tip = [-30.0, 14.19], at = [66, 78], text = "Slot for the camera's\nwires, {wide} wide, {deep} deep,\nits middle through A", of = { wide = 5.0, floors = 3.2, cones = [35.0, 7.5] } },
         { on = "F", tip = [13.65, 18.8], at = [248, 72], text = "Shelf for the switch's bridge,\n{deep} deep, corners R{r}.\nIts long wall: {off} from A, towards 10°.\nIts end: {off1} from A, towards 100°", of = { walls = [16.71, 20.95, 16.28, 22.78], rounds = 6.4, floors = [4.8, 8.0] } },
-        { on = "T", tip = [6.0, 11.5], at = [336, 166], text = "{cone_deep} × 45°", of = { cones = 13.0, floors = 11.0 } },
-        { on = "B", tip = [-3.8, 36.37], at = [40, 24], text = "{n} posts Ø{d},\nround the threads <posts>", of = { rounds = 6.0, at = [[-5.03, 33.63], [-28.68, -18.27], [30.56, -14.9]] } }]
-datum = [{ on = "F", tip = [0.0, -5.5], way = "up", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
+        { on = "T", tip = [5.9, 11.5], at = [336, 166], text = "{cone_deep} × 45°", of = { cones = 12.8, floors = 11.0 } },
+        { on = "T", tip = [5.55, 13.85], at = [336, 172], text = "{cone_deep} × 45°", of = { cones = 11.4 } },
+        { on = "B", tip = [-2.70, 38.66], at = [146, 19], text = "3 pockets, one round each thread <pads>, square and pointing at A:\n{wide} {ask} wide, from {off1} to {off} off A, corners R{r}", of = { walls = [38.75, 30.65], wide = 8.1, rounds = 4.2 }, ask = "+0.1 / 0", row = "The lock's pads in their pockets" },
+        { on = "B", tip = [-32.85, 32.9], at = [54, 24], text = "Stop for the ring,\n{deep} deep from X: this\nflank {off} {ask} from A,\nthe other {off1}, the\ninner side {off2} from A", of = { walls = [12.0, 5.5, 44.4], floors = 3.6 }, ask = "±0.15", row = "The lock ring on its hub, and what stops it" },
+        { on = "B", at = [0, 0], text = "", of = { walls = 14.5, rounds = 4.0, at = [[-24.46, 35.37]] } }]
+datum = [{ on = "F", tip = [0.0, -5.5], way = "up", letter = "A", is = "the middle of the bore Ø10.8, where the centring pin goes" },
          { on = "S", tip = [-12.0, 14.0], way = "down", letter = "X", is = "the seat on J6" }]
-frame = [{ on = "S", tip = [-22.0, 14.0], at = [236, 88], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+frame = [{ on = "F", at = [38, 55.5], cells = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "S", tip = [-22.0, 14.0], at = [236, 88], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [30.0, 0.0], at = [346, 32], cells = ["parallel", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 187], wide = 195 }]
 whole = { view = "F", at = [104, 222], scale = 1.0, sheet = 2 }
-notes_at = { at = [222, 184], wide = 184 }
+notes_at = { at = [222, 182], wide = 184 }
 
 [upper-arm]
 name = "upper arm"
-accepted = { on = 2026-12-31, of = "2a59036b732f", after = "969b5fdd3faf" }
 sheets = 2
-bores = 13.0
+bores = 12.9
 cut_from = "block 410 x 102 x 45, 6061-T651"
 from = "Block 410 x 102 x 45, milled all over"
 notes = ["The outer face and the pocket Ø80 come first, in one clamping, with the outline and every hole that opens there. Holes <pin> and <turn> are drilled before pocket and outline are finished, as only 1.25 to 1.75 of metal stands beside them.",
-         "Turned over for Z, the keys and the zero pin's slot, the part lies on that outer face, wiped clean: this keeps Z parallel to X. The middle is taken from the hole Ø13.5, open once the face is roughed, the direction from the bar's two straight sides.",
+         "Turned over for Z, the keys and the zero pin's slot, the part lies on that outer face, wiped clean: this keeps Z parallel to X. The middle is taken from the hole Ø13.0, open once the face is roughed, the direction from the bar's two straight sides.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø80 a lead-in of 0.3; in the corner at X R0.3 at most.",
-         "Angles count from the right, against the clock."]
+         "Angles count from the right, against the clock.",
+         "Bore Ø13.0: once bevelled, both its mouths are rounded by hand until a finger feels no edge. Wires pass there."]
 whole = { view = "Q", at = [44, 258], scale = 0.36, sheet = 2 }
 view = [{ key = "O", title = "The outer face", look = "-y", up = "+z", middle = 62.0, at = [62, 66], scale = 0.8, title_at = [220, 14] },
-        { key = "Q", title = "The inner face at the shoulder's end, the pad and the two keys", look = "+y", up = "+z", middle = 13.5, near = 52.0, only = [-60.0, -50.0, 66.0, 50.0], at = [98, 92], scale = 1.3, sheet = 2, title_at = [110, 14] }]
+        { key = "Q", title = "The inner face at the shoulder's end, the pad and the two keys", look = "+y", up = "+z", middle = 13.0, near = 52.0, only = [-60.0, -50.0, 66.0, 50.0], at = [98, 92], scale = 1.3, sheet = 2, title_at = [110, 14] }]
 cut = [{ key = "S", view = "O", angle = 90.0, at = [62, 136], scale = 0.8, title_at = [220, 126] },
        { key = "T", view = "Q", angle = 90.0, only = [-58.0, 58.0], at = [322, 54], scale = 1.1, sheet = 2, title = "The pad and the keys, cut along the arm", title_at = [322, 16], line = false },
        { key = "U", view = "O", angle = 90.0, only = [-50.0, 60.0], at = [318, 160], scale = 1.1, sheet = 2, title = "The pocket for the elbow joint, cut along the arm", title_at = [318, 142], line = false }]
-hole = [{ view = "O", d = 3.4, ties = 2, frame = ["place", "Ø0.2", "X", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, key = "pin", ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", says = "Ø{wide}, {before} deep, where a drill's point is allowed; from there Ø{d} H7, reamed, Ra 1.6, {last} long, through to the inner face" },
+hole = [{ view = "O", d = 3.4, frame = ["place", "Ø0.2", "X", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, key = "pin", frame = ["place", "Ø0.1", "X", "Y"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" }, says = "Ø{wide}, {before} deep, where a drill's point is allowed; from there Ø{d}, {last} long, through to the inner face" },
         { d = 2.5, deep = 8.0 }, { d = 2.5, deep = 10.7 }, { d = 6.8, also = "a drill's point is allowed in the Ø9" },
         { d = 6.5, key = "turn", deep = 25.0, says = "Ø{d}, {deep} deep; in its floor the slot for the zero pin" },
         { d = 6.5, deep = 31.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the boss under it. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread" },
@@ -395,27 +415,30 @@ size = [{ on = "O", along = "x", of = [0.0, 300.0], at = -48.0, off = -8, middle
         { on = "S", along = "deep", of = [0.0, 30.0], at = -48.0, off = -8 },
         { on = "S", along = "deep", of = [0.0, 38.0], at = 355.5, off = 9 },
         { on = "T", along = "deep", of = [0.0, 4.0], at = -55.5, off = -7 },
-        { on = "T", along = "deep", of = [0.0, 8.0], at = -55.5, off = -14 },
-        { on = "T", along = "x", of = [-6.75, 6.75], at = 38.0, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
+        { on = "T", along = "deep", of = [0.0, 8.6], at = -55.5, off = -14 },
+        { on = "T", along = "x", of = [-6.5, 6.5], at = 38.0, off = -9, text = "Ø{}", ask = "+0.1 / 0", row = "The hole the centring pin goes through" },
         { on = "U", along = "x", of = [-40.5, 40.5], at = 0.0, off = 9, text = "Ø{}" },
-        { on = "U", along = "x", of = [-40.0, 40.0], at = 30.0, off = -17, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint" },
+        { on = "U", along = "x", of = [-40.0, 40.0], at = 30.0, off = -17, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint" },
         { on = "U", along = "x", of = [-31.0, 31.0], at = 30.0, off = -9, text = "Ø{}" },
         { on = "U", along = "deep", of = [0.0, 19.0], at = -48.0, off = -7 },
         { on = "U", along = "deep", of = [0.0, 24.0], at = -48.0, off = -15 }]
 word = [{ on = "O", tip = [-33.94, 33.94], at = [22, 26], text = "2 × R{r}", of = { rounds = 96.0 } },
         { on = "O", tip = [44.81, 29.62], at = [116, 26], text = "4 × R{r}", of = { rounds = 120.0 } },
         { on = "O", tip = [43.91, -23.57], at = [112, 104], text = "Under this hole, on the inner face, a boss Ø{d}.\nIts end lies {below} below X, the pocket's floor", of = { rounds = 12.0, floors = 32.0, below = 24.0 } },
-        { on = "Q", tip = [24.75, 24.75], at = [160, 26], text = "Pad Ø{d}, {deep} below\nthe keys' faces", of = { rounds = 70.0, floors = [4.0, 8.0] } },
+        { on = "Q", tip = [24.75, 24.75], at = [160, 26], text = "Pad Ø{d}, {deep} below\nthe keys' faces", of = { rounds = 70.0, floors = 4.0 } },
         { on = "Q", tip = [43.24, 5.28], at = [190, 82], text = "2 keys, {wide} wide, out to R{r}.\nInside R{r1} they are level with\nthe pad. Their four side faces lie\n{off} {ask} from A, seen at\n{angles}", of = { walls = 12.0, wide = 24.0, rounds = [111.0, 80.0] }, ask = "±0.05", row = "The shoulder's pair of stops" },
+        { on = "Q", at = [16, 160], text = "Round the pad and the keys this face lies {below} deeper, out to Ø{d}", of = { rounds = 146.0, floors = 8.6, below = 8.0 } },
+        { on = "T", tip = [6.65, 4.15], at = [352, 74], text = "{cone_deep} × 45°", of = { cones = 13.6 } },
         { on = "Q", tip = [34.26, 8.6], at = [190, 68], text = "4 × R{r}", of = { rounds = 12.0 } },
-        { on = "Q", tip = [42.3, 26.75], at = [190, 40], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n5 deep into the arm's face,\npointing at A. Ends about\n{places}", of = { rounds = 4.0, at = [[42.87, 24.75], [43.73, 25.25]], wide = 4.0, floors = 13.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
-        { on = "T", tip = [7.25, 37.5], at = [346, 116], text = "{cone_deep} × 45°", of = { cones = 15.5 } },
+        { on = "Q", tip = [42.3, 26.75], at = [190, 40], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n{below} deep into the arm's face,\npointing at A. Ends about\n{places}", of = { rounds = 4.0, at = [[42.87, 24.75], [43.73, 25.25]], wide = 4.0, floors = 13.0, below = 8.6 }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
+        { on = "T", tip = [7.0, 37.5], at = [346, 116], text = "{cone_deep} × 45°", of = { cones = 15.0 } },
         { on = "U", at = [262, 219], text = "Z lies {below} {ask} beyond X, seen from the outer face", of = { floors = 34.0, below = 24.0 }, ask = "±0.1", row = "How far apart a part's two seats are" }]
-datum = [{ on = "T", tip = [6.75, 24.0], way = "left", letter = "A", is = "the middle of the hole Ø13.5, where the centring plug sits" },
+datum = [{ on = "T", tip = [6.5, 24.0], way = "left", letter = "A", is = "the middle of the hole Ø13.0, where the centring pin goes" },
          { on = "U", tip = [-36.0, 24.0], way = "up", letter = "X", is = "the floor of the pocket Ø80, where the elbow joint sits" },
          { on = "U", tip = [40.0, 21.5], way = "right", letter = "Y", is = "the middle of that pocket" },
          { on = "T", tip = [20.0, 4.0], way = "up", letter = "Z", is = "the pad, which sits on the shoulder joint" }]
-frame = [{ on = "U", tip = [33.5, 24.0], at = [306, 172], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+frame = [{ on = "Q", at = [192, 61], cells = ["place", "Ø0.1", "Z", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "U", tip = [33.5, 24.0], at = [306, 172], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "T", tip = [30.0, 4.0], at = [350, 38], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "T", at = [350, 32.4], cells = ["parallel", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 186], wide = 195, views = ["O"] }, { at = [11, 180], wide = 195, views = ["Q"], sheet = 2 }]
@@ -423,18 +446,18 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [forearm]
 name = "forearm"
-accepted = { on = 2026-12-31, of = "b8e811573c6b", after = "76d3537b7a76" }
 sheets = 2
 bores = 10.5
 cut_from = "block 219 x 98 x 35, 6061-T651"
 from = "Block 219 x 98 x 35. The two faces with the threads <fork> and <earth> stay as supplied: not milled, not polished"
-notes = ["The inner face comes first, with the outline, the fork, the bore Ø11 and every hole that opens there.",
-         "Turned over for X, the zero pin's slot and threads <spare>, the part lies on the bar's milled inner face, not on the fork. The middle is taken from the bore Ø11, open once the face is cut, the direction from the bar's two sides.",
+notes = ["The inner face comes first, with the outline, the fork, the bore Ø10.8 and every hole that opens there.",
+         "Turned over for X, the zero pin's slot and threads <spare>, the part lies on the bar's milled inner face, not on the fork. The middle is taken from the bore Ø10.8, open once the face is cut, the direction from the bar's two sides.",
          "On end for threads <end>, last of all, X stands against an angle plate. Across, the place is felt at the fork's two sides, up where the threads are cut and not at the foot: the part stands over 200 tall.",
          "The fork's two free ends are not pressed together: a vice's normal force bends them by 0.05 or more.",
-         "No burr where a hole comes out on X, and no mark on X."]
-view = [{ key = "Q", title = "The inner face", look = "+y", up = "+z", middle = 11.0, at = [66, 72], scale = 1.1, title_at = [66, 14] },
-        { key = "O", title = "The outer face, the seat on the elbow joint", look = "-y", up = "+z", middle = 11.0, at = [192, 80], scale = 0.9, sheet = 2, title_at = [132, 13] },
+         "No burr where a hole comes out on X, and no mark on X.",
+         "Bore Ø10.8: once bevelled, both its mouths are rounded by hand until a finger feels no edge. Wires pass there."]
+view = [{ key = "Q", title = "The inner face", look = "+y", up = "+z", middle = 10.8, at = [66, 72], scale = 1.1, title_at = [66, 14] },
+        { key = "O", title = "The outer face, the seat on the elbow joint", look = "-y", up = "+z", middle = 10.8, at = [192, 80], scale = 0.9, sheet = 2, title_at = [132, 13] },
         { key = "W", title = "The end, where the wall is screwed on", look = "-x", up = "+z", zero = { x = [30.0], y = [24.0, 68.0], is = "the seat X and the middle between the fork's sides" }, at = [336, 100], scale = 1.5, sheet = 2, aside = 22, title_at = [318, 13] }]
 cut = [{ key = "S", view = "Q", angle = 90.0, at = [66, 146], scale = 1.1, title_at = [140, 136] },
        { key = "T", view = "O", angle = 90.0, through = [0.0, 36.0], only = [-175.0, -60.0], at = [192, 146], scale = 0.9, sheet = 2, title = "One side of the fork, cut along the arm", title_at = [80, 138], line = false }]
@@ -443,80 +466,84 @@ hole = [{ view = "Q", d = 3.4, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.
         { view = "Q", d = 2.5, deep = 8.0, starts = 10.0 }, { view = "Q", key = "fork", d = 2.5, deep = 8.0 }, { d = 2.5, deep = 13.0 }, { view = "Q", key = "earth", d = 2.5, deep = 10.7 }, { view = "O", key = "spare", d = 2.5 }, { d = 5.2, deep = 1.5, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread" },
         { view = "W", key = "end", d = 2.5, frame = ["place", "Ø0.2", "X", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
 size = [{ on = "Q", along = "x", of = [0.0, 173.0], at = -46.0, off = -8, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
-        { on = "Q", along = "x", of = [111.0, 173.0], at = 46.0, off = 9 },
+        { on = "Q", along = "x", of = [106.5, 173.0], at = 46.0, off = 9 },
         { on = "Q", along = "y", of = [-30.0, 30.0], at = 60.0, off = 0 },
         { on = "S", along = "deep", of = [10.0, 30.0], at = -40.0, off = -8 },
-        { on = "S", along = "x", of = [-5.5, 5.5], at = 30.0, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
+        { on = "S", along = "x", of = [-5.4, 5.4], at = 30.0, off = -9, text = "Ø{}", ask = "+0.1 / 0", row = "The hole the centring pin goes through" },
         { on = "W", along = "y", of = [-22.0, 22.0], at = 0.0, off = -9, ask = "±0.05", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" },
         { on = "W", along = "y", of = [-29.5, 29.5], at = -22.5, off = 20 },
         { on = "W", along = "y", of = [-33.5, 33.5], at = -30.0, off = 17 },
         { on = "W", along = "y", of = [-46.0, 46.0], at = -30.0, off = 26 },
         { on = "W", along = "x", of = [-30.0, 0.0], at = -46.0, off = -26 },
-        { on = "W", along = "x", of = [-22.5, 0.0], at = -33.5, off = -36 },
-        { on = "W", along = "x", of = [-14.5, 0.0], at = -29.5, off = -33 },
+        { on = "W", along = "x", of = [-21.9, 0.0], at = -33.5, off = -36 },
+        { on = "W", along = "x", of = [-13.9, 0.0], at = -29.5, off = -33 },
         { on = "T", along = "x", of = [-173.0, -120.0], at = 30.0, off = -8 }]
 word = [{ on = "Q", tip = [16.9, 36.25], at = [106, 24], text = "All seven curves of\nthe outline R{r}", of = { rounds = 80.0, walls = 46.0 } },
-        { on = "Q", tip = [113.34, -19.66], at = [212, 84], text = "4 × R{r}", of = { rounds = 16.0 } },
+        { on = "Q", tip = [108.84, -27.16], at = [212, 84], text = "4 × R{r}", of = { rounds = 16.0 } },
         { on = "Q", tip = [120.88, 45.12], at = [182, 17], text = "2 × R{r}", of = { rounds = 6.0 } },
-        { on = "O", tip = [-42.98, 13.5], at = [140, 22], text = "Slot for the zero pin, {ask} wide, 5 long,\n{deep} deep, pointing at A. Ends about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
-        { on = "S", tip = [6.0, 10.5], at = [84, 149], text = "{cone_deep} × 45°", of = { cones = 13.0 } },
+        { on = "O", tip = [-42.98, 13.5], at = [140, 22], text = "Slot for the zero pin, {ask} wide, 5 long,\n{deep} deep, pointing at A. Ends about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
+        { on = "S", tip = [5.9, 10.5], at = [84, 149], text = "{cone_deep} × 45°", of = { cones = 12.8 } },
+        { on = "S", tip = [-5.55, 29.85], at = [50, 187], text = "{cone_deep} × 45°", of = { cones = 11.4 } },
         { on = "W", at = [291, 204], text = "A lies within {ask} of the middle Y", ask = "0.1", row = "How far apart a part's two seats are" }]
-datum = [{ on = "S", tip = [-5.5, 20.0], way = "right", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
+datum = [{ on = "S", tip = [-5.4, 20.0], way = "right", letter = "A", is = "the middle of the bore Ø10.8, where the centring pin goes" },
          { on = "S", tip = [14.0, 30.0], way = "up", letter = "X", is = "the seat on the elbow joint" },
          { on = "W", tip = [-7.0, 22.0], way = "down", letter = "Y", is = "the middle between the fork's two sides, 44 apart" }]
-frame = [{ on = "S", tip = [60.0, 30.0], at = [150, 190], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+frame = [{ on = "O", at = [111.5, 34.5], cells = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "S", tip = [60.0, 30.0], at = [150, 190], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "T", tip = [-173.0, 22.0], at = [11, 152], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 203], wide = 195, views = ["Q"] }, { at = [11, 192], wide = 195, views = ["O", "W"], sheet = 2 }]
 whole = { view = "Q", at = [60, 256], scale = 0.45, sheet = 2 }
-notes_at = { at = [222, 188], wide = 184 }
+notes_at = { at = [222, 186], wide = 184 }
 
 [wrist-bracket-1]
 name = "wrist bracket 1"
-accepted = { on = 2026-12-31, of = "a7e7819d21b1", after = "a7b8b5fd54b0" }
 sheets = 2
 bores = 10.5
 cut_from = "block 108 x 100 x 81, 6061-T651"
 from = "Sawn block 108 x 100 x 81, milled all over"
-notes = ["The inside of the angle comes first, with the bore Ø11 and the straight sides of the plate for J5. The pocket Ø70 and the seat X are both cut from the inner face of the plate for J4, wiped clean each time: this keeps the two square to each other.",
+notes = ["The inside of the angle comes first, with the bore Ø10.8 and the straight sides of the plate for J5. The pocket Ø70 and the seat X are both cut from the inner face of the plate for J4, wiped clean each time: this keeps the two square to each other.",
          "From below, for the pocket Ø70 and its holes, that inner face stands against the fixed jaw. Across, the place is taken from the two straight sides, the depth of Z from the inner face of the plate for J5.",
-         "From behind, for X and the zero pin's slot, the part lies on that inner face. The slot's middle is taken from the bore Ø11, its direction from the two straight sides.",
+         "From behind, for X and the zero pin's slot, the part lies on that inner face. The slot's middle is taken from the bore Ø10.8, its direction from the two straight sides.",
          "The part is never clamped across the pocket Ø70.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø70 a lead-in of 0.3; in the corner at Z R0.3 at most.",
-         "The bevels may end round, as the cutter leaves them."]
-view = [{ key = "I", title = "Inside the angle, the plate that sits on J4", look = "-x", up = "+y", middle = 11.0, at = [70, 60], scale = 1.1, title_at = [70, 14] },
+         "The bevels may end round, as the cutter leaves them.",
+         "Bore Ø10.8: once bevelled, both its mouths are rounded by hand until a finger feels no edge. Wires pass there."]
+view = [{ key = "I", title = "Inside the angle, the plate that sits on J4", look = "-x", up = "+y", middle = 10.8, at = [70, 60], scale = 1.1, title_at = [70, 14] },
         { key = "U", title = "From below, where J5 goes in", look = "+y", up = "+x", middle = 70.0, at = [250, 68], scale = 1.1, aside = 26, title_at = [250, 14] },
-        { key = "B", title = "The back, the seat on J4", look = "+x", up = "+y", middle = 11.0, at = [70, 60], scale = 1.1, sheet = 2, title_at = [70, 14] },
+        { key = "B", title = "The back, the seat on J4", look = "+x", up = "+y", middle = 10.8, at = [70, 60], scale = 1.1, sheet = 2, title_at = [70, 14] },
         { key = "W", title = "From the side", look = "-z", up = "+y", at = [250, 130], scale = 1.0, sheet = 2 }]
 cut = [{ key = "S", view = "I", angle = 0.0, at = [104, 160], scale = 1.0, sheet = 2, title_at = [92, 142] }]
 hole = [{ view = "I", d = 3.4, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
         { d = 6.5, says = "Ø6.5, 6 deep; in its floor the slot for the zero pin" },
         { view = "I", d = 2.5, deep = 8.0 }, { view = "I", d = 2.5, deep = 9.5 },
-        { view = "U", d = 3.4, ties = 2, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { view = "U", d = 3.4, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, frame = ["place", "Ø0.1", "Z", "Y"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" } },
         { view = "U", d = 2.5, deep = 8.0 }, { view = "U", d = 2.5, deep = 10.7 }]
 size = [{ on = "I", along = "x", of = [-37.5, 37.5], at = -64.0, off = -15 },
         { on = "I", along = "y", of = [-64.0, 0.0], at = 37.5, off = -9, from_zero = true },
         { on = "U", along = "y", of = [-62.0, 0.0], at = -37.5, off = 9, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "U", along = "y", of = [-62.0, 37.5], at = -37.5, off = 17 },
-        { on = "S", along = "x", of = [-5.5, 5.5], at = 99.5, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
+        { on = "S", along = "x", of = [-5.4, 5.4], at = 99.5, off = -9, text = "Ø{}", ask = "+0.1 / 0", row = "The hole the centring pin goes through" },
         { on = "S", along = "deep", of = [87.5, 99.5], at = 30.0, off = 9 },
         { on = "S", along = "x", of = [-64.0, -57.0], at = 0.0, off = 6 },
         { on = "S", along = "x", of = [-64.0, -52.0], at = 0.0, off = 13 },
         { on = "S", along = "x", of = [-57.0, 0.0], at = 45.0, off = 0, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
-        { on = "S", along = "deep", of = [2.5, 72.5], at = -64.0, off = -9, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true }]
+        { on = "S", along = "deep", of = [2.5, 72.5], at = -64.0, off = -9, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true }]
 word = [{ on = "I", tip = [21.21, 21.21], at = [128, 30], text = "R{r} about A, from it straight\nlines to the edges, which begin\n44 below A", of = { rounds = 60.0, walls = 30.0, lean_y = -44.0 } },
         { on = "I", tip = [26.65, 4.32], at = [128, 52], text = "Bevel {cone_deep} × {slope}°\nalong this edge", of = { cones = [60.0, 26.0], slopes = 45.0 } },
         { on = "U", tip = [26.52, 26.52], at = [312, 30], text = "R{r} outside, Ø{d1} right\nthrough, both about Y", of = { rounds = [75.0, 52.0, 70.0] } },
         { on = "U", tip = [3.0, -48.5], at = [306, 118], text = "For the wires, right through:\n{wide} wide, ends about\n{places},\nits mouth bevelled {cone_deep} × {slope}°", of = { rounds = 10.0, wide = 10.0, cones = 12.0, slopes = 45.0 } },
-        { on = "B", tip = [27.0, -18.98], at = [140, 80], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n{deep} deep, pointing at A.\nEnds about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
+        { on = "B", tip = [27.0, -18.98], at = [140, 80], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n{deep} deep, pointing at A.\nEnds about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
         { on = "W", tip = [1.5, 1.5], at = [240, 142], text = "{bevel} × 45°", of = { bevel = 3.0 } },
         { on = "W", tip = [14.34, 14.34], at = [290, 90], text = "R{r}", of = { rounds = 16.0 } },
-        { on = "S", tip = [6.0, 88.0], at = [138, 230], text = "{cone_deep} × 45°", of = { cones = 13.0 } },
+        { on = "S", tip = [5.9, 88.0], at = [138, 230], text = "{cone_deep} × 45°", of = { cones = 12.8 } },
+        { on = "S", tip = [-5.55, 99.35], at = [94, 274], text = "{cone_deep} × 45°", of = { cones = 11.4 } },
         { on = "S", at = [112, 200], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
-datum = [{ on = "S", tip = [5.5, 94.0], way = "left", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
+datum = [{ on = "S", tip = [5.4, 94.0], way = "left", letter = "A", is = "the middle of the bore Ø10.8, where the centring pin goes" },
          { on = "S", tip = [20.0, 99.5], way = "up", letter = "X", is = "the seat on J4" },
          { on = "S", tip = [-61.0, 2.5], way = "down", letter = "Y", is = "the middle of the pocket Ø70" },
          { on = "S", tip = [-57.0, 20.0], way = "left", letter = "Z", is = "the floor of that pocket, where J5 sits" }]
-frame = [{ on = "S", tip = [-30.0, 99.5], at = [54, 268], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+frame = [{ on = "B", at = [142, 100.5], cells = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "S", tip = [-30.0, 99.5], at = [54, 268], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [-57.0, 66.0], at = [9, 236], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", at = [9, 241.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 whole = { view = "I", at = [300, 192], scale = 0.55, sheet = 2 }
@@ -525,23 +552,23 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
-accepted = { on = 2026-12-31, of = "3c2f9565cd01", after = "39cdadd24ab1" }
 sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
 from = "Sawn block 106 x 93 x 81, milled all over"
-notes = ["The upper side comes first, with the bore Ø11, the two sides and the front of the plate for J6 and the upper face of the plate for J5. That front and that upper face are measured square to each other before going on, and wiped clean each time the part is held by them.",
+notes = ["The upper side comes first, with the bore Ø10.8, the two sides and the front of the plate for J6 and the upper face of the plate for J5. That front and that upper face are measured square to each other before going on, and wiped clean each time the part is held by them.",
          "From behind, for the pocket Ø70, the part lies on that front. From the front, for the holes round Y, that upper face lies on the fixed jaw, with a round bar between the sawn side and the loose one. Both times the place is taken from that upper face and from the middle between the two sides of the plate for J6; the second time it is felt up at the plate for J6, where the holes are drilled, not down at the jaws. The pocket cannot be found from there: it lies under the wall.",
-         "From below, for X, the zero pin's slot and two threads, the part lies on that upper face. The slot's middle is taken from the bore Ø11, its direction from the two sides of the plate for J5.",
+         "From below, for X, the zero pin's slot and two threads, the part lies on that upper face. The slot's middle is taken from the bore Ø10.8, its direction from the two sides of the plate for J5.",
          "The pocket Ø70 lies 94 down beside the plate for J5. The shop says which tool it takes. Marks on its wall do no harm.",
-         "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø70 a lead-in of 0.3; in the corner at Z R0.3 at most."]
-view = [{ key = "O", title = "From above, the plate that sits on J5", look = "-y", up = "+x", middle = 11.0, at = [70, 111], scale = 1.1, title_at = [70, 13] },
+         "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø70 a lead-in of 0.3; in the corner at Z R0.3 at most.",
+         "Bore Ø10.8: once bevelled, both its mouths are rounded by hand until a finger feels no edge. Wires pass there."]
+view = [{ key = "O", title = "From above, the plate that sits on J5", look = "-y", up = "+x", middle = 10.8, at = [70, 111], scale = 1.1, title_at = [70, 13] },
         { key = "V", title = "The back, where J6 goes in", look = "+x", up = "+y", middle = 70.0, at = [250, 70], scale = 1.1, aside = -24, title_at = [250, 14] },
-        { key = "U", title = "From below, the seat on J5", look = "+y", up = "+x", middle = 11.0, at = [70, 100], scale = 1.1, sheet = 2, title_at = [70, 14] },
+        { key = "U", title = "From below, the seat on J5", look = "+y", up = "+x", middle = 10.8, at = [70, 100], scale = 1.1, sheet = 2, title_at = [70, 14] },
         { key = "W", title = "From the side", look = "-z", up = "+y", at = [250, 130], scale = 1.0, sheet = 2 }]
 cut = [{ key = "S", view = "O", angle = 0.0, at = [58, 164], scale = 1.1, sheet = 2, title_at = [76, 150] }]
 hole = [{ view = "O", d = 3.4, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { view = "O", d = 2.5 },
-        { view = "V", d = 3.4, ties = 2, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
+        { view = "V", d = 3.4, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 4.0, frame = ["place", "Ø0.1", "Z", "Y"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" } }]
 size = [{ on = "O", along = "x", of = [-32.5, 32.5], at = -27.5, off = -15 },
         { on = "O", along = "y", of = [-27.5, 0.0], at = -32.5, off = 14, from_zero = true },
         { on = "O", along = "y", of = [0.0, 71.9], at = -37.5, off = 8.5, from_zero = true },
@@ -552,20 +579,22 @@ size = [{ on = "O", along = "x", of = [-32.5, 32.5], at = -27.5, off = -15 },
         { on = "S", along = "x", of = [62.9, 66.9], at = 0.0, off = 6 },
         { on = "S", along = "x", of = [62.9, 71.9], at = 0.0, off = 13 },
         { on = "S", along = "x", of = [0.0, 66.9], at = 15.0, off = 0, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
-        { on = "S", along = "deep", of = [2.5, 72.5], at = 62.9, off = -9, text = "Ø{}", ask = "H9", row = "Fit of each pocket and rim that centres a joint", free = true },
-        { on = "S", along = "x", of = [-5.5, 5.5], at = 84.5, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" }]
+        { on = "S", along = "deep", of = [2.5, 72.5], at = 62.9, off = -9, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true },
+        { on = "S", along = "x", of = [-5.4, 5.4], at = 84.5, off = -9, text = "Ø{}", ask = "+0.1 / 0", row = "The hole the centring pin goes through" }]
 word = [{ on = "O", tip = [28.3, -22.25], at = [130, 139], text = "2 corners R{r} about A", of = { rounds = 72.0 } },
         { on = "V", tip = [26.52, 26.52], at = [310, 32], text = "R{r} outside, Ø{d1} right\nthrough, both about Y", of = { rounds = [75.0, 52.0, 70.0] } },
         { on = "V", tip = [34.9, -25.55], at = [310, 92], text = "2 straight lines that touch\nR{off}, down to the lower\ncorners", of = { walls = 37.5 } },
-        { on = "U", tip = [27.0, -18.98], at = [134, 112], text = "Slot for the zero pin,\nthrough: {ask} wide,\n5 long, pointing at A.\nEnds about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
+        { on = "U", tip = [27.0, -18.98], at = [134, 112], text = "Slot for the zero pin,\nthrough: {ask} wide,\n5 long, pointing at A.\nEnds about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
         { on = "W", tip = [97.9, 1.5], at = [362, 142], text = "{bevel} × 45°", of = { bevel = 3.0 } },
-        { on = "S", tip = [-6.0, 76.0], at = [44, 236], text = "{cone_deep} × 45°", of = { cones = 13.0 } },
+        { on = "S", tip = [-5.9, 76.0], at = [44, 236], text = "{cone_deep} × 45°", of = { cones = 12.8 } },
+        { on = "S", tip = [-5.55, 84.35], at = [44, 268], text = "{cone_deep} × 45°", of = { cones = 11.4 } },
         { on = "S", at = [66, 192], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
-datum = [{ on = "S", tip = [5.5, 80.0], way = "left", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
+datum = [{ on = "S", tip = [5.4, 80.0], way = "left", letter = "A", is = "the middle of the bore Ø10.8, where the centring pin goes" },
          { on = "S", tip = [30.0, 84.5], way = "up", letter = "X", is = "the seat on J5" },
          { on = "S", tip = [64.9, 2.5], way = "down", letter = "Y", is = "the middle of the pocket Ø70" },
          { on = "S", tip = [66.9, 26.0], way = "left", letter = "Z", is = "the floor of that pocket, where J6 sits" }]
-frame = [{ on = "S", tip = [40.0, 84.5], at = [112, 268], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+frame = [{ on = "U", at = [136, 132.5], cells = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "S", tip = [40.0, 84.5], at = [112, 268], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [66.9, 67.0], at = [76, 220], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", at = [76, 225.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 whole = { view = "O", at = [300, 200], scale = 0.55, sheet = 2 }
@@ -576,7 +605,6 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [base-post-1]
 name = "base post 1"
-read = { on = 2026-12-29, of = "15e545dd01be" }
 bores = 6.9
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø35, 6061-T6"
@@ -599,40 +627,13 @@ frame = [{ on = "S", tip = [-8.0, 0.0], at = [14, 24], cells = ["square", "0.05"
 table = [{ at = [11, 236], wide = 195 }]
 notes_at = { at = [222, 150], wide = 184 }
 
-[holder-post]
-name = "holder post"
-accepted = { on = 2026-12-29, of = "c1639a694638", after = "dc2ca94c5e7d" }
-bores = 6.9
-metal = "EN AW-6061-T6"
-cut_from = "round bar Ø20, 6061-T6"
-from = "Round bar Ø20"
-notes = ["The posts are cut to length against one stop, so that the two under one holder come out alike.",
-         "Both ends flat and square to the axis. The two flats are for a spanner only.",
-         "The outside may stay as the bar is supplied."]
-view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 62], scale = 2, title_at = [172, 26] },
-        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 136], scale = 2 }]
-cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 34], scale = 1.25, title_at = [70, 16] }]
-hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
-size = [{ on = "S", along = "deep", of = [0.0, 146.0], at = 10.0, off = 24 },
-        { on = "S", along = "deep", of = [0.0, 4.0], at = 10.0, off = 9 },
-        { on = "S", along = "deep", of = [4.0, 19.0], at = 10.0, off = 9 },
-        { on = "S", along = "x", of = [-8.5, 8.5], at = 19.0, off = -18, ask = "±0.2", row = "Tool holders' and touch probe's posts" },
-        { on = "S", along = "x", of = [-10.0, 10.0], at = 146.0, off = -9, text = "(Ø{})", supplied = true }]
-word = [{ on = "S", tip = [9.0, 146.0], at = [112, 224], text = "the two under one\nholder alike within {ask}", ask = "0.1", row = "The posts' ends, and the length of the tool holders' posts" }]
-datum = [{ on = "S", tip = [-10.0, 80.0], way = "left", letter = "A", is = "the axis of the outside" }]
-frame = [{ on = "S", tip = [-7.50, 0.0], at = [22, 25], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" },
-         { on = "S", tip = [-7.50, 146.0], at = [18, 222], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" }]
-table = [{ at = [11, 232], wide = 195 }]
-notes_at = { at = [222, 150], wide = 184 }
-
 [probe-post]
 name = "probe post"
-read = { on = 2026-12-29, of = "5499b40c5142" }
 bores = 6.9
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø20, 6061-T6"
 from = "Round bar Ø20"
-notes = ["The posts are cut to length against one stop, so that the two under one holder come out alike.",
+notes = ["The posts are cut to length against one stop, so that the two come out alike.",
          "Both ends flat and square to the axis. The two flats are for a spanner only.",
          "The outside may stay as the bar is supplied."]
 view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 62], scale = 2, title_at = [172, 26] },
@@ -644,16 +645,15 @@ size = [{ on = "S", along = "deep", of = [0.0, 84.0], at = 10.0, off = 24 },
         { on = "S", along = "deep", of = [4.0, 19.0], at = 10.0, off = 9 },
         { on = "S", along = "x", of = [-8.5, 8.5], at = 19.0, off = -9, ask = "±0.2", row = "Tool holders' and touch probe's posts" },
         { on = "S", along = "x", of = [-10.0, 10.0], at = 84.0, off = -9, text = "(Ø{})", supplied = true }]
-word = [{ on = "S", tip = [9.0, 84.0], at = [122, 218], text = "the two under one\nholder alike within {ask}", ask = "0.1", row = "The posts' ends, and the length of the tool holders' posts" }]
+word = [{ on = "S", tip = [9.0, 84.0], at = [122, 218], text = "the two alike\nwithin {ask}", ask = "0.2", row = "The posts' ends, and the length of the tool holders' posts" }]
 datum = [{ on = "S", tip = [-10.0, 50.0], way = "left", letter = "A", is = "the axis of the outside" }]
-frame = [{ on = "S", tip = [-7.50, 0.0], at = [16, 25], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" },
-         { on = "S", tip = [-7.50, 84.0], at = [14, 222], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" }]
+frame = [{ on = "S", tip = [-7.50, 0.0], at = [16, 25], cells = ["square", "0.1", "A"], ask = "0.1", row = "The posts' ends, and the length of the tool holders' posts" },
+         { on = "S", tip = [-7.50, 84.0], at = [14, 222], cells = ["square", "0.1", "A"], ask = "0.1", row = "The posts' ends, and the length of the tool holders' posts" }]
 table = [{ at = [11, 232], wide = 195 }]
 notes_at = { at = [222, 150], wide = 184 }
 
 [bench-strip]
 name = "bench strip"
-accepted = { on = 2026-12-28, of = "664c1e63389b", after = "ca679ae267ad" }
 metal = "Structural steel, S235JR or alike"
 cut_from = "flat steel bar 40 x 10"
 from = "Flat bar 40 x 10, any common kind. Its four sides stay as rolled"
