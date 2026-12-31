@@ -232,7 +232,7 @@ def source(name):
     """What a part's page is made from, as far as git has it."""
     kind, how = described()[name]
     line = line_of(name)
-    said = [how, [line[k] for k in ("what it is", "where it goes", "on the arm", "to buy", "how", "state", "note")]]
+    said = [how, [line[k] for k in ("what it is", "where it goes", "how", "note")], pieces(line)]
     if kind == "clampings":
         said += [machining.REASONS.get(name), for_the_drawing(name)]
     return hashlib.md5(cam.step_file(name).read_bytes() + json.dumps(said, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
