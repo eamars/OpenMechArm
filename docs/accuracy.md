@@ -49,7 +49,7 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 **All of it is reckoned, nothing measured** (`python sim/heat.py`, five minutes), for a room of 25 °C. In brackets how much warmer it may turn out: each assumption taken at its bad end, one at a time, and the differences added as squares. A warmer room adds its degrees.
 
-- **One fan, at the shoulder.** Under the printed skin the heat stays in. The aim for our boards is 70 °C at most; their weakest parts stand 85. The control board stops the arm when a sensor reads 70. The shoulder's two sit in the air behind the motor and on the bracket, not on the board: at work with 2 kg, where the board comes to 65, they would read 41 and 56, 14 degrees below the stop. A joint's housing may be 60 degrees over the air round it (EYOU).
+- **One fan, at the shoulder.** Under the printed skin the heat stays in. The aim for our boards is 70 °C at most; their weakest parts stand 85. The fan runs once a sensor reads 45. A warm board does not stop the arm: the page shows what each sensor reads ([why](dfmea.md#what-comes-out)). The shoulder's two sit in the air behind the motor and on the bracket, not on the board: at work with 2 kg, where the board comes to 65, they would read 41 and 56. A joint's housing may be 60 degrees over the air round it (EYOU).
 
   | | No fan | As fitted, one at the shoulder |
   |---|---|---|

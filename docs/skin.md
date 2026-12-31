@@ -29,7 +29,7 @@
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light board:** one kind, 65 x 15 mm, four lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside on two M3 x 6, each light behind a 6 mm hole. Its two plugs have no latch, so an eye in the skin stands between the two cables, and one tie there holds both.
 - **Plugs:** each shell with lights comes off with one plug, at the board of that section; at the shoulder the fan's wires end in the same plug.
-- **Fan:** 25 x 25 x 10 mm, 5 V, at the shoulder only, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **Why there** ([the sum](accuracy.md#heat), nothing measured; in brackets how much warmer it may turn out). At 70 °C the control board stops the arm:
+- **Fan:** 25 x 25 x 10 mm, 5 V, at the shoulder only, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **Why there** ([the sum](accuracy.md#heat), nothing measured; in brackets how much warmer it may turn out). The boards' weakest parts stand 85 °C. A warm board does not stop the arm, the page shows it:
 
   | Its board, °C, while printing and while 2 kg are held for good in the gripper | No fan at all | As fitted, one at the shoulder |
   |---|---|---|
