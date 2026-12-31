@@ -60,7 +60,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `behind.py make mechanical` | after a change: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look, and says what is left. Some minutes |
 | `arm/noted.py <script>` | runs a script that draws a page's pictures, and notes in [`arm/notes/`](arm/notes/) which files it read and wrote: that is how `behind.py` knows which pictures follow from which part |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
-| `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it by hand, lead it out of a tool's holder, bring its shoulder to the zero pin |
+| `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it by hand, park it, lead it out of a tool's holder, bring its shoulder to the zero pin |
 | `Software/serve.py --arm` | the same page with the real arm, started on the arm's own computer and opened on a laptop: [how](Software/README.md) |
 | `sim/pull.py` | the same page with a simulated arm that one leads by hand, to try it: MuJoCo's window opens beside the page, and the mouse pulls there at the gripper |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
