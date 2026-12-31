@@ -253,7 +253,6 @@ v2 was cut and released on 2026-12-31. What v3 is, what the reading for it found
 
 - [ ] **The tool changer made simpler: a wedge ring in the place of the latch and the springs** (the owner, 2026-12-31: "I want you to schedule a wider research, on top of the previous learnings on how to optimize and simplify the design so it will reach the target strength without adding fragile path."). [ADR-021](developments_plans/ADR-021-simpler_tool_changer/README.md) has the design, the other ways and what is not known yet. **It is drawn,** with the holders' posts, the pins and the steel strips that are bought ready-made ([`off-the-shelf.md`](developments_plans/ADR-021-simpler_tool_changer/research/off-the-shelf.md)), and its steps of assembly are written. **In the simulator the arm changes all three tools with it by its own programs** (`python sim/change_check.py`, 2027-01-01). What is left:
   - **Mechanical:** [`tool-change.md`](tool-change.md), which still shows the old lock.
-  - **Electronics:** `python Hardware/cables/draw.py` once, as its check is red since the flange changed.
   - **Making, in the last run:** drawings, tool paths, sheets, a page for the pad, [`making.md`](making.md) on these parts, and their prices. Two things that no check says: the forearm's second clamping rests on the bar up to x 408, and the fork's deeper bed now begins at 406.5; a joint's two zero pin holes are asked within Ø0.1 of their seat, not Ø0.2. The film of the lock comes with the manual's pictures.
 
   Closed when each of its parts has a price.
