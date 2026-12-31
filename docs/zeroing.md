@@ -266,6 +266,28 @@ A zero that was newly set, by its pin or by its magnet mark, is a **first zero:*
 
 **The arm looks for itself, each time it takes the probe:** at three of the places, on the plate's top, its front edge and a side, before the probe is used for anything. That takes some 20 seconds. By sum that finds a stylus 0.3 mm longer or knocked aside by as much, a plate that has moved by 0.5 mm, and a link that has slipped by 0.2° on any of J1 to J5; a plate moved by 0.2 mm in nine of ten cases. If something does not fit, the arm touches all 18 places, which tells a slipped link from a moved plate, and no job runs until that is settled. So a change shows at the probe's first use after it, while all zeros are still good, and not only when a joint has been changed as well.
 
+## The arm measures itself, once
+
+A zero says where a joint begins. It does not say that a milled part sits a tenth of a millimetre beside where it was drawn, or leans. Those errors stay for good once the arm is screwed together, so the arm finds them once. It runs in the simulator (`python sim/measure_check.py`); no real arm has done it.
+
+| | How it works |
+|---|---|
+| **When** | after the arm has felt its base plate, from a button on the page: "Measure the arm". About 20 minutes, with the bench as for a print and the gripper's holder empty |
+| **What it does** | it takes the touch probe, touches the base plate's top and the posts of the two holders on the bench 140 times, each place with the probe held in many ways, and puts the probe back. The places are in `arm/measures.toml`; `python behind.py` says when the drawing has left them behind |
+| **What comes of it** | from 100 of the touches the arm reckons how far each joint's axis is beside its drawn place and leans, and where plate and posts really stand. The other 40 are kept out, and show on the real arm how well it came out |
+| **What goes by it** | every path. Jobs, tool changes and the touch probe go on thinking in the drawn arm; on the way to the control board each path is turned into this arm's own angles, and what the joints say is turned back. Only what is about one joint alone, its pin, its mark, a single move, goes by what the joint itself says |
+| **When nothing is taken** | the touches that were kept out miss by more than 0.05 mm as a rule: something has moved meanwhile. The arm then goes by what it went by before |
+
+**How long the numbers last:**
+
+- **They outlast the power and a restart.** They lie on the arm's computer, in `measured.json`.
+- **A joint, a link or a joint's wires were off:** they are gone once somebody asks for that joint's pin, or another joint is heard in its place. The arm goes by the drawing again, and is measured anew. The page shows the button again.
+- **A zero is newly shown, and nothing was off:** they stay. The touch probe sets that zero fine against the base plate as before, and what it leaves, a few hundredths of a degree, is taken into the numbers.
+- **All six zeros are new and the plate is learnt anew:** they are gone, as nothing true is left to hold them against.
+- **The arm is drawn otherwise:** they are not taken, as they say how far an arm is off that one drawing.
+
+What it is worth, and what it rests on: [the study](developments_plans/ADR-018-v3/measuring/README.md).
+
 ## Decided, and not built yet
 
 The arm is to look at its plate also at the day's first start and after a knock, and not only when it takes the probe: nothing else sees a link that has slipped by a millimetre, on whichever joint.

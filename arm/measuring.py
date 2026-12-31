@@ -119,6 +119,51 @@ def sags(rows, points):
     return np.array(out)
 
 
+class Sag:
+    """The same as sags(), for many rows at once: a motion has thousands. tool: what is on the arm, a name of arm/bought.toml, or None.
+
+    sag(rows, points)       mm, for joint angles in radians and the point that the arm carries there"""
+
+    def __init__(self, tool=None):
+        m, d = dynamics.weighed_model(fitted=(*dynamics.arm_model.bought.AS_DRAWN, *((tool,) if tool else ())))
+        dynamics.placed(m, d, np.zeros(m.nq), [])
+        arm = kinematics.load()
+        self.axes, self.on = arm.axes, arm.points / 1000
+        self.weighs, self.middle = np.zeros(7), np.zeros((7, 3))                    # N of each link with all that sits on it, and where its middle is with the arm at 0
+        for b in range(1, m.nbody):
+            link = b
+            while link > 6:
+                link = m.body_parentid[link]
+            if link:
+                self.weighs[link] += 9.81 * m.body_mass[b]
+                self.middle[link] += 9.81 * m.body_mass[b] * d.xipos[b]
+        self.middle[1:] /= self.weighs[1:, None]
+        self.springs = [(body, at, c) for _, kind, body, at, c in dynamics.springs(dynamics.loaded_model()[2]) if kind != "gear"]
+
+    def __call__(self, rows, points):
+        rows, points = np.asarray(rows, float), np.asarray(points, float) / 1000
+        n = len(rows)
+        rot, at = [np.broadcast_to(np.eye(3), (n, 3, 3))], [np.zeros((n, 3))]
+        for j in range(6):
+            x, y, z = self.axes[j]
+            k, q = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]]), rows[:, j, None, None]
+            r = np.eye(3) + np.sin(q) * k + (1 - np.cos(q)) * (k @ k)
+            at.append(at[-1] + np.einsum("nij,nj->ni", rot[-1], self.on[j] - r @ self.on[j]))
+            rot.append(rot[-1] @ r)
+        middles = [rot[b] @ self.middle[b] + at[b] for b in range(7)]
+        out = np.zeros((n, 3))
+        for body, p, c in self.springs:
+            p, load = rot[body] @ p + at[body], np.zeros((n, 6))
+            for link in range(max(body, 1), 7):                                     # everything from this spring outward hangs on it
+                w = np.array([0.0, 0.0, -self.weighs[link]])
+                load[:, :3] += w
+                load[:, 3:] += np.cross(middles[link] - p, w)
+            gives = np.concatenate([np.einsum("nji,nj->ni", rot[body], load[:, s]) for s in (slice(0, 3), slice(3, 6))], 1) @ c.T
+            shift, turn = (np.einsum("nij,nj->ni", rot[body], gives[:, s]) for s in (slice(0, 3), slice(3, 6)))
+            out += shift + np.cross(turn, points - p)
+        return 1000 * out
+
+
 def clear_model():
     """The arm with the ball on its stick and nothing else on the tool; the touched balls stand on posts on a plate."""
     import model as arm_model

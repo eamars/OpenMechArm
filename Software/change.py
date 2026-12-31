@@ -65,7 +65,7 @@ def height(degrees):
 class Change(Steps):
     def __init__(self, link, wants):
         super().__init__(link)
-        self.ends = {}                                          # where J6 felt the lock ring's two ends last: 1 = open, -1 = shut, the flange's angle
+        self.ends = {}                                          # where J6 felt the lock ring's two ends last: 1 = open, -1 = shut, the flange's angle, as J6 itself counts
         self.wants, self._rooms, self._at, self._sure = wants, {}, None, True     # _at: the tool at whose holder the arm stands, once it touches there. _sure: that an opened ring is quite open
         self._steps = self._whole()
 
@@ -111,12 +111,13 @@ class Change(Steps):
         yield from self._go(begin(begins, 0).joints(to, seconds=1.875 * abs(to[J6] - begins[J6]) / MOVE["ring"]), until="ring")
         if (its := self._touched()) is None:
             return None
-        self.ends[way] = self._flange(its)
-        return way * (self.ends[way] - self._began) - far
+        flange = self._flange(its)
+        self.ends[way] = flange + (self.link.touched - its)[J6]
+        return way * (flange - self._began) - far
 
     def _touched(self):
         """Where the joints stood when they felt what the last path ended at, or None."""
-        return self.link.touched
+        return None if self.link.touched is None else self._drawn(self.link.touched)
 
     def _flange(self, angles):
         """How far the flange was turned as the joints stood like this, counted as J6 counts. The others give under its push: at the touch probe's holder J4 by some degrees."""
@@ -177,7 +178,7 @@ class Change(Steps):
     def _reads(self, turned):
         """How many degrees before the ring was locked the switch under it said so, or None when it did not: from how far the flange was turned then to where J6 felt the end."""
         shut_at, end = self.link.shut_at, self._touched()
-        return None if turned is None or shut_at is None else self._flange(shut_at) - self._flange(end) - dims.RING_PAST - FEELS_END
+        return None if turned is None or shut_at is None else self._flange(self._drawn(shut_at)) - self._flange(end) - dims.RING_PAST - FEELS_END
 
     def _shut(self, tool):
         first = yield from self._first(1)                       # only so can be told whether it is open again, should it have to go back

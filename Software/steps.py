@@ -31,6 +31,8 @@ class Stuck(Exception):
 
 
 class Steps:
+    own = False                                                 # True: it thinks in what each joint says of itself, as whoever sets a joint up has to, and not in the drawn arm
+    beside = np.zeros(6)                                        # degrees that each joint says more than it stands, as far as that is known and its zero not set yet
     where = ""                                                  # what a person has to know besides, of where the arm stands: goes behind every reason
 
     def __init__(self, link):
@@ -85,14 +87,17 @@ class Steps:
             raise Stuck(f"the {tool} does not say itself that it is the {tool}: {self.link.tool_words}. Somebody has to look which tool it is, and take it off by hand")
         raise Stuck(f'the board does not do "tool": {self.link.answer or "no answer"}{self.where}')
 
+    def _drawn(self, angles):
+        return angles if self.own else self.link.drawn(angles - self.beside)
+
     def _stands(self):
-        return np.array(self.link.report["target"]) / links.PULSES * 360
+        return self._drawn(np.array(self.link.report["target"]) / links.PULSES * 360)
 
     def _is_at(self):
-        return np.array(self.link.report["angle"]) / links.PULSES * 360
+        return self._drawn(np.array(self.link.report["angle"]) / links.PULSES * 360)
 
     def _run(self, path):
-        self.link.run(path)
+        self.link.run(path, own=self.own, beside=self.beside)
         how, since = None, self.link.now
         while self.link.running:
             goes = (self.link.report["path"], self.link.report["reached"], self.link.report["moves"])

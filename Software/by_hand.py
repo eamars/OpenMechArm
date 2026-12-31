@@ -24,6 +24,7 @@ import lock_switch
 import planner
 import magnet_marks
 from change import Change, LeadOut, Room, holder_at
+from by_measure import Measuring
 from by_probe import PROBE, FineZero
 from magnet_marks import MAGNET, MARKED
 from plate import Plate
@@ -51,6 +52,8 @@ TRUE = 0.5                      # so much of its end's way has to be along the w
 
 
 class ByHand(UpFirst, Steps):
+    own = True                                                  # a person turns a joint, or shows its zero: that is what the joint says, and not the drawn arm
+
     def __init__(self, link, tools=None, programs=None, plate=None, job=None):
         super().__init__(link)
         self.job = job                                          # the folder of the job that the arm is on (job.py)
@@ -77,11 +80,12 @@ class ByHand(UpFirst, Steps):
         known = link.report is not None and link.state not in ("asleep", "setting up", "gone")
         at, ways = self._is_at() if known else [None] * len(NAMES), self._ways() if known else [(None, None)] * len(NAMES)
         ours, turned = (self._by_word(), link.may_be_ours) if known else ({}, {})
-        face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
+        drawn = link.drawn(at) if known else None
+        face = ARM.fk(np.radians(drawn))[:3, 3] if known and link.zero == "agrees" else None
         opened = link.brake_of if link.state == "brake open" else ""
-        rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
+        rests = bool(known and link.zero == "agrees" and np.abs(drawn - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "look_first": self._why_it_waits(False) if known and not may["find zeros"] else "", "knows_plate": self.plate.known, "unfit": link.first_zeros.unfit, "probe_missed": self.missed and bool(link.first_zeros.by), "look_at": link.look_at, "brake_open": opened, "turned": round(float(at[NAMES.index(opened)] - self._stood), 1) if opened and self._stood is not None else None, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
+                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "look_first": self._why_it_waits(False) if known and not may["find zeros"] else "", "knows_plate": self.plate.known, "measured": link.measured.misses, "unfit": link.first_zeros.unfit, "probe_missed": self.missed and bool(link.first_zeros.by), "look_at": link.look_at, "brake_open": opened, "turned": round(float(at[NAMES.index(opened)] - self._stood), 1) if opened and self._stood is not None else None, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "control_board": "" if link.report is None and not link.other_arm else "other" if link.other_arm else "well", "boards": self._boards(),
@@ -172,6 +176,9 @@ class ByHand(UpFirst, Steps):
             return doubt or (link.no_job if what == "take tool" else "") or self._no_change(what == "take tool")
         if what == "set zeros fine":
             return doubt or ("" if PROBE in self.tools else f"there is no {PROBE} on this bench") or link.first_zeros.not_yet(self.plate.known) or self._no_change(True)
+        if what == "measure arm":
+            return doubt or link.no_job or ("" if PROBE in self.tools else f"there is no {PROBE} on this bench") or ("" if self.plate.known else "the arm has not felt its base plate yet: that comes first") \
+                or self._no_change(True)
         if what == "find zeros":                                    # after a stop nobody has looked at the zeros since
             return "" if state in ("asleep", "stopped") else self._no_use()
         if what == "learn marks":
@@ -208,7 +215,7 @@ class ByHand(UpFirst, Steps):
 
     def _holder(self):
         """The tool in or over whose holder the arm stands, or None."""
-        return holder_at(ARM.fk(np.radians(self._is_at()))[:3, 3]) if self.link.zero == "agrees" else None
+        return holder_at(ARM.fk(np.radians(self.link.drawn(self._is_at())))[:3, 3]) if self.link.zero == "agrees" else None
 
     def _lost(self, j):
         """Its limits count from a zero that is in doubt, so nobody knows where they are. The shoulder is weak then, and its stops stand that; a person watches the others."""
@@ -377,6 +384,7 @@ class ByHand(UpFirst, Steps):
 
         def steps():
             yield from self._ready()
+            self.link.measured.forgets()                        # what was off does not come back to where it sat to a hundredth of a millimetre
             for name in NAMES if joint == ALL else [joint]:
                 self.link.doubt(name)
                 yield from self._answer("ask for pin")
@@ -571,6 +579,8 @@ class ByHand(UpFirst, Steps):
             learns, sets = not self.plate.known, {}
             way = FineZero(self.link, self.plate)
             yield from self._touches_plate(way)
+            if learns and self.link.first_zeros.by:             # nothing holds these zeros against those that the arm was measured with
+                self.link.measured.forgets()
             for name, by in zip(NAMES, way.beside):
                 if name in self.link.first_zeros.by:
                     if abs(by) > (WORTH if name != "J6" else WORTH_J6):
@@ -578,11 +588,21 @@ class ByHand(UpFirst, Steps):
                             yield from self._switch_on()
                         yield from self._sets(name, -by)
                         self.link.marks.forgets(name)           # its link sits a little beside where it sat
+                    elif name != "J6":                          # which the plate does not tell. The zero stays as it is, and what the arm knows of its plate and of itself moves along with it
+                        self.plate.zero_moved(NAMES.index(name), by)
+                        self.link.measured.zero_moved(name, by)
                     self.link.first_zeros.fine(name)
                     sets[name] = abs(by)
             self.came = "the arm has felt its base plate, and goes by it from now on. Its zeros are fine, and jobs can run" if learns else \
                 f"the touch probe has set {links.listed(sets)} fine, by {links.listed([f'{by:.2f}°' for by in sets.values()])}. Jobs can run" if sets else \
                 f"the base plate and all zeros are where they were, to within {np.abs(way.beside[:5]).max():.2f}°"
+        return steps()
+
+    def _measure_arm(self):
+        def steps():
+            way = Measuring(self.link)
+            yield from self._goes(way)
+            self.came = way.came
         return steps()
 
     def _touches_plate(self, way):
@@ -796,6 +816,9 @@ WHAT = {
                              "Only then jobs run on them. Before it has ever done so it keeps what it feels, and goes by that from then on. Takes about 5 minutes, and up to 3 more when the shoulder's zero is set. "
                              "Partly at full speed. No zero may be in doubt", {
         "plate_or_probe_changed": {"type": "boolean", "about": "true when a person says that the base plate was off, or that there is another touch probe or another stylus: the arm forgets how it felt the plate before, and learns it anew"}}),
+    "measure arm": Action(ByHand._measure_arm, "The arm measures itself, once: it takes the touch probe, touches the base plate and the posts of the two holders on the bench at 140 places, and puts the probe back. From that it "
+                          "reckons how far each of its joints sits off its drawn place, keeps that, and goes by it in all its work from then on. Takes about 20 minutes. Partly at full speed. The bench is as for a print, with the gripper's holder empty. No zero may be in doubt or a first one, "
+                          "and the arm has to know its base plate"),
     "zeros are ours": Action(ByHand._zeros_are_ours, "Joints that were only turned without power, or that a new control board has never seen and this computer has, keep their zeros, all of them at once and without "
                              "their zero pins. By its own number each is the joint that it was. But whether somebody has set its zero with the maker's program meanwhile, only a person can tell", {
         "nobody_set_them": {"type": "boolean", "needed": True, "about": "true when a person says that nobody has set a zero of these joints with the maker's program since the arm last ran"},
@@ -831,6 +854,7 @@ STATE = {
     "first_zero": "which joints have only their first zero: newly set, by their zero pins or their magnet marks. The arm switches on and moves, but runs no job until the touch probe has set them fine. Empty: none",
     "look_first": "why a person has to look at the arm before find-zeros moves it. Empty: nobody has to, or it is not for now",
     "knows_plate": "whether the arm has kept how it feels the base plate with fine zeros. Without that the probe cannot set a zero fine, and the arm learns it at the next time it is asked to",
+    "measured": "whether the arm has measured itself: the mm by which the touches missed, as a rule, that it kept back to see how well it came out. null: it has not, and goes by the drawing. Asking for a joint's pin ends it, as a joint or a link was off then",
     "unfit": "why the base plate does not fit what the arm has kept of it, and joint: which joint has slipped, or empty when it is the plate, the probe or its stylus. No job runs until that is settled. null: it fits",
     "probe_missed": "true when the arm, with a first zero, came down beside its touch probe: a person has to put that on by hand, with the arm on its brakes, and then the zeros can be set fine",
     "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",

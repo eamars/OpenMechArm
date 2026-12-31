@@ -78,6 +78,29 @@ Of the arm's 48 numbers, 29 combinations stay unknown even if every touch were p
 
 ## 5. Built, and tried
 
-RESULTS
+Through the whole chain in the simulator: our boards' own firmware, the arm's own programs, and three arms that are made wrong without their software knowing (`python sim/measure_check.py`). In them the seats are off as above, the zeros are as their pins leave them, the arm sags by up to 30 % more or less than its software thinks, its encoders and the probe err as assumed above, and the holders' posts are plain bar, up to 1 mm beside their places.
 
-Scripts, beside this page: `reach_more.py` (what the probe can reach), `measure_once.py` (the sum), `table.py`, `parts.py` and `checks.py` (the figures).
+![Where the arm touches the bench to measure itself, and how far its nozzle is off over the printing plate before and after](measured.png)
+
+| | The usual arm | The worst in twenty | Exactly as drawn |
+|---|---|---|---|
+| Nozzle over the printing plate, before → after, mm | 0.30 → **0.05** | 0.28 → **0.09** | 0.05 → **0.02** |
+| The same, leaning by 30° up to 150 mm over it, mm | 0.34 → 0.08 | 0.38 → 0.14 | 0.05 → 0.03 |
+| The 40 touches kept out miss by, as a rule and at most, mm | 0.013, 0.024 | 0.018, 0.044 | 0.009, 0.022 |
+| Nozzle beside its line on the bent pipe, at the foot, in the bend, at the end, mm | 0.09, 0.09, 0.09 | 0.11, 0.10, 0.11 | 0.09, 0.08, 0.08 |
+| Time it took, minutes | 18 | 18 | 19 |
+
+- **It comes out as the sum says.** By sum 93 of 100 arms end under the 0.1 mm over the printing plate.
+- **The nozzle on its line** also lags behind as the arm moves, and no measuring takes that away: the arm that is exactly as drawn is 0.08 to 0.09 mm beside it too. Before it was measured the usual arm was 0.15, 0.32 and 0.61 mm beside.
+- **Nothing but the probe's ball touches anything,** in 22 places. Each way was tried with 4 mm of air to all that stands on the bench. The measuring asks nothing of the metal, the base plate or the posts.
+- **A new arm may not get its probe by itself.** It comes 0.6 mm beside the probe's holder, 1.2 at worst. Of twenty such arms 19 took the probe. For the other one somebody puts it on by hand, once: the page says so, and the measuring begins with that. Once measured, an arm comes 0.3 mm beside it, 0.5 at worst.
+- **What that holder forgives:** 0.6 mm to any side, with a friction of 0.2 in its recess, which nobody has measured. From 0.7 mm on towards the front left the lock ring stops half way, as the arm presses the probe's plate sideways into the recess. In two of those tries the ring did not turn back either, and the arm stood there with the probe.
+
+**How the paths go by it:**
+
+- **In one place for every job,** on the way to the control board. Jobs, tool changes and the touch probe go on thinking in the drawn arm. The other way, every job reckoning with the numbers itself, would have to be got right again in each.
+- **The nozzle's place is kept exactly, its lean as far as it can be.** With J5 nearly straight, a lean of 0.1° would ask J4 for a very large turn. There the lean gives way, and no joint turns by more than about 1° for it.
+- **Where J6 alone turns,** as at a lock ring, it stays J6 alone: the board lets nothing else move then.
+- **What ends the numbers,** and what a newly shown zero does to them: [the arm's zero](../../../zeroing.md#the-arm-measures-itself-once).
+
+Scripts, beside this page: `reach_more.py` (what the probe can reach), `measure_once.py` (the sum), `table.py`, `parts.py` and `checks.py` (the figures), `picture.py` (the picture).

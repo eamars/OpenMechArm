@@ -18,6 +18,9 @@
     link.switch                         what is known of the switch under the lock ring, whose word says that a tool is locked: a LockSwitch (lock_switch.py). A program that is to know it after a restart
                                         gives it a file
     link.first_zeros                    whose zero was newly set, and not set fine by the touch probe since: a FirstZeros (first_zeros.py), with a file for the same reason
+    link.measured                       how far this arm is off the drawn one, once it was measured: a Measured (measured.py), with a file for the same reason. Every path goes through it on its way to the
+                                        board, unless it says own=True: then it speaks of the joints' own angles
+    link.drawn(angles)                  the drawn arm's angles for the joints' own, degrees: what link.report, link.touched and link.shut_at say is what the joints say
     link.marks                          where the big joints stand before their magnets: a MagnetMarks (magnet_marks.py), with a file for the same reason
     link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
@@ -57,6 +60,7 @@ from known_joints import KnownJoints  # noqa: E402
 from first_zeros import FirstZeros  # noqa: E402
 from magnet_marks import MARKED, MagnetMarks  # noqa: E402
 from lock_switch import LockSwitch  # noqa: E402
+from measured import Measured  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
@@ -168,6 +172,35 @@ class Path_:
 
     def rows(self, first, count):
         return self.pulses[first:first + count]
+
+
+class _Own:
+    """The same path as the measured arm has to go it: in its joints' own angles. Worked out piece by piece, as it is sent."""
+
+    PIECE = 1000                # rows
+
+    def __init__(self, path, link, first, beside):
+        self.path, self.tested, self.until, self.length = path, path.tested, path.until, path.length
+        self._how, self._beside, self._pieces = (link.measured, *link.planned), beside, {}
+        self._stands, rows = None, getattr(path, "pulses", None)
+        if first == 0 and rows is not None and (rows[:, :-1] == rows[0, :-1]).all():     # it turns J6 alone. So does the arm then, to the pulse: with a lock ring held the board lets nothing else move
+            self._stands = np.array(link.report["target"], np.int32)
+
+    def _turned(self, rows):
+        measured, tool, tip = self._how
+        return np.round((measured.own(np.asarray(rows) / PULSES * 360, tool, tip) + self._beside) / 360 * PULSES).astype(np.int32)
+
+    def rows(self, first, count):
+        if self._stands is not None:
+            return self._stands + self.path.rows(first, count) - self.path.rows(0, 1)
+        if self.length is None:
+            return self._turned(self.path.rows(first, count))
+        out = []
+        for k in range(first // self.PIECE, (first + count - 1) // self.PIECE + 1):
+            if k not in self._pieces:
+                self._pieces = {**{j: p for j, p in self._pieces.items() if j >= k - 1}, k: self._turned(self.path.rows(k * self.PIECE, self.PIECE))}
+            out.append(self._pieces[k][max(first - k * self.PIECE, 0):first + count - k * self.PIECE])
+        return np.concatenate(out)
 
 
 class _End:
@@ -289,6 +322,7 @@ class Link:
         self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints, self.zeros = 0.0, describe.mark(), 0, {}, {}
+        self.measured, self.planned = Measured(), (None, (0.0, 0.0, 0.0))       # how far this arm is off the drawn one; the tool the next paths are for, and its tip
         self.first_zeros = FirstZeros()                                 # whose zero was newly set, and not set fine since
         self.marks, self.magnets, self._angles = MagnetMarks(), {}, deque(maxlen=4 * MEAN)      # what is known of the magnet marks; what each big joint's sensor last said, mV; the joints' last angles, by cycle
         self.passes = {joint: deque(maxlen=PASSES) for joint in MARKED}                         # degrees and mV, as a joint went past its magnet
@@ -480,6 +514,8 @@ class Link:
                 self.joints[got["joint"]] = got
             elif name == "zero":
                 self.zeros[got["joint"]] = got
+                if self.says["zero"][got["zero"]] == "another joint":
+                    self.measured.forgets()
                 self.known.sees(_arm()[0][got["joint"]]["name"], self.says["zero"][got["zero"]], got["number"], got["raw"])
             elif name == "board":
                 warm = [None if w == self.text["own"]["no_value"] else w for w in got["warm"]]
@@ -555,7 +591,7 @@ class Link:
 
     # ---- what the computer wants
     def plan_for(self, tool, tip=(0.0, 0.0, 0.0)):
-        kind = next(t["kind"] for t in self.text["tool"] if t["name"] == tool) if tool else 0
+        kind, self.planned = next(t["kind"] for t in self.text["tool"] if t["name"] == tool) if tool else 0, (tool, tuple(tip))
         self.ask("tool", [*(round(x * 1000) for x in tip), kind])
 
     def ask(self, what, value=()):
@@ -677,8 +713,14 @@ class Link:
             self._at, what, value = self._todo.pop(0)
             self._at.ask(what, value)
 
-    def run(self, path, first=0, number=None):
-        """Sends the path from its point `first` on: the arm has to stand there. number = the path's own, to find it again after a restart; without it, a new one."""
+    def drawn(self, angles):
+        return self.measured.drawn(angles, *self.planned)
+
+    def run(self, path, first=0, number=None, own=False, beside=0.0):
+        """Sends the path from its point `first` on: the arm has to stand there. number = the path's own, to find it again after a restart; without it, a new one. own = it speaks of the joints' own angles, and not
+        of the drawn arm's. beside = degrees that each joint says more than it stands, where that is known and its zero not set yet."""
+        if not own and (self.measured.known or np.any(beside)):
+            path = _Own(path, self, first, beside)
         self.path, self.first, self.number, self.running, self.refused, self.touched = path, first, number, True, None, None
         self.leader.begins(first)
         if self.watch:

@@ -394,13 +394,14 @@ def real(port, wires, kept, pause=0.001, clock=time.monotonic):
     from lock_switch import LockSwitch
     from first_zeros import FirstZeros
     from magnet_marks import MagnetMarks
+    from measured import Measured
     from plate import Plate
     from tool_change import PRINTING
     leader, watch = wires
     link = Link(leader.send, watch.send)
     kept.mkdir(parents=True, exist_ok=True)
     link.switch, link.known, link.marks = LockSwitch(kept / "lock-switch.json"), KnownJoints(kept / "joints.json"), MagnetMarks(kept / "marks.json")
-    link.first_zeros = FirstZeros(kept / "first-zeros.json")
+    link.first_zeros, link.measured = FirstZeros(kept / "first-zeros.json"), Measured(kept / "measured.json")
 
     def turn():
         link.heard(leader.heard())

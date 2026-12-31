@@ -6,6 +6,7 @@ zeros are off by, if one set of zeros explains it all. J6 the plate does not tel
     plate.learns(felt, ends)        felt: the joints' angles at each of TOUCHES, degrees; ends: where J6 felt the two ends of the probe's lock ring as it put it back
     plate.beside(felt)              J1 to J5: how many degrees more each joint says than it did then, and "" or why nothing can be told from these touches
     plate.looks(felt)               the same from LOOKS alone, three touches: "" while all is as it was, else what does not fit. It does not say why
+    plate.zero_moved(j, by)         joint j, 0 to 4, keeps a new zero that is so many degrees off the one it had then
     plate.turned(ends)              J6: the same, told by the lock ring, to some 0.15 degrees
 """
 
@@ -61,8 +62,18 @@ class Plate:
 
     def learns(self, felt, ends):
         self.felt, self.ends = np.round(felt, 5).tolist(), [round(float(ends[way]), 3) for way in (-1, 1)]
+        self._keeps()
+
+    def _keeps(self):
         if self.file:
             kept.write(self.file, {"touches": self._which(), "felt": self.felt, "ends": self.ends})
+
+    def zero_moved(self, j, by):
+        """This joint keeps a new zero, by which it says so many degrees more than it did then: what was felt is told in its new angles from now on."""
+        felt = np.array(self.felt)
+        felt[:, j] += by
+        self.felt = np.round(felt, 5).tolist()
+        self._keeps()
 
     def forgets(self):
         self.felt = self.ends = None

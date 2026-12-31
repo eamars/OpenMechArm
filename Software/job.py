@@ -111,6 +111,7 @@ class Runner:
 
     def _go_on(self, report):
         link, path, first = self.link, self.job.path, self.where["first"]
+        link.planned = self.job.tool, tuple(self.job.tip)       # the board may be at it still, from a program before this one
         if first >= path.length - 1:
             self.done, self.says, self.where = True, "done", {"number": None, "first": 0}
             self.job.where = None
@@ -125,7 +126,7 @@ class Runner:
         if not self._tip:                                       # it may have been another tool's
             self._see_to_the_tool()
             return
-        stands, point = np.array(report["target"]) / links.PULSES * 360, path.pulses[max(first, 0)] / links.PULSES * 360
+        stands, point = link.drawn(np.array(report["target"]) / links.PULSES * 360), path.pulses[max(first, 0)] / links.PULSES * 360
         if np.abs(stands - point).max() > NEXT_TO:
             back = self.lead_back(stands, point, self.job.print_at(first))
             if back is None:
