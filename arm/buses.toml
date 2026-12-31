@@ -773,6 +773,7 @@ until = ["nothing", "ring", "probe", "tool", "behind"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
       "not heard", "joined", "knock", "too strong", "in doubt", "new zero", "clamp", "led too fast"]
+lead = ["ends", "keeps", "free"]        # how the arm is to give way to a hand: no more; the tool keeps the direction it has, and only its place is led; every joint gives way, so that the tool turns as well
 led = ["no", "rests", "yes"]            # whether the arm gives way to a hand: not; not yet, as it finds out what it feels with nobody pushing; it does
 program = [                 # a new program for one of our boards
     "none",

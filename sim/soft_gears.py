@@ -4,6 +4,7 @@ hand leads by what it feels in its gears (docs/developments_plans/ADR-019-led_by
     arm = SoftArm(start, friction=4/3, uneven=1.0)     the same as bus_arm.Arm, and what is not known of the joints, times what is assumed
     arm.hand = lambda now, place, speed: [0, 0, -10]    N with which somebody pushes at the tool, HAND mm in front of its face. place and speed are those of that point, m and m/s. A hand weighs HEAVY kg, which
                                                         the arm has to move along but not to carry
+                                                        And whatever stands in arm.data.xfrc_applied, as MuJoCo's window writes it there when somebody pulls at a part with the mouse
     arm.more = 0.3                                      kg at that place that the arm has to carry as well
 
 What it does not do: an arm that touches something goes on as if there were nothing (arm.hit tells of it), and its links and bearings are stiff.
@@ -120,6 +121,10 @@ class SoftArm(Arm):
         self.going = go @ d.qvel[:n]
         self.pushed = np.asarray(self.hand(self.clock.now, self.at, self.going), float) if self.hand else np.zeros(3)
         self.felt = go.T @ self.pushed
+        for body in np.flatnonzero(d.xfrc_applied.any(axis=1)):
+            pull = np.zeros(m.nv)
+            mujoco.mj_applyFT(m, d, d.xfrc_applied[body, :3], d.xfrc_applied[body, 3:], d.xipos[body], int(body), pull)
+            self.felt = self.felt + pull[:n]
         self.moves = np.linalg.inv(inertia + go.T @ go * (self.more + (HEAVY if self.hand else 0.0)))
 
     def _step(self):

@@ -90,7 +90,7 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_LIMITS:
         return control_limits(value[0], value[1], value[2]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LEAD:
-        if (!control_lead(value[0] != 0)) {
+        if (!control_lead(value[0])) {
             return ASKED_NOT_NOW;
         }
         now.holds = false;

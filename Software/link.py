@@ -622,11 +622,12 @@ class Link:
     def led(self):
         return self.says["led"][self.report["led"]] if self.state == "on" else "no"
 
-    def lead(self):
-        self._ask("lead", [1])
+    def lead(self, how="keeps"):
+        """how: a word of says["lead"]."""
+        self._ask("lead", [self.says["lead"].index(how)])
 
     def lead_ends(self):
-        self._ask("lead", [0])
+        self.lead("ends")
 
     def weights(self, holds):
         """Said once and not confirmed: the next one comes soon."""

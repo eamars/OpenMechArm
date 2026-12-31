@@ -61,6 +61,7 @@ class ByHand(UpFirst, Steps):
         self.programs, self._gets = programs or {}, {}          # by the kind of board; how it stands with each board that gets one
         self.tools = [t for t in TOOLS if tools is None or t in tools]
         self._held, self._stood = -np.inf, None                 # when somebody last said that they hold a brake's button; where its joint stood as it opened
+        self._led = False                                       # whether it is still to be led by hand
         self._opened, self._shut_at = "", None                  # the joint whose brake may still be open, as far as anybody knows; since when it looks shut
         self.missed = False                                     # whether the arm came beside its touch probe, so that somebody has to put it on by hand
         self.done, self._rooms, self._moving, self._words, self._near, self._asked = True, {}, False, {}, (None, ""), {}
@@ -170,6 +171,9 @@ class ByHand(UpFirst, Steps):
         if what == "move":
             return "" if state == "on" else f"the arm is not switched on, it is {state}"
         doubt = "" if state == "asleep" else link.zero_words        # asleep nobody has looked yet
+        if what == "lead by hand":
+            return doubt or ("" if state == "on" else f"the arm is not switched on, it is {state}") or (f"the arm stands in the {self._holder()}'s holder. Lead it out first" if self._holder() else "") \
+                or ("" if self._bare() or link.tool["state"] in links.FIRM else link.tool_words)
         if what == "lead out":
             return doubt or ("" if state == "asleep" or self._holder() else "the arm stands at no tool's holder")
         if what in ("take tool", "put tool back"):
@@ -210,6 +214,8 @@ class ByHand(UpFirst, Steps):
             return link.tool_words
         if self._bare() and not takes:
             return "no tool is on"
+        if self._on() and self._on() not in self.tools:
+            return f"the {self._on()} has no holder on this bench. It comes off by hand, with the arm on its brakes"
         near = self._untried(self._is_at())
         return takes and link.switch.wrong or near and f"its way cannot be tried first: {near}"
 
@@ -244,13 +250,17 @@ class ByHand(UpFirst, Steps):
 
     # ---- what can be asked for
     def goes_on(self, what, **how):
-        """Whether that is only a word on a brake that is open already: whoever holds the button says so again and again, and says when they let go."""
+        """What it means, when that is only a word on something that goes on already, else "". Of a brake that is open whoever holds the button says so again and again, and says when they let go; and somebody
+        says that the arm has been led where it is to stand."""
+        if what == "lead by hand" and how.get("ends") and self.busy and self._asked.get("what") == what:
+            self._led = False
+            return "the arm stands where it is, and stays on"
         if what != "open brake" or not (how.get("goes_on") or how.get("let_go")):
-            return False
+            return ""
         its = self.busy and self._asked.get("what") == what and self._asked.get("joint") == how.get("joint")
         if its:
             self._held = -np.inf if how.get("let_go") else self.link.now
-        return its or bool(how.get("let_go"))
+        return "it stays open as long as this goes on" if its or how.get("let_go") else ""
 
     def do(self, what, **how):
         """"" when it has begun, else why not."""
@@ -753,6 +763,34 @@ class ByHand(UpFirst, Steps):
             self.came = f"the {tool} lies in its holder, and no tool is on"
         return steps()
 
+    def _lead_by_hand(self, turns=False, ends=False):
+        if ends:
+            raise Stuck("the arm is not led by hand now")
+        name = self._on()
+
+        def steps():
+            link, about = self.link, planner.TEXT["led"]
+            self.says = NOT_YET
+            yield from self._plan_for(name)
+            carries, said = planner.Weight(self._room(name)), -np.inf
+            link.lead("free" if turns else "keeps")
+            yield from self._answer("lead")
+            self._led = True
+            yield from self._until(lambda: link.led != "no", STARTS)
+            while self._led and link.led != "no":
+                self.says = NOT_YET if link.led == "rests" else "it gives way to a push at its tool"
+                if link.now - said >= about["weights"] / 1000:
+                    said = link.now
+                    link.weights(carries.weighs(link.drawn(self._is_at())))
+                yield
+            stands = self._led
+            link.lead_ends()
+            yield from self._answer("lead")
+            if stands:
+                raise Stuck("the arm stands and gives way no more: for a moment nothing told it how heavy it is")
+            self.came = "the arm stands where it was led to"
+        return steps()
+
     def _lead_out(self):
         def steps():
             if self.link.state != "on":
@@ -777,6 +815,7 @@ class Action:
 
 OWN = planner.TEXT["own_data"]
 TOOLS = [t["name"] for t in planner.TEXT["tool"]]
+NOT_YET, STARTS = "one second with nobody touching the arm: it finds out how it feels then", 0.1        # and s until the board says that it is led
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
 UNHEARD = "the control board has not been heard yet"
 NOT_BY_WORD = "no joint waits for that. It is for joints that were only turned without power, or that a new control board has never seen and this computer has"
@@ -793,6 +832,10 @@ WHAT = {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "which one turns"},
         "by": {"type": "number", "unit": "degrees", "about": "how far from where it stands, + or -. Either this or to"},
         "to": {"type": "number", "unit": "degrees", "about": "the angle it turns to. Either this or by"}}),
+    "lead by hand": Action(ByHand._lead_by_hand, "A person takes the arm at its tool and pushes it to another place; let go, it stands there. For the first second nobody touches it. It gives way, no faster than 0.15 m/s, until ends is said or it is "
+                           "stopped. It does not look what it is led against. A person at the arm asks for this, with the grip in the other hand, and not somebody from afar", {
+        "turns": {"type": "boolean", "about": "true: the tool turns under the hand as well. Left out, it keeps the direction that it has, and only its place is led"},
+        "ends": {"type": "boolean", "about": "true: it is where it is to be. It stands there, with its drives on, and gives way no more"}}),
     "take tool": Action(ByHand._take_tool, "The arm takes a tool out of its holder and brings it to its rest pose, by ways that are tried first. If another one is on, that goes into its own holder before. Takes up to a "
                         "minute, slowly at the holder and at full speed elsewhere. With the touch probe it looks at three places whether its base plate, that probe and its own links are as they were, half a minute more. "
                         "If not, it touches all 18 places to tell why, some 4 minutes, and puts the probe back", {

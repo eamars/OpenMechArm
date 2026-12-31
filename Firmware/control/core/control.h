@@ -50,7 +50,7 @@ bool control_at_holder(bool yes);               // yes: the arm stands at a tool
 bool control_lock(bool yes);                    // yes: J6 gets the torque that the lock ring needs, for a while, and no other joint goes anywhere until it says that it is gone.
                                                 // false: the arm moves, has a path in hand, or is at no holder
 bool control_soon(bool yes);                    // the arm is about to move by itself: the lights say so until it does. false: it moves, or is not ready
-bool control_lead(bool yes);                    // yes: from now on the arm gives way to a hand that pushes at the tool, until it is asked no more, or is not told its weight. false: it is not on, moves, is at a holder, or a joint may stand elsewhere than it says
+bool control_lead(int32_t how);                 // how: a lead_t. From now on the arm gives way to a hand that pushes at the tool, until it is asked no more, or is not told its weight. false: it is not on, moves, is at a holder, or a joint may stand elsewhere than it says
 void control_weights(const int32_t *holds);     // for that: led.h
 bool control_limits(int j, int32_t forth, int32_t back);    // this joint pushes no harder than this from now on, until the arm is set up again: millionths of what its motor is rated for, 0 = as the rule has it.
                                                         // It never gets more than the rule gives. false: nothing is known of the joints yet

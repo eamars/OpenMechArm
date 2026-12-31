@@ -70,9 +70,19 @@ def tried(path, scene, stands=None):
     return verdict
 
 
+class Weight:
+    """The arm in this room with what it carries, for whoever asks again and again."""
+
+    def __init__(self, scene):
+        self.model, self.data = scene.model, mujoco.MjData(scene.model)
+
+    def weighs(self, degrees):
+        """What each joint has to give to hold the arm there, N·m, + with its angle rising. The gear's friction is not in it."""
+        data = self.data
+        data.qpos[:6] = np.radians(degrees)
+        mujoco.mj_forward(self.model, data)
+        return data.qfrc_bias[:6] - data.qfrc_passive[:6] + data.qfrc_gravcomp[:6]
+
+
 def weighs(degrees, scene):
-    """What each joint has to give to hold the arm there with what it carries, N·m, + with its angle rising. The gear's friction is not in it."""
-    model, data = scene.model, mujoco.MjData(scene.model)
-    data.qpos[:6] = np.radians(degrees)
-    mujoco.mj_forward(model, data)
-    return data.qfrc_bias[:6] - data.qfrc_passive[:6] + data.qfrc_gravcomp[:6]
+    return Weight(scene).weighs(degrees)

@@ -66,7 +66,7 @@ const HAND = `<svg viewBox="0 0 120 86" width="120" height="86"><path d="M6 78A5
 const LOST = {"another joint": "It is not the one whose zero was shown.", "set anew": "Somebody has set its zero anew.", "elsewhere": "It does not stand where it stood when the power went.", "in doubt": "What it says of its angle and what the arm feels of gravity do not agree."};
 const FILES = ["control.uf2", "control-watch.uf2"];
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
-const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zeros": "Finding the zeros", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "measure arm": "Measuring itself", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping", "open brake": "At a brake"};
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zeros": "Finding the zeros", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "measure arm": "Measuring itself", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping", "open brake": "At a brake", "lead by hand": "Led by hand"};
 let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, pins = [], byPin = "", later = false, other = false, brake = "", held = false, holding = 0, again = "", offered = [1, 5];
 
 // ---- words
@@ -126,6 +126,8 @@ function situation() {
   choosing = choosing && off;
   brake = off || what === "open brake" ? brake : "";
   if (brake) return byHand();
+  if (what === "lead by hand") return {well: true, title: DOING[what], why: `${plain(arm.doing)}.`, note: "Not while it is led by hand.",
+    card: `<p>The tool in one hand, <b>the grip in the other.</b> Let go of the grip, and the arm stops.</p><button class="go" data-do="lead-by-hand" data-ends="1">Done: stay here</button>`};
   if (what && what !== "move") return {well: true, title: DOING[what] ?? `Taking the ${arm.asked_for.tool}`, why: `${plain(arm.doing)}.`, card: ""};
   if (!off && arm.arm !== "on") return {title: arm.arm === "gone" || arm.arm === "unknown" ? "No word from the arm" : big(arm.arm), why: plain(arm.why), card: ""};
   if (holder) return {title: off ? `Stopped in the ${holder}’s holder` : `In the ${holder}’s holder`, note: "Not while it stands in a holder.",
@@ -163,7 +165,8 @@ function situation() {
     card: `<p>${lone ? "It turns slowly past its mark, in half a minute." : "Each turns slowly past its mark, in about a minute."} <b>Nobody within 1.2 m.</b></p><button class="go" data-do="learn-marks">Learn ${lone ? "it" : "them"}</button><button class="plain less" data-later="1">Not now</button>`};
   return {well: !wrong, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: felt ? `${plain(arm.done)}.` : wrong ? `${plain(arm.look_at)}.` : arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.",
     card: wrong && !arm.tool_on ? `<p>The lock switch can be set once the arm is on its brakes.</p><button class="go" data-do="stop">Brakes on</button>` : "<p><b>Nobody within 1.2 m</b> while it moves.</p>" + (may("put-tool-back") ? `<button class="plain" data-do="put-tool-back">Put the tool back</button>`
-      : may("take-tool") ? `<div class="two tools">${arm.tools.map(t => `<button class="plain" data-do="take-tool" data-tool="${t}">Take the ${t}</button>`).join("")}</div>${arm.lock_switch === "not read yet" ? "<p>The first tool shows whether the lock switch stands right.</p>" : ""}${may("measure-arm") && arm.measured === null ? `<button class="plain less" data-do="measure-arm">Measure the arm: 20 minutes</button>` : ""}` : "")};
+      : may("take-tool") ? `<div class="two tools">${arm.tools.map(t => `<button class="plain" data-do="take-tool" data-tool="${t}">Take the ${t}</button>`).join("")}</div>${arm.lock_switch === "not read yet" ? "<p>The first tool shows whether the lock switch stands right.</p>" : ""}${may("measure-arm") && arm.measured === null ? `<button class="plain less" data-do="measure-arm">Measure the arm: 20 minutes</button>` : ""}` : "")
+      + (may("lead-by-hand") ? `<p class="line">Lead it by hand. Its tool</p><div class="two"><button class="plain" data-do="lead-by-hand">keeps its direction</button><button class="plain" data-do="lead-by-hand" data-turns="1">turns as well</button></div>` : "")};
 }
 // ---- a zero was newly set, and the touch probe has to set it fine
 const BRAKES = `<button class="plain" data-do="stop">Brakes on</button>`, ALONE = "<b>Nobody within 1.2 m.</b>";
@@ -407,7 +410,7 @@ document.addEventListener("click", e => {
   if (b.dataset.step) step = +b.dataset.step;
   if (!b.dataset.do) return show();
   b.disabled = true;
-  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.changed && {plate_or_probe_changed: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.by && {joint: b.dataset.joint, by: +b.dataset.by}), ...(b.dataset.free && {somebody_looked: true}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true}), ...(b.dataset.word && {nobody_set_them: true}), ...(b.dataset.stripe && {stripes_are_right: true})}).finally(() => { card = ""; show(); });
+  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.turns && {turns: true}), ...(b.dataset.ends && {ends: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.changed && {plate_or_probe_changed: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.by && {joint: b.dataset.joint, by: +b.dataset.by}), ...(b.dataset.free && {somebody_looked: true}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true}), ...(b.dataset.word && {nobody_set_them: true}), ...(b.dataset.stripe && {stripes_are_right: true})}).finally(() => { card = ""; show(); });
 });
 $("stop").onclick = () => press("stop");
 

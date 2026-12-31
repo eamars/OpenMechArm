@@ -6,7 +6,7 @@
 
 #include "said.h"
 
-void led_start(void);                           // the arm stands, and rule_start() has been told where. Nobody pushes yet
+void led_start(bool keeps, const int32_t *stands);      // the arm stands here, and rule_start() has been told so. Nobody pushes yet. keeps: the tool keeps the direction it has, and only its place is led
 void led_end(void);
 led_t led_says(void);                           // LED_NO: it is not led
 void led_weights(const int32_t *holds);         // mN·m that each joint has to give to hold the arm where it stands, + with its angle rising

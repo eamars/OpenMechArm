@@ -21,7 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
 
 import dims  # noqa: E402
-from tool_change import TOOLS  # noqa: E402
+from tool_change import PRINTING, TOOLS  # noqa: E402
 
 VIEWS = {"side": (1218, 870), "above": (380, 380)}      # each with the size of its picture
 BLUE, SHARE = np.array([31, 95, 174]), 0.65             # and how much of it lies over the picture
@@ -31,7 +31,7 @@ BENCH = [0.30, 0.33, 0.36, 1.0]                         # from above, or the whi
 
 class Painter:
     def __init__(self):
-        self._asked = queue.Queue()
+        self._asked, self._stages = queue.Queue(), {}
         threading.Thread(target=self._works, daemon=True).start()
 
     def draws(self, view, degrees, tool=None, shut=True, then=None):
@@ -43,25 +43,26 @@ class Painter:
         return got
 
     def _works(self):
-        begun = False
         while True:
             answer, what = self._asked.get()
             try:
-                if not begun:
-                    self._begins()
-                    begun = True
+                self._comes_to(what[2])
                 answer.put(self._picture(*what))
             except Exception as slip:                   # whoever asked has to hear of it
                 answer.put(slip)
 
     # ---- in its own thread
-    def _begins(self):
+    def _comes_to(self, tool):
+        """The bench for a print, or the one with the gripper, which never share it. Each is made when it is asked for the first time."""
         import film
         import mujoco
         import tool_change
         self.film, self.mj, self.change = film, mujoco, tool_change
-        stands = SimpleNamespace(scene="tool_change", seconds=1.0, t=np.array([0.0, 1.0]), lines=None, powder=None, moments=None, q=np.zeros((2, 6)), tool=np.zeros(2, int), name="")
-        self.stage = film.Stage([stands], VIEWS["side"])
+        printing = not tool or TOOLS[tool] in PRINTING
+        if printing not in self._stages:
+            stands = SimpleNamespace(scene="tool_change", seconds=1.0, t=np.array([0.0, 1.0]), lines=None, powder=None, moments=None, q=np.zeros((2, 6)), tool=np.zeros(2, int), name="")
+            self._stages[printing] = film.Stage([stands], VIEWS["side"], **({} if printing else {"tools": (TOOLS[tool],), "plate": False}))
+        self.stage = self._stages[printing]
         m = self.stage.m
         links = {m.body(f"link{k}").id for k in range(1, 7)}
 
@@ -94,7 +95,8 @@ class Painter:
         m = self.stage.m
         self._stands(degrees, tool, ring)
         whole, was = self._seen(camera, False), m.geom_rgba.copy()
-        m.geom_rgba[self.arm | (m.geom_bodyid == m.body(TOOLS[tool]).id if tool else False), 3] = 0.0
+        its = [b for b in range(m.nbody) if tool and m.body(b).name.startswith(TOOLS[tool])]
+        m.geom_rgba[self.arm | np.isin(m.geom_bodyid, its), 3] = 0.0
         without = self._seen(camera, False)
         m.geom_rgba[:] = was
         return np.abs(whole - without).max(axis=2) > OTHER

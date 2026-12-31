@@ -62,7 +62,7 @@ def said():
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
     out += [f"#define SERIAL_BAUD {text['link']['baud']}", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("until", "UNTIL_"), ("program", "PROGRAM_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("clamp", "CLAMP_"), ("contact", "CONTACT_"), ("box", "BOX_"), ("board", "BOARD_"), ("led", "LED_"), ("tool", "TOOL_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("until", "UNTIL_"), ("program", "PROGRAM_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("clamp", "CLAMP_"), ("contact", "CONTACT_"), ("box", "BOX_"), ("board", "BOARD_"), ("led", "LED_"), ("lead", "LEAD_"), ("tool", "TOOL_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]

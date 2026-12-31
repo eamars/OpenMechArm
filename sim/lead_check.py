@@ -3,7 +3,7 @@
     python sim/lead_check.py                    all of it, half a minute
     python sim/lead_check.py out                one way only: sideways, back, out, in, up, down
 
-The hand holds the gripper's body as a spring does, 500 N/m, and leads it 150 mm in 2.5 s, stays, and lets go. It does not hold the tool against turning: that way the wrist gives way first. The arm's weight is
+The hand holds the gripper's body as a spring does, 500 N/m, and leads it 150 mm in 2.5 s, stays, and lets go. It does not hold the tool against turning, so the arm has to do that. The arm's weight is
 reckoned here as the arm's computer reckons it, from where the joints say they stand. On its way afterwards only J5 turns: with the friction that is assumed J1's torque limit hardly breaks it loose
 (docs/developments_plans/ADR-006-shoulder_motor/under-load).
 """
@@ -19,6 +19,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / n) for n in ("sim", "arm", "Software")]
 
+import by_hand  # noqa: E402
 import dynamics  # noqa: E402
 import model as arm_model  # noqa: E402
 import traced  # noqa: E402
@@ -32,16 +33,23 @@ FITTED = set(arm_model.bought.AS_DRAWN) | {"gripper"}
 WAYS = {"sideways": (0, 1, 0), "back": (0, -1, 0), "out": (1, 0, 0), "in": (-1, 0, 0), "up": (0, 0, 1), "down": (0, 0, -1)}
 SPRING, DAMPER = 500.0, 20.0                            # N/m, N s/m: a hand that holds on (assumed)
 FAR, TAKES, STAYS = 0.15, 2.5, 1.0                      # m, s, s
-MOST, FASTEST, ON, STILL = 40.0, 0.15, 10.0, 0.2        # N; m/s, as the board sends it; mm that it goes on once it is let go, and s until it stands
+MOST, TILTS, ON, STILL = 40.0, 10.0, 10.0, 0.3          # N while it goes at its fastest; degrees that the tool turns; mm that it goes on once it is let go, and s until it stands
+
+
+def apart(a, b):
+    """Degrees between two directions of the tool."""
+    return float(np.degrees(np.arccos(np.clip((np.trace(a.T @ b) - 1) / 2, -1.0, 1.0))))
 
 
 class Leads:
     """The arm switched on, with its gripper, and the computer's part of leading it."""
 
-    def __init__(self, stands=STANDS, **gears):
+    def __init__(self, stands=STANDS, on=True, **gears):
         self.arm = SoftArm(stands, fitted=FITTED, **gears)
         self.board, self.heavy, self.rows = Board(self.arm, tool="gripper"), dynamics.weighed_model(fitted=FITTED), []
         self.arm.power(48.0)
+        if not on:
+            return
         self.arm.clock.run(2.2)
         good = self.board.set_up() and self.board.switch_on() and self.board.ask("tool power", [1])
         self.arm.clock.run(1.0)
@@ -58,12 +66,16 @@ class Leads:
             mujoco.mj_forward(m, d)
             self.board.link.weights(d.qfrc_bias[:6] - d.qfrc_passive[:6])
 
+    def points(self):
+        """Which way the tool points."""
+        return self.arm.data.site_xmat[self.arm.face].reshape(3, 3).copy()
+
     def _looks(self):
         self.rows.append([self.arm.clock.now, *self.arm.at, *self.arm.pushed, *(j.target for j in self.board.tell().joint_is)])
 
-    def begins(self):
+    def begins(self, how="keeps"):
         """Whether it is led, once it has found out what it feels at rest."""
-        self.board.link.lead()
+        self.board.link.lead(how)
         good = self.board._answered(1.0)
         self.arm.clock.run(self.board.text["led"]["rests"] / 1000 + 0.05)
         return good and self.board.link.led == "yes"
@@ -88,14 +100,17 @@ def one_way(name):
     """Lines of this way, each with whether it is as it should be."""
     its, way = Leads(), np.array(WAYS[name], float)
     out = [(its.begins(), f"{name}: asked for, the arm gives way after a second at rest")]
+    pointed = its.points()
     t, went, push, targets, let_go = its.hand(way)
-    rule, off = its.board.firmware, np.argmax(t >= let_go)
+    off, tilts = np.argmax(t >= let_go), apart(pointed, its.points())
+    fast = push[(t > 0.4 * TAKES) & (t < 0.6 * TAKES)].mean()
     along, after = went @ way, np.linalg.norm(went[off:] - went[-1], axis=1)
     starts, stands = push[np.argmax(along > 0.5)], np.flatnonzero(after > 0.5)
     goes_on, still = np.linalg.norm(went[-1] - went[off]), 0.002 * (stands[-1] + 1) if len(stands) else 0.0
     turned = (targets[off] - targets[0]) / its.board.text["joint"]["pulses"] * 360
-    out.append((push.max() <= MOST and along[off] > 100, f"{name}: it starts at {starts:.0f} N and takes {push.max():.0f} at the most, {MOST:.0f} allowed; led {along[off]:.0f} mm. The joints turned by " + ", ".join(f"{x:.0f}" for x in turned)))
-    out.append((goes_on <= ON, f"{name}: let go, it goes on by {goes_on:.1f} mm, {ON:.0f} allowed, stands after {still:.2f} s and stays"))
+    out.append((fast <= MOST and along[off] > 70, f"{name}: it starts at {starts:.0f} N and takes {fast:.0f} at its fastest, {MOST:.0f} allowed, {push.max():.0f} at the most; led {along[off]:.0f} mm. The joints turned by " + ", ".join(f"{x:.0f}" for x in turned)))
+    out.append((tilts <= TILTS, f"{name}: the tool keeps its direction to {tilts:.1f} degrees, {TILTS:.0f} allowed"))
+    out.append((goes_on <= ON and still <= STILL, f"{name}: let go, it goes on by {goes_on:.1f} mm, {ON:.0f} allowed, stands after {still:.2f} s and stays"))
     good = its.board.link.state == "on" and its.board.link.led == "yes"
     its.board.link.lead_ends()
     good = its.board._answered(1.0) and good and its.board.link.led == "no"
@@ -104,6 +119,33 @@ def one_way(name):
     its.arm.clock.run(2.0)
     ends = its.arm.angles() - stood
     out.append((good and its.board.link.state == "on" and np.abs(ends - [0, 0, 0, 0, 3.0, 0]).max() < 0.05, f"{name}: then it is led no more, and goes along a path from there{'. NOT: ' + its.board.link.why if its.board.link.why else ''}"))
+    return out
+
+
+def as_a_person_asks():
+    """By the arm's page, or a program: one action, and the computer's part of it."""
+    its, out = Leads(), []
+    hand = by_hand.ByHand(its.board.link, [])
+    its.tells = False                                   # the page's own word on how heavy the arm is
+
+    def goes_on(seconds):
+        until = its.arm.clock.now + seconds
+        while its.arm.clock.now < until:
+            its.arm.clock.run(0.005)
+            hand.tick()
+    for name, how in (("its tool keeps its direction", {}), ("its tool turns as well", {"turns": True})):
+        begun = hand.do("lead by hand", **how)
+        goes_on(1.5)
+        gives, before = hand.doing, its.points()
+        way, begins, since = np.array(WAYS["sideways"], float), its.arm.at.copy(), its.arm.clock.now
+        its.arm.hand = lambda now, place, speed: SPRING * (begins + way * 0.1 * min((now - since) / 2.0, 1.0) - place) - DAMPER * speed
+        goes_on(2.5)
+        its.arm.hand, went, turned = None, 1000 * (its.arm.at - begins) @ way, apart(before, its.points())
+        heard = hand.goes_on("lead by hand", ends=True)
+        goes_on(0.5)
+        good = not begun and "gives way" in gives and went > 50 and (turned > 5) == bool(how) and heard and hand.done and its.board.link.state == "on" and its.board.link.led == "no"
+        out.append((good, f"asked for as a person does, {name}: led {went:.0f} mm, turned by {turned:.1f} degrees; {begun or hand.failed or hand.came}"))
+    out.append((hand.do("lead by hand", ends=True) != "" and "no holder" in hand.may("put tool back"), f"no more to end then: {hand.do('lead by hand', ends=True)}"))
     return out
 
 
@@ -155,7 +197,7 @@ def main() -> int:
     with side_by_side(min(6, len(names) or 6)) as pool:
         jobs = [pool.submit(one_way, name) for name in names or WAYS]
         if not names:
-            jobs += [*(pool.submit(what_ends_it, case) for case in ("no weight", "stop", "too fast")), pool.submit(only_when_asked)]
+            jobs += [*(pool.submit(what_ends_it, case) for case in ("no weight", "stop", "too fast")), pool.submit(only_when_asked), pool.submit(as_a_person_asks)]
         for job in jobs:
             for well, line in job.result():
                 good &= well

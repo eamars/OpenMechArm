@@ -211,8 +211,9 @@ class Server:
         self._there()
         with self.lock:
             what, who = ACTIONS[path], how.pop("who", "did not say")
-            if self.hand.goes_on(what, **how):
-                return {"begun": path, "doing": self.hand.doing, "then": "it stays open as long as this goes on"}
+            heard = self.hand.goes_on(what, **how)
+            if heard:
+                return {"begun": path, "doing": self.hand.doing, "then": heard}
             before, no = self._asked if self.hand.busy else None, self.hand.may(what)
             code = "not_now" if no else "refused"
             no = no or self.refuses(what, how) or self.hand.do(what, **how)
@@ -356,12 +357,15 @@ class Request(BaseHTTPRequestHandler):
         return self.server.arm.act(path, checked(how, usage(path)["takes"], see, "field"))
 
 
-def simulated(port, pause=0.0005, paced=False):
-    """The server with a simulated arm behind it, at rest, that has just got its power. It can be put into other situations. paced: its seconds are no shorter than ours."""
+def simulated(port, pause=0.0005, paced=False, situations=None):
+    """The server with a simulated arm behind it, at rest, that has just got its power. It can be put into other situations. paced: its seconds are no shorter than ours. situations: others than sim/situations.py has;
+    it begins with the first."""
     from situations import SITUATIONS, to_the_pin
+    situations = situations or SITUATIONS
+    first = next(iter(situations))
 
     def made(name):
-        there = SITUATIONS[name].makes()
+        there = situations[name].makes()
         arm, board = there.arm, there.board
         began = [time.monotonic() - arm.clock.now]
 
@@ -380,9 +384,9 @@ def simulated(port, pause=0.0005, paced=False):
             rest = to_the_pin(arm, how["joint"])
             return rest and f"the simulated pin does not go in yet: {how['joint']} really has {abs(rest):.{0 if abs(rest) > 5 else 1 if abs(rest) > 0.5 else 2}f}° to go, {server.hand.way(how['joint'], rest)}"
         return board.link, turn, refuses, there.names, getattr(there, "programs", None), there.plate
-    link, turn, refuses, tools, _, plate = made("at rest")
+    link, turn, refuses, tools, _, plate = made(first)
     server = Server(link, turn, True, port, pause, refuses, tools, plate=plate)
-    server.situations, server.situation = {name: (its.about, lambda name=name: made(name)) for name, its in SITUATIONS.items()}, "at rest"
+    server.situations, server.situation = {name: (its.about, lambda name=name: made(name)) for name, its in situations.items()}, first
     return server
 
 

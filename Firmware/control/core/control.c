@@ -704,8 +704,8 @@ bool control_soon(bool yes) {
     return true;
 }
 
-bool control_lead(bool yes) {
-    if (!yes) {
+bool control_lead(int32_t how) {
+    if (how == LEAD_ENDS) {
         bool was = led_says() != LED_NO;
         led_end();
         if (was) {
@@ -717,11 +717,11 @@ bool control_lead(bool yes) {
     for (int j = 0; j < JOINTS; j++) {
         sure = sure && !zeros_doubt(j) && gravity_says(j) != ZERO_IN_DOUBT;
     }
-    if (now.state != ON || goes() || path_ahead() > 0 || now.halts != WHY_NOTHING || now.at_holder || limits_locked() || !tool_fits() || !sure) {
+    if (now.state != ON || goes() || path_ahead() > 0 || now.halts != WHY_NOTHING || now.at_holder || limits_locked() || !tool_fits() || !sure || (how != LEAD_KEEPS && how != LEAD_FREE)) {
         return false;
     }
     new_path();
-    led_start();
+    led_start(how == LEAD_KEEPS, now.target);
     return true;
 }
 

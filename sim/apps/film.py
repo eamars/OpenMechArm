@@ -241,12 +241,13 @@ def joined(motions):
 class Stage:
     """The arm, its bench and the prints, and the pictures of them."""
 
-    def __init__(self, motions, size):
+    def __init__(self, motions, size, **bench):
+        """bench: what the scene is to have on it, where that is not what it usually has."""
         self.motions, (self.wide, self.high) = motions, size
         self.ends = np.cumsum([x.seconds for x in motions])                     # in the film
         self.before = np.cumsum([0.0] + [x.t[-1] for x in motions])             # in the job
         self.room = importlib.import_module(motions[0].scene)
-        spec = mujoco.MjSpec.from_string(self.room.scene_xml())
+        spec = mujoco.MjSpec.from_string(self.room.scene_xml(**bench))
         self.prints = {i: Plastic(x, f"print {i}") for i, x in enumerate(motions) if x.lines}
         for p in self.prints.values():
             p.add_to(spec)
