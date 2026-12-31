@@ -47,7 +47,7 @@ class Magnet:
     def reads(self):
         """mV, as the T board measures it."""
         if not self.wire:
-            return round(FULL)                                              # a resistor pulls it up (electronics-list.md)
+            return round(FULL)                                              # 47 kΩ on the T board pull it up (Hardware/boards/t-board/README.md, "Mark")
         beside = math.degrees(self.arm.data.qpos[self.j]) - self.stands
         stray = self.stray @ (math.cos(math.radians(40 * beside)), math.sin(math.radians(40 * beside)))
         felt = float(np.interp(abs(beside), *_field(self.joint), right=0.0)) * self.there + stray
