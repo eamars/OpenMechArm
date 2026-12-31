@@ -525,8 +525,8 @@ def at_the_studs(on, slid, turned):
 
 
 def up_to_the_studs():
-    """As far as the lever ends go down between the studs, and a holder may stand: every change goes well."""
-    for slid, turned in ((1.5, 0.8), (-1.5, 0.8), (1.5, -0.8), (-1.5, -0.8), (2.0, 0.0)):
+    """As far as the lever ends go down between the studs, and a holder may stand: every change goes well. From 2 mm on the heads may miss their mouths (docs/tool-change.md)."""
+    for slid, turned in ((1.5, 0.8), (-1.5, 0.8), (1.5, -0.8), (-1.5, -0.8), (1.75, 0.0)):
         for on in (True, False):
             there, its, seen, lands = at_the_studs(on, slid, turned)
             say(its.done and at_rest(there) and (lies_there(there) if on else seated(there)) and lands == 0, f"its holder {slid:+.1f} mm along the way a tool slides in and turned by {turned:+.1f} degrees, "
