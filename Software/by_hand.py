@@ -844,7 +844,7 @@ WHAT = {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "which one turns"},
         "by": {"type": "number", "unit": "degrees", "about": "how far from where it stands, + or -. Either this or to"},
         "to": {"type": "number", "unit": "degrees", "about": "the angle it turns to. Either this or by"}}),
-    "lead by hand": Action(ByHand._lead_by_hand, "A person takes the arm at its tool and pushes it to another place; let go, it stands there. For the first second nobody touches it. A push from the side starts it most easily, straight out and in it is heavy, and with more in the tool than the tool's own weight it may creep. It gives way, no faster than 0.15 m/s, until ends is said or it is "
+    "lead by hand": Action(ByHand._lead_by_hand, "A person takes the arm at its tool and pushes it to another place; let go, it stands there. For the first second nobody touches it. Push at the tool or the forearm, not at the two lever ends of the tool's lock, which open it. A push from the side starts it most easily, straight out and in it is heavy, and with more in the tool than the tool's own weight it may creep. It gives way, no faster than 0.15 m/s, until ends is said or it is "
                            "stopped. It does not look what it is led against. A person at the arm asks for this, with the grip in the other hand, and not somebody from afar", {
         "turns": {"type": "boolean", "about": "true: the tool turns under the hand as well. Left out, it keeps the direction that it has, and only its place is led"},
         "ends": {"type": "boolean", "about": "true: it is where it is to be. It stands there, with its drives on, and gives way no more"}}),
