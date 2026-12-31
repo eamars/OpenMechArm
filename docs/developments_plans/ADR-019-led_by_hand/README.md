@@ -94,7 +94,7 @@ The control board's own program and its watch lead the simulated arm, all six jo
 
 - **Let go at rest it stands** within 6 mm, in each of these poses and ways, and also with friction a third lower or higher, or with 0.3 kg more in the gripper than it knows of. Left alone for a minute after 40 of these leads, it crept by 3 mm at the most.
 - **It is calm:** the tool swings by 5 mm at the most about its way. No drive stopped with a fault.
-- **It is no faster than it may be:** 0.15 m/s for the elbow, the tool face and the fingers' ends, and 45° a second for each joint. The hand's own point, between tool face and fingers, may reach 0.2 m/s as the tool turns.
+- **It is no faster than it may be:** 0.15 m/s for the elbow, the tool face and the fingers' ends, and 45° a second for each joint. That is what the joints are sent. The gears' unevenness shakes the arm besides: where the hand holds it, it reached 0.24 m/s for a hundredth of a second, and 0.155 over a tenth.
 - **When the computer falls silent the arm stands** after 0.1 s, with its drives on. If the control board led it faster than it may, or without having been told to, its watch would shut the drives' gates.
 
 ## What it does not do
