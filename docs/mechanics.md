@@ -310,6 +310,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Tool flange, lock ring, tool plate: the heights and places in the table of `accuracy.md`. The ring's back stays as the plate is supplied, flat to 0.1 mm, lying free.
 - Lock ring: 7075-T651, hard coated on every side, 30 to 50 µm, as the last step. Every size counts with the coat on. All edges are broken 0.3 mm before it, as a coat chips on a sharp one. Its three ramps are flanks of a screw thread of 14.94 mm lead, its hand as the 3D file shows, cut by turning the part or by three axes at once, and not three tilted planes: a pad has to bear with its whole face.
 - Lock pads: POM, natural or black. Their face is a flank of the same thread. Printed ones do not do.
+- Tool flange, the rims of the three roller pockets: only the burr is taken off, 0.2 mm at most. A roller leans on the pocket's wall 0.5 mm under that rim, and with the usual 0.5 broken off it would lean on the slope.
 - Tool flange, the pads' pockets: their floors in one plane, cut in one go with the wall's back, their corners with a cutter of 4 mm. The hub is cut with the rest, and nothing is fitted.
 - Tool plate, the four M6 for a bought tool: two of them begin at the floor of a ball's pocket and are 5.2 mm long. All four screws are pulled to 5 N·m at most, about 4.2 kN each; a thread that short tears out at 7.8 kN, by sum.
 - Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 0.5 mm wide once the thread is cut.
