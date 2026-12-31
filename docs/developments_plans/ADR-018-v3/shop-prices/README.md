@@ -109,7 +109,7 @@ After the upload the page works out size, volume and "thin wall: yes or no", whi
 
 | Marked | What is there | Ours |
 |---|---|---|
-| **Base top, the zero pin's hole, red** | 0.46 mm between this reamed Ø4 hole and the groove of a post, over the groove's 3 mm of depth. JLC's guide advises 0.8 and names 0.5 as the limit. The metal can give way under the reamer, and then the pin no longer slides | **Taken up, the only shape to change:** turn the hole by 2° about J1's axis, from 209° to 207°. Then about 1 mm stays on both sides, towards the groove and towards the sensor's hole. The slot above it in the shoulder bracket's foot moves along. The place is mechanical design's |
+| **Base top, the zero pin's hole, red** | 0.46 mm between this reamed Ø4 hole and the groove of a post, over the groove's 3 mm of depth. JLC's guide advises 0.8 and names 0.5 as the limit. The metal can give way under the reamer, and then the pin no longer slides | **Taken up, the only shape to change:** move the hole 1.5 mm inwards, from 52 to 50.5 mm off J1's axis, at the same 209°. In the base top 1.9 mm then stays towards the groove, 2.8 towards the sensor's hole and 3.5 towards the joint's pocket. The slot above it in the shoulder bracket's foot moves along: 4.2 mm stay beside it, and it is 9.2 mm deep instead of 11.0. Tried on both parts, drawn so in a copy: the pin goes in, and every cutter and drill reaches. The place is mechanical design's |
 | Base top, the ends of the four grooves, yellow | Tips where a groove runs out through the plate's round corner, some 50° and 3 high | Turned down: a tip, not a wall. Its edges are broken, as on every part |
 | Base top, shoulder bracket and upper arm, one spot each, yellow | 1.0 mm between the floor of a sensor's hole and the face that the magnet passes | Turned down: meant so. The drawing asks for it, +0.2 / -0.1 |
 | Shoulder bracket, the lug of the base's stop, yellow | 0.9 mm on both sides of the magnet's hole, 3 deep | Turned down: meant so, and [its strength is summed](../../../mechanics.md). The drawing asks for 0.8 at the least |
@@ -120,7 +120,9 @@ After the upload the page works out size, volume and "thin wall: yes or no", whi
 | Lock ring, beside the bay of the switch, red and yellow | A ridge 0.2 mm high and about 2 long, left between the seat of a screw's head and the bay, down to 0.2 wide | Turned down for the shape: it goes when the edges are broken, as the drawing asks. If the ring is drawn anew, let that seat run out into the bay |
 | Lock ring, on the quote page | Steel only from 4 mm | **Taken up:** the ring needs another shop, or another thickness |
 
-**What they mark and our check did not:** all of these. `CAD/machining.py` measures only the metal between two holes that lie side by side, not between a hole and a groove. That is how the base top's 0.46 came through.
+**Turning the hole by 2°, to 207°, was the first idea, and is the worse one.** It leaves 1.0 mm towards the groove and 1.1 towards the sensor's hole. In the bracket's foot 4.2 mm stay beside the slot, but it runs up into the round corner there and gets 12.9 mm deep, where a Ø3 cutter reaches 12.
+
+**What they mark and our check did not:** all of these. `CAD/machining.py` measured only the metal between two holes that lie side by side, not between a hole and a groove. That is how the base top's 0.46 came through. **Now it measures between any two cuts, on all 21 parts,** and names what is thinner than 0.8 mm. Today that is the base top, which it reads as 0.45, and the lock ring's ridge, which it lists as meant so.
 
 All 21 are measured now, everywhere and not only between holes. The other fifteen have nothing under 1.2 mm, by JLC's map and by our own measuring.
 

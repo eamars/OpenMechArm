@@ -681,6 +681,15 @@ new = "FOOT_CORNER = 3.0"
 draw = true
 says = "shoulder bracket: tier D"
 [[mistake]]
+check = "CAD/machining.py"
+what = "metal left too thin between two cuts: the floor of a sensor's hole"
+file = "CAD/dims.py"
+old = "MARK_SENSOR, MARK_WEB = 6.5, 1.0"
+new = "MARK_SENSOR, MARK_WEB = 6.5, 0.7"
+also = [{ file = "CAD/dims.py", old = 'MARK_DEEP = {"J1": 14.0, "J2": 16.0, "J3": 31.0}', new = 'MARK_DEEP = {"J1": 14.3, "J2": 16.3, "J3": 31.3}' }]
+draw = true
+says = "upper arm: metal thinner than 0.8 mm between two cuts"
+[[mistake]]
 check = "CAD/gripper/try_gripper.py"
 what = "the pad board goes in before the screws it covers"
 file = "arm/order.toml"

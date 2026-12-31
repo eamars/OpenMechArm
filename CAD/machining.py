@@ -12,10 +12,10 @@ Read from the STEP files. For a 3-axis mill, every part gets a tier. The rule be
 The sides a part is cut from are written in SETUPS, and the tier follows that plan. The shapes are read to check it: a side is needed
 when some face can only be cut from there, and a hole counts from a side only if a standard drill gets there with its holder clear of
 the part. Flat faces on the outside of the block do not show that way, so a seat that has to be cut flat is planned by hand: a plan
-may have more sides than the shapes ask for, never fewer. Square inside corners and thin metal
-between holes are found too. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
+may have more sides than the shapes ask for, never fewer. Square inside corners are found too, and thin metal
+between any two cuts, on the turned and sawn parts as well. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
 no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else.
-Not looked at: other thin walls, number of tools, fits; and how a part is held, which CAD/cam.py checks with real tool paths (docs/making.md).
+Not looked at: number of tools, fits; and how a part is held, which CAD/cam.py checks with real tool paths (docs/making.md).
 The base's and the tool holders' posts are turned, not milled. The lock ring is steel, the rest aluminium.
 """
 
@@ -24,9 +24,11 @@ from __future__ import annotations
 import os
 import sys
 from itertools import combinations
+from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")                     # else each program reserves 1.5 GB for threads it has no use for
 import numpy as np  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 import dims
 import mill
@@ -67,8 +69,11 @@ REASONS = {
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
               "forearm": dims.ELBOW_CABLE_HOLE, "wrist bracket 1": dims.CABLE_HOLE, "wrist bracket 2": dims.CABLE_HOLE,
               "tool flange": dims.CABLE_HOLE}
-THIN = 0.8                          # mm, the least metal between two holes (JLC: 0.8 advised, 0.5 the limit)
-SLIT = 0.5                          # mm that two holes have to lie in each other, to open cleanly
+THIN = 0.8                          # mm, the least metal between two cuts (JLC: 0.8 advised, 0.5 the limit)
+MEANT_THIN = {
+    "lock ring": (1, "a ridge 0.2 mm high and 2 long between the seat of a screw's head and the switch's bay. It goes as the edges are broken"),
+}   # part: at how many places its metal may be thinner, and why
+SLIT = 0.5                          # mm of metal round a pin's hole
 HOLDER = 13.5                       # a drill's holder needs this much room beside a Ø3 drill, all round: an ER16 collet chuck, 28 mm across, and 1 mm of air, as CAD/cam.py counts just touching as a fault
 
 
@@ -146,22 +151,69 @@ def square_corners(shape, cut_from):
     return found
 
 
+def halved(corners, step):
+    """Triangles, halved across their longest side until none is longer than `step`: (their corners, which one each was part of)."""
+    of, done = np.arange(len(corners)), []
+    while len(corners):
+        long = np.linalg.norm(corners[:, [1, 2, 0]] - corners, axis=2)
+        k, small = long.argmax(1), long.max(1) <= step
+        done.append((corners[small], of[small]))
+        corners, of, k = corners[~small], of[~small], k[~small]
+        a, b, c = (corners[np.arange(len(k)), (k + n) % 3] for n in range(3))
+        m = (a + b) / 2
+        corners, of = np.concatenate([np.stack([a, m, c], 1), np.stack([m, b, c], 1)]), np.concatenate([of, of])
+    return np.concatenate([c for c, _ in done]), np.concatenate([o for _, o in done])
+
+
 def thin_walls(shape):
-    """Metal thinner than THIN between two holes that lie side by side, or holes that just break into each other and leave
-    a slit with knife edges: (how thick, where). Wide open into each other is fine."""
-    whole, found = {}, []
-    for h in solids.Probe(shape).rounds():              # a hole that breaks into another one is drawn as several faces
-        one = whole.setdefault((round(h["r"], 2), round(h["height"], 1), *np.round(h["at"], 1) + 0.0), h | {"turn": 0.0})
-        one["turn"] += h["turn"]
-    holes = [h for h in whole.values() if h["turn"] > 3.2]
-    for a, b in combinations(holes, 2):
-        if abs(a["axis"] @ b["axis"]) < .999:
-            continue
-        v = b["at"] - a["at"]
-        up = abs(v @ a["axis"])
-        wall = np.linalg.norm(v - (v @ a["axis"]) * a["axis"]) - a["r"] - b["r"]
-        if -SLIT < wall < THIN - .01 and up < (a["height"] + b["height"]) / 2 - .1:
-            found.append((round(float(wall), 2), [round(float(c)) for c in (b if b["r"] < a["r"] else a)["at"]]))
+    """Metal thinner than THIN between any two cuts: (how thick, where) for each place. A wall's two sides look away from each other,
+    within 37 degrees: a blunt edge or a tip is none, but the slit that two holes leave which only just break into each other is one.
+    Places are found on the skin's triangles, and measured there through the real shape."""
+    step, fine, far = 1.0, .25, THIN + .15                          # mm: how close the first look is, and the second; what is looked at twice
+    corners = mill.triangles(shape)
+    out = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    long = np.linalg.norm(out, axis=1)
+    corners, out = corners[long > 2e-6], out[long > 2e-6] / long[long > 2e-6][:, None]
+    bits, of = halved(corners, step)
+    at, way = bits.mean(1), out[of]
+    # one bit stands for all in a small cube that look the same way
+    key = np.concatenate([np.floor((at - at.min(0)) / (.7 * step)), np.round(3 * way) + 3], 1).astype(np.int64)
+    _, one, same = np.unique(key @ np.array([1 << 50, 1 << 37, 1 << 24, 256, 16, 1]), return_index=True, return_inverse=True)
+    p, n = at[one], way[one]
+    side, near = 1.5 * step, np.zeros(len(p), bool)
+    reach, most = ((far / 2) ** 2 + side ** 2) ** .5, np.abs(n).argmax(1)
+    for axis in range(3):
+        for sign in (-1, 1):
+            a, b = np.flatnonzero((most == axis) & (n[:, axis] * sign > 0)), np.flatnonzero(n[:, axis] * sign < -.02)
+            if not len(a) or not len(b):
+                continue
+            tree, middle = cKDTree(p[b]), p[a] - n[a] * far / 2     # round the middle of the metal behind each: does anything there look the other way?
+            some = np.isfinite(tree.query(middle, distance_upper_bound=reach)[0])
+            for i, others in zip(a[some], tree.query_ball_point(middle[some], reach)):
+                o = b[others]
+                thick = (p[i] - p[o]) @ n[i]
+                near[i] = ((n[o] @ n[i] < -.7) & (thick > -.1) & (thick < far)).any()
+    if not near[same].any():
+        return []
+    bits, part = halved(bits[near[same]], fine)
+    ray, hits = solids.IntCurvesFace_ShapeIntersector(), []
+    ray.Load(shape, 1e-6)
+
+    def looks(k):                                                   # which way out the metal is where the ray meets it
+        q = solids.GeomLProp_SLProps(solids.BRep_Tool.Surface_s(ray.Face(k)), ray.UParameter(k), ray.VParameter(k), 1, 1e-6).Normal()
+        return np.array([q.X(), q.Y(), q.Z()]) * (-1 if ray.Face(k).Orientation() == solids.TopAbs_REVERSED else 1)
+    for q, m in zip(bits.mean(1), way[near[same]][part]):
+        ray.Perform(solids.gp_Lin(solids.pnt(q + .1 * m), solids.direction(-m)), 0, THIN + .2)
+        met = sorted((ray.WParameter(k), k) for k in range(1, ray.NbPnt() + 1))
+        if len(met) > 1 and met[1][0] - met[0][0] < THIN - .01 and looks(met[0][1]) @ m > .8 and looks(met[1][1]) @ m < -.8:
+            hits.append((met[1][0] - met[0][0], *q))
+    left, found = np.array(sorted(hits)).reshape(-1, 4), []
+    while len(left):                                                # what lies side by side is one place
+        found.append((round(float(left[0, 0]), 2), [round(float(c), 1) for c in left[0, 1:]]))
+        new, left = left[:1], left[1:]
+        while len(new) and len(left):
+            touching = cKDTree(new[:, 1:]).query(left[:, 1:])[0] < 2.5
+            new, left = left[touching], left[~touching]
     return found
 
 
@@ -263,16 +315,20 @@ def tray():
 def job(name):
     if name == "tray":
         return "tray", len(sides(tray(), ["-z"])[0]), len(square_corners(tray(), ["+z"]))
+    if name not in SETUPS:                                          # turned or sawn
+        return dict(name=name, thin=thin_walls((solids.parts() | solids.tool_parts())[name]))
     return judge(name)
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    others = [Path(step).stem.replace("-", " ") for step in mill.TURNED + mill.SAWN]
     with side_by_side(6) as pool:
         cut = pool.map(left_standing, SETUPS)
-        out = list(pool.map(job, ["tray", *SETUPS]))
+        out = list(pool.map(job, ["tray", *SETUPS, *others]))
         left = dict(zip(SETUPS, cut))
-    (_, tray_sides, tray_corners), rows = out[0], out[1:]
+    (_, tray_sides, tray_corners), all_ = out[0], out[1:]
+    rows = all_[:len(SETUPS)]
     right = (tray_sides, tray_corners) == (1, 4)            # the four bevels over those corners do not count
     print(f"Tried on a test plate with one side and four square corners: found {tray_sides} and {tray_corners}: {'right' if right else 'WRONG'}")
     print(f"\n{'part':<18}{'tier':<6}{'sides':<24}{'tightest inside corner':<30}sharp wire holes")
@@ -289,20 +345,25 @@ def main() -> int:
             bad.append(f"{r['name']}: tier D ({', '.join(why)})")
         if len(r["sides"]) > 2 and r["name"] not in REASONS:
             bad.append(f"{r['name']}: cut from {len(r['sides'])} sides without a written reason")
-        if r["thin"]:
-            bad.append(f"{r['name']}: metal thinner than {THIN} mm between holes, thickness and place: {r['thin']}")
         if r["open pins"]:
             bad.append(f"{r['name']}: a pin's hole with less than {SLIT} mm of metal round it, how wide and where: {r['open pins']}")
         if r["sharp"]:
             bad.append(f"{r['name']}: sharp edge where wires pass")
         if len(r["needed"]) > len(r["sides"]):
             bad.append(f"{r['name']}: needs {len(r['needed'])} sides, SETUPS has {len(r['sides'])}")
+    for r in all_:
+        places, why = MEANT_THIN.get(r["name"], (0, ""))
+        if len(r["thin"]) > places:
+            bad.append(f"{r['name']}: metal thinner than {THIN} mm between two cuts, thickness and place: {r['thin']}" + (f". {places} of them is meant: {why}" if places else ""))
+        elif len(r["thin"]) < places:
+            bad.append(f"{r['name']}: MEANT_THIN has {places} thin places, only {len(r['thin'])} are there")
     bad += [f"{n}: the cutters leave {what}" for n, found in left.items() for what in found]
     bad += mill.left_out("judged for machining", SETUPS)
     print(f"\nTimes a part is clamped, all milled parts together: {sum(len(r['sides']) for r in rows)}")
     for r in rows:
         if r["name"] in REASONS:
             print(f"  {r['name']}, {len(r['sides'])} sides. {REASONS[r['name']]}" + (f". Four allowed: {FOUR_SIDES[r['name']]}" if len(r["sides"]) > 3 else ""))
+    print(f"\nThinner than {THIN} mm, and meant so: " + "; ".join(f"{n}, {k} place{'s' * (k > 1)}: {why}" for n, (k, why) in MEANT_THIN.items()))
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", f"FAIL, {len(bad)} faults" if bad else "pass")
