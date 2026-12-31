@@ -165,7 +165,8 @@ As read on Google Patents, whose dates are its own reckoning. No lawyer has look
 
 - `scripts/wedge_ring.py` builds the ring, writes it as a STEP file and bends it. Some five minutes.
 - `scripts/sums.py` makes all other sums from that. A minute.
-- `scripts/flange_wall.py` presses the flange's wall. Half a minute.
+- `scripts/flange_wall.py` presses the flange's wall, with slots for the rollers and with bumps. A minute.
 - `scripts/pictures.py` draws the pictures.
+- `scripts/roller_or_bump.py` draws the two pictures of the glued roller and the milled bump. Half a minute.
 
-All but the last use `CAD/fea.py` and `arm/sizing.py`. Run the ring first: the others read what it writes into `out/mechanical/wedge-ring/`.
+The first three use `CAD/fea.py` and `arm/sizing.py`. Run the ring first: the others read what it writes into `out/mechanical/wedge-ring/`.

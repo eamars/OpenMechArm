@@ -57,7 +57,7 @@ def shape(front, back, slots):
 
 
 class Wall:
-    def __init__(self, fea, front, back, slots, size):
+    def __init__(self, fea, front, back, slots, size, bumps=False):
         from pypardiso import PyPardisoSolver
         file = W.OUT / f"flange-{'slots' if slots else 'today'}.step"
         W.step(shape(front, back, slots), file)
@@ -76,7 +76,7 @@ class Wall:
         s = PyPardisoSolver(mtype=2)
         k = sp.triu((k + sp.diags(hold)).tocsr(), format="csr")
         self.touched, self.s = [], []
-        places = [("ball", a) for a in W.BALLS] + ([("ramp", a) for a in W.ROLLERS] if slots else [])
+        places = [("ball", a) for a in W.BALLS] + ([("ramp", a) for a in W.ROLLERS] if slots or bumps else [])
         for what, a in places:
             f = np.zeros(3 * len(x))
             out, side = np.array([math.cos(math.radians(a)), math.sin(math.radians(a))]), np.array([-math.sin(math.radians(a)), math.cos(math.radians(a))])
@@ -90,8 +90,9 @@ class Wall:
                     for i in (0, 1):
                         f[3 * wall + i] += way * .5 * side[i] / len(wall)
                     self.touched += [floor, wall]
-            else:                                                           # 1 N up on the slot's floor
-                floor = np.where((along > 29) & (along < 39) & (abs(x[:, 2] - back - 3.2) < .02) & (abs(across) < .8))[0]
+            else:                                                           # 1 N up on the slot's floor, or on the wall's back where a bump of R30 meets the ramp
+                deep, aside, half = (3.2, 0, .8) if slots else (0, 2.1, 1.4)
+                floor = np.where((along > 29) & (along < 39) & (abs(x[:, 2] - back - deep) < .02) & (abs(across - aside) < half))[0]
                 f[3 * floor + 2] += 1 / len(floor)
                 self.touched.append(floor)
             u = s.solve(k, f)
@@ -142,19 +143,20 @@ def main():
     show = lambda t: f"{t[0]:4.0f} MPa, x{YIELD / t[0]:.1f}, {t[1][0]:.0f} mm out at {t[1][1]:.0f} degrees, {t[1][2]:.1f} high"
     now = Wall(fea, 14.0, 8.4, False, a.size)
     print(f"today's wall, {len(now.x)} nodes: one ball with 772 N, the project's knock: " + show(max(now.stress(772 * row) for row in np.eye(3))) + "  (the project's own sum: 70 MPa)")
-    new = Wall(fea, 14.8, 9.2, True, a.size)
-    print(f"with the ramps' slots, {len(new.x)} nodes, wall as thick")
-    at = json.loads((W.OUT / "wedge-ring.json").read_text(encoding="utf-8"))["4.6"]["at"]
-    print("  at rest, 1230 N, 410 at each place:  " + show(new.stress(np.full(6, 410.0))))
-    worst = None
-    for turned, v in at.items():
-        for total in (400, 1000, 1230):
-            for loads in places(np.array(v["compliance"]) * W.STEEL / W.ALU, total, W.KNOCK):
-                got = new.stress(loads)
-                if worst is None or got[0] > worst[0][0]:
-                    worst = got, turned, total, loads
-    got, turned, total, loads = worst
-    print(f"  in the knock, worst of all sides, ring stopped at {turned} degrees with {total} N: " + show(got) + f"; balls {', '.join(f'{n:.0f}' for n in loads[:3])} N, ramps' rollers {', '.join(f'{n:.0f}' for n in loads[3:])} N")
+    for name, slots in (("with slots for the ramps' rollers", True), ("with bumps milled on in their place", False)):
+        new = Wall(fea, 14.8, 9.2, slots, a.size, bumps=not slots)
+        print(f"{name}, {len(new.x)} nodes, wall as thick")
+        at = json.loads((W.OUT / "wedge-ring.json").read_text(encoding="utf-8"))["4.6"]["at"]
+        print("  at rest, 1230 N, 410 at each place:  " + show(new.stress(np.full(6, 410.0))))
+        worst = None
+        for turned, v in at.items():
+            for total in (400, 1000, 1230):
+                for loads in places(np.array(v["compliance"]) * W.STEEL / W.ALU, total, W.KNOCK):
+                    got = new.stress(loads)
+                    if worst is None or got[0] > worst[0][0]:
+                        worst = got, turned, total, loads
+        got, turned, total, loads = worst
+        print(f"  in the knock, worst of all sides, ring stopped at {turned} degrees with {total} N: " + show(got) + f"; balls {', '.join(f'{n:.0f}' for n in loads[:3])} N, ramps' rollers {', '.join(f'{n:.0f}' for n in loads[3:])} N")
 
 
 if __name__ == "__main__":
