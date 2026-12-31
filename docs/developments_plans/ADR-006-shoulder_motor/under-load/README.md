@@ -98,7 +98,7 @@ How far the target is ahead at the most / how far the tool jumps, in mm at the t
 
 - **The 7° of the reader's robot are not to be expected.** Up to 0.5° a second the target runs 0.06° ahead at the most, at 5° a second 0.24°. A hobby servo pushes in proportion to how far it is off, and no more. This drive's speed loop goes on adding torque until the joint moves.
 - **At standstill it is quiet:** less than 0.01 mm in a minute.
-- **The swing.** The gear is a spring between the motor and the output's encoder. `arm/buses.toml` takes the position from that encoder and leaves EYOU's gain, 48 a second, and no feed forward. So set up, the loaded joint swings by 5 to 6 mm at the tool, 12 to 16 times a second, while it moves, and winds J2's gear up to 137 N·m, where EYOU allows 102 at each start. J1 does it too, and J3 a little. A gain of 20 a second with feed forward cures it, as long as the speed loop is not faster than some 40 Hz. **A joint without a load does not show it.**
+- **The swing.** The gear is a spring between the motor and the output's encoder. `arm/buses.toml` takes the position from that encoder. With EYOU's gain as shipped, 48 a second, and no feed forward, the loaded joint swings by 5 to 6 mm at the tool, 12 to 16 times a second, while it moves, and winds J2's gear up to 137 N·m, where EYOU allows 102 at each start. J1 does it too, and J3 a little. A gain of 20 a second with feed forward cures it, as long as the speed loop is not faster than some 40 Hz. Both are in `arm/buses.toml` since 2026-12-31. **A joint without a load does not show it.**
 
 ## What a PHU25 would change
 
