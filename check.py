@@ -48,7 +48,7 @@ CHECKS = [
     ("the touch probe sets new zeros fine, and only then jobs run", ["sim/fine_check.py"]),
     ("an arm made wrong measures itself, and works true after it", ["sim/measure_check.py", "worst"]),
     ("a brake that a person holds open, and what shuts it", ["sim/brake_check.py"]),
-    ("our own boards on their line: knocks, silence, pictures in step", ["sim/boards_check.py"]),
+    ("our own boards on their line: silence, pictures in step, new programs", ["sim/boards_check.py"]),
     ("tools: known, wrong, loose, broken", ["sim/tool_check.py"]),
     ("what touches in a tool change is the drawn metal", ["sim/shapes_check.py"]),
     ("the arm changes its tools, also when something is wrong", ["sim/change_check.py"]),
