@@ -50,7 +50,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | **Probe foot,** 74 x 56 x 20 | 1. Over the front: the bore, the four holes at the corners, the hole for the cable's tie, then the outline and the lower step | On an aluminium plate. Four straps, then an M6 screw through its bore and an M3 through the tie's hole | mill 20; drill 7.3, 3.4 | 3 | yes, 2026-12-29 |
 | | 2. Over one side: the two holes for the screws on the shank, the way for the tie | Vice, on the plate's two faces | mill 4, 3; drill 2.5; tap M3 | 1 | yes, 2026-12-29 |
 
-Fifteen parts, 29 clampings, 429 minutes of cutting. **All fifteen pass as they are drawn now** (2026-12-29). When a part's metal changes, `python CAD/cam.py check` calls it out of date until it is cut again. The probe foot is the one for the probe that is drawn as the example. Another probe takes another foot of the same family, which is looked at again then. Whether its two holes from the side are a clamping or are drilled by hand is the shop's choice.
+Fifteen parts, 29 clampings, 429 minutes of cutting. **All fifteen pass as they are drawn now** (2026-12-31). When a part's metal changes, `python CAD/cam.py check` calls it out of date until it is cut again. The probe foot is the one for the probe that is drawn as the example. Another probe takes another foot of the same family, which is looked at again then. Whether its two holes from the side are a clamping or are drilled by hand is the shop's choice.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
