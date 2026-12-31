@@ -29,6 +29,7 @@ CHECKS = [
     ("every part gets to its place, step by step", ["CAD/manual.py", "ways"]),
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),
     ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
+    ("the arm still goes together and turns with every size at the edge of its drawing", ["CAD/edges.py"]),
     ("the printed skin clears the arm, still and turning", ["CAD/skin/try_skin.py"]),
     ("wiring: fuses, heat, bores, wear", ["arm/wiring.py"]),
     ("every cable from pin to pin, and no plug does harm in a wrong socket", ["arm/cables.py"]),
