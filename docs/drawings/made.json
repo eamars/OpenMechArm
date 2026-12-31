@@ -98,7 +98,7 @@
   ],
   "number": "MET-LOCK-RING",
   "cut": "6 mm plate, 7075-T651",
-  "of": "1847eb6746c7"
+  "of": "e2d0df2b047e"
  },
  "probe-foot": {
   "name": "probe foot",
@@ -140,7 +140,7 @@
   ],
   "number": "MET-TOOL-FLANGE",
   "cut": "20 mm plate, 6061-T651",
-  "of": "d0c750e4d728"
+  "of": "6cbcdee40783"
  },
  "tool-plate": {
   "name": "tool plate",
@@ -150,7 +150,7 @@
   ],
   "number": "MET-TOOL-PLATE",
   "cut": "8 mm plate, 6061-T651",
-  "of": "81f2291babe4"
+  "of": "e59eff443952"
  },
  "upper-arm": {
   "name": "upper arm",
@@ -183,6 +183,6 @@
   ],
   "number": "MET-WRIST-BRACKET-2",
   "cut": "block 106 x 93 x 81, 6061-T651",
-  "of": "4369fe09cfd4"
+  "of": "0a628f0ad51e"
  }
 }
