@@ -41,7 +41,7 @@ The pipe takes 147 m of line and, at the speeds of [`settings.toml`](../toolpath
 
 ## What it does not do
 
-- Build sideways. A layer has one height over each place, so a part cannot grow outwards from a wall. For a bent pipe there is a slicer of its own, below.
+- Build sideways. A layer has one height over each place, so a part cannot grow outwards from a wall. For a bent pipe there is a slicer of its own, [above](#a-pipe-that-bends-until-it-lies-level).
 - Make supports. What begins in the air is reported.
 - Know plastic. Speeds, widths and thicknesses are settings, not measured on a print. Nothing has been printed yet.
 - Write G-code or drive the arm. The path is a table: `path.csv`, and `path.npz` for programs.

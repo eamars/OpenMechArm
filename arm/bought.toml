@@ -1935,7 +1935,7 @@ box = [[638.1, -11.2, 202.3], [640.3, 14.2, 218.2]]
 printed = "switch bridge"
 mass = 0.0004
 [[shape]]
-name = "contact block"      # our own round board with spring pins, drawn (Hardware/boards/contact-block): 24 V, CAN, earth, tool present. 1.2 thick, from z = -6.3
+name = "contact block"      # our own round board with spring pins, drawn (Hardware/boards/contact-block): 48 V, CAN, earth, tool present. 1.2 thick, from z = -6.3
 on = "J6"                   # to -5.1; above it the pins, pressed as with a tool on, below it their solder
 frame = "contact block"
 cylinder = [[0.0, 0.0, -8.0], [0.0, 0.0, 1.0], 28.0]

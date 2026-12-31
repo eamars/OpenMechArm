@@ -29,16 +29,7 @@
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light board:** one kind, 65 x 15 mm, four lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside on two M3 x 6, each light behind a 6 mm hole. Its two plugs have no latch, so an eye in the skin stands between the two cables, and one tie there holds both.
 - **Plugs:** each shell with lights comes off with one plug, at the board of that section; at the shoulder the fan's wires end in the same plug.
-- **Fan:** 25 x 25 x 10 mm, 5 V, at the shoulder only, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **Why there** ([the sum](accuracy.md#heat), nothing measured; in brackets how much warmer it may turn out). The boards' weakest parts stand 85 °C. A warm board does not stop the arm, the page shows it:
-
-  | Its board, °C, while printing and while 2 kg are held for good in the gripper | No fan at all | As fitted, one at the shoulder |
-  |---|---|---|
-  | Shoulder | 78 (+11), 77 (+12) | **64 (+10), 64 (+10)** |
-  | Upper arm | 67 (+10), 67 (+11) | 66 (+10), 66 (+11) |
-  | Forearm | 70 (+8), 64 (+8) | 69 (+8), 63 (+8) |
-  | Base | 63 (+9), 64 (+9) | 61 (+8), 62 (+9) |
-
-  **The stop does not read the board itself.** The shoulder's two sensors sit in the air behind the motor and on the bracket. At work with 2 kg they would read 41 and 56 °C, by the same sum: the distance to the stop is 14 degrees, not 5. The forearm's two lie on its metal, which comes to 62 °C at most, over a hot plate.
+- **Fan:** 25 x 25 x 10 mm, 5 V, at the shoulder only, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **Why there:** without it the shoulder's board comes to 78 °C, with it to 64; the others come to 70 at the most without one ([the sum for each section](accuracy.md#heat), nothing measured).
 
   The converter left the forearm with v2, and with it the reason for a fan there; the upper arm's shell has wider openings than before. The wrist keeps a seat for a fan over J5's motor, empty.
 - **Holes and slots lie whole in one face:** a screw's hole at least 3 mm from the edge of its face, or in the middle of a strip that is too narrow for that; a light's hole 6 mm. `CAD/skin/try_skin.py` measures it. It fails if one lies nearer.

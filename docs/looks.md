@@ -4,8 +4,8 @@
   drawn in [mechanics](mechanics.md), and the Fusion model was never touched for this.
 - **Asked by the owner:** a study of industrial and open arms, so that the arm does not look bare. Then: the look is brought
   to "ok" before the metal is refined further, because the look could change the metal.
-- **What stays open, with the owner:** the look itself. Why the owner finds today's design poor was not understood here:
-  each reading of it below got a "no". Whoever takes it up again starts from the owner's own words, not from these proposals.
+- **What came of it:** the look is the printed skin's, which the owner agreed to on 2026-12-26 ([`skin.md`](skin.md)). Why the owner found the design of that day poor was not understood here: each reading of it below got a "no".
+  Whoever takes up the look again starts from the owner's own words, not from these proposals.
 
 ## What the owner said
 

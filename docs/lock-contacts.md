@@ -32,7 +32,7 @@ Forces are for one place, at rest and in the knock. "x2" means the part stands t
 
 **Grease:** one without MoS2 and without PTFE, on pads, ramps, heads and hub. With either of the two the friction could fall below what holds the ring shut. Thin oil on balls and pins, where grease would hold grains. Neither ever on the gold.
 
-**The gold on the pads and pins.** The tools' pads have hard gold, by the handbook 540 to 740 changes of the 10,000 one tool sees ([its page](../Hardware/boards/pad-board/README.md)). The pins' tips go first: they meet every tool, and always with the same spot. A lubricant would help the gold, but a waiting tool lies with its pads open and face up, and powder would stick to it. Gold rubbed through is not yet a bad contact: 24 V break through what grows on nickel, "tool present" and CAN carry too little for that. If the tips do not last some hundred changes, the block takes other pins.
+**The gold on the pads and pins.** The tools' pads have hard gold, by the handbook 540 to 740 changes of the 10,000 one tool sees ([its page](../Hardware/boards/pad-board/README.md)). The pins' tips go first: they meet every tool, and always with the same spot. A lubricant would help the gold, but a waiting tool lies with its pads open and face up, and powder would stick to it. Gold rubbed through is not yet a bad contact: 48 V break through what grows on nickel, "tool present" and CAN carry too little for that. If the tips do not last some hundred changes, the block takes other pins.
 
 ## Hard hits
 
@@ -40,7 +40,7 @@ Forces are for one place, at rest and in the knock. "x2" means the part stands t
 - **The arm comes down on a holder that is full or off its place:** 380 N at most, straight down. A nick; the arm notices and stops.
 - **The 48 V die as a tool slides in:** the wrist or the tool lands on the holder with up to 860 N. The lock carries none of it ([`mechanics.md`](mechanics.md#changing-tools)).
 - **A tool dropped onto a screw's head** bends the screw or sinks its seat. After any fall: the three heads' heights with a calliper, a new screw where one leans, the tip measured again.
-- **A grain under a ball:** up to 0.3 mm thick the lock shuts over it, and the tip is up to 0.5 mm off. A soft one leaves no mark, sand leaves pits.
+- **A hard grain between a ball and its roller:** the lock shuts over it, and up to 0.8 mm nobody notices. Up to 0.28 mm the tool still sits firmly, with its tip up to 0.4 mm off (`python CAD/lock_what_if.py`). A soft one leaves no mark, sand leaves pits.
 
 ## The tests that settle it
 
@@ -55,4 +55,3 @@ The first needs only J6, a flange, a ring and a tool plate on a table, with a ba
 ## Not known
 
 - **The friction** of greased POM on a hard coat, 0.08 to 0.15 assumed, and whether the ring sticks after days under pressure. Both ways of being wrong are mild and seen ([ADR-021](developments_plans/ADR-021-simpler_tool_changer/README.md#what-nobody-knows-yet)).
-- What a lever end does when it comes down on a stud as the 48 V die. That can happen only in a very short part of the way.

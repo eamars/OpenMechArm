@@ -39,7 +39,7 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 ### 2. All six on the finished arm
 
-**Before it:** no tool is on the arm, and the wires do not pull anywhere. On an arm that was just built steps [86 and 87](manual/the-first-power.md) come first; after a new control board they are not done again.
+**Before it:** no tool is on the arm, and the wires do not pull anywhere. On an arm that was just built two steps of ["The first power"](manual/the-first-power.md) come first: the power comes on for the first time, and J1, J2 and J3 are turned from stop to stop by hand. After a new control board they are not done again.
 
 **Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 16° when the grip is let go in a move.
 
@@ -86,7 +86,7 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 **On the arm's page the joints are called** base (J1), shoulder (J2), elbow (J3), forearm (J4), wrist (J5) and tool (J6).
 
-**It is done** when the page shows "The arm stands where it says". Then each joint is turned slowly from limit to limit once, as [step 89](manual/the-first-power.md#step-89) says.
+**It is done** when the page shows "The arm stands where it says". Then each joint is turned slowly from limit to limit once, as the last step of ["The first power"](manual/the-first-power.md) says.
 
 **Try it without an arm:** `python Software/serve.py --open`, and in the menu at the top choose the arm whose shoulder stands 18° from where it says. The page leads through the same steps for one joint.
 
@@ -188,7 +188,7 @@ A joint's sensor sits in the joint, and knows its angle also after it was turned
 | **When it is further** | the joint's zero is in doubt, and stays so without power, until its pin has been in or a person has said that nobody has set it anew. That word counts only for the same joint, by its number |
 | **What the arm's computer keeps** | the number and raw zero of each joint that the control board trusts. A new control board has seen no pin; for the joints that the computer knows, the same word of a person is enough. A joint in doubt is struck out there too |
 | **When nothing is written down** | nothing is compared: with a new control board, and after its own power went in the middle of a move. The first goes by what the computer keeps. For the second there is one thing to look at, above in "When the power goes" |
-| **How often it is written** | up to three times each time the arm is switched on and off again. With 100 stops a day that is 300 a day, 100 bytes each. Chips of this kind stand about 100,000 erasures of each part; 16 records go into a part before it is erased. So one part alone would last 14 years, and the program is to use several in turn. Which chip the module has is not known yet, and the program that writes it on the real board is not written |
+| **How often it is written** | up to three times each time the arm is switched on and off again. With 100 stops a day that is 300 a day, 100 bytes each. Chips of this kind stand about 100,000 erasures of each part; 16 records go into a part before it is erased. So one part alone would last 14 years, and the program uses 16 in turn ([`kept.c`](../Firmware/control/chip/core/kept.c), tried on a simulated flash by `python Firmware/control/kept_check.py`). It has not run on a chip yet |
 | **When it is thrown away for one joint** | when that joint takes a new zero, or somebody asks for its pin |
 
 **What it does not see:** a link that slipped on its joint, as the sensor inside says the same as before. For J2 and J3 gravity tells a large one; the rest shows when the arm next [looks at its base plate](#the-touch-probe-sets-the-zeros-fine).
@@ -290,7 +290,7 @@ What it is worth, and what it rests on: [the study](developments_plans/ADR-018-v
 
 ## Decided, and not built yet
 
-The arm is to look at its plate also at the day's first start and after a knock, and not only when it takes the probe: nothing else sees a link that has slipped by a millimetre, on whichever joint.
+The arm is to look at its plate also at the day's first start, and not only when it takes the probe: nothing else sees a link that has slipped by a millimetre, on whichever joint ([`todo.md`](todo.md)).
 
 ## What stays open, and what was not taken
 
