@@ -74,17 +74,19 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 ## Measuring the arm: once, with the touch probe
 
-The arm takes its own touch probe and touches the top of the base plate and the posts of the two tool holders on the bench, some 100 times in 25 minutes. A fit finds the one arm that explains all the touches, and from then on the arm moves by that. **Nothing is made for it.**
+The arm takes its own touch probe and touches the top of the base plate and the posts of the two tool holders on the bench, 140 times in 18 minutes. A fit finds the one arm that explains the touches, and from then on every job goes by that. **Nothing is made for it.**
 
 | By sum, over the printing plate | Usual arm | Worst in twenty |
 |---|---|---|
 | Not measured, the zeros set by their pins | 0.30 mm | 0.58 |
-| Measured | 0.05 mm | 0.09 |
+| Measured | 0.06 mm | 0.11 |
 
-Small arms that others measured ended at 0.2 to 0.3 mm. **Plan with 0.1.** No joint and no probe has been measured yet, and the program for it is [still to come](todo.md). How it was reckoned, and what it rests on: [the study](developments_plans/ADR-018-v3/measuring/README.md).
+Small arms that others measured ended at 0.2 to 0.3 mm. **Plan with 0.1.** One arm in ten stays over that, up to 0.16, so [the printing plate is to be touched before a print](todo.md).
+
+The program is built and passes in the simulator, on arms that are made wrong (`python sim/measure_check.py`). What is left is the real arm: no joint and no probe has been measured yet. How it was reckoned, and what it rests on: [the study](developments_plans/ADR-018-v3/measuring/README.md).
 
 - **It rests on the two seats of each part being within 0.1 mm,** in distance and in angle, as asked above.
-- **Forty more touches are kept out of the fit.** If they miss by 0.03 mm at most, the arm is good. Over that, something is wrong that the sum does not know.
+- **Forty of the touches are kept out of the fit.** If they miss by 0.03 mm at most as a rule, the arm is good; one alone may miss by 0.05. Over that, something is wrong that the sum does not know.
 - **What it never sees: how J6 leans.** That leaves the tool leaning by about 0.1°, which does no harm.
 - **Each tool's tip is found with that tool,** as before.
 - **All of it again** when a bar, a wrist part or a joint has been off.

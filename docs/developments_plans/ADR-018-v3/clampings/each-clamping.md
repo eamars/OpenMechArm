@@ -148,7 +148,7 @@ One clamping: J1's pocket, screw holes, pin hole, the posts' grooves and holes, 
 | Wrist bracket 2 | 0.10 | 0.01 |
 | Tool flange | 0.10 | 0.00 |
 
-After measuring, 0.03 mm over the plate is left, with the seats true to 0.05 or to 0.4 (the master coordinator's sum, `docs/todo.md`, section 7).
+After measuring, 0.06 mm over the plate is left on the usual arm, with every part's seats true to 0.1 ([measuring](../measuring/README.md)).
 
 ## Screws in a seat whose holes come from the other side
 
@@ -168,5 +168,4 @@ With holes of 3.6 none binds up to 0.20. Not needed if the three sentences are k
 | Wrist bracket 2, its page and its drawing | "J6's screw holes and pin hole (3) are placed from its pocket (2), which is found again" | the three sentences of the page |
 | Forearm, its page | nothing on where the end's threads take their place across | "felt at the fork's two sides, up where they are cut" |
 | Seven drawings | square or parallel 0.05 | 0.1 |
-| `docs/accuracy.md` (mechanical's) | two seats within 0.05 mm over the seat | 0.1, with the reason |
 | Every drawing of a part that is turned over | nothing on where a later clamping takes its place | one line for each, from the tables above, as the owner asked |

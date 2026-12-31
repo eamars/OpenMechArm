@@ -38,7 +38,7 @@ All of it is by sum and in the simulated arm. The parts are plain blocks there, 
 | Without the leaning | one screw alone lets it turn | x0.5 |
 
 - **How that is reckoned:** as at the stops, by the whole part moving, not by its first screw; there x1.3 is asked. The M8 is drawn to 12 N·m like every M8 on the arm, as the torque wrench goes no further, and pulls with 7.5 kN. The M3 are of class 8.8, to three quarters of what they stand. Friction 0.15; where a part leans, the metal only pushes and does not rub.
-- **The x3.4 that stood here first was wrong:** it took the M8 as drawn to 25 N·m. The corner does not stand that, see below.
+- **Drawn to 25 N·m the M8 would hold x3.3,** but the corner does not stand that, see below.
 - **Out of the arm's plane:** the pin stands 25 mm out of the block, the chain runs 50 mm in front of the cheek's seat. That tilts the block with 25 N·m. The screw's pull gives way at 68. The pin, 12 mm of steel, carries 73 N/mm².
 - **The block's screw is an M8,** as the bracket has two such threads already, and an M8 x 25 is on the parts list. An M6 would hold a little better, x1.9 at its own 10.5 N·m, and ask for a drill and a tap more.
 
@@ -46,7 +46,7 @@ All of it is by sum and in the simulated arm. The parts are plain blocks there, 
 
 - **A longer ear on the bracket,** the first version: out, as it stays on the arm for good, and the bracket's plate would be 169 mm wide instead of 126.
 - **No thread at all at the bracket:** screws through the upright find no room for a head or a nut in front, where the stop's key passes with 1.5 mm. A clamp round the ear would hold, by a rough sum, but sits where the shoulder's shell has its third foot.
-- **Four new M3 in the upper arm,** the first version: x1.4 once the turning is counted. The x2.3 that stood here was for the push alone.
+- **Four new M3 in the upper arm,** the first version: x1.4.
 
 ## Where it finds room
 
@@ -135,5 +135,5 @@ Checked with skin, laid wires, stops, boards, holders and the hot plate. The nea
 
 ## The two small things
 
-- **A part's two seats 0.1 mm to each other instead of 0.05, on the seven drawings: yes.** The stops keep their own tolerances, as making says. One thing to know: at the probe's holder, before the arm is measured, 5 arms in 100 then stand further beside it than the 1.75 mm that the mouths catch; today it is 3 in 100. So the first fetch has to be watched, as today.
-- **The plug post's screw stays where it is, at z 138.8.** This page had asked for z 140.0, and was wrong: the bracket's foot ends at z 141.3 there, not at 142.7, so the thread would break out of its top. There was no need for it either. The end of the base's stop screw reaches up to z 135.3, and the bracket itself passes it with 1.0 mm, the post's foot with 0.9, the two screws of the wires' hold beside it with 0.75.
+- **A part's two seats 0.1 mm to each other instead of 0.05, on the seven drawings: yes.** The stops keep their own tolerances, as making says. One thing to know: before the arm is measured, one in twenty does not get its touch probe by itself ([tried](../measuring/README.md#5-built-and-tried)). So the first fetch has to be watched, as today.
+- **The plug post's screw stays where it is, at z 138.8.** Higher up, at z 140.0, it would break out of the top of the bracket's foot, which ends at z 141.3 there. And there is no need for it: the end of the base's stop screw reaches up to z 135.3, and the bracket itself passes it with 1.0 mm, the post's foot with 0.9, the two screws of the wires' hold beside it with 0.75.

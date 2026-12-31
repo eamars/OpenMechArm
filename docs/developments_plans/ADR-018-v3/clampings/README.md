@@ -60,7 +60,7 @@ So it holds, and one feels it: the assembly manual tries both rings with a strip
 
 ## What can be looser, and what stays
 
-**Looser: a part's two seats, square or parallel to each other, from 0.05 to 0.1 mm,** on seven drawings: every part in the table but the base top. Before measuring, the tool is then 1.1 mm off instead of 1.0, and at worst 1.7 instead of 1.6. After measuring there is no difference. Not wider: at 0.4 it would be 2.0 mm, and 3.6 at worst, on an arm that has not been measured yet. How much money this saves I cannot say.
+**Looser: a part's two seats, square or parallel to each other, from 0.05 to 0.1 mm,** on seven drawings: every part in the table but the base top. By itself that puts the tool of an arm not yet measured 1.1 mm off instead of 1.0, and at worst 1.7 instead of 1.6. The same rule holds the distance between the seats to 0.1 too, where nothing was asked, and with both it is 0.7 mm, 1.2 at worst (`python arm/tolerance.py`). After measuring, both together cost 0.01 mm. Not wider: at 0.4 over the seat it would be 1.7 mm, and 3.6 at worst. How much money this saves I cannot say.
 
 **Stays:**
 
@@ -73,7 +73,7 @@ So it holds, and one feels it: the assembly manual tries both rings with a strip
 
 ## What it rests on
 
-- **The arm has to be measured, and its software has to use what was measured.** Neither exists yet. Today's formula knows only the arm as drawn. Asked again three times, each time corrected by what it missed, it brings a measured arm to within 0.001 mm.
+- **The arm has to be measured, and its software has to use what was measured.** Both exist now, [in the simulator](../measuring/README.md#5-built-and-tried); on the real arm neither has been tried. The formula knows only the arm as drawn. Asked again three times, each time corrected by what it missed, it brings a measured arm to within 0.001 mm.
 - **A part that comes off and goes back on** brings its clamping errors back unchanged. What does change is the play of plug and pin, whatever the clampings. A new part means measuring again.
 - **Assumed:** our holes lie within 0.03 mm of their pattern, and the joint's threads within 0.05. EYOU gives no figure for its threads. The first joint shows it.
 
