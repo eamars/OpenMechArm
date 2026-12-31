@@ -1,6 +1,6 @@
 # ADR-018: what v3 is
 
-**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is being drawn since 2026-12-31, on the owner's word. How far the shoulder has to turn is studied for the owner, from [what it costs](shoulder-range/README.md) and from [what people do with such arms](uses/README.md): from -110° to +3°, as drawn, is enough. Where the arm stands and how long it is limit it more. The second page has the requirements that are proposed to the owner. What follows from the metal is made once they have taken them.
+**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is drawn since 2026-12-31: one thread. The words for the shop are not on the drawings yet. How far the shoulder has to turn is studied for the owner, from [what it costs](shoulder-range/README.md) and from [what people do with such arms](uses/README.md): from -110° to +3°, as drawn, is enough. Where the arm stands and how long it is limit it more. The second page has the requirements that are proposed to the owner. What follows from the metal is made once they have taken them.
 
 **What closes it:** the metal can be ordered. That is so when what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut.
 
@@ -30,10 +30,9 @@
 3. **Forearm:** the six threads in its end take their place up at the fork, where they are cut.
 4. **Each part that is turned over:** one line for every later clamping, from where it takes its place.
 
-**Metal, and little of it: two threads, both in the shoulder bracket.**
+**Metal, and little of it: one thread, in the shoulder bracket. It is drawn.**
 
-5. **Ready for a spring that is screwed on when it is wanted** (the owner, below): one M8 thread in the shoulder bracket, in the place of an M3 that holds nothing since v2, and nothing in the upper arm. The chain pulls forwards in every pose, so the block behind the bracket's rear edge leans on the metal, and its one screw only keeps it there. The tube goes onto three threads that are in the upper arm already. Nothing else is made ready for it.
-6. **The thread of the shoulder's plug post 1.2 mm higher,** so that its screw passes the base's stop with 2 mm of air, not 0.8.
+5. **Ready for a spring that is screwed on when it is wanted** (the owner, below): one M8 thread in the shoulder bracket, in the place of an M3 that holds nothing since v2, and nothing in the upper arm. The chain pulls forwards in every pose, so the block behind the bracket's rear edge leans on the metal, and its one screw only keeps it there. The tube goes onto three threads that are in the upper arm already. Nothing else is made ready for it. Beside the thread stay 4.3 mm of metal to the joint's pocket and 5.0 to the edge (measured on the part by the master coordinator too). Without the spring the bracket is as strong as before, x2.9. With it that corner has x1.7 where x2 is asked of the metal: the block, once it is drawn, has to press on it as wide as it can.
 
 **What stays as it is:** the forearm's thread that holds nothing since v2, as a spare mounting point. The owner, 2026-12-31: "additional mounting holes doesn't cost much and that aligns with design with redundancy concept".
 
