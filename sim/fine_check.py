@@ -18,6 +18,7 @@ import by_probe
 import first_zeros
 import plate
 from holders import AtHolder
+from shut_angles import ShutAngles
 from limits_check import arm_model, build, by_hand, planner, until
 from tool_change import ARM, REST_DEG, TOOLS, solve, waiting
 from workers import side_by_side
@@ -25,7 +26,7 @@ from workers import side_by_side
 import traced
 
 NAMES, PULSES = by_hand.NAMES, by_hand.links.PULSES
-GOOD, GOOD_J6 = 0.05, 0.15      # degrees a zero may be off when it is fine
+GOOD, GOOD_J6 = 0.05, 0.1       # degrees a zero may be off when it is fine
 TO_THE_PROBE = solve(waiting(TOOLS.index("touch probe")))
 said = []
 
@@ -48,7 +49,7 @@ def bench(wrong=(0.0,) * 6, first=(), learnt=None, on=False, folder=None):
         link.first_zeros.newly(name, by)
     knows = plate.Plate(file and file / "plate.json")
     if learnt:
-        knows.learns(learnt[0], {-1: learnt[1][0], 1: learnt[1][1]})
+        knows.learns(*learnt)
     hand = by_hand.ByHand(link, plate=knows)
     there.arm.clock.every(0.005, hand.tick)
 
@@ -104,7 +105,7 @@ def learns():
     goes = "" if no else job_waits(there, hand)
     say(not no and "first zero only" in waits and not before and after["knows_plate"] and not after["first_zero"] and not goes and fine(there),
         f"a new arm whose six pins were in: no job runs. It takes the probe, feels the base plate at {len(plate.TOUCHES)} places and keeps that, in {took:.0f} s; then a job begins{'; ' + (no or goes) if no or goes else ''}")
-    return None if no else (hand.plate.felt, hand.plate.ends)
+    return None if no else (hand.plate.felt, hand.plate.opened)
 
 
 def elbow(learnt):
@@ -134,6 +135,7 @@ def put_on_by_hand(learnt):
     rests = np.abs(there.arm.angles() - REST_DEG).max() < 1.5 and there.board.state == "on"
     say("puts the probe on by hand" in missed and rests, f"zeros so far off that the arm comes {beside:.1f} mm beside the probe: it presses on nothing, goes back to its rest pose and says so: {missed}")
     there, hand, asks, no = bench(wrong, dict.fromkeys(NAMES, "pin"), learnt, on=True)
+    there.board.link.shuts = ShutAngles()                       # the arm has never taken this probe
     began = there.arm.clock.now
     no = no or asks("set zeros fine")
     say(not no and fine(there) and not hand.state()["first_zero"], f"the probe put on by hand, the same is asked for again: in {(there.arm.clock.now - began) / 60:.0f} minutes {worst(there)}, and the probe lies in its "

@@ -12,19 +12,17 @@
                                         or that this control board has never seen and this computer has
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
-    link.locked                         the tool whose lock ring has been felt shut to its end, at its holder (change.py), and has not been seen open since. None: nobody can say more than that
-                                        the switch under the ring has shut, and that shuts before the screws' heads are in their seats
+    link.locked                         the tool whose lock ring has been felt shut, at its holder (change.py), and has not been seen open since. None: nobody can say more than that
+                                        the switch under the ring has shut, and that shuts before the ring pulls at the tool. link.stop: where J6 felt the open ring's stop there, for change.py
     link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
-    link.switch                         what is known of the switch under the lock ring, whose word says that a tool is locked: a LockSwitch (lock_switch.py). A program that is to know it after a restart
-                                        gives it a file
+    link.shuts                          how far each tool's lock ring turns until it is shut: a ShutAngles (shut_angles.py). A program that is to know it after a restart gives it a file
     link.first_zeros                    whose zero was newly set, and not set fine by the touch probe since: a FirstZeros (first_zeros.py), with a file for the same reason
     link.measured                       how far this arm is off the drawn one, once it was measured: a Measured (measured.py), with a file for the same reason. Every path goes through it on its way to the
                                         board, unless it says own=True: then it speaks of the joints' own angles
-    link.drawn(angles)                  the drawn arm's angles for the joints' own, degrees: what link.report, link.touched and link.shut_at say is what the joints say
+    link.drawn(angles)                  the drawn arm's angles for the joints' own, degrees: what link.report and link.touched say is what the joints say
     link.marks                          where the big joints stand before their magnets: a MagnetMarks (magnet_marks.py), with a file for the same reason
     link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
-    link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
-    link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may come in by the wrong plug, that switch, a clamp that could not be tried, or a probe whose contact ages. "" when there is nothing
+    link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may come in by the wrong plug, a clamp that could not be tried, or a probe whose contact ages. "" when there is nothing
     link.lead(), link.lead_ends()       from now on the arm gives way to a hand that pushes at its tool, and no more. link.led says how far that is, a word of says["led"]: "rests" for its first second, in which nobody
                                         may push. Meanwhile link.weights(holds) has to say every few ms what each joint has to give to hold the arm where it stands, N·m (planner.weighs), or it stands
     link.renew("T board at J1", program) gives one of our boards a new program (new_program.py), while the arm is "ready". link.renewing says how it stands, a word of says["program"], and
@@ -61,8 +59,8 @@ import describe  # noqa: E402
 from known_joints import KnownJoints  # noqa: E402
 from first_zeros import FirstZeros  # noqa: E402
 from magnet_marks import MARKED, MagnetMarks  # noqa: E402
-from lock_switch import LockSwitch  # noqa: E402
 from measured import Measured  # noqa: E402
+from shut_angles import ShutAngles  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
@@ -70,8 +68,6 @@ FIRM = ("off", "coming", "silent", "on")        # what link.tool["state"] is whi
 MEAN = buses.load()["own"]["mean"]              # cycles that the boards' motion sensors, and the magnets' sensors, are averaged over
 PASSES = 1500               # values of a magnet's sensor that are kept: 12 s, as long as a joint takes to pass it both ways
 GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
-TOLD = 0.001                # s from when the forearm board knows that the switch under the lock ring has changed until it is heard here. How long the board takes: arm/buses.py, `knows_after`. In the
-#                             simulator; to be measured
 FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
 FROM_ANYWHERE = ("another joint", "set anew", "elsewhere")   # words of [says] zero: what such a joint says of its angle tells nothing, and nor do limits reckoned from that
 OFF = ("asleep", "setting up", "looking", "ready", "stopped")       # link.state while no drive is on
@@ -334,9 +330,7 @@ class Link:
         self._ages = {}                                                 # tools whose contact wants cleaning, by name: the words
         self._by_tube = {t["name"] for t in self.text["tool"] if t["fed"] == "tube"}
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
-        self.locked, self.switch, self.known, self._rises = None, LockSwitch(), KnownJoints(), _Rises(self)
-        self._told = {t["name"]: round((buses.knows_after(self.text["present"], t) + TOLD) / self.period) for t in self.text["tool"]}    # cycles from when a tool's switch changes until it is heard
-        self.shut_at, self._went = None, deque(maxlen=1 + max(self._told.values()))         # where the joints stood in the board's last cycles
+        self.locked, self.stop, self.shuts, self.known, self._rises = None, None, ShutAngles(), KnownJoints(), _Rises(self)
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
@@ -430,10 +424,10 @@ class Link:
 
     @property
     def look_at(self):
-        switch, kinds = self.switch.wrong, {b["name"]: b["kind"] for b in self.text["board"]}
+        kinds = {b["name"]: b["kind"] for b in self.text["board"]}
         flat = [(words, [f"the {name}" for name in self._rises.flat if kinds[name] == kind]) for kind, words in self.text["amps"]["flat"].items()]
         clamp = self.text["at_clamp"][self.clamp] if self.clamp == "nobody to tell" else ""
-        return ". ".join(filter(None, (*(words[:1].upper() + words[1:] for words in (switch, clamp, *self._ages.values())), *(words.format(boards=listed(boards)) for words, boards in flat if boards))))
+        return ". ".join(filter(None, (*(words[:1].upper() + words[1:] for words in (clamp, *self._ages.values())), *(words.format(boards=listed(boards)) for words, boards in flat if boards))))
 
     @property
     def doubts(self):
@@ -510,7 +504,6 @@ class Link:
     def heard(self, data):
         for name, got in self.leader.heard(data):
             if name == "report":
-                self._went.append(got["angle"])
                 self._angles.append((got["cycle"], got["angle"]))
                 self._take(got)
             elif name == "joint":
@@ -536,10 +529,6 @@ class Link:
                         self._ages.pop(its["name"], None)
                 if self.tool["state"] not in FIRM or self.tool["name"] != self.locked:
                     self.locked = None
-                if self.tool["state"] not in FIRM:
-                    self.shut_at = None
-                elif self.shut_at is None and self._went and self.tool["name"]:
-                    self.shut_at = np.array(self._went[-min(1 + self._told[self.tool["name"]], len(self._went))]) / PULSES * 360
             elif name == "touch":
                 if got["path"] == self.number:
                     self.touched = np.array(got["touched"]) / PULSES * 360
@@ -598,7 +587,7 @@ class Link:
         self.ask("tool", [*(round(x * 1000) for x in tip), kind])
 
     def ask(self, what, value=()):
-        """"set up", "switch on", "stop", "tool power", "at holder", "soon" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
+        """"set up", "switch on", "stop", "tool power", "at holder" or "soon" with 1 or 0, "lock torque" with 1 to open, 2 to shut or 0, or "pictures" with the beats between two."""
         if what in ("switch on weak", "zero", "doubt", "ours", "no limits"):
             raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero(), doubt(), ours()")
         self._ask(what, value)
@@ -636,6 +625,7 @@ class Link:
 
     def take_zero(self, joint):
         """Only when a person at the arm says that this joint's zero pin is in."""
+        self.stop = None
         self._ask("zero", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
 
     def doubt(self, joint):

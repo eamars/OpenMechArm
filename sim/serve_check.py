@@ -303,7 +303,7 @@ def takes_a_tool():
     missing = client.asks("take-tool", tool="gripper")
     went = client.asks("take-tool", tool="hotend")
     on, held = client.arm(), there.locked and there.board.own.mount.name == "hotend"
-    say(good and not went and held and on["done"].startswith("the hotend is on") and on["lock_switch"] == "right" and on["at_rest"] and early == (False, False) and none_on == (True, False) and offered("put-tool-back"),
+    say(good and not went and held and on["done"].startswith("the hotend is on") and on["at_rest"] and early == (False, False) and none_on == (True, False) and offered("put-tool-back"),
         f"switched on, it takes the hotend: {on['done']}. Not offered before it is on, nor putting back before a tool is{'; ' + went if went else ''}")
     say("no gripper on this bench" in missing, f"a tool that is not there: {missing}")
     went = client.asks("take-tool", tool="touch probe")
@@ -336,31 +336,6 @@ def holds_a_brake():
     good = not no and alone[0] == 409 and "somebody holds" in alone[1]["error"]["message"] and set(held) == {200} and other[0] == 409 and let_go == 200 and "is shut" in after["done"] and late[0] == 409
     say(good and len(entries) == 4, f"a brake held open from the page: {len(held)} times it says that the finger is still down, and the log keeps only the first; {after['done'] or after['went_wrong']}. After that the same words open nothing: {late[1]['error']['message'] if late[0] != 200 else 'NOT SO'}")
     client.ends()
-
-
-def sets_the_lock_switch():
-    """The switch was set without its gauge. Whoever has only the address finds out, has a person set it, and proves it."""
-    there = situations.with_a_wrong_switch()
-    client = Client(serve.Server(there.board.link, lambda: there.arm.clock.run(0.005), True, 0, 0.0005, tools=there.names))
-    good = not client.asks("switch-on")
-    no = client.asks("take-tool", tool="hotend")
-    after, twice, on = client.arm(), client.asks("take-tool", tool="hotend"), client.asks("lock-switch-set", by_its_gauge=True)
-    says = [e["says"] for e in client.sends("GET", serve.LOG)[1]["log"] if "too far out" in e.get("says", "") and not e.get("refused")]
-    say(good and "too far out" in no and after["lock_switch"] == "out of place" and after["at_rest"] and not there.locked and not offered_by(after, "take-tool") and "too far out" in twice and "brakes" in on and len(says) == 1,
-        f"a lock switch set without its gauge: no tool is taken, nor offered again, and the log says it once. {no}")
-    words = re.findall(r'"([^"]+)"', no)[-1:]
-    say(bool(words) and f">{words[0]}</button>" in serve.PAGE.read_text(encoding="utf-8") and words[0] in by_hand.WHAT["lock switch set"].about,
-        f"what it asks to be told then is on a button of the page, and in the description of the call: {words}")
-    client.asks("stop")
-    alone, unsure = client.asks("lock-switch-set"), client.asks("lock-switch-set", by_its_gauge=False)
-    there.sets_switch()                                         # a person does
-    went = client.asks("lock-switch-set", by_its_gauge=True)
-    unread = client.arm()["lock_switch"]
-    went = went or client.asks("switch-on") or client.asks("take-tool", tool="hotend")
-    last = client.arm()
-    client.ends()
-    say("by_its_gauge is needed" in alone and "a person at the arm" in unsure and unread == "not read yet" and not went and there.locked and last["lock_switch"] == "right" and "The lock switch stands right" in last["done"],
-        f"set, and only on a person's word, it counts once a tool was taken: {last['done']}{'; ' + went if went else ''}")
 
 
 # ---- new programs for our own boards
@@ -514,7 +489,7 @@ def a_control_board_nobody_can_read():
         f"one whose reports are laid out otherwise, so that not one of them can be read: the same is said of it: {state['why'][:90]} ...")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, by_its_magnet_mark, out_of_a_holder, takes_a_tool, holds_a_brake, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, by_its_magnet_mark, out_of_a_holder, takes_a_tool, holds_a_brake, gives_the_boards_their_programs, boards_that_speak_otherwise,
           stopped_while_a_program_comes, an_older_control_board, a_control_board_nobody_can_read]
 
 

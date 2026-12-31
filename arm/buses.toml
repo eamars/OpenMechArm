@@ -32,24 +32,24 @@ brake_opens = 500           # ms from the drive being on until its brake is open
 passes = 0.7                # share of the motor's torque that comes out of the gear. Assumed: EYOU gives no figure, the bench has to
 
 [push]                      # how hard a joint may push. The figures are arm/arm.toml's, torque_limit and those beside it. Which of them counts is a fixed rule of the control board, by where
-#                             the joint stands; a job can only ask for the lock ring's torque, for J6. Each joint is told every time, and says itself which limits are in force
+#                             the joint stands; a job can only ask for the two torques that the tool's lock needs of J6. Each joint is told every time, and says itself which limits are in force
 spare = 5.0                 # N·m a joint may push over the weight that it holds while the arm looks for its zeros, and as much the other way. The computer reckons the weight and asks for "limits";
 #                             the board only ever takes a lower one than its rule gives. What the gear's own friction takes of it is not known: a joint on the bench has to show it (ADR-016)
 told = 100                  # ms after which it has to say what it was told, or the arm stops
 same = 0.02                 # share by which what it says may be beside that
-lock_for = 10               # s the lock ring's torque is given for, at most. Opening or shutting the ring takes two
+lock_for = 10               # s each of those two is given for, at most. Opening or shutting the lock takes two
 
 [touch]                     # a path that ends at a touch: the board brings the arm to a stand as soon as it feels one, and says where that was. Ending without one is the path's fault, so a path
 #                             goes only a little further than where the touch should come
-ring = 0.85                 # J6 at the end of the lock ring's way: share of the lock ring's torque it pushes with. Over the ring's edge it needs 0.67 at worst, counted with a gear that loses
-#                             40 % (CAD/tool_mount.py), and at the end it gets all of it
+ring = 0.85                 # J6 at the lock ring's stop, or with the lock shut: share of the torque that it was given for this. Before the open ring is at its stop it needs 0.6 at worst, counted with a
+#                             gear that loses 40 % (CAD/tool_mount.py). Once it has felt that, it goes on pushing until it gives all of it
 lasts = 10                  # ms it has to push so hard
 pushes = 5.0                # N·m by which J2 or J3 push otherwise than when the path began, as the bare flange comes down on a tool: something is in the way, before the wire tells of a tool
 
 behind = 1.0                # degrees a joint may stay behind where it is sent on a path that ends at "behind": more, and something is in its way, or it is at its stop. With the weight and [push] spare the
 #                             joints stay 0.2 behind at the most (simulated), and at 2.5 the shoulder's own drive goes off with a fault
 
-[holder]                    # what may be done at a tool's holder and nowhere else: moving with the lock ring open, and giving J6 the lock ring's torque
+[holder]                    # what may be done at a tool's holder and nowhere else: moving with the lock ring open, and giving J6 the lock's torques
 near = 20.0                 # mm the tool face may go from where the board was first told that it is at one. A tool whose ring is open and that hangs on all the same is carried no further,
 #                             and with its ring open the board takes no new place for a holder, but the same one again after a stop
 
@@ -492,12 +492,11 @@ says = ["none", "loose", "metal", "shut", "touches", "doubt", "worn"]      # wha
 #                             the ring is seen open, which neither of the two can feign. worn = the probe that was known reads neither at rest nor touching: its contact lies in
 #                             this wire, and with some kOhm in it the wire would read another tool. A probe stays the probe until its ring is seen open
 opened = 60                 # ms it has to read "the ring is not shut" until that counts as seen. As a tool goes, the reading creeps through there within 15; a quick hand takes over 100
-shuts = [1.2, 3.1]          # degrees before the lock ring is locked: between these the switch under it has to change, as the arm reads it at every tool it takes. That says whether it was set right
 settles = 5                 # ms it has to read the same
 known = 50                  # ms it has to read the same tool until that counts: as a tool comes on or goes, the reading creeps past the ranges of others
 opens = 1.0                 # V: a probe that was known at rest touches something from the first reading above this. The range in its `touches` comes only some 30 ms after the
 #                             contact has opened, this one after 1.3 to 3.1. What it was, a touch, the ring or metal, shows after `known`
-filter = 10.0               # of the circuit, for the simulator and for how late a shut ring is known (`knows_after` in buses.py): ms by which the reading is held back;
+filter = 10.0               # of the circuit, for the simulator: ms by which the reading is held back;
 supply = 3.1                # V as it reads the 10 V that feed the wire, up to them on the board, ohms; what lies across the switch under the lock ring; and between which the circuit lets the 48 V on, ohms
 over = 9600
 ring = 100000
@@ -729,14 +728,14 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          contact in the probe makes it read like another tool. At a holder the wire is enough. Of "tool power": 1 = the tool gets its supply. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
-#          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what the lock ring needs, for [push] lock_for at most and only
-#          while the arm stands at a holder; 0 = no more. Of "at holder": 1 = the arm stands at a tool's holder. From then on its lock ring may be open, and
+#          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what opening the lock needs, 2 = what shuts it, for [push] lock_for at most and
+#          only while the arm stands at a holder; 0 = no more. Of "at holder": 1 = the arm stands at a tool's holder. From then on its lock ring may be open, and
 #          no path counts as tested, until the tool face is [holder] near away from there; 0 = not any more. "switch on weak" is for a person at the arm and nobody else, no job and no program: it is the only way to switch on an arm whose
 #          shoulder may have a wrong zero, and it may sink then ([zero]). As long as J6 has it, or still says so, only J6 can be sent anywhere: a path for the others waits
 #          Of "program": the board that a new program is for, counted from 0; its bytes; their CRC-32; the kind of board it was made for. Only while the arm is "ready", and nothing switches it on until
 #          the board has it all
 # until    the path ends at a touch, one of [says]: the board stops along it when it feels that, refuses the rest as "touched", and says in "touch" where the joints stood.
-#          "ring": J6 at the end of the lock ring's way, only while it has the lock ring's torque. "probe": the tool's contact opens; no faster than [own] touch.
+#          "ring": J6 pushes with [touch] ring of what it was given for the lock, and only while it has that: the ring is at its stop, or the lock is shut. "probe": the tool's contact opens; no faster than [own] touch.
 #          "behind": a joint does not come along with it any more, [touch] behind
 #          "tool": the bare flange comes down on a tool in its holder, and the wire that tells of a tool reads one; only at a holder
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands

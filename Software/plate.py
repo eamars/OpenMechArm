@@ -3,11 +3,11 @@ zeros are off by, if one set of zeros explains it all. J6 the plate does not tel
 
     plate = Plate(file)             file: where it is kept, on the arm's computer. None: nowhere
     plate.known                     whether there is anything to hold a later touch against
-    plate.learns(felt, ends)        felt: the joints' angles at each of TOUCHES, degrees; ends: where J6 felt the two ends of the probe's lock ring as it put it back
+    plate.learns(felt, opened)      felt: the joints' angles at each of TOUCHES, degrees; opened: where J6 felt the stop of the probe's lock ring as it put it back
     plate.beside(felt)              J1 to J5: how many degrees more each joint says than it did then, and "" or why nothing can be told from these touches
     plate.looks(felt)               the same from LOOKS alone, three touches: "" while all is as it was, else what does not fit. It does not say why
     plate.zero_moved(j, by)         joint j, 0 to 4, keeps a new zero that is so many degrees off the one it had then
-    plate.turned(ends)              J6: the same, told by the lock ring, to some 0.15 degrees
+    plate.turned(opened)            J6: the same, told by that stop, to some 0.05 degrees
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def _slope(joints, which=slice(None)):
 class Plate:
     def __init__(self, file=None):
         self.file, its = file, (kept.read(file, {}) if file else {})
-        self.felt, self.ends = (its["felt"], its["ends"]) if its.get("touches") == self._which() else (None, None)      # else the places have been chosen anew since
+        self.felt, self.opened = (its["felt"], its["opened"]) if its.get("touches") == self._which() else (None, None)      # else the places have been chosen anew since
 
     @staticmethod
     def _which():
@@ -60,13 +60,13 @@ class Plate:
 
     known = property(lambda self: self.felt is not None)
 
-    def learns(self, felt, ends):
-        self.felt, self.ends = np.round(felt, 5).tolist(), [round(float(ends[way]), 3) for way in (-1, 1)]
+    def learns(self, felt, opened):
+        self.felt, self.opened = np.round(felt, 5).tolist(), round(float(opened), 3)
         self._keeps()
 
     def _keeps(self):
         if self.file:
-            kept.write(self.file, {"touches": self._which(), "felt": self.felt, "ends": self.ends})
+            kept.write(self.file, {"touches": self._which(), "felt": self.felt, "opened": self.opened})
 
     def zero_moved(self, j, by):
         """This joint keeps a new zero, by which it says so many degrees more than it did then: what was felt is told in its new angles from now on."""
@@ -76,7 +76,7 @@ class Plate:
         self._keeps()
 
     def forgets(self):
-        self.felt = self.ends = None
+        self.felt = self.opened = None
         if self.file:
             kept.write(self.file, {})
 
@@ -103,8 +103,8 @@ class Plate:
         k = int(misses.argmax())
         return f"at {words(TOUCHES[which[k]])} the plate is felt {misses[k]:.1f} mm beside where it was" if misses[k] > SEEMS else ""
 
-    def turned(self, ends):
-        return float(np.mean([ends[way] - was for way, was in zip((-1, 1), self.ends)]))
+    def turned(self, opened):
+        return float(opened - self.opened)
 
 
 def words(touch):

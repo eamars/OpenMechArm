@@ -15,7 +15,8 @@ static struct {
         int without;                        // cycles it has not said the same
         int32_t asked_forth, asked_back;    // millionths; 0: nobody has asked for less
     } of[JOINTS];
-    int lock;                               // cycles the lock ring's torque is still given
+    int lock;                               // cycles the lock's torque is still given
+    lock_t way;                             // which of the two
 } now;
 
 void limits_start(void) {
@@ -45,10 +46,10 @@ void limits_cycle(bool on) {
         } else if (joints[j].angle > may->front) {
             now.of[j].strong = true;
         }
-        bool lock = j == LOCK_JOINT && now.lock > 0;
+        uint32_t lock = j != LOCK_JOINT || now.lock == 0 ? 0 : now.way == LOCK_SHUTS ? may->shut : may->lock;
         bool lifts = j == GRAVITY_JOINT && heard && gravity_level();
-        int32_t back_rule = lock ? may->lock : now.of[j].strong ? may->strong : lifts ? LIFT_BY_GRAVITY : may->back;
-        int32_t forth = (int32_t) joints_share(j, (uint32_t) least(lock ? may->lock : may->forth, now.of[j].asked_forth));
+        int32_t back_rule = lock ? (int32_t) lock : now.of[j].strong ? may->strong : lifts ? LIFT_BY_GRAVITY : may->back;
+        int32_t forth = (int32_t) joints_share(j, (uint32_t) least((int32_t) (lock ? lock : may->forth), now.of[j].asked_forth));
         int32_t back = (int32_t) joints_share(j, (uint32_t) least(back_rule, now.of[j].asked_back));
         if (forth != now.of[j].forth || back != now.of[j].back) {
             now.of[j].forth = forth;
@@ -87,8 +88,13 @@ int limits_wrong(void) {
     return -1;
 }
 
-void limits_lock(bool yes) {
-    now.lock = yes ? LOCK_FOR_MS / PERIOD_MS : 0;
+void limits_lock(lock_t way) {
+    now.way = way;
+    now.lock = way != LOCK_REST ? LOCK_FOR_MS / PERIOD_MS : 0;
+}
+
+lock_t limits_lock_way(void) {
+    return now.way;
 }
 
 bool limits_locked(void) {

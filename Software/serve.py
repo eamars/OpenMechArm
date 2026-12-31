@@ -101,7 +101,7 @@ def checked(sent, takes, see, kind):
 def usage(path):
     """What an action takes, for its GET and for the schema."""
     its = by_hand.WHAT[ACTIONS[path]]
-    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "open brake": {"joint": "J2", "somebody_holds_the_arm": True}, "zeros are ours": {"nobody_set_them": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
+    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "open brake": {"joint": "J2", "somebody_holds_the_arm": True}, "zeros are ours": {"nobody_set_them": True}, "take tool": {"tool": "hotend"}}.get(ACTIONS[path], {})
     return {"method": "POST", "about": its.about, "takes": {**its.takes, "who": WHO}, "example": {**example, "who": "your name"}}
 
 
@@ -377,8 +377,6 @@ def simulated(port, pause=0.0005, paced=False, situations=None):
                 arm.clock.run(0.005)
 
         def refuses(what, how):
-            if what == "lock switch set" and how.get("by_its_gauge"):
-                there.sets_switch()                             # whoever says so has done it
             if what != "take zero" or not how.get("pin_is_in"):
                 return ""
             rest = to_the_pin(arm, how["joint"])
@@ -395,16 +393,16 @@ def real(port, wires, kept, pause=0.001, clock=time.monotonic):
     Its bench is the one for a print: no program drives the gripper's motor yet."""
     from known_joints import KnownJoints
     from link import Link
-    from lock_switch import LockSwitch
     from first_zeros import FirstZeros
     from magnet_marks import MagnetMarks
     from measured import Measured
     from plate import Plate
+    from shut_angles import ShutAngles
     from tool_change import PRINTING
     leader, watch = wires
     link = Link(leader.send, watch.send)
     kept.mkdir(parents=True, exist_ok=True)
-    link.switch, link.known, link.marks = LockSwitch(kept / "lock-switch.json"), KnownJoints(kept / "joints.json"), MagnetMarks(kept / "marks.json")
+    link.shuts, link.known, link.marks = ShutAngles(kept / "shut-angles.json"), KnownJoints(kept / "joints.json"), MagnetMarks(kept / "marks.json")
     link.first_zeros, link.measured = FirstZeros(kept / "first-zeros.json"), Measured(kept / "measured.json")
 
     def turn():

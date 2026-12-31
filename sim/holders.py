@@ -60,6 +60,7 @@ ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held
 HEADS_SEAT = tool_mount.BACK                    # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING    # mm over its seat a tool's heads meet a ring that is not open
+HEADS_OUT = 0.3                                 # and so near to it they are out of the open ring again, behind it, and it can turn: 0.15 to 0.65 as the parts may come out (CAD/tool_mount.py, by_lot)
 NECKS = dims.RING_NECK_TURN - dims.MOUNT_TURN   # degrees past locked: there the necks of a tool's heads come to the end of their slots
 ALONE = dims.RING_FOR_PIN - dims.MOUNT_TURN      # and with no tool on it goes on at least to where J6's zero pin passes it
 
@@ -246,11 +247,13 @@ def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
 
 class AtHolder:
     def __init__(self, name, on=False, off=(0.0, 0.0, 0.0), turned=0.0, empty=False, full=False, chip=None, start=None, beside=()):
-        self.names, self.sticks, self.catches, self.switch, self.locked, self.tells, self.jammed = (name, *beside), False, None, True, on, on, None
+        self.names, self.sticks, self.catches, self.switch, self.locked, self.tells, self.jammed, self.through = (name, *beside), False, None, True, on, on, None, False
+        self.later = 0.0                                        # degrees that this tool's lock gets tight later than as drawn: its screws' heights within their tolerances
         self.sets_switch()
         self.arm = arm = Arm(start=tool_change.REST_DEG if start is None else start, made=drawn(name, off, turned, empty, full, chip, beside))
         self.model, self.data = m, d = arm.model, arm.data
         self.at = {what: m.jnt_qposadr[m.joint(what).id] for what in ("lock ring", *self.names)}
+        self.of_ring = {g for g in range(m.ngeom) if m.geom(g).name.startswith("lock ring")}
         self.turns, self.shut = m.jnt_dofadr[m.joint("lock ring").id], m.geom("shut ring").id
         self.high = {tool: tool_change._resting()[tool_change.TOOLS.index(tool)][2] * 1000 + (off[2] if tool == name else 0.0) for tool in self.names}
         self._is_at(name)
@@ -271,6 +274,8 @@ class AtHolder:
         d.eq_active[self.lock] = on
         mujoco.mj_forward(m, d)
         self.board = Board(arm, tool=name if on else None)
+        if on:                                                  # as it took the tool
+            self.board.link.shuts.learns(name, dims.MOUNT_TURN)
         arm.clock.every(TICK, self._look, first=TICK / 2)
         if beside:
             self.touch, self.awake = (m.geom_contype.copy(), m.geom_conaffinity.copy()), set(self.names)
@@ -324,6 +329,8 @@ class AtHolder:
     def _ends(self):
         """How far the ring turns now."""
         ends = [-dims.MOUNT_TURN, NECKS if self.locked else ALONE]
+        if self.through:
+            ends[1] = HEADS_FREE
         if self.jammed:
             ends[self.jammed[0]] = self.jammed[1]
         self.model.jnt_range[self.model.joint("lock ring").id] = np.radians(ends)
@@ -374,16 +381,19 @@ class AtHolder:
         ring, (gap, beside) = self.ring, self.gap
         if self.locked and ring < HEADS_FREE and not self.sticks:
             self.locked = False
-        elif not self.locked and ring > max(BEGINS - max(gap, 0.0) / dims.RAMP_RISE, HEADS_FREE) and gap < WIRE and beside < 1.0:
+        elif not self.locked and ring > max(BEGINS + self.later - max(gap, 0.0) / dims.RAMP_RISE, HEADS_FREE) and gap < WIRE and beside < 1.0:
             self.locked = True
+        self.through = not self.locked and HEADS_OUT < gap < HEADS_MEET and (self.through or ring < HEADS_FREE)        # the tool's heads stand in the open ring's ways and hold it there
         self._ends()
         self.data.eq_active[self.lock] = self.locked
         self.data.eq_active[self.one] = caught = self.catches is not None and not self.locked and ring > ALL_FREE and (gap < WIRE or bool(self.data.eq_active[self.one]))
         if caught:                                              # both bodies have the arm's own frame, so the head has one place in both
             self.model.eq_data[self.one, :6] = np.tile(np.array(mounts.on_flange(dims.MOUNT_AT, dims.MOUNT_STUDS[self.catches], HEADS_SEAT)) / 1000, 2)
-        self.model.geom_pos[self.shut] = AWAY if self.locked or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front
-        self.pulls = float(tool_mount.pulls_at(ring + dims.MOUNT_TURN)) if self.locked else 0.0
-        self.model.dof_frictionloss[self.turns], self.data.qfrc_applied[self.turns] = LOOSE + RUBS * self.pulls, -BACKWARDS * self.pulls * tool_change.RING_WAY
+        self.model.geom_pos[self.shut] = AWAY if self.locked or self.through or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front
+        self.pulls = float(tool_mount.pulls_at(ring + dims.MOUNT_TURN - self.later)) if self.locked else 0.0
+        # friction holds the ring while nobody turns it. MuJoCo's gives way a little under any push: BACKWARDS pushes only while something touches the ring, or the lock would creep open by 0.1 degrees a second. The real one stands: friction holds it 2.3 times over
+        turned = any(not self.of_ring.isdisjoint(c.geom) for c in self.data.contact[: self.data.ncon])
+        self.model.dof_frictionloss[self.turns], self.data.qfrc_applied[self.turns] = LOOSE + RUBS * self.pulls, -BACKWARDS * self.pulls * tool_change.RING_WAY * turned
         self.tells = ring > (self.opens if self.tells else self.shuts)
         mount, touches, shut = self.board.own.mount, gap < WIRE and beside < 1.0, self.switch and self.tells
         if touches != (mount.name is not None):

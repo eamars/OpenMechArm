@@ -1,4 +1,4 @@
-"""Simulated arms to try things on: one at rest, one that was stopped in a tool's holder, one whose lock switch stands wrong, one whose shoulder has a wrong zero. For Software/serve.py and sim/serve_check.py.
+"""Simulated arms to try things on: one at rest, one that was stopped in a tool's holder, one whose shoulder has a wrong zero. For Software/serve.py and sim/serve_check.py.
 
     there = SITUATIONS["at rest"].makes()               there.arm has its power, and there.board has heard it
     to_the_pin(arm, "J2")                               degrees that this joint still has to turn before its zero pin goes in, + or -; 0 when it goes in, as a person would find
@@ -39,13 +39,12 @@ def bench(probe_on=False, **how):
 def as_drawn():
     """What an arm with true zeros has kept of its base plate, by the drawing. The simulated arm feels each place within 0.03 mm of that."""
     import plate
-    from change import PLAY, TURN
+    from change import PLAY
     from tool_change import begin, TOOLS, solve, waiting
     probe, its = TOOLS.index("touch probe"), plate.Plate()
     stands = np.array([touch["joints"] for touch in plate.TOUCHES])
     felt = [begin(q, probe).line(-off * np.array(touch["face"], float), 10.0).rows[-1] for q, touch, off in zip(stands, plate.TOUCHES, plate._over(stands))]
-    open_ = math.degrees(solve(waiting(probe))[5])
-    its.learns(felt, {1: open_ + PLAY, -1: open_ - TURN - PLAY - dims.RING_PAST})
+    its.learns(felt, math.degrees(solve(waiting(probe))[5]) + PLAY)
     return its
 
 
@@ -75,14 +74,7 @@ def with_a_wrong_zero(zero=-18.0, pose=(0.0, -40.0, 75.0, 0.0, 40.0, 0.0)):
     return heard(there)
 
 
-def with_a_wrong_switch(before=4.2):
-    """The switch under the lock ring says "shut" so many degrees before the ring is locked: somebody has set it without its gauge."""
-    there = at_rest()
-    there.sets_switch(before)
-    return there
-
-
-def taking(says="shutting the hotend's lock ring", after=2.05):
+def taking(says="shutting the hotend's lock", after=2.05):
     """After somebody has stopped it on its way to take the hotend, its lock ring half turned."""
     import change
     there = bench()
@@ -241,7 +233,6 @@ class Situation:
 SITUATIONS = {
     "at rest": Situation(at_rest, "it has just got its power"),
     "stopped in a holder": Situation(taking, "somebody stopped it while it took the hotend"),
-    "lock switch out of place": Situation(with_a_wrong_switch, "the switch that says that a tool is locked was set without its gauge"),
     "new control board": Situation(with_a_new_control_board, "its control board is new and has seen no zero pin yet"),
     "turned without power": Situation(lambda: turned_without_power(J2=14.0, J3=-20.0), "its shoulder and its elbow were turned while its power was off"),
     "forearm turned without power": Situation(lambda: turned_without_power(J4=30.0), "its forearm was turned while its power was off"),

@@ -10,7 +10,8 @@ typedef struct {
 
 typedef struct {
     uint32_t forth, back;       // how hard it may push with its angle rising, and falling. This is what it wakes with
-    uint32_t strong, lock;      // falling, in front of `front`; and while it turns the tool's lock ring, 0 = it never does
+    uint32_t strong;            // falling, in front of `front`
+    uint32_t lock, shut;        // while it opens the tool's lock, and while it shuts it. 0 = it never does
     int32_t front, behind;      // pulses: from `front` on it is given `strong`, and at `behind` it is taken back
     int32_t at_latest;          // and by here it has to be back
 } push_about_t;

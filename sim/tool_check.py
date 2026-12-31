@@ -192,23 +192,6 @@ def says_who_it_is():
     say(is_on(board) == ("off", "hotend") and not board.plan_for("hotend", TIP), "taken off and put on again it has to say it anew")
 
 
-def job_does_not_trust_a_switch_out_of_place():
-    """The arm has read that the lock ring's switch stands wrong. Somebody puts the job's tool on by hand, and only that switch says that it is locked."""
-    arm, board = up("gripper")
-    path = link.Path_(np.round(np.array([swing(n * board.period) for n in range(1501)]) / 360 * PULSES), tested=True)
-    board.link.switch.reads(4.2)
-    with tempfile.TemporaryDirectory() as folder:
-        jobs.Job.kept(folder, path, TIP, tool="gripper")
-        runner = jobs.Runner(board.link, folder, lambda *_: None)
-        arm.clock.every(0.005, runner.tick)
-        arm.clock.run(1.0)
-        waits, still = runner.says, not board.own.mount.power and not board.tell().moves
-        board.link.switch.set_anew()
-        arm.clock.run(1.8)
-        goes = board.own.mount.power and board.tell().moves
-    say(still and "too far out" in waits and goes, f"a job finds its tool put on by hand, and a switch that was read out of place: it {waits}. Once the switch is set, it goes")
-
-
 def job_waits_for_its_tool():
     arm, board = up("hotend")
     path = link.Path_(np.round(np.array([swing(n * board.period) for n in range(1501)]) / 360 * PULSES), tested=True)
@@ -769,7 +752,7 @@ def put_on_during_a_try():
     say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 48 V stay off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (along_its_tube, their_contact_sticks, the_switches_break, put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, measures_nothing, misread_after_writing, new_program_for_the_tool, tries_the_circuit, put_on_during_a_try)
+CHECKS = (along_its_tube, their_contact_sticks, the_switches_break, put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, measures_nothing, misread_after_writing, new_program_for_the_tool, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

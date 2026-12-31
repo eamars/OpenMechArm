@@ -25,13 +25,6 @@ def _read(name, folder):
     return tomllib.loads((Path(folder) / name).read_text(encoding="utf-8"))
 
 
-def knows_after(present, tool):
-    """Seconds from when the switch under a tool's lock ring shuts until the forearm board knows it: its reading creeps from "not shut" into this tool's range, and has to stay there."""
-    volts = lambda ohms: present["supply"] * ohms / (ohms + present["over"])
-    is_at = volts(tool["ohms"])
-    return (present["filter"] * math.log((volts(tool["ohms"] + present["ring"]) - is_at) / (tool["reads"][1] - is_at)) + present["known"]) / 1000
-
-
 def load(folder=HERE):
     text = _read("buses.toml", folder)
     for tool in text["tool"]:
@@ -78,10 +71,10 @@ def format_of(fields):
 
 def pushes(joint):
     """How hard a joint of arm/arm.toml may push, N·m. forth: with its angle rising; back: falling, which is also what it wakes with; strong: falling, while it
-    is in front of `front` and until it passes `behind`; by `at_latest` it has to have said that it is back to the low one. lock: for the lock ring, None = never.
-    ever: the most of all of them."""
+    is in front of `front` and until it passes `behind`; by `at_latest` it has to have said that it is back to the low one. lock: as it opens the tool's lock, None = never; shut: as it
+    shuts it. ever: the most of all of them."""
     most = joint["torque_limit"]
-    out = {"forth": joint.get("torque_limit_down", most), "back": joint.get("torque_limit_back", most), "strong": most, "lock": joint.get("lock_torque"),
+    out = {"forth": joint.get("torque_limit_down", most), "back": joint.get("torque_limit_back", most), "strong": most, "lock": joint.get("lock_torque"), "shut": joint.get("shut_torque"),
            "front": joint.get("front"), "behind": joint.get("behind"), "at_latest": joint.get("behind_at_latest")}
     return {**out, "ever": max(most, out["forth"], out["back"], out["lock"] or 0.0)}
 

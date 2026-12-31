@@ -186,10 +186,9 @@ def by_sum(seeds):
 
 def a_rest_is_taken_up():
     """A zero newly shown and found good enough by the probe stays as it is, a few hundredths of a degree off. What the arm knows of itself and of its base plate has to go along: the same way round, or the arm is off by twice that."""
-    from change import TURN
     arm, its, by = measured.Measured(), plate.Plate(), 0.02 * np.eye(6)[2]
     arm.learns(made(1)[0][:touched.ARM], 0.0)
-    its.learns(np.array([touch["joints"] for touch in plate.TOUCHES]), {1: 0.0, -1: -TURN})
+    its.learns(np.array([touch["joints"] for touch in plate.TOUCHES]), 0.0)
     rows, felt = np.array([[0.0, -60.0, -100.0, 0.0, 50.0, 0.0], [20.0, -50.0, -90.0, 30.0, 40.0, 10.0]]), np.array(its.felt)
     asked = arm.own(rows, "hotend", HOT)
     arm.zero_moved("J3", by[2])

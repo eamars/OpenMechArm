@@ -1,5 +1,5 @@
 """The arm sets its zeros fine: with the touch probe on it touches the base plate at the places of arm/touches.toml, and what that says of J1 to J5 is reckoned by plate.py. As it puts the probe back, J6 is
-told by where it feels the two ends of the probe's lock ring.
+told by where it feels the stop of the probe's lock ring.
 
     it = FineZero(link, plate)          then as any other (steps.py)
     it = FineZero(link, plate, look=True)       it only takes the probe, and has a quick look at the plate with it. If all is as it was, the probe stays on; else it goes on with all touches, to tell why
@@ -90,20 +90,22 @@ class FineZero(Change):
             self.beside, self.unfit = np.zeros(6), why
             if by_hand:
                 raise Stuck(f"{why}. No zero is changed. The {PROBE} is still on: take it off by hand")
+        elif self.plate.known:
+            self.link.stop = None                               # J6 felt that with the other joints where they seemed to stand then
         yield from self._put_back(PROBE)
         if why:
             raise Stuck(f"{why}. No zero is changed. The {PROBE} lies in its holder again")
         if self.plate.known:
-            self.beside[J6] = self.plate.turned(self.ends)
+            self.beside[J6] = self.plate.turned(self.opened)
         else:
-            self.plate.learns(felt, self.ends)
+            self.plate.learns(felt, self.opened)
 
     def _down(self):
         why = yield from super()._down()
         return self._beside_it(why)
 
-    def _lock(self, way, tool, began=None):
-        why = yield from super()._lock(way, tool, began)
+    def _lock(self, way, tool, middle=None):
+        why = yield from super()._lock(way, tool, middle)
         return self._beside_it(why) if way < 0 else why
 
     def _beside_it(self, why):

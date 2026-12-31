@@ -40,7 +40,7 @@ PULSES = buses.load()["joint"]["pulses"]
 PUSH = [j["push"] for j in buses.joints()]
 LOW, HIGH, FORTH = PUSH[SHOULDER]["back"], PUSH[SHOULDER]["strong"], PUSH[SHOULDER]["forth"]
 FRONT, BEHIND, AT_LATEST = (PUSH[SHOULDER][k] for k in ("front", "behind", "at_latest"))
-WEAK, LOCK = PUSH[WRIST]["forth"], PUSH[WRIST]["lock"]
+WEAK, LOCK, SHUT = (PUSH[WRIST][k] for k in ("forth", "lock", "shut"))
 IN_FRONT, BACK = HOME + [0, FRONT + 20.0 - HOME[1], 0, 0, 0, 0], HOME + [0, planner.LIMITS[SHOULDER][0] + 1.0 - HOME[1], 0, 0, 0, 0]
 LIFT, LEVEL = (buses.load()["gravity"][k] for k in ("lift", "level"))
 said = []
@@ -248,7 +248,7 @@ def leader_goes_wrong():
     holds = board.link.says["watch"][board.link.watch.report["state"]] == "yes" and about(max(may(arm, WRIST)), LOCK)
     until(arm, lambda: standing(arm), 3.0)
     say(holds and standing(arm) and abs(arm.angles()[0] - HOME[0]) < 0.05 and "J6 may push harder" in board.why,
-        f"it gives J6 the lock ring's {LOCK:.0f} N·m and moves J1: the watch stops the arm before J1 has turned {abs(arm.angles()[0] - HOME[0]) + 0.01:.2f} degrees; {board.why}")
+        f"it gives J6 the {LOCK:.0f} N·m that open the lock and moves J1: the watch stops the arm before J1 has turned {abs(arm.angles()[0] - HOME[0]) + 0.01:.2f} degrees; {board.why}")
     arm, board = on()
     follows(board, HOME)
     arm.clock.run(0.1)
@@ -260,16 +260,19 @@ def leader_goes_wrong():
 
 def lock_ring():
     arm, board = on()
-    say(not board.ask("lock torque", [1]) and about(max(may(arm, WRIST)), WEAK), "asked for away from a holder, the lock ring's torque is not given")
+    say(not board.ask("lock torque", [1]) and about(max(may(arm, WRIST)), WEAK), "asked for away from a holder, the torque that opens the lock is not given")
     at_a_holder = board.ask("at holder", [1])
     goes(board, HOME + [0, 0, 0, 0, 0, 20.0])
     until(arm, lambda: board.tell().moves, 1.0)
     arm.clock.run(0.1)
     say(at_a_holder and not board.ask("lock torque", [1]) and about(max(may(arm, WRIST)), WEAK), "nor while the arm moves")
     there(board)
+    given = board.ask("lock torque", [2])
+    until(arm, lambda: about(max(may(arm, WRIST)), SHUT), 0.1)
+    say(given and about(min(may(arm, WRIST)), SHUT) and about(max(may(arm, WRIST)), SHUT), f"while it stands J6 gets what shuts the lock: {may(arm, WRIST)[0]:.1f} N·m both ways, and no more")
     given = board.ask("lock torque", [1])
     until(arm, lambda: about(min(may(arm, WRIST)), LOCK), 0.1)
-    say(given and about(min(may(arm, WRIST)), LOCK), f"while it stands J6 gets it: {may(arm, WRIST)[0]:.0f} N·m both ways")
+    say(given and about(min(may(arm, WRIST)), LOCK), f"and what opens it: {may(arm, WRIST)[0]:.0f} N·m both ways")
     here = arm_now(board)
     goes(board, here + [0, 0, 0, 0, 0, 30.0])
     turned = there(board) and about(arm.angles()[WRIST] - here[WRIST], 30.0)

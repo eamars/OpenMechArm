@@ -84,7 +84,7 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_TOOL_POWER:
         return tool_power(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LOCK_TORQUE:
-        return control_lock(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
+        return control_lock(value[0]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_SOON:
         return control_soon(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LIMITS:
@@ -284,7 +284,7 @@ void link_cycle(void) {
         control_tell(&arm);
     }
     if (tool.state != now.tool) {
-        now.turn = JOINTS + OWN_BOARDS;                     // the computer reads from the moment it hears of this how the switch under the lock ring stands
+        now.turn = JOINTS + OWN_BOARDS;                     // a tool that comes or goes is heard of at once
     }
     if (arm.state != ON) {
         now.holds = false;                                  // the joints have slowed down each for itself: the arm may stand beside its path

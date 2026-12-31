@@ -254,7 +254,7 @@ A zero that was newly set, by its pin or by its magnet mark, is a **first zero:*
 | **What it is held against** | the arm's own first touches, not the drawing: the plate is loose against the base by more than the zeros are wrong. So a new arm feels the plate once, right after its six pins, and keeps that |
 | **Where it touches** | the plate's top, its front edge and its two sides. Chosen by a sum, for telling the joints apart best, and kept in `arm/touches.toml`; `python behind.py` says when the drawing has left them behind |
 | **How it goes** | the arm fetches the probe slowly, feeling for it, or begins with one that somebody has put on by hand. Each place is found at 8 mm/s and then felt three times at 2 mm/s. Then the probe goes back into its holder, and each newly set joint turns to its true 0 and takes that. About 5 minutes; up to 8 with a probe put on by hand |
-| **What it tells** | J1 to J5 to 0.03°, by the sum. J6 it cannot tell, as the tip stands on its axis: that joint is held against the two ends of the probe's lock ring, to some 0.15° |
+| **What it tells** | J1 to J5 to 0.03°, by the sum. J6 it cannot tell, as the tip stands on its axis: that joint is held against the stop of the probe's open lock ring, which it feels twice, the second time gently: to some 0.05° |
 | **When nothing is taken** | a touch that misses by more than 0.1 mm: the plate has moved, or it is another probe. A joint that nobody has set and that stands more than 0.1° beside: its link may have slipped. A new zero more than 1° beside: its pin was not in all the way |
 | **What it needs** | a whole probe. With a broken one an arm with a first zero runs no job |
 

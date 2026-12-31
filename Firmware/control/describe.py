@@ -152,11 +152,12 @@ def described():
     out += ["};", "", "// how far each may lag its target, in pulses", "static const int32_t LAG[JOINTS] = {" + ", ".join(str(next(s["value"] for s in j["settings"] if s["is"] == "lag")) for j in joints) + "};"]
     never, at = 2 ** 31 - 1, lambda degrees, else_: else_ if degrees is None else round(degrees / 360 * text["joint"]["pulses"])
     part = buses.share
-    out += ["", "// how hard each may push, in millionths of its motor's rated current: with its angle rising; falling; falling in front of `front`; for the lock ring, 0 = never", "static const push_about_t PUSH[JOINTS] = {"]
-    out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock'))}, {at(p['front'], never)}, {at(p['behind'], never)}, {at(p['at_latest'], -never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
+    out += ["", "// how hard each may push, in millionths of its motor's rated current: with its angle rising; falling; falling in front of `front`; opening the tool's lock, and shutting it, 0 = never", "static const push_about_t PUSH[JOINTS] = {"]
+    out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock', 'shut'))}, {at(p['front'], never)}, {at(p['behind'], never)}, {at(p['at_latest'], -never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
     lifts = joints[down["joint"]]
     lock, turns = next((k, j) for k, j in enumerate(joints) if j["push"]["lock"])
-    out += ["};", f"#define LIFT_BY_GRAVITY {part(lifts, text['gravity']['lift'])}       // GRAVITY_JOINT falling, its zero in doubt and gravity saying that it lies near level", f"#define LOCK_JOINT {lock}", f"#define RING_END {round(text['touch']['ring'] * part(turns, turns['push']['lock']) / 1000)}       // thousandths of what its motor is rated for: it pushes so hard at the end of the lock ring's way",
+    out += ["};", f"#define LIFT_BY_GRAVITY {part(lifts, text['gravity']['lift'])}       // GRAVITY_JOINT falling, its zero in doubt and gravity saying that it lies near level", f"#define LOCK_JOINT {lock}", "// thousandths of what its motor is rated for: it pushes so hard once the open ring is at its stop, and once the lock is shut. By lock_t",
+            f"static const int RING_END[] = {{0, {', '.join(str(round(text['touch']['ring'] * part(turns, turns['push'][k]) / 1000)) for k in ('lock', 'shut'))}}};",
             "// the same, by how much J2 and J3 push otherwise when something is in the flange's way; 0 = the others, which nobody looks at",
             f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};",
             f"static const bool FALLS[JOINTS] = {{{', '.join(str(j['name'] in text['by_hand']['falls']).lower() for j in joints)}}};         // the arm does, when this one's brake opens"]

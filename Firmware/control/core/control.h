@@ -47,7 +47,7 @@ bool control_tool(const int32_t *tip, int kind);        // the tool the paths ar
                                                         // forgotten. false: the arm moves, or another tool is on
 bool control_at_holder(bool yes);               // yes: the arm stands at a tool's holder. Until the tool face is HOLDER_NEAR away its lock ring may be open, and no path counts as tested. false: the arm moves,
                                                 // or a tool hangs on it with its ring open, and it is not near the place where this was said before
-bool control_lock(bool yes);                    // yes: J6 gets the torque that the lock ring needs, for a while, and no other joint goes anywhere until it says that it is gone.
+bool control_lock(int32_t way);                 // way: a lock_t. J6 gets the torque that opens the tool's lock, or that shuts it, for a while, and no other joint goes anywhere until it says that it is gone.
                                                 // false: the arm moves, has a path in hand, or is at no holder
 bool control_soon(bool yes);                    // the arm is about to move by itself: the lights say so until it does. false: it moves, or is not ready
 bool control_lead(int32_t how);                 // how: a lead_t. From now on the arm gives way to a hand that pushes at the tool, until it is asked no more, or is not told its weight. false: it is not on, moves, is at a holder, or a joint may stand elsewhere than it says

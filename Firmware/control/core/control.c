@@ -315,7 +315,7 @@ static void look_at_the_tool(void) {
 static bool feels_it(until_t until) {
     switch (until) {
     case UNTIL_RING:
-        return abs(joints[LOCK_JOINT].torque) >= RING_END;
+        return abs(joints[LOCK_JOINT].torque) >= RING_END[limits_lock_way()];
     case UNTIL_PROBE:
         return tool.touches;
     case UNTIL_TOOL:
@@ -688,11 +688,11 @@ bool control_at_holder(bool yes) {
     return true;
 }
 
-bool control_lock(bool yes) {
-    if (yes && (now.state != ON || !now.at_holder || path_moves() || path_ahead() > 0)) {
+bool control_lock(int32_t way) {
+    if (way < LOCK_REST || way >= LOCK_WAYS || (way != LOCK_REST && (now.state != ON || !now.at_holder || path_moves() || path_ahead() > 0))) {
         return false;
     }
-    limits_lock(yes);
+    limits_lock((lock_t) way);
     return true;
 }
 

@@ -147,8 +147,6 @@ class Runner:
                 self._tip, self._doing = self._doing == "tool" and link.answer == "done", None
         elif wants and link.tool and link.tool["power"] == "unsafe":
             self.says = f"waits for a person: {link.tool_words}"
-        elif wants and link.switch.wrong and link.locked != wants:              # put on by hand, and only the switch says that it is locked
-            self.says = f"waits for a person: {link.switch.wrong}"
         elif on != wants or state not in (("off", "on") if wants else ("none", "unseen")):              # "coming" and "silent" pass by themselves
             self._given = self._given if on == wants and state in ("coming", "silent") else None
             self.says = f"waits for {'the ' + wants if wants else 'the tool to be taken off'}: {link.tool_words}"

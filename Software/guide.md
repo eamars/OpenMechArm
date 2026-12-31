@@ -30,7 +30,6 @@ J1 turns the whole arm on its base, + to the left seen from behind it. J2, the s
 
 1. Once the arm is on, `POST /api/v1/arm/take-tool` with `{"tool": "hotend"}`. `tools` lists those on the bench. It takes up to a minute, much of it at full speed: nobody within 1.2 m. A tool that is on goes into its own holder first.
 2. `POST /api/v1/arm/put-tool-back` leaves the arm at its rest pose without one.
-3. **When `lock_switch` is "out of place" the arm takes no tool.** Stop it, and ask the person to set the switch under the lock ring by its gauge. Once they say that this is done and its screw is tight: `POST /api/v1/arm/lock-switch-set` with `{"by_its_gauge": true}`. Then have it take one: that shows it.
 
 ## Stopped in the middle of a tool change
 
