@@ -11,12 +11,12 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 - **Whoever gives the arm its commands holds that button in the other hand, and nobody else commands it.** Only they know what the arm should do next, so they are the first to see it do something else, and the hand that stops it needs no word from anybody. A second person watches from outside the 1.2 m, the emergency stop in reach, and calls out. When the computer changes hands, the button is let go first and goes with it.
 - After any stop it stays still until someone resets it on purpose.
 - **To switch off: the arm to its rest pose, then the stop button, then the main switch.** At rest the shoulder's brake holds 10 to 16 N·m, stretched out with 2 kg it is 50. The button brakes the arm and shuts its brakes before the power goes; the switch alone lets it fall.
-- **Know how to free a trapped hand before the first run.** With the power off the brakes keep the arm pressed on it, and the joints have no lever to open them. While there is power, the arm backs off 10 mm after a crash. After a stop: power back on and the brakes opened by command, with someone holding the arm, which falls. Without power only force is left: for its own arms EYOU says 700 N or more, which may damage a joint ([`joints.md`](joints.md)).
+- **Know how to free a trapped hand before the first run.** Every stop ends with the brakes shut, and they keep the arm pressed on it: nothing moves back by itself, and the joints have no lever to open them. **It takes a second person:** power back on, one holds the arm, which falls, the other opens the brakes on the arm's page, "Open a brake by hand" ([how](joints.md#a-brake-opened-by-hand)). Somebody alone is not freed that way. Without power only force is left: for its own arms EYOU says 700 N or more, which may damage a joint ([`joints.md`](joints.md)).
 - The elbow is a pair of scissors: the forearm passes the upper arm 2.5 to 4.5 mm away, bare metal, and nearer still with the skin on. No finger goes in between, but one that lies on the edge of a bar is sheared off by the other.
 - Joint housings can get hot enough to burn.
 - **Hold the tool before you open the lock ring:** it comes off at once. The tool's power goes off by itself; the arm stays switched on, so stand clear of where it could move.
 - **When the arm says that its shoulder's zero is in doubt, take its tool off, not only the load, before you switch it on weak.** The shoulder has little more than half its torque then. Stretched out the arm holds itself and 1 kg on its flange, so any one of our tools without a load. With 2 kg it sinks by 7°, 72 mm at the tool, until the brake holds it, with 2.7 kg by 13°, 139 mm. **If the board behind the shoulder or the one on the upper arm is silent, it has only half,** and stretched out level it holds itself and 0.35 kg: the hotend sinks. The plain "switch on" is refused and leaves the brakes shut; "switch on weak" is a command of its own that only a person gives. All this is simulated only (`python sim/limits_check.py`).
-- **Powder and a hot hotend never share the bench.** The controller does not heat a hotend while the powder job is loaded. Sweep up spills, earth the arm and the trickler together.
+- **Powder and a hot hotend never share the bench.** No program keeps them apart yet, so whoever sets up the bench does: the powder is put away before a print, and the hotend is cold before the powder comes out. Sweep up spills, earth the arm and the trickler together.
 
 ## One speed rule
 
@@ -66,7 +66,7 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 | What happens | Without help | What stands against it |
 |---|---|---|
 | **Braking lifts the line.** A joint that slows down works as a generator | above 56.6 V the supply may switch off and stay off; at 60 V every joint lets go and closes its brake on a moving arm | a braking module that burns off what lifts the line above 54 V, and a diode behind the supply |
-| **The mains goes** | the arm drops | a UPS in front of the supply (owner, 2026-12-23): line-interactive, true sine, 12 ms at most, 1350 VA, a USB port. The supply bridges that gap by itself |
+| **The mains goes** | the arm drops | a UPS in front of the supply (owner, 2026-12-23): line-interactive, true sine, 12 ms at most, 1350 VA, a USB port. The supply bridges that gap by itself. Once the battery is empty the arm falls all the same: that the arm goes to rest before is still [to do](todo.md) |
 | **The supply gets too hot** | the 48 V goes, and comes back by itself when it has cooled | the controller hears it from the diode module, and waits for a person |
 | **The joints pull more than the supply gives** | the line falls in milliseconds | all six torque and speed limits together stay under what the supply gives. When one is raised in `arm/arm.toml`, that sum is done again |
 | **The supply dies, a fuse blows, a wire breaks** | one drop, no joint lost | accepted, in a tool change too (owner, 2026-12-28) |
@@ -74,8 +74,7 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 - **On the UPS as well:** the two 24 V supplies in the box, and the computer. **Not on it:** a hot plate, lights, screens.
 - **Pulling the wall plug no longer makes the arm dead.** The main switch behind the UPS does.
 - **The UPS is tried with the switch at the wall, never by pulling the plug.** The plug is also the earth of UPS, box and arm. With it out and the UPS running, a first fault to the metal shows nothing, and a second one can put 230 V on a person.
-- **The controller watches the line in every stop.** Above 55 V the braking module does not work, and the arm is not started again until someone has looked. The module itself is tried once,
-  on the bench, with the supply's knob.
+- **If the braking module dies,** the clamp at the arm's foot burns off what braking lifts above 56 V, and the control board tries the clamp before every start ([its page](../Hardware/boards/clamp/README.md)). The module itself is tried once, on the bench, with the supply's knob.
 - **Two heat switches on the braking module stop the arm.** A module stuck on burns 230 W for as long as the supply is on, and no fuse blows at that.
 - **Capacitors on each T board: 22 to 220 µF.** More would keep the arm running after an emergency stop.
 

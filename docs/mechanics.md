@@ -55,6 +55,7 @@ The printing plate and the powder machine stand there in turn, so they overlap i
 What the room needs:
 
 - **Round the bench:** the arm reaches 0.3 to 0.4 m past the long sides and 0.4 m past the rear edge, at some height or other. A wall, a shelf or a passage nearer than that is within its reach.
+- **Above the bench:** nothing hangs or stands within 350 mm of J1's axis, up to 1 m high. There the arm goes up by itself when it looks for its zeros ([`zeroing.md`](zeroing.md)).
 - **In front:** a person stands at the short side and looks at the arm. 1 m to stand and step back is assumed.
 - **Together:** 1.6 m wide and 2.9 m long. Where people pass beside it, more.
 - **On the floor:** only the UPS, a small tower, beside the power box at the front, with one lead to a wall socket. Nothing else of the arm stands there.
