@@ -21,7 +21,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V and CAN to th
 
 - **On an XT30 the plus is the end with square corners.** The plug goes in one way only.
 - **No two GH plugs of this board have the same number of pins,** but for CAN in and CAN on. Those two changed over do no harm: they are one copper.
-- **The four XT30 fit each other, and changed over they harm nothing either:** all are live. Only the amps are then measured wrongly, as the sensor sits behind "in", and the arm says so: see "What the firmware has to keep".
+- **The four XT30 fit each other, and changed over they harm nothing either:** all are live. Only the amps are then measured wrongly, as the sensor sits behind "in", and nobody looks for that. At the base the clamp's trial fails then, so the arm does not start, and the page names this cause too.
 - **A shell comes off with one plug,** as its lights and its fan share it.
 - **CAN A ends at the elbow:** 120 Ω sit in the housing of the plug in "CAN on" there, between pins 1 and 2, which that wire leaves empty. CAN B and C end elsewhere. This board has none.
 - **The temperature sensors,** glued on before plugs and skin hide the place. A joint reports its own warmth, so none goes on a joint:
@@ -159,14 +159,6 @@ GP10 to GP13 are free. Each part has the pins that face it.
 - **The amps are the mean of at least 50 readings,** as one alone is noisy by 0.1 A.
 
 - **It keeps the highest amps it read since it was last asked,** besides the mean: the clamp's trial lasts 4 to 8 ms.
-
-**The 48 V on a plug other than "in" are found when the drives are switched on.** The control board or the computer looks for it, as this board does not know when that is:
-
-- **Each T board's amps have to rise as the drives go on,** from the mean over 0.3 s just before to the same once the brakes are open and the arm stands. If they do not, the arm says which board and what to look at: "The amps of the T board at J2 did not rise. Is the plug that brings the 48 V in '48 V in'?" It is a message, not a stop: nothing is at risk. A dead sensor shows in the same way.
-- **Why this works:** with the plug in "in" everything flows through the sensor one way. In another only what hangs on "in" does, and the other way, so the amps fall. By sum, with the sensor at its worst and only 2.5 W more for each joint: at least 0.15 A up when it is right, and at least 0.01 A down when it is wrong.
-- **Why not at the first power-up:** joints that only wait take 3 to 5 W each (a guess), no more than the sensor's zero may be off.
-- **Not known yet:** how much more a joint takes with its drive on. The first one on the bench shows it, and half of that is the limit.
-- **At the base the clamp's trial fails as well** then, as its amps do not pass the sensor. So that message names this cause too.
 
 ## Room
 

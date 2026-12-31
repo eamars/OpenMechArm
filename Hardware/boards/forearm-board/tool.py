@@ -47,7 +47,6 @@ SETTLES = (3e-6, 5.5e-6, 8e-6)                                           # A int
 UVLO, OVLO = (47e3, 3.9e3), (100e3, 3.9e3)                               # ohm
 TOOL_MOST, TOLERANCE = 100e-6, 1.2                                       # F: what a tool may have across its 48 V, by its label
 EMPTIES = 500 * 1.05                                                     # ohm: 2 x 1 k side by side
-READS_TOOL = 124e3                                                       # ohm across the tool's 48 V, all there is without them
 BITES = ((80e-3, .44e-6, .11), (130e-3, 1.2e-6, .045))                   # its quick way off, usual and slow: V across SENSE, s until it acts, A out of the gate
 GATE_HOLDS = 35e-9                                                       # C out of the gate until the transistor lets go
 TO_PIN, PIN_MOST = 47.0, .1                                              # ohm before its pin SENSE; A we let into that pin, whose sheet allows 0.3 V and names no current
@@ -175,19 +174,6 @@ def contacts(stuck=None, on=False, asked=False, there=False):
     return middle, middle and is_("second", is_("release", memory))
 
 
-def found(stuck, on):
-    """How the program notices, before it ever asks for 48 V."""
-    if stuck == "memory" and on:
-        return "the memory says 'on' at rest"
-    if contacts(stuck, on)[0]:
-        return "48 V behind the first switch at rest"
-    if stuck == "window" and on:
-        return "the trial, 'on' for 1 ms with no tool there: the memory takes it"
-    if stuck == "second" and on:
-        return "at the next tool: its 48 V come at once, not after 0.07 s"
-    return "at the next tool: no 48 V" if not contacts(stuck, on, True, True)[1] else ""
-
-
 def lock_leaves():
     """Degrees the lock ring still turns, in 99 locks of 100, from where its switch says "open" to where the first screw head comes free. Until then the heads hold the tool, and the spring pins,
     pressed by 1.2 mm, follow what little it moves."""
@@ -286,8 +272,6 @@ def main():
     say(s.v > 47, "the processor starts anew, neither 'on' nor 'off': it stays on")
     t = s.go(1e-3, logic=False).until(GONE, logic=False)
     say(t < EMPTY_BY, f"the board loses its own supply: off, below {GONE:.0f} V after {t * 1e3:.0f} ms")
-    left = LINE[1] * math.exp(-.3 / (TOOL_MOST * READS_TOOL))
-    say(left > 3 * GONE, f"what empties it is dead: {left:.0f} V are still there 0.3 s after 'off'. The program sees that by input 6")
     each = LINE[1] ** 2 / 1e3
     say(each < 1.2 * 2, f"the two resistors that empty it, should both switches fail and 48 V stay on them: {each:.1f} W in each, made for 2")
 
@@ -327,11 +311,6 @@ def main():
     ways = list(product(STUCK.items(), (True, False)))
     live = [f"{name} {'on' if on else 'off'}" for (name, key), on in ways for asked in (False, True) if contacts(key, on, asked)[1]]
     say(live == ["window on"], f"48 V on open contacts: {'; '.join(live) or 'never'}, and only if the program asks. It does not, as it reads the wire by a way of its own")
-    told = {(name, on): found(key, on) for (name, key), on in ways}
-    silent = [f"{name} {'on' if on else 'off'}" for (name, on), how in told.items() if not how]
-    say(silent == ["release of the second on"], f"found by the program, all but one of {len(told)}: {'; '.join(silent)}. It harms nothing while the first switch holds, which each rest shows")
-    for how in dict.fromkeys(h for h in told.values() if h):
-        print(f"        {how}: " + ", ".join(f"{n} {'on' if on else 'off'}" for (n, on), h in told.items() if h == how))
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return int(bad > 0)
 

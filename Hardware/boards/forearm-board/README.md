@@ -59,7 +59,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 | touching 48 V | above it | off, and a fault |
 
 - **It never comes back by itself.** The window only allows. Then the firmware has to ask, and it has to ask anew after every loss. A part that remembers does this, not the program: "on" and "off" are a pin each, and while the processor starts anew neither says anything. When the board's own supply comes up, that memory starts at "off".
-- **Two switches, one behind the other.** The first is a pair of P-channel transistors back to back, the second the one that holds the current. The memory holds the second; the first asks the memory and the window, each by itself. So a memory that is stuck, or a switch that fails shut, leaves no 48 V on open contacts. Should the window itself die while a tool is on, the firmware is the second guard: it reads the wire by a way of its own.
+- **Two switches, one behind the other.** The first is a pair of P-channel transistors back to back, the second the one that holds the current. The memory holds the second; the first asks the memory and the window, each by itself. So a memory that is stuck, or a switch that fails shut, leaves no 48 V on open contacts.
 - **It is off before a contact parts.** When the arm changes a tool, its program has taken the 48 V away before J6 turns the ring. Should the ring open with them on, its switch says so and 5 ms later this board has let go. The first screw head comes free 3.5° after the switch's word, in 99 locks of 100, and J6 takes 0.12 s for that. Until then the heads hold the tool so near that the spring pins follow.
   What still flows through the contacts goes into the two resistors that empty the tool, 0.12 A at most, and gold holds no arc with less than 0.38 ([a patent that quotes the literature](https://patents.google.com/patent/US7129434B2/en)). All this is reckoned (`tool.py`, with the lock from `CAD/tool_mount.py`).
 - **A hand that snaps the ring open,** faster than 0.6 m/s at the lever's end, may part the contacts while the tool still draws its current: a small burn on the gold, which a loupe shows. It is rare and nothing else comes of it, so nothing is added.
@@ -121,23 +121,18 @@ GP11 has no contact here: the module's cable tie passes in its place.
 | 0, 1 | trunk's volts and amps | as on the T board. The amps are all that comes in by "48 V in": the wrist's three joints, the tool and this board |
 | 2 | "tool present", 0.31 of what the wire has | 0.55 to 0.74 V for a tool of 2.2 kΩ, 0.97 to 1.19 for 4.7; 2.49 to 2.70 for 47 kΩ, a plate nobody bridged or a probe that touches; 2.75 to 3.01 ring not shut; 3.02 to 3.18 nothing there; under 0.45 V the wire touches metal |
 | 3, 4 | the first and the second temperature sensor | as on the T board |
-| 5 | volts between the two switches | 48 V as 1.92 V |
-| 6 | volts at the tool | the same |
+| 5 | volts between the two switches; no program reads it | 48 V as 1.92 V |
+| 6 | volts at the tool | 48 V as 1.92 V |
 | 7 | tool's amps | as the trunk's |
 
-- **Before "on":** the wire has read the same tool for 50 ms, the line has less than 54 V, and no hard stop runs.
+- **Before "on":** the wire has read a tool that takes its 48 V here, the same for 50 ms. The program reads the wire by a way of its own, beside the circuit's window.
 - **After "on":** the tool has its 48 V within 0.35 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
 - **The tool's 48 V count as gone** after ten readings in a row under 30 V, 10 ms. A short is not the program's business, the switch lets go by itself.
 - **After a loss:** at least 0.7 s of "off" before the next "on". The switch forgets no sooner.
-- **After every "off", input 6 has to be under 5 V within 0.3 s.** If not, the part that empties the tool is dead: its contacts would part with 48 V on them. Tell the computer, and no "on" until somebody has looked.
-- **"Off" as soon as input 2 leaves the tool's range,** although the circuit does the same. This is what helps when the circuit's window is broken.
-- **Between "a tool" and "nothing there" the wire has to read "ring not shut",** as nobody gets a tool off without opening the ring. If it does not, the ring's switch is stuck shut or the wire broke: tell the computer, and no "on" until somebody has looked.
-- **With "off", input 5 has to read nothing.** 48 V there mean that the first switch is stuck: tell the computer, and no "on".
-- **Now and then, with no tool on,** it asks for "on" for 1 ms and then "off". GP13 has to stay low: if not, the part that forbids it is broken, and the computer is told. The second switch waits 0.07 s at least after its supply comes, so no 48 V appear.
+- **Between "a tool" and "nothing there" the wire has to read "ring not shut",** as nobody gets a tool off without opening the ring. If it does not, the ring's switch is stuck shut or the wire broke: tell the computer, and no "on" until the wire has read "ring not shut" again.
 - **At its own start** it leaves the tool's 48 V as they are.
 - **The touch probe changes what the wire reads:** 2.2 kΩ at rest, 47 kΩ while it touches. It needs no 48 V. Input 2 has a filter of 10 ms: a touch passes 1.0 V after 1.3 to 3.1 ms. So stop there, and look 60 ms later whether it was a touch, the ring or a broken wire.
 - **The CAN rule holds for both lines,** each by itself: a board stops sending on a line where nothing is acknowledged or most frames come broken, and goes on listening ([T board](../t-board/README.md), "What the firmware has to keep").
-- **The amps have to rise as the wrist's drives go on,** by 0.075 A in the mean over 0.3 s: [`arm/buses.toml`](../../../arm/buses.toml), `[amps.flat]`. If they do not, the sensor is dead or the trunk sits on a joint's plug.
 
 ## Room
 

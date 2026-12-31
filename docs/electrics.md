@@ -241,7 +241,7 @@ an unknown one. The joints' own 48 V is never touched. If the line opens while t
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
 - **The camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply, as its holder is printed. So it needs no USB isolator. Its wires pass the shoulder, the elbow and the forearm in plugs of their own, off the boards, and wear a sleeve where a joint turns them.
 - **The two on the bench have cables of 3 m,** USB and trigger, which lie along the bench's edges, beyond what the arm sweeps in its jobs. The longest way takes some 2.5 m.
-- **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.
+- **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm's page says so; the arm does not stop for it. Why: ADR-001, section 1.
 
 ## Our own boards
 

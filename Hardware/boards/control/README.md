@@ -40,7 +40,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | A common USB cable, with its 5 V | nothing is broken |
 | Its supply plugged in live | nothing is broken |
 | Its supply the wrong way round, by a wrongly made cable | nothing is broken. The board alone holds it back; with the Jetson connected it is a short through both zeros, past this board's own fuse. So a fuse of 2 A sits in the brick's plus wire, where the branch starts |
-| The control side gets joined to earth or to the arm's metal | the watch says so within ten seconds, and the arm does not start |
+| The control side gets joined to earth or to the arm's metal | the watch says so within ten seconds, and the arm's page shows it. The arm goes on |
 
 ## How it is built
 
@@ -65,8 +65,7 @@ An earthed monitor on the Jetson, or a camera wire rubbed through to the metal, 
 - **Parts:** the watch's pin through 1 MΩ, 2 MΩ up and 2 MΩ down, 1 µF, a follower (TLV9001), three 499 kΩ of size 1206 across the gap; and for its test a relay switched by light (KAQY214A, 400 V) that joins the sides through two resistors of 100 kΩ in a row.
 - **It sees** a join by the zero, the 3.3 V, the 5 V or the Jetson's supply, up to a poor contact of 6 MΩ, and in spite of the mains' hum that a power brick without an earth pin lets through.
 - **It does not see** a join shorter than five seconds, two faults at the same moment, or a wire that touches metal without an earth wire of its own.
-- **What follows:** before a start, no joint is switched on. While the arm moves, the watch tells the Jetson, which brings the arm to a stand; ten seconds later the watch shuts the gates in any case. A finding stays until a person sets the arm up again, even if the join goes away by itself: a wire that touches now and then must not stop and start the arm over and over. The screen says what to look for: something with an earth on the computer first, then a camera's wire.
-- **It cannot hold back the 48 V:** a person switches that on in the power box. So the check runs as soon as the computer is on, before anyone gets there.
+- **What follows:** the arm's page says it, and what to look for: something with an earth on the computer, a debug probe without its isolator, a camera's wire that has rubbed through. The arm starts and goes on, as a join alone harms nothing ([why](../../../docs/dfmea.md#what-comes-out)). Once the sides are apart again, the page says it no more.
 
 ## Pins
 
@@ -122,7 +121,7 @@ It has no way to send on any line.
 
 ## Debugging
 
-- **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the watch stops the arm.
+- **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the arm's page says so.
 - **Two plugs beside the modules,** opening upwards, JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The probe's plug may also go into the lights' wider socket of the same kind, at the board's edge: its 5 V can cost the probe. The modules have their pads underneath, at the USB end. Three short straight wires are soldered to them first; they go into three holes of the board as the module goes down, and are soldered from below.
 - **A breakpoint stops the arm.** Held in the first processor, the joints lose their heartbeat; held in the watch, the gates shut within 4 ms.
 
@@ -153,9 +152,9 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 | 5 | the watch says yes, the first processor says no | the watch hears nothing on A, B or C |
 | 6 | both say yes | the read-back says open, and the watch hears the message on all three |
 
-**Steps 1 and 2** take 15 s. They run when the board gets its power, and again when a person sets the arm up after a finding, not after every ordinary stop: the look every five seconds goes on anyway.
+**Steps 1 and 2** take 15 s and run once, when the board gets its power; the look every five seconds goes on after them. Nothing waits for them, and what they find is only told.
 
-**Fail, in any step:** the gates stay shut, no joint is switched on, and the Jetson shows the step and the line. Nothing is tried again by itself; a person starts it anew.
+**Fail, in any of steps 3 to 6:** the gates stay shut, no joint is switched on, and the Jetson shows the step and the line. Nothing is tried again by itself; a person starts it anew.
 
 ## Copper
 
