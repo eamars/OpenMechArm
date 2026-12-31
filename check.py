@@ -45,6 +45,7 @@ CHECKS = [
     ("the big joints find their zeros by their magnet marks", ["sim/marks_check.py"]),
     ("the arm finds its zeros by itself, up first, and waits where it should", ["sim/up_first_check.py"]),
     ("the touch probe sets new zeros fine, and only then jobs run", ["sim/fine_check.py"]),
+    ("an arm made wrong measures itself, and works true after it", ["sim/measure_check.py"]),
     ("a brake that a person holds open, and what shuts it", ["sim/brake_check.py"]),
     ("our own boards on their line: knocks, silence, pictures in step", ["sim/boards_check.py"]),
     ("tools: known, wrong, loose, broken", ["sim/tool_check.py"]),
