@@ -109,7 +109,7 @@ name = "probe foot"
 left = "It is the foot for the probe that is drawn as the example. Which probe is bought is open, and another one takes another foot of the same family. A second reader has found its figures right."
 cut_from = "20 mm plate, 6061-T651"
 from = "20 mm plate. Front and back stay as supplied: not milled, not polished"
-notes = ["The two threads from the side end in the bore. The bore is freed of their burrs last, or the probe's shank does not go in.",
+notes = ["The two threads from the side end in the bore. The part is held by its two faces for them, and their place is taken from the outline. The bore is freed of their burrs last, or the probe's shank does not go in.",
          "The four holes at the corners are one pattern: their screws go into the tool plate. The bore is not a fit: the shank is pressed against its far wall."]
 waits = "which probe is bought is open, and the foot follows it"
 notes_at = { at = [222, 140], wide = 184 }
@@ -160,6 +160,7 @@ read = { on = 2026-12-29, of = "71c7b1e0ba0a" }
 cut_from = "25 mm plate, 6061-T651"
 from = "25 mm plate, milled to 20"
 notes = ["Seat, tongue and all holes come from one clamping. That keeps them true to each other.",
+         "Turned over, the part lies on X, and the other side is only cut flat.",
          "At the pocket's mouth a lead-in of 0.3; in the corner at its floor R0.3 at most."]
 notes_at = { at = [222, 104], wide = 184 }
 view = [{ key = "V", title = "The side with J4's seat and the tongue", look = "+x", up = "+z", middle = 70.0, at = [90, 88], scale = 1.4 }]
@@ -176,14 +177,14 @@ size = [{ on = "V", along = "x", of = [-42.5, 46.0], at = -46.0, off = -10 },
         { on = "S", along = "x", of = [-26.0, 26.0], at = 20.0, off = -8, text = "Ø{}" },
         { on = "S", along = "deep", of = [0.0, 8.0], at = 46.0, off = 9 },
         { on = "S", along = "deep", of = [8.0, 20.0], at = 46.0, off = 9 },
-        { on = "S", along = "deep", of = [8.0, 15.0], at = 6.0, off = 0 },
+        { on = "S", along = "deep", of = [8.0, 15.0], at = 6.0, off = 0, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "S", along = "deep", of = [8.0, 11.0], at = 20.0, off = 0 }]
 word = [{ on = "V", tip = [32.5, 32.5], at = [172, 22], text = "R{r}", of = { rounds = 92.0 } },
         { on = "S", tip = [35.5, 9.5], at = [172, 196], text = "Ø{d}", of = { rounds = 71.0 } },
         { on = "V", tip = [-36.5, -8.0], at = [62, 96], text = "the tongue's middle within {ask}\nof the pattern <joint>, <pin>, <bar>", ask = "0.1", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" }]
 datum = [{ on = "S", tip = [35.0, 13.0], way = "left", letter = "A", is = "the middle of the pocket Ø70" }, { on = "S", tip = [40.0, 8.0], way = "up", letter = "X", is = "the face that sits on the forearm" }]
 frame = [{ on = "S", tip = [-30.0, 15.0], at = [58, 212], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", at = [58, 206.4], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "S", at = [58, 206.4], cells = ["parallel", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [222, 14], wide = 184 }]
 
 [lock-ring]
@@ -228,7 +229,7 @@ name = "holder plate"
 accepted = { on = 2026-12-29, of = "5e36ffa66b05", after = "589cd31a1139" }
 cut_from = "30 mm plate, 6061-T651"
 from = "30 mm plate, milled on both faces"
-notes = ["Recess, studs, holes and outline come from one clamping. The underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
+notes = ["Recess, studs, holes and outline come from one clamping. Turned over, the part lies on its milled upper side, and the underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
          "No burr on the recess's edge or on the studs: a tool slides in there."]
 notes_at = { at = [222, 150], wide = 184 }
 view = [{ key = "V", title = "From above", look = "-z", up = "+y", middle = 81.6, depth_from = 15.5, at = [104, 66], scale = 1.1, title_at = [104, 18] }]
@@ -286,8 +287,9 @@ accepted = { on = 2026-12-29, of = "87657882dcc5", after = "1952e8bc22f8" }
 sheets = 2
 cut_from = "block 127 x 126 x 85, 6061-T651"
 from = "Sawn block 127 x 126 x 85, milled all over"
-notes = ["The front of the upright comes first. The pocket Ø90 and the seat Z are both cut from it, the part lying on it and then standing against it: that keeps the two square to each other.",
-         "Threads <stops> are cut from the front, the pocket Ø90 from behind: its middle is found from the front's own bore or threads, not from the vice. It is finished after hole <sensor>, as only 1.75 of metal stands between them.",
+notes = ["The front of the upright comes first, with its outline, the bore Ø72 and threads <stops>. Pocket Ø90 and seat Z are both cut from that front: this keeps them square to each other.",
+         "From behind, for the pocket Ø90, the part lies on the front. Its middle is taken from the bore Ø72, seen right under it, not from the vice. It is finished after hole <sensor>, 1.75 beside it.",
+         "From below, for Z and all that opens there, the front stands against the fixed jaw. Across, the place is taken from the upright's two sides, the height of Z from the top of the round R55.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø90 a lead-in of 0.3; in the corners at X and Z R0.3 at most.",
          "Threads <edge> and <earth>, in the rear edge: a cutting tap, as only 1 mm of metal is left beside five of them. Thread <ear> is cut from the front, through the wider hole. Threads <saddle> are cut from below and are full up to the foot's upper face, where their screws go in.",
          "The two bevels on the front may end round, as the cutter leaves them."]
@@ -297,7 +299,7 @@ view = [{ key = "F", title = "The front, towards the upper arm", look = "-y", up
 cut = [{ key = "S", view = "F", angle = 0.0, at = [328, 50], scale = 1, sheet = 2, title_at = [324, 20] }]
 hole = [{ d = 3.4, wide = 6.5, ties = 2, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
         { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 2.5, key = "ear", wide = 3.4 },
-        { d = 6.8, key = "stops", frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "The shoulder's pair of stops", also = "a drill's point is allowed there" },
+        { d = 6.8, key = "stops", wide = 9.0, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "The shoulder's pair of stops", also = "a drill's point is allowed there" }, { d = 6.8, deep = 17.0 },
         { view = "B", key = "edge", d = 2.5, deep = 8.0, starts = 0.0 }, { view = "B", d = 2.5, deep = 8.0 }, { d = 2.5, key = "earth", deep = 10.7 },
         { d = 6.5, key = "sensor", deep = 16.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the front. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", stands = ["0.8"], says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread. In the middle of the stop, with at least 0.8 of metal on both sides. Only the burr taken off, no broken edge" },
         { d = 3.4, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 2.5, key = "saddle" }]
@@ -314,6 +316,7 @@ size = [{ on = "F", along = "x", of = [-55.0, 65.0], at = -65.7, off = -20 },
         { on = "S", along = "x", of = [-65.7, -58.2], at = 75.5, off = -14 },
         { on = "S", along = "x", of = [-65.7, -54.7], at = 78.5, off = -19 },
         { on = "S", along = "x", of = [-54.7, -49.7], at = 78.5, off = -11 },
+        { on = "S", along = "x", of = [-58.2, 0.0], at = 78.5, off = -28, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "S", along = "deep", of = [2.5, 72.5], at = -65.2, off = -10, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "deep", of = [0.0, 7.0], at = 36.0, off = -7 },
         { on = "S", along = "deep", of = [17.0, 78.5], at = -49.7, off = 12 },
@@ -329,17 +332,19 @@ word = [{ on = "F", tip = [-38.89, 38.89], at = [36, 30], text = "R{r}", of = { 
         { on = "U", tip = [48.0, 3.0], at = [180, 58], text = "Stop, 12 wide, from 48 to\nthe edge, stands 10 out\nof the foot", of = { floors = [1.0, 11.0], x = 48.0, y = [6.0, -6.0] } },
         { on = "U", tip = [10.0, 0.0], at = [180, 76], text = "For the wires: {wide} wide,\nends about {places}", of = { rounds = 20.0, wide = 20.0 } },
         { on = "U", tip = [47.67, -26.41], at = [180, 92], text = "Slot for the zero pin, through:\n{ask} wide over the 5\nnext to this face, 5 long,\npointing at Y, ends about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
-        { on = "U", tip = [53.39, -39.39], at = [180, 118], text = "2 × R{r}", of = { rounds = 11.0 } }]
+        { on = "U", tip = [53.39, -39.39], at = [180, 118], text = "2 × R{r}", of = { rounds = 11.0 } },
+        { on = "U", at = [330, 128], text = "Y lies {off} {ask} from X", of = { walls = 30.5 }, ask = "±0.1", row = "How far apart a part's two seats are" },
+        { on = "U", at = [330, 131.9], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
 datum = [{ on = "S", tip = [45.0, 14.0], way = "left", letter = "A", is = "the middle of the pocket Ø90" },
          { on = "S", tip = [-46.0, 7.0], way = "down", letter = "X", is = "the floor of that pocket, where the shoulder joint sits" },
          { on = "S", tip = [-62.0, 2.5], way = "down", letter = "Y", is = "the middle of the bore Ø70" },
          { on = "S", tip = [-58.2, 18.0], way = "left", letter = "Z", is = "the floor of that bore, the seat on the base joint" }]
 frame = [{ on = "S", tip = [-37.5, 7.0], at = [298, 96], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [-58.2, 60.0], at = [298, 112], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", at = [298, 117.6], cells = ["square", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "S", at = [298, 117.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 180], wide = 195, views = ["F", "B"] }, { at = [11, 160], wide = 195, views = ["U"], sheet = 2 }]
 whole = { view = "B", at = [320, 200], scale = 0.55, sheet = 2 }
-notes_at = { at = [222, 176], wide = 184 }
+notes_at = { at = [222, 174], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
@@ -348,7 +353,7 @@ sheets = 2
 bores = 10.9
 cut_from = "20 mm plate, 6061-T651"
 from = "20 mm plate, milled on both faces"
-notes = ["The rim is only 5.6 thick: while the back is cut it is held lightly, and X is measured flat with the part out of the jaws. The middle is found again from the bore Ø11, the angle from one of the holes <heads>.",
+notes = ["Turned over for the back, the part lies on its milled front. The middle is taken from the bore Ø11, the angle from one of the holes <heads>. The rim is only 5.6 thick: it is held lightly, and X is measured flat with the part out of the jaws.",
          "The posts stand round the threads <posts> and lie in the same Ø0.1. They are square at the foot, R0.1 at most: a spring stands there.",
          "The hub Ø53 is cut last of all, with the finished lock ring at hand. A ring that turns stiffly is not touched, the hub gives way.",
          "In the floor of the wires' slot two bevels are made by hand, 1 mm where it opens into the middle and 0.5 mm round the hole <sunk> it runs over. All its edges are broken by hand: the wires lie on them.",
@@ -363,7 +368,7 @@ hole = [{ d = 3.4, key = "sunk", wide = 6.5, ties = 2, frame = ["place", "Ø0.2"
 spot = [{ view = "F", d = 9.0, hollow = false, says = "rest for a lever of the ring, R{r}; R and place ±0.15", ask = "±0.15", row = "The lock ring on its hub, and what sets its switch" }]
 size = [{ on = "S", along = "deep", of = [0.0, 3.5], at = -39.4, off = -12, ask = "±0.05", row = "The tool mount's heights" },
         { on = "T", along = "deep", of = [0.0, 5.6], at = -47.9, off = -9, ask = "±0.05", row = "The tool mount's heights" },
-        { on = "S", along = "deep", of = [0.0, 14.0], at = 41.0, off = 9 },
+        { on = "S", along = "deep", of = [0.0, 14.0], at = 41.0, off = 9, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "T", along = "deep", of = [0.0, 11.0], at = 3.0, off = 0, free = true },
         { on = "S", along = "x", of = [-16.5, 16.5], at = 0.0, off = 7, text = "Ø{}", free = true },
         { on = "S", along = "x", of = [-5.5, 5.5], at = 14.0, off = -8, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
@@ -384,7 +389,7 @@ word = [{ on = "F", tip = [-28.99, -28.99], at = [84, 158], text = "Ø{d}", of =
 datum = [{ on = "F", tip = [0.0, -5.5], way = "up", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
          { on = "S", tip = [-12.0, 14.0], way = "down", letter = "X", is = "the seat on J6" }]
 frame = [{ on = "S", tip = [-22.0, 14.0], at = [236, 88], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", tip = [30.0, 0.0], at = [346, 32], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "S", tip = [30.0, 0.0], at = [346, 32], cells = ["parallel", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 187], wide = 195 }]
 whole = { view = "F", at = [104, 222], scale = 1.0, sheet = 2 }
 notes_at = { at = [222, 184], wide = 184 }
@@ -396,8 +401,8 @@ sheets = 2
 bores = 13.0
 cut_from = "block 410 x 102 x 45, 6061-T651"
 from = "Block 410 x 102 x 45, milled all over"
-notes = ["The outer face and the pocket Ø80 come first, in one clamping, with the outline and every hole that opens there. Holes <pin> and <turn> are drilled before pocket and outline are finished, as only 1.25 to 1.75 of metal stands beside them. Then the part lies on that face, wiped clean, and Z is cut: that keeps Z parallel to X.",
-         "The keys' faces and the zero pin's slot are measured from A. The hole is bored in the first clamping, so it is found again after turning over.",
+notes = ["The outer face and the pocket Ø80 come first, in one clamping, with the outline and every hole that opens there. Holes <pin> and <turn> are drilled before pocket and outline are finished, as only 1.25 to 1.75 of metal stands beside them.",
+         "Turned over for Z, the keys and the zero pin's slot, the part lies on that outer face, wiped clean: this keeps Z parallel to X. The middle is taken from the hole Ø13.5, open once the face is roughed, the direction from the bar's two straight sides.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø80 a lead-in of 0.3; in the corner at X R0.3 at most.",
          "Angles count from the right, against the clock."]
 whole = { view = "Q", at = [44, 258], scale = 0.36, sheet = 2 }
@@ -411,7 +416,7 @@ hole = [{ view = "O", d = 3.4, ties = 2, frame = ["place", "Ø0.2", "X", "Y"], a
         { d = 6.5, key = "turn", deep = 25.0, says = "Ø{d}, {deep} deep; in its floor the slot for the zero pin" },
         { d = 6.5, deep = 31.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the boss under it. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread" },
         { view = "Q", d = 3.4, frame = ["place", "Ø0.2", "Z", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
-size = [{ on = "O", along = "x", of = [0.0, 300.0], at = -48.0, off = -8, middles = true },
+size = [{ on = "O", along = "x", of = [0.0, 300.0], at = -48.0, off = -8, middles = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "O", along = "x", of = [-48.0, 355.5], at = -48.0, off = -16 },
         { on = "O", along = "y", of = [-26.0, 26.0], at = 200.0, off = 0 },
         { on = "S", along = "deep", of = [0.0, 30.0], at = -48.0, off = -8 },
@@ -431,14 +436,15 @@ word = [{ on = "O", tip = [-33.94, 33.94], at = [22, 26], text = "2 × R{r}", of
         { on = "Q", tip = [43.24, 5.28], at = [190, 82], text = "2 keys, {wide} wide, out to R{r}.\nInside R{r1} they are level with\nthe pad. Their four side faces lie\n{off} {ask} from A, seen at\n{angles}", of = { walls = 12.0, wide = 24.0, rounds = [111.0, 80.0] }, ask = "±0.05", row = "The shoulder's pair of stops" },
         { on = "Q", tip = [34.26, 8.6], at = [190, 68], text = "4 × R{r}", of = { rounds = 12.0 } },
         { on = "Q", tip = [42.3, 26.75], at = [190, 40], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n5 deep into the arm's face,\npointing at A. Ends about\n{places}", of = { rounds = 4.0, at = [[42.87, 24.75], [43.73, 25.25]], wide = 4.0, floors = 13.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
-        { on = "T", tip = [7.25, 37.5], at = [346, 116], text = "{cone_deep} × 45°", of = { cones = 15.5 } }]
+        { on = "T", tip = [7.25, 37.5], at = [346, 116], text = "{cone_deep} × 45°", of = { cones = 15.5 } },
+        { on = "U", at = [262, 219], text = "Z lies {below} {ask} beyond X, seen from the outer face", of = { floors = 34.0, below = 24.0 }, ask = "±0.1", row = "How far apart a part's two seats are" }]
 datum = [{ on = "T", tip = [6.75, 24.0], way = "left", letter = "A", is = "the middle of the hole Ø13.5, where the centring plug sits" },
          { on = "U", tip = [-36.0, 24.0], way = "up", letter = "X", is = "the floor of the pocket Ø80, where the elbow joint sits" },
          { on = "U", tip = [40.0, 21.5], way = "right", letter = "Y", is = "the middle of that pocket" },
          { on = "T", tip = [20.0, 4.0], way = "up", letter = "Z", is = "the pad, which sits on the shoulder joint" }]
 frame = [{ on = "U", tip = [33.5, 24.0], at = [306, 172], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "T", tip = [30.0, 4.0], at = [350, 38], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "T", at = [350, 32.4], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "T", at = [350, 32.4], cells = ["parallel", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 186], wide = 195, views = ["O"] }, { at = [11, 180], wide = 195, views = ["Q"], sheet = 2 }]
 notes_at = { at = [222, 184], wide = 184 }
 
@@ -449,10 +455,11 @@ sheets = 2
 bores = 10.5
 cut_from = "block 219 x 98 x 35, 6061-T651"
 from = "Block 219 x 98 x 35. The two faces with the threads <fork> and <earth> stay as supplied: not milled, not polished"
-notes = ["The inner face comes first, with the outline, the fork, the bore Ø11 and every hole that opens there. Then the part lies on the bar's milled inner face, not on the fork, and X is cut. The end is drilled last.",
+notes = ["The inner face comes first, with the outline, the fork, the bore Ø11 and every hole that opens there.",
+         "Turned over for X, the zero pin's slot and threads <spare>, the part lies on the bar's milled inner face, not on the fork. The middle is taken from the bore Ø11, open once the face is cut, the direction from the bar's two sides.",
+         "On end for threads <end>, last of all, X stands against an angle plate. Across, the place is felt at the fork's two sides, up where the threads are cut and not at the foot: the part stands over 200 tall.",
          "The fork's two free ends are not pressed together: a vice's normal force bends them by 0.05 or more.",
-         "The zero pin's slot is measured from A. The bore is found again after turning over.",
-         "No burr where a hole comes out on X, and no mark on X: the part stands against it while the end is drilled."]
+         "No burr where a hole comes out on X, and no mark on X."]
 view = [{ key = "Q", title = "The inner face", look = "+y", up = "+z", middle = 11.0, at = [66, 72], scale = 1.1, title_at = [66, 14] },
         { key = "O", title = "The outer face, the seat on the elbow joint", look = "-y", up = "+z", middle = 11.0, at = [192, 80], scale = 0.9, sheet = 2, title_at = [132, 13] },
         { key = "W", title = "The end, where the wall is screwed on", look = "-x", up = "+z", zero = { x = [30.0], y = [24.0, 68.0], is = "the seat X and the middle between the fork's sides" }, at = [336, 100], scale = 1.5, sheet = 2, aside = 22, title_at = [318, 13] }]
@@ -460,9 +467,9 @@ cut = [{ key = "S", view = "Q", angle = 90.0, at = [66, 146], scale = 1.1, title
        { key = "T", view = "O", angle = 90.0, through = [0.0, 36.0], only = [-175.0, -60.0], at = [192, 146], scale = 0.9, sheet = 2, title = "One side of the fork, cut along the arm", title_at = [80, 138], line = false }]
 hole = [{ view = "Q", d = 3.4, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
         { d = 6.5, says = "Ø{d}, {deep} deep; in its floor the slot for the zero pin" },
-        { view = "Q", d = 2.5, deep = 8.0, starts = 10.0 }, { view = "Q", key = "fork", d = 2.5, deep = 8.0 }, { d = 2.5, deep = 13.0 }, { view = "Q", key = "earth", d = 2.5, deep = 10.7 }, { view = "O", d = 2.5 }, { d = 5.2, deep = 1.5, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread" },
-        { view = "W", d = 2.5, frame = ["place", "Ø0.2", "X", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
-size = [{ on = "Q", along = "x", of = [0.0, 173.0], at = -46.0, off = -8, from_zero = true },
+        { view = "Q", d = 2.5, deep = 8.0, starts = 10.0 }, { view = "Q", key = "fork", d = 2.5, deep = 8.0 }, { d = 2.5, deep = 13.0 }, { view = "Q", key = "earth", d = 2.5, deep = 10.7 }, { view = "O", key = "spare", d = 2.5 }, { d = 5.2, deep = 1.5, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread" },
+        { view = "W", key = "end", d = 2.5, frame = ["place", "Ø0.2", "X", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
+size = [{ on = "Q", along = "x", of = [0.0, 173.0], at = -46.0, off = -8, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "Q", along = "x", of = [111.0, 173.0], at = 46.0, off = 9 },
         { on = "Q", along = "y", of = [-30.0, 30.0], at = 60.0, off = 0 },
         { on = "S", along = "deep", of = [10.0, 30.0], at = -40.0, off = -8 },
@@ -479,12 +486,13 @@ word = [{ on = "Q", tip = [16.9, 36.25], at = [106, 24], text = "All seven curve
         { on = "Q", tip = [113.34, -19.66], at = [212, 84], text = "4 × R{r}", of = { rounds = 16.0 } },
         { on = "Q", tip = [120.88, 45.12], at = [182, 17], text = "2 × R{r}", of = { rounds = 6.0 } },
         { on = "O", tip = [-42.98, 13.5], at = [140, 22], text = "Slot for the zero pin, {ask} wide, 5 long,\n{deep} deep, pointing at A. Ends about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
-        { on = "S", tip = [6.0, 10.5], at = [84, 149], text = "{cone_deep} × 45°", of = { cones = 13.0 } }]
+        { on = "S", tip = [6.0, 10.5], at = [84, 149], text = "{cone_deep} × 45°", of = { cones = 13.0 } },
+        { on = "W", at = [291, 204], text = "A lies within {ask} of the middle Y", ask = "0.1", row = "How far apart a part's two seats are" }]
 datum = [{ on = "S", tip = [-5.5, 20.0], way = "right", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
          { on = "S", tip = [14.0, 30.0], way = "up", letter = "X", is = "the seat on the elbow joint" },
          { on = "W", tip = [-7.0, 22.0], way = "down", letter = "Y", is = "the middle between the fork's two sides, 44 apart" }]
 frame = [{ on = "S", tip = [60.0, 30.0], at = [150, 190], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "T", tip = [-173.0, 22.0], at = [11, 152], cells = ["square", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "T", tip = [-173.0, 22.0], at = [11, 152], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 203], wide = 195, views = ["Q"] }, { at = [11, 192], wide = 195, views = ["O", "W"], sheet = 2 }]
 whole = { view = "Q", at = [60, 256], scale = 0.45, sheet = 2 }
 notes_at = { at = [222, 188], wide = 184 }
@@ -496,9 +504,10 @@ sheets = 2
 bores = 10.5
 cut_from = "block 108 x 100 x 81, 6061-T651"
 from = "Sawn block 108 x 100 x 81, milled all over"
-notes = ["The inside of the angle comes first, with the bore Ø11. The pocket Ø70 and the seat X are both cut from the inner face of the plate for J4: first that face stands against the fixed jaw, then the part lies on it. So it is wiped clean each time: that keeps the two square to each other.",
+notes = ["The inside of the angle comes first, with the bore Ø11 and the straight sides of the plate for J5. The pocket Ø70 and the seat X are both cut from the inner face of the plate for J4, wiped clean each time: this keeps the two square to each other.",
+         "From below, for the pocket Ø70 and its holes, that inner face stands against the fixed jaw. Across, the place is taken from the two straight sides, the depth of Z from the inner face of the plate for J5.",
+         "From behind, for X and the zero pin's slot, the part lies on that inner face. The slot's middle is taken from the bore Ø11, its direction from the two straight sides.",
          "The part is never clamped across the pocket Ø70.",
-         "The zero pin's slot is measured from A. The bore is found again after turning over.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø70 a lead-in of 0.3; in the corner at Z R0.3 at most.",
          "The bevels may end round, as the cutter leaves them."]
 view = [{ key = "I", title = "Inside the angle, the plate that sits on J4", look = "-x", up = "+y", middle = 11.0, at = [70, 60], scale = 1.1, title_at = [70, 14] },
@@ -513,12 +522,13 @@ hole = [{ view = "I", d = 3.4, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.
         { view = "U", d = 2.5, deep = 8.0 }, { view = "U", d = 2.5, deep = 10.7 }]
 size = [{ on = "I", along = "x", of = [-37.5, 37.5], at = -64.0, off = -15 },
         { on = "I", along = "y", of = [-64.0, 0.0], at = 37.5, off = -9, from_zero = true },
-        { on = "U", along = "y", of = [-62.0, 0.0], at = -37.5, off = 9, from_zero = true },
+        { on = "U", along = "y", of = [-62.0, 0.0], at = -37.5, off = 9, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "U", along = "y", of = [-62.0, 37.5], at = -37.5, off = 17 },
         { on = "S", along = "x", of = [-5.5, 5.5], at = 99.5, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
         { on = "S", along = "deep", of = [87.5, 99.5], at = 30.0, off = 9 },
         { on = "S", along = "x", of = [-64.0, -57.0], at = 0.0, off = 6 },
         { on = "S", along = "x", of = [-64.0, -52.0], at = 0.0, off = 13 },
+        { on = "S", along = "x", of = [-57.0, 0.0], at = 45.0, off = 0, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "S", along = "deep", of = [2.5, 72.5], at = -64.0, off = -9, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true }]
 word = [{ on = "I", tip = [21.21, 21.21], at = [128, 30], text = "R{r} about A, from it straight\nlines to the edges, which begin\n44 below A", of = { rounds = 60.0, walls = 30.0, lean_y = -44.0 } },
         { on = "I", tip = [26.65, 4.32], at = [128, 52], text = "Bevel {cone_deep} × {slope}°\nalong this edge", of = { cones = [60.0, 26.0], slopes = 45.0 } },
@@ -527,17 +537,18 @@ word = [{ on = "I", tip = [21.21, 21.21], at = [128, 30], text = "R{r} about A, 
         { on = "B", tip = [27.0, -18.98], at = [140, 80], text = "Slot for the zero pin,\n{ask} wide, 5 long,\n{deep} deep, pointing at A.\nEnds about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
         { on = "W", tip = [1.5, 1.5], at = [240, 142], text = "{bevel} × 45°", of = { bevel = 3.0 } },
         { on = "W", tip = [14.34, 14.34], at = [290, 90], text = "R{r}", of = { rounds = 16.0 } },
-        { on = "S", tip = [6.0, 88.0], at = [138, 230], text = "{cone_deep} × 45°", of = { cones = 13.0 } }]
+        { on = "S", tip = [6.0, 88.0], at = [138, 230], text = "{cone_deep} × 45°", of = { cones = 13.0 } },
+        { on = "S", at = [112, 200], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
 datum = [{ on = "S", tip = [5.5, 94.0], way = "left", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
          { on = "S", tip = [20.0, 99.5], way = "up", letter = "X", is = "the seat on J4" },
          { on = "S", tip = [-61.0, 2.5], way = "down", letter = "Y", is = "the middle of the pocket Ø70" },
          { on = "S", tip = [-57.0, 20.0], way = "left", letter = "Z", is = "the floor of that pocket, where J5 sits" }]
 frame = [{ on = "S", tip = [-30.0, 99.5], at = [54, 268], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [-57.0, 66.0], at = [9, 236], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", at = [9, 241.6], cells = ["square", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "S", at = [9, 241.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 whole = { view = "I", at = [300, 192], scale = 0.55, sheet = 2 }
 table = [{ at = [11, 186], wide = 195 }]
-notes_at = { at = [222, 184], wide = 184 }
+notes_at = { at = [222, 176], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
@@ -546,9 +557,10 @@ sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
 from = "Sawn block 106 x 93 x 81, milled all over"
-notes = ["The upper side comes first, with the bore Ø11, the front of the plate for J6 and the upper face of the plate for J5. The part lies on the first for the pocket Ø70 and on the second for the seat X. So these two faces are measured square to each other before going on, and wiped clean.",
+notes = ["The upper side comes first, with the bore Ø11, the two sides and the front of the plate for J6 and the upper face of the plate for J5. That front and that upper face are measured square to each other before going on, and wiped clean each time the part is held by them.",
+         "From behind, for the pocket Ø70, the part lies on that front. From the front, for the holes round Y, that upper face lies on the fixed jaw, with a round bar between the sawn side and the loose one. Both times the place is taken from that upper face and from the middle between the two sides of the plate for J6; the second time it is felt up at the plate for J6, where the holes are drilled, not down at the jaws. The pocket cannot be found from there: it lies under the wall.",
+         "From below, for X, the zero pin's slot and two threads, the part lies on that upper face. The slot's middle is taken from the bore Ø11, its direction from the two sides of the plate for J5.",
          "The pocket Ø70 lies 94 down beside the plate for J5. The shop says which tool it takes. Marks on its wall do no harm.",
-         "Holes at the pocket Ø70 are drilled from the front and measured from Y, which is found again. The zero pin's slot is measured from A.",
          "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø70 a lead-in of 0.3; in the corner at Z R0.3 at most."]
 view = [{ key = "O", title = "From above, the plate that sits on J5", look = "-y", up = "+x", middle = 11.0, at = [70, 111], scale = 1.1, title_at = [70, 13] },
         { key = "V", title = "The back, where J6 goes in", look = "+x", up = "+y", middle = 70.0, at = [250, 70], scale = 1.1, aside = -24, title_at = [250, 14] },
@@ -561,11 +573,12 @@ size = [{ on = "O", along = "x", of = [-32.5, 32.5], at = -27.5, off = -15 },
         { on = "O", along = "y", of = [-27.5, 0.0], at = -32.5, off = 14, from_zero = true },
         { on = "O", along = "y", of = [0.0, 71.9], at = -37.5, off = 8.5, from_zero = true },
         { on = "O", along = "y", of = [-27.5, 71.9], at = -37.5, off = 16.5 },
-        { on = "V", along = "y", of = [-47.0, 0.0], at = -37.5, off = 9, from_zero = true },
+        { on = "V", along = "y", of = [-47.0, 0.0], at = -37.5, off = 9, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "V", along = "y", of = [-47.0, 37.5], at = -37.5, off = 17 },
         { on = "S", along = "deep", of = [75.5, 84.5], at = -27.5, off = -8 },
         { on = "S", along = "x", of = [62.9, 66.9], at = 0.0, off = 6 },
         { on = "S", along = "x", of = [62.9, 71.9], at = 0.0, off = 13 },
+        { on = "S", along = "x", of = [0.0, 66.9], at = 15.0, off = 0, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
         { on = "S", along = "deep", of = [2.5, 72.5], at = 62.9, off = -9, text = "Ø{}", ask = "H9", row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "x", of = [-5.5, 5.5], at = 84.5, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" }]
 word = [{ on = "O", tip = [28.3, -22.25], at = [130, 139], text = "2 corners R{r} about A", of = { rounds = 72.0 } },
@@ -573,17 +586,18 @@ word = [{ on = "O", tip = [28.3, -22.25], at = [130, 139], text = "2 corners R{r
         { on = "V", tip = [34.9, -25.55], at = [310, 92], text = "2 straight lines that touch\nR{off}, down to the lower\ncorners", of = { walls = 37.5 } },
         { on = "U", tip = [27.0, -18.98], at = [134, 112], text = "Slot for the zero pin,\nthrough: {ask} wide,\n5 long, pointing at A.\nEnds about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
         { on = "W", tip = [97.9, 1.5], at = [362, 142], text = "{bevel} × 45°", of = { bevel = 3.0 } },
-        { on = "S", tip = [-6.0, 76.0], at = [44, 236], text = "{cone_deep} × 45°", of = { cones = 13.0 } }]
+        { on = "S", tip = [-6.0, 76.0], at = [44, 236], text = "{cone_deep} × 45°", of = { cones = 13.0 } },
+        { on = "S", at = [66, 192], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
 datum = [{ on = "S", tip = [5.5, 80.0], way = "left", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
          { on = "S", tip = [30.0, 84.5], way = "up", letter = "X", is = "the seat on J5" },
          { on = "S", tip = [64.9, 2.5], way = "down", letter = "Y", is = "the middle of the pocket Ø70" },
          { on = "S", tip = [66.9, 26.0], way = "left", letter = "Z", is = "the floor of that pocket, where J6 sits" }]
 frame = [{ on = "S", tip = [40.0, 84.5], at = [112, 268], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
          { on = "S", tip = [66.9, 67.0], at = [76, 220], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", at = [76, 225.6], cells = ["square", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+         { on = "S", at = [76, 225.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
 whole = { view = "O", at = [300, 200], scale = 0.55, sheet = 2 }
 table = [{ at = [11, 190], wide = 195 }]
-notes_at = { at = [222, 184], wide = 184 }
+notes_at = { at = [222, 176], wide = 184 }
 
 # ------------------------------------------------------------------ turned and sawn (CAD/turning.toml: how)
 

@@ -252,7 +252,7 @@ cut = [{ rough = 20, start = 612.0, to = 618.9, out = 98, inside = [[614.9, 0.0,
 up = "+x"
 from = "the front, towards the tool"
 right = "+z"
-held = "vice, on the thickness of the plate for J5 and the stock under it"
+held = "vice, on the thickness of the plate for J5: its milled upper face on the fixed jaw, a round bar between the sawn stock under it and the loose one"
 jaw = [[[524.5, -38.0, 162.0], [600.0, -20.0, 220.0]], [[524.5, -75.0, 162.0], [600.0, -52.0, 220.0]]]
 rest = [[[490.0, -46.5, 165.0], [524.5, -39.0, 217.0]]]
 cut = [{ rough = 20, to = 609.0 }, "holes", { slopes = 10, to = 614.9 }, { walls = 10, to = 609.2 }]

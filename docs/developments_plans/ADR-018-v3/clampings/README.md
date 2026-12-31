@@ -2,7 +2,7 @@
 
 **No part needs other metal. Two need other words, thirteen hold as they are.** One error does add up from part to part, at the shoulder's two stops, and today's drawings already keep it small enough. One tolerance on seven drawings can be twice as wide.
 
-All of this is by sum. Nothing has been cut or measured.
+All of this is by sum. Nothing has been cut or measured. The words are changed since 2026-12-31: on the drawings of nine parts, and in [`making.md`](../../../making.md#for-the-shop-drawings), where the pages for the shop take theirs from.
 
 ## What the question is
 
@@ -33,7 +33,7 @@ One of three things follows:
 
 ![Wrist bracket 2, held for J6's pocket and for its screw holes](wrist-bracket-2.png)
 
-Our page for the shop says: place the holes from the pocket, which is found again. **That cannot be done:** from the front the pocket lies under a wall. And one jaw presses on sawn stock, which may push the part askew.
+Our page for the shop said: place the holes from the pocket, which is found again. **That cannot be done:** from the front the pocket lies under a wall. And one jaw presses on sawn stock, which may push the part askew.
 
 The smallest change is three sentences, with no other order of clampings and no other metal:
 
@@ -43,7 +43,7 @@ The smallest change is three sentences, with no other order of clampings and no 
 
 Cutting the front first and the pocket last looks better, but the plate would then be an open ring in the vice, and the vice could press it out of round.
 
-**The forearm** needs one sentence of the same kind: the threads' place is felt at the fork's two sides, up where they are cut.
+**The forearm** needed one sentence of the same kind: the threads' place is felt at the fork's two sides, up where they are cut.
 
 ## The one error that adds up: the shoulder's two stops
 

@@ -61,7 +61,7 @@ Behind [the page](README.md). Clampings as in `CAD/clampings.toml`, holes as `CA
 |---|---|---|
 | 1, inner face | raw | outline, the fork, its end face, the Ø11 bore and sixteen screw holes for J3, the board's threads |
 | 2, outer face | lies on the bar's inner face (1), jaws on the fork's and the bar's sides (1). Middle: the Ø11 bore, open once the face is cut | seat on J3, zero pin's slot, magnet's hole, four spare threads |
-| 3, end | stands against an angle plate with the seat (2). Across: **not said today** | six threads for the end wall, 213 mm up |
+| 3, end | stands against an angle plate with the seat (2). Across: the fork's two sides (1), felt up where the threads are cut. **Not said before v3** | six threads for the end wall, 213 mm up |
 
 | Have to agree | Clampings | 0.1 shift | 0.1 over 100 lean |
 |---|---|---|---|
@@ -161,11 +161,14 @@ Parts in a hundred in which at least one screw binds, holes Ø3.4:
 
 With holes of 3.6 none binds up to 0.20. Not needed if the three sentences are kept.
 
-## Words to change once v2 is cut
+## Words changed for v3
 
-| Where | Now | Then |
+| Where | Before | Since 2026-12-31 |
 |---|---|---|
 | Wrist bracket 2, its page and its drawing | "J6's screw holes and pin hole (3) are placed from its pocket (2), which is found again" | the three sentences of the page |
 | Forearm, its page | nothing on where the end's threads take their place across | "felt at the fork's two sides, up where they are cut" |
 | Seven drawings | square or parallel 0.05 | 0.1 |
+| The same seven | nothing on how far apart the two seats are | ±0.1, along and across |
 | Every drawing of a part that is turned over | nothing on where a later clamping takes its place | one line for each, from the tables above, as the owner asked |
+
+Two references are new with the ±0.1, as the tables above had none for them. Shoulder bracket, third clamping: across from the upright's two sides, the seat's height from the top of the round R55, all cut in the first. Wrist bracket 1, second clamping: across from the straight sides of the plate for J5, the pocket's depth from that plate's inner face, both cut in the first.

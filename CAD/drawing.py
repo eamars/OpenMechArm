@@ -61,7 +61,7 @@ A3 = (420.0, 297.0)
 THICK, THIN = .5, .22            # mm, the lines
 DARK, GREY, OPEN = "#111418", "#6b727d", "#0b57d0"
 HIT = .006                       # mm: a size on the part is the one that is meant
-LETTERS = "BCDEFGHJKLMNPR"       # of the holes. A, X, Y and Z are faces that others are measured from, S to W cuts
+LETTERS = "BCDEFGHJKLNPR"        # of the holes. No M, as "M3" beside a hole reads as a thread. A, X, Y and Z are faces that others are measured from, S to W cuts
 PLAIN = .5                       # of its diameter: so much at the floor of a closed thread may stay without one (skill design-for-cnc), unless its screw goes further in
 SIGNS = {"flat": "⏥", "square": "⊥", "parallel": "∥"}
 plt.rcParams["pdf.fonttype"] = 42
@@ -843,7 +843,8 @@ def draw(name):
                 if c["angle"] in (0.0, 90.0) and not z.get("free"):     # along the view's own x or y: the faces there are named too
                     axis = 0 if c["angle"] == 90.0 else 1
                     for q in (a, b):
-                        v.take(f"{z['on']} {q}", v.at_line(axis, q + c.get("through", [0, 0])[axis]))
+                        if abs(q) > HIT or not z.get("from_zero"):          # the zero is the view's own middle
+                            v.take(f"{z['on']} {q}", v.at_line(axis, q + c.get("through", [0, 0])[axis]))
                 ends = [(a, z["at"]), (b, z["at"])]
         else:
             v, axis = by[z["on"]], "xy".index(z["along"])
