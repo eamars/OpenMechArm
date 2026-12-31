@@ -58,11 +58,11 @@ by = "their sockets"
 things = ["tool mount, seat pin 1", "tool mount, seat pin 2", "tool mount, seat pin 3", "tool mount, seat pin 4", "tool mount, seat pin 5", "tool mount, seat pin 6"]
 by = "epoxy, in the tool flange's pockets; every tool presses them down and against the pockets' sides"
 [[held]]
-things = ["tool mount, disc springs 1", "tool mount, disc springs 2", "tool mount, disc springs 3"]
-by = "the posts they stand round, between the flange's wall and the lock ring"
+things = ["lock ring, magnet 1", "lock ring, magnet 2", "lock ring, magnet 3"]
+by = "epoxy, each in its hole in the lock ring, 0.2 under the floor of its groove; the ring's shut ramps never come there"
 [[held]]
-things = ["tool mount, washer 1", "tool mount, washer 2", "tool mount, washer 3"]
-by = "the three screws of the lock ring's stops"
+things = ["tool plate, washer 1", "tool plate, washer 2", "tool plate, washer 3"]
+by = "the shoulder screw that goes through both and is glued into the plate"
 [[held]]
 things = ["tool plate", "tool plate, lobe 1", "tool plate, lobe 2", "tool plate, lobe 3", "tool plate, lobe 4", "tool plate, lobe 5", "tool plate, lobe 6", "tool plate, lobe 7"]
 by = "one piece, held by the three shoulder screws that the lock ring pulls back"

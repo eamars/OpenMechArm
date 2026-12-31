@@ -16,7 +16,7 @@ may have more sides than the shapes ask for, never fewer. Square inside corners 
 between any two cuts, on the turned and sawn parts as well. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
 no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else.
 Not looked at: number of tools, fits; and how a part is held, which CAD/cam.py checks with real tool paths (docs/making.md).
-The base's and the tool holders' posts are turned, not milled. The lock ring is steel, the rest aluminium.
+The base's and the tool holders' posts are turned, not milled. All are aluminium, the lock ring of the harder kind, 7075.
 """
 
 from __future__ import annotations
@@ -38,11 +38,11 @@ from workers import side_by_side            # arm/workers.py: solids knows the w
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
-            "forearm": ["-y"], "holder foot": ["+z", "-z"], "lock ring": ["+x"], "tool plate": ["+x"], "switch bridge": ["+x", "-x"], "probe foot": ["+z", "-z"]}
+            "forearm": ["-y"], "holder foot": ["+z", "-z"], "tool plate": ["+x"], "probe foot": ["+z", "-z"]}
 # the sides each is cut from, in this order
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
           "forearm end wall": ["-x", "+x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
-          "lock ring": ["-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"], "switch bridge": ["+x"],
+          "lock ring": ["+x", "-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"],
           "probe foot": ["+z", "-y"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
@@ -58,7 +58,8 @@ REASONS = {
     "forearm end wall": "J4's seat, the tongue and all holes from behind. The front, second: what the vice held is cut off flat",
     "holder plate": "all of its shape from above. The underside, second: what the vice held is cut off flat. It has no holes near its two "
                     "front arms to screw it down by while its outline is cut",
-    "tool flange": "its back, second: the seat on J6's output, cut flat, and round the hub the room for the lock ring, with its three posts",
+    "tool flange": "its back, second: the seat on J6's output, cut flat, and round the hub the room for the lock ring, with its stop and the three pads' pockets",
+    "lock ring": "the ramps, the magnets' holes and all else from the front. The back, second: what the vice held is cut off flat, and the heads bear there",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",
     "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: two of J6's eight screw holes, which lie "
@@ -70,9 +71,7 @@ WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
               "forearm": dims.ELBOW_CABLE_HOLE, "wrist bracket 1": dims.CABLE_HOLE, "wrist bracket 2": dims.CABLE_HOLE,
               "tool flange": dims.CABLE_HOLE}
 THIN = 0.8                          # mm, the least metal between two cuts (JLC: 0.8 advised, 0.5 the limit)
-MEANT_THIN = {
-    "lock ring": (1, "a ridge 0.2 mm high and 2 long between the seat of a screw's head and the switch's bay. It goes as the edges are broken"),
-}   # part: at how many places its metal may be thinner, and why
+MEANT_THIN = {}   # part: at how many places its metal may be thinner, and why
 SLIT = 0.5                          # mm of metal round a pin's hole
 HOLDER = 13.5                       # a drill's holder needs this much room beside a Ø3 drill, all round: an ER16 collet chuck, 28 mm across, and 1 mm of air, as CAD/cam.py counts just touching as a fault
 

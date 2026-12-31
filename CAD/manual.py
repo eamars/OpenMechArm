@@ -42,7 +42,7 @@ import fit
 import harness
 import order
 import solids
-from dims import BENCH_TOP, SPRINGS
+from dims import BENCH_TOP
 from screws import HEAD_HIGH, HOLDERS
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools"), str(solids.REPO / "Hardware" / "cables")]
@@ -59,7 +59,6 @@ OTHER = [("boards", "touch probe", "wired camera"), ("boards", "hotend", "wired 
 SIZE = [1920, 1440]                     # as in the OpenTrickler manual
 KEYS = {2.0: 1.5, 2.5: 2.0, 3.0: 2.5, 4.0: 3.0, 8.0: 6.0}   # mm, the hex key by the screw's thread
 AWAY = 300.0                            # mm: from so far off a part is brought in
-STACKED = {"SPR-DISC-12.5": SPRINGS}      # drawn as one piece for each stack
 CLOSE = 2.6                             # a picture is at most so many times as wide as what the step adds ...
 LEAST = 150.0                           # ... but shows this much, mm
 NOT_BY_NAME = {"holder of the touch probe, post": "MET-PROBE-POST", "holder of .*, post": "MET-HOLDER-POST", "holder of .*, plate": "MET-HOLDER-PLATE", "holder of .*, foot": "MET-HOLDER-FOOT",
@@ -1821,7 +1820,7 @@ def chapter(title, steps):
     parts.pop("BRD-TIE", None)                      # few of them are drawn: the steps count them
     for sku in [k for k in parts if k.startswith("PLG")]:                   # a cable's own plugs come with it: the page on cables has them
         parts[sku] = sum(1 for n in named[sku] if re.fullmatch(r"J\d plug, cap|gripper, empty plug", n))
-    parts = {sku: n * STACKED.get(sku, 1) for sku, n in parts.items() if n}
+    parts = {sku: n for sku, n in parts.items() if n}
     uses.update({k: n for k, n in parts.items() if k.startswith("PLG")})
     made = {k: n for k, n in parts.items() if k not in printed and k not in uses}
     out = [f"# {title}", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model {mark(steps)} -->", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", ""]

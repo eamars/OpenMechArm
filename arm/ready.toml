@@ -13,10 +13,11 @@
 "forearm end wall" = "drawn"
 "wrist bracket ?" = "drawn"
 "tool flange" = "drawn"
-"lock ring" = "drawn"
+"lock ring*" = "drawn"            # and its magnets
+"lock pad*" = "drawn"
 "switch bridge" = "drawn"
 "tool plate*" = "drawn"             # the hotend's and the touch probe's too, without what they carry
-"tool mount, *" = "drawn"           # pins, springs, washers
+"tool mount, *" = "drawn"           # the pins
 "holder *" = "drawn"                # a tool's holder on the bench: plate, posts, foot
 "probe post" = "drawn"              # the touch probe's holder
 "probe foot" = "drawn"

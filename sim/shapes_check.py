@@ -6,9 +6,9 @@ behind() says in a moment whether a part, or how its shape is made, has changed 
 
 sim/holders.py changes the tools with forces, and what it finds is worth as much as its shapes. This holds each of them against its STEP file:
 1. Holder, tool plate, lock ring and flange, both ways: how far metal stands out of the simulator's shapes, and how much air they take for metal where something can get to it.
-   Left out: what is nearer to the axis than any part of a holder comes, and the ramps in the ring's back, which only the heads touch.
+   Left out: what is nearer to the axis than any part of a holder comes, in the ring all but its rim and levers. The holder's plate is held against the drawn one with its slip tape in it.
 2. Balls, pins and shoulder screws, which the simulator puts where dims.py says: do they lie in the drawn seats, pockets and threads?
-3. What the simulator works out instead of touching it, the screws' heads on the ring: from which angles on do they climb and come free on the drawn ring?
+3. What the simulator works out instead of touching it, the lock: from which angles on does the drawn ring pull at the heads over the drawn pads, and let them go?
 4. A waiting tool: does it stand on its lobes, with its weight well inside them? The balls stand a little out of the tool plate's front, and glue alone holds them from there.
 
 Not drawn, so nothing here speaks for it:
@@ -45,6 +45,7 @@ FITS = 0.05                     # mm a ball or a pin may stand in the metal or o
 ANGLE, SAFE = 0.3, 1.0          # degrees that the worked-out angles may be off the drawn ring's; and to the safe side
 SAMPLES = 6000
 LOW, CLEAR = 0.25, 0.3          # mm that a ball may stand further out than drawn: the plate thinner by 0.2, the seat deeper by 0.05; and how far it stays from the holder even so
+SLOPE = math.radians(dims.RAMP_SLOPE)
 INSIDE = 5.0                    # mm that a waiting tool's weight lies inside the places it stands on, at least
 TOOL = "touch probe"
 PARTS = {                       # its STEP file; the body it is in, and its shapes there; how many times it stands there, by its place in holder_parts()
@@ -96,22 +97,32 @@ def _from_the_axis(points):
     return seen[:, 2], np.hypot(seen[:, 0], seen[:, 1])
 
 
+def taped():
+    """The holder's plate with the tape in its recess: drawn as if that were metal."""
+    sys.path.append(str(solids.REPO / "CAD" / "trials"))
+    import outside
+    outside.sizes(HOLDER_TAPE=0.0, HOLDER_FLOOR=dims.HOLDER_FLOOR + dims.HOLDER_TAPE)
+    plate = solids.pieces(outside.part("holder plate").shape())[0]
+    outside.sizes()
+    return plate
+
+
 def held_against(name):
     step, body, what = PARTS[name]
     pieces = hulls(holders.drawn(TOOL if TOOL in body else "hotend", (0, 0, 0), 0, False), body, f"{body}, {what}" if what else f"{TOOL}, {name}" if body == TOOL else name)
     by = np.array(next(at for part, _, at in tool_change.holder_parts(body.split(", ")[1])[0] if part == what), float) if what else np.zeros(3)
-    part = solids.pieces(solids.step(solids.REPO / "CAD" / f"{step}.step"))[0]
+    part = taped() if step == "rack/holder-plate" else solids.pieces(solids.step(solids.REPO / "CAD" / f"{step}.step"))[0]
     probe, rng = solids.Probe(part), np.random.default_rng(1)
     points = np.array([p for face in solids.faces(part) for p, _ in probe.samples(face, 13, 11)]) + by
     if not what:
         along, away = _from_the_axis(points)
-        points = points[(away > outlines.MIDDLE) & ((name != "lock ring") | (along > along.min() + dims.RING_SEAT + dims.RING_DROP))]
+        points = points[away > outlines.MIDDLE]
     out = np.min([(points @ h.equations[:, :3].T + h.equations[:, 3]).max(axis=1) for h in pieces], axis=0)
     tris = np.concatenate([h.points[h.simplices] for h in pieces])
     area = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1)
     on = np.einsum("nk,nkj->nj", rng.dirichlet((1, 1, 1), SAMPLES), tris[rng.choice(len(tris), SAMPLES, p=area / area.sum())])
     if not what:
-        on = on[_from_the_axis(on)[1] > outlines.MIDDLE + AIR]
+        on = on[_from_the_axis(on)[1] > (dims.RING_D / 2 - 2 if name == "lock ring" else outlines.MIDDLE + AIR)]          # the ring's ways and slots are for the heads alone, and those are not touched
     whole = meshes.filled(part)
     metal, up = solids.Probe(whole), np.array([0, 0, 1.0]) if what else tool_change.FACE[:3, 2]
     side = np.eye(3)[int(abs(up[0]) > .5)]
@@ -173,18 +184,22 @@ def under_the_heads():
 
 
 def heads_as_worked_out():
-    """(what, degrees in sim/holders.py, the drawn ring's at the three heads, which side is the safe one). The sums take the first head to climb within all tolerances, and the last to come free."""
+    """(what, degrees in sim/holders.py, the drawn ring's at the three heads, which side is the safe one)."""
     turned, stands = under_the_heads()
-    first = lambda test: [float(turned[np.flatnonzero(row)[0]]) for row in test]
-    seat = dims.RING_SEAT
-    after = turned < -10.0                                      # past the ridge
-    meets = seat - (holders.HEADS_SEAT - dims.SPRING_POST_END)
-    (up, begins), (meet, down) = holders.CLIMBS_AT
-    return [("as the ring opens, the heads begin to climb out of their seats", begins, first(stands > 0.005), 1),
-            ("they are on the edge", up, first(stands > seat - 0.005), 0),
-            ("they have left it for the ramps", down, first(after & (stands < seat - 0.005)), 0),
-            ("as it shuts, they meet a ring that rests on its washers", meet, first(after & (stands < meets)), 0),
-            ("they can come out", holders.HEADS_FREE, first(np.isnan(stands)), -1)]
+    return [("the heads can come out of the ring", holders.HEADS_FREE, [float(turned[np.flatnonzero(np.isnan(row))[0]]) for row in stands], -1)]
+
+
+def on_the_pads():
+    """mm between the drawn ring and the drawn pads: as it is drawn, and turned back towards open by 10 degrees. And what they share as drawn, mm³."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    ring = solids.pieces(solids.step(solids.REPO / "CAD" / "wrist" / "lock-ring.step"))[0]
+    pads = [solids.own_board(item) for item, _ in solids.bought(()) if item["name"].startswith("lock pad")]
+    back = np.eye(4)
+    c, s = math.cos(math.radians(10)), math.sin(math.radians(10)) * -tool_change.RING_WAY
+    back[:2, :2] = [[c, -s], [s, c]]
+    back = tool_change.FACE @ back @ np.linalg.inv(tool_change.FACE)
+    apart = [[BRepExtrema_DistShapeShape(r, p).Value() for p in pads] for r in (ring, solids.placed(ring, back))]
+    return apart, max(solids.common(ring, p) for p in pads)
 
 
 def waits():
@@ -193,14 +208,14 @@ def waits():
     from OCP.BRepExtrema import BRepExtrema_DistShapeShape
     drawn, floor = solids.tool_parts(), dims.HOLDER_FACE - dims.TOOL_PLATE
     at = lambda name, turn: np.linalg.inv(tool_change.holder_at(name)) @ tool_change.held(name, turn) @ np.linalg.inv(tool_change.FACE)      # what is drawn on the arm, in the holder's frame
-    near, more = 9.0, tool_change.play()
-    for turn in np.linspace(-more, dims.MOUNT_TURN + more, 25):
+    near, more, opened = 9.0, tool_change.play(), tool_change.SHUT_AT + dims.MOUNT_TURN
+    for turn in np.linspace(opened - dims.MOUNT_SHUTS[1] - more, opened + more, 25):
         for angle in dims.MOUNT_SEATS:
             ball = (at("hotend", turn) @ [*mounts.on_flange(dims.MOUNT_AT, angle, tool_mount.BALL_UP), 1.0])[:3] - [0, 0, LOW]
             near = min(near, BRepExtrema_DistShapeShape(solids.BRepPrimAPI_MakeSphere(solids.pnt(ball), dims.BALL / 2).Shape(), drawn["holder plate"]).Value())
-    feet = BRepAlgoAPI_Common(solids.moved(solids.placed(drawn["tool plate"], at("hotend", dims.MOUNT_TURN)), (0, 0, -.05)), drawn["holder plate"]).Shape()
+    feet = BRepAlgoAPI_Common(solids.moved(solids.placed(drawn["tool plate"], at("hotend", opened)), (0, 0, -dims.HOLDER_TAPE - .05)), drawn["holder plate"]).Shape()
     corners = meshes.triangles(feet, .05, .1).reshape(-1, 3)
-    edge, inside = ConvexHull(corners[np.abs(corners[:, 2] - floor) < .01, :2]).equations, {}
+    edge, inside = ConvexHull(corners[np.abs(corners[:, 2] - floor + dims.HOLDER_TAPE) < .01, :2]).equations, {}
     for name in tool_change.TOOLS[1:]:
         m, d = tool_change.scene(tools=(name,), plate=name != "gripper")
         mujoco.mj_forward(m, d)
@@ -219,13 +234,17 @@ def main():
         print(f"{'pass' if good else 'FAIL'}  {line}", flush=True)
 
     with side_by_side(7) as pool:
-        parts, small, heads, waiting = pool.map(held_against, PARTS), pool.submit(seats), pool.submit(heads_as_worked_out), pool.submit(waits)
+        parts, small, heads, pads, waiting = pool.map(held_against, PARTS), pool.submit(seats), pool.submit(heads_as_worked_out), pool.submit(on_the_pads), pool.submit(waits)
         for name, count, out, at, air, there in parts:
             say(out < OUT and air < AIR, f"the {name}, {count} pieces: metal outside them {out:.2f} mm at most, air inside them {air:.2f}" + (f", at {at}" if out >= OUT else "") + (f", at {there}" if air >= AIR else ""))
         for what, (count, off) in small.result().items():
             say(count in (3, 6) and abs(off) < FITS, f"{what}: {count}, each within {abs(off):.2f} mm")
         for what, says, drawn, safe in heads.result():
             say(all(abs(says - at) < (SAFE if (says - at) * safe > 0 else ANGLE) for at in drawn), f"{what}: {says:.1f} degrees from locked by the simulator's sums, {', '.join(f'{at:.1f}' for at in drawn)} on the drawn ring")
+        (now, back), shares = pads.result()
+        say(max(now) < 0.02 and shares < 0.5, f"the ring as it is drawn lies on its three pads: {max(now):.3f} mm off at most, and {shares:.2f} mm³ in them")
+        up = 10 * dims.RAMP_RISE * math.cos(SLOPE)
+        say(max(abs(b - up) for b in back) < 0.03, f"10 degrees back towards open it is {', '.join(f'{b:.2f}' for b in back)} mm off them, {up:.2f} by the simulator's slope")
         near, inside = waiting.result()
         say(near >= CLEAR, f"the balls of a tool that turns in its holder, standing out as far as they may: {near:.2f} mm from the holder at least")
         for name, by in inside.items():

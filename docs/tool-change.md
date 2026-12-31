@@ -2,6 +2,8 @@
 
 What the lock does at a tool's holder, step by step, and what happens when something is not as it should be. Why it is built this way is in [`mechanics.md`](mechanics.md), "The tool mount" and "Changing tools". What each contact bears and how it wears is in [`lock-contacts.md`](lock-contacts.md).
 
+**This page and its pictures still show the lock with a latch and springs.** The arm's lock is now the wedge ring, as [`mechanics.md`](mechanics.md#the-tool-mount) has it: no latch, no springs, some 21° in the place of 30, shut where J6 reaches 7.5 N·m. The holder, the ways of the arm and most of what is under "What if" stay as they are.
+
 **Nothing here has been built or measured.** The pictures are the drawn parts, standing where the simulator had them while the arm's own program changed the hotend. Forces come from sums, with a friction that is assumed.
 
 **To try it on the simulated arm:** `python Software/serve.py --open`, "Set the arm up", "Switch on", "Take the hotend". Press Stop in the middle, and "Lead the arm out". The menu at the top also has an arm whose lock switch was set without its gauge.
@@ -227,4 +229,4 @@ In all of these the tool ends up safe, on the arm or in its holder, and the arm 
 - **The ring's own way along the screws,** 0.5 mm. So it cannot show a lever end slipping over a stud.
 - **The bevelled mouths** for the heads, and every wire.
 - **Tolerances:** all parts have their drawn sizes. What touches in a change, holder, tool plate, ring and flange, is held against the parts' own files (`python sim/shapes_check.py`). What hangs under a tool's plate, a tool's plugs and its camera are plain boxes.
-- **Real friction and wear.** 0.08 to 0.15 is assumed. The heads press a track of 0.04 mm into the ring at once, by sum, and half of the latch lasts 18,000 to 1,800,000 changes, 180,000 at the middle ([`lock-contacts.md`](lock-contacts.md)).
+- **Real friction and wear.** 0.08 to 0.15 is assumed. How the lock wears is in [`lock-contacts.md`](lock-contacts.md).

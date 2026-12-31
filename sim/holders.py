@@ -8,7 +8,7 @@
     AtHolder(name, on=True, full=True)          another tool lies in it already: its plate and its three screws
     AtHolder(name, chip=(90, 1.0))              a chip lies in the recess, at this angle round the waiting tool's axis and so many mm thick: a tool lies askew on it
     there.arm, there.board                      sim/bus_arm.py's and sim/control_board.py's, as ever
-    there.jam(-15.0)                            something in the ring's way: it turns no further than this, degrees from locked, from where it is now; None = it is free again
+    there.jam(-10.0)                            something in the ring's way: it turns no further than this, degrees from locked, from where it is now; None = it is free again
     there.studs(False)                          the holder's studs do not hold the ring any more
     there.sticks = True                         the tool stays on the flange although its ring is open
     there.catches = 0                           this one of its three heads stays caught in a ring that is not quite open, and the tool hangs there
@@ -17,11 +17,13 @@
     there.shuts, there.opens = -5.0, -7.0       it was set wrong by hand: degrees from locked at which it says shut as the ring shuts, and open as it opens
     there.lies                                  mm over the bench: the tool's place when it is in its holder, by its own frame
     there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together. there.at_studs(): the lever ends alone, at its studs
-    there.ring, there.gap, there.locked         degrees from locked, 0 to -30; mm between tool and flange, None = far apart; whether the screws' heads hold it
+    there.pulls                                 N at its three heads together
+    there.ring, there.gap, there.locked         degrees from where it locks as a rule: -21 open, past 0 if it locks later; mm between tool and flange, None = far apart; whether the screws' heads hold it
 
 What touches is MuJoCo's: tool in recess, ring against studs, three balls on six pins. Holder, tool plate, lock ring and flange have their outlines from their STEP files
-(outlines.py); sim/shapes_check.py holds all of it against the files, and says what is not drawn. What the screws' heads and the disc springs do is said
-here: from HEADS_IN on they hold the tool, until HEADS_FREE as the ring opens, and the ring rubs, most at the edge of the heads' seats. They stand on a ring that is not open. How hard, CAD/tool_mount.py says, at worst: strongest springs, most friction,
+(outlines.py); sim/shapes_check.py holds all of it against the files, and says what is not drawn. What the lock's ramps and the screws' heads do is said
+here. As the ring shuts, it takes the heads along once the ramps have used up the air behind them, and from BEGINS on it bends and pulls: the further it turns, the harder, until J6 pushes with no more.
+It holds the tool until HEADS_FREE as it opens; in truth the tool hangs loose by up to 1 mm on the way there. The heads stand on a ring that is not open. How hard it all goes, CAD/tool_mount.py says, with the most friction
 and a gear that loses 40 %, which costs J6 so much more. The simulated arm's gears and metal are stiff, so the holder stands on springs that give what the real ones would, by
 sim/dynamics.py. The heads' bevelled mouths are not in it, nor the wires.
 """
@@ -51,39 +53,37 @@ from bus_arm import TICK, Arm  # noqa: E402
 from control_board import Board  # noqa: E402
 import kept  # noqa: E402  (control_board knows where it is)
 
-HEADS_IN = -22.0                # degrees from locked: there the ring's ramps begin, and it pulls at the heads (CAD/dims.py, RING_WAY)
+BEGINS = tool_mount.begins() - dims.MOUNT_TURN      # degrees from locked: from here on the ring's ramps pull at the heads of a tool that sits
+HEADS_IN = BEGINS
 HEADS_FREE = -dims.MOUNT_TURN + math.degrees((dims.STUD_WAY - dims.STUD_HEAD) / 2 / dims.MOUNT_AT)       # as it opens, the heads can leave it only from here on
 ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held, however the parts came out within their tolerances (docs/mechanics.md, "Changing tools")
-HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
+HEADS_SEAT = tool_mount.BACK                    # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
-HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
+HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING    # mm over its seat a tool's heads meet a ring that is not open
+NECKS = dims.RING_NECK_TURN - dims.MOUNT_TURN   # degrees past locked: there the necks of a tool's heads come to the end of their slots
+ALONE = dims.RING_FOR_PIN - dims.MOUNT_TURN      # and with no tool on it goes on at least to where J6's zero pin passes it
 
 
 def _lock():
-    """What CAD/tool_mount.py works out of the ring's switch and seats. That takes it seconds and every process asks, so it is kept until one of the files it comes from changes, or the two angles
-    that they read in arm/buses.toml."""
-    file, mark = REPO / "out" / "software" / "lock-sums.json", hashlib.md5(b"".join((REPO / "CAD" / name).read_bytes() for name in ("dims.py", "ring.py", "tool_mount.py")) + repr(tool_mount.PROVEN).encode()).hexdigest()
+    """What CAD/tool_mount.py works out of the ring's switch. That takes it seconds and every process asks, so it is kept until one of the files it comes from changes."""
+    file, mark = REPO / "out" / "software" / "lock-sums.json", hashlib.md5(b"".join((REPO / "CAD" / name).read_bytes() for name in ("dims.py", "tool_mount.py"))).hexdigest()
     was = kept.read(file, {})
     if was.get("of") != mark:
-        was = {"of": mark, "tells": tool_mount.switch_tells(), "climbs": tool_mount.climbs()}
+        was = {"of": mark, "tells": tool_mount.switch_tells()}
         file.parent.mkdir(parents=True, exist_ok=True)
         kept.write(file, was)
-    return [-float(at) for at in was["tells"]], [-float(at) for at in was["climbs"]]
+    return [-float(at) for at in was["tells"]]
 
 
-TELLS, LEAVE_SEATS = _lock()    # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens, earliest and latest, if it is
-#                                 set as arm/order.toml says; and at which a head begins to climb out of its seat as the ring opens: earliest, mostly, latest
+TELLS = _lock()                 # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens, earliest and latest, if it is
+#                                 set as arm/order.toml says
 SHUTS, OPENS = (TELLS[0] + TELLS[1]) / 2, (TELLS[2] + TELLS[3]) / 2     # one that is set to the middle
-REACH = math.sqrt(dims.STUD_HEAD ** 2 - dims.RING_NECK ** 2) / 2         # mm: so far ahead of its middle, and behind it, a head still bears on the ring, beside the slot for its neck
-RIDGE, FOOT = dims.RING_WAY[1:]
-MEETS = RIDGE + (FOOT - RIDGE) * (HEADS_SEAT - dims.SPRING_POST_END) / dims.RING_DROP       # where on the ramp a head meets a ring that rests on its washers
-CLIMBS_AT = [(-math.degrees((RIDGE - REACH) / dims.MOUNT_AT), LEAVE_SEATS[1]), tuple(-math.degrees(way / dims.MOUNT_AT) for way in (MEETS + REACH, RIDGE + REACH))]
-#                                 degrees from locked where the heads climb: out of their seats as the ring opens, and up the ramps as it shuts. Here they rub as much on the way down
 WIRE = 0.9                      # mm the pin of "tool present" is pressed in when the tool sits (Hardware/boards/contact-block): so far apart it still touches
-STRONGEST, MOST_RUB = tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE), tool_mount.RUB[1]
+MOST_RUB, LOOSE = tool_mount.RUB[1], 0.3        # friction on the ramps and under the heads; and N·m that turn a ring which pulls at nothing: grease and three small magnets (assumed)
 GEAR = buses.load()["joint"]["passes"] / (1 - tool_mount.LOSES)         # what J6 has to push with for each N·m at the ring, as it counts itself
-RUBS = GEAR * 2 * MOST_RUB * 3 * STRONGEST * dims.MOUNT_AT / 1000       # N·m: the heads on one side of the ring, the springs on the other
-CLIMBS = GEAR * tool_mount.turning(STRONGEST, MOST_RUB)
+SLOPE = math.radians(dims.RAMP_SLOPE)
+BACKWARDS = dims.MOUNT_AT / 1000 * math.tan(SLOPE)                      # N·m for each N of its pull with which the ring would turn itself open,
+RUBS = GEAR * dims.MOUNT_AT / 1000 * (math.tan(SLOPE + math.atan(MOST_RUB)) + MOST_RUB - math.tan(SLOPE))       # and that friction holds it with
 BROKEN = outlines.BROKEN
 SLIDES = 0.2                    # friction of the tool in its recess, and of the ring at the studs. Assumed, and in the recess it matters: up to 0.4 nearly all changes go well, from 0.6 on many
 #                                 stop half way, at 1.0 all of them, and bare dry aluminium on itself has 1 and more (docs/mechanics.md, "Changing tools")
@@ -111,16 +111,20 @@ def gives(name):
 
 
 def bevelled(spec):
-    """The recess's edges as they are drawn. The simulator's touching shapes have sharp ones, which is on the safe side for a look at what is near. But a tool that comes down
+    """The recess with its tape, and its edges as they are drawn. The simulator's touching shapes have sharp ones, which is on the safe side for a look at what is near. But a tool that comes down
     beside its place would stand on the wall instead of sliding home; and J4 gives under the ring's torque, so that a lobe of the turning tool dips 0.1 mm into the
     mouth, and would catch on the floor's edge as it comes back."""
-    floor, round_ = dims.HOLDER_FACE - dims.TOOL_PLATE, dims.MOUNT_AT + dims.TOOL_LOBE + dims.HOLDER_AIR
+    floor, round_, tape = dims.HOLDER_FACE - dims.TOOL_PLATE, dims.MOUNT_AT + dims.TOOL_LOBE + dims.HOLDER_AIR, dims.HOLDER_TAPE
     top, cut, broken = floor + dims.HOLDER_WALL, 0, 0
     for mesh in spec.meshes:
         if not mesh.name.startswith("holder_plate_"):
             continue
         corners = np.array(mesh.uservert).reshape(-1, 3) * 1000
+        corners[np.abs(corners[:, 2] - floor + tape) < 0.01, 2] = floor                     # the slip tape lies on the floor and the side
         out = np.hypot(corners[:, 0], corners[:, 1])
+        side = (out > round_ + tape - 0.3) & (out < round_ + tape + 0.05) & (corners[:, 2] > floor - 0.01)
+        corners[side, :2] *= (1 - tape / out[side])[:, None]
+        mesh.uservert, out = corners.ravel() / 1000, np.hypot(corners[:, 0], corners[:, 1])
         edge = (np.abs(corners[:, 2] - top) < 0.01) & (out > round_ - 0.3) & (out < round_ + dims.HOLDER_LEAD - 0.01)       # also where the bevel runs out through the mouth's sides
         if edge.any():
             low, high = corners[edge].copy(), corners[edge].copy()
@@ -226,7 +230,7 @@ def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
         if model.geom(g).name.startswith((*(f"holder, {tool}" for tool in tools), "lock ring")) or its.startswith(tools):
             model.geom_solref[g], model.geom_solimp[g], model.geom_friction[g, 0], model.geom_priority[g] = STIFF, HARD, SLIDES, 1
     ring = model.joint("lock ring").id
-    model.jnt_limited[ring], model.jnt_range[ring] = 1, np.radians([-dims.MOUNT_TURN, dims.RING_PAST])     # the flange's spring posts stop it at both ends
+    model.jnt_limited[ring], model.jnt_range[ring] = 1, np.radians([-dims.MOUNT_TURN, ALONE])       # the flange's stop ends its way where it is open
     model.jnt_solref[ring], model.jnt_solimp[ring] = STIFF, HARD
     turns = model.jnt_dofadr[ring]
     model.dof_armature[turns] = 0.01                            # a light ring between hard contacts would rattle; and MuJoCo's friction holds nothing light:
@@ -242,7 +246,7 @@ def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
 
 class AtHolder:
     def __init__(self, name, on=False, off=(0.0, 0.0, 0.0), turned=0.0, empty=False, full=False, chip=None, start=None, beside=()):
-        self.names, self.sticks, self.catches, self.switch, self.locked, self.tells = (name, *beside), False, None, True, on, on
+        self.names, self.sticks, self.catches, self.switch, self.locked, self.tells, self.jammed = (name, *beside), False, None, True, on, on, None
         self.sets_switch()
         self.arm = arm = Arm(start=tool_change.REST_DEG if start is None else start, made=drawn(name, off, turned, empty, full, chip, beside))
         self.model, self.data = m, d = arm.model, arm.data
@@ -314,9 +318,14 @@ class AtHolder:
         return along, float(np.linalg.norm(away - along * out))
 
     def jam(self, at):
-        ends = [-dims.MOUNT_TURN, dims.RING_PAST]
-        if at is not None:
-            ends[int(self.ring < at)] = at
+        self.jammed = None if at is None else (int(self.ring < at), at)
+        self._ends()
+
+    def _ends(self):
+        """How far the ring turns now."""
+        ends = [-dims.MOUNT_TURN, NECKS if self.locked else ALONE]
+        if self.jammed:
+            ends[self.jammed[0]] = self.jammed[1]
         self.model.jnt_range[self.model.joint("lock ring").id] = np.radians(ends)
 
     def takes_away(self):
@@ -365,14 +374,16 @@ class AtHolder:
         ring, (gap, beside) = self.ring, self.gap
         if self.locked and ring < HEADS_FREE and not self.sticks:
             self.locked = False
-        elif not self.locked and ring > HEADS_IN and gap < WIRE and beside < 1.0:
+        elif not self.locked and ring > max(BEGINS - max(gap, 0.0) / dims.RAMP_RISE, HEADS_FREE) and gap < WIRE and beside < 1.0:
             self.locked = True
+        self._ends()
         self.data.eq_active[self.lock] = self.locked
         self.data.eq_active[self.one] = caught = self.catches is not None and not self.locked and ring > ALL_FREE and (gap < WIRE or bool(self.data.eq_active[self.one]))
         if caught:                                              # both bodies have the arm's own frame, so the head has one place in both
             self.model.eq_data[self.one, :6] = np.tile(np.array(mounts.on_flange(dims.MOUNT_AT, dims.MOUNT_STUDS[self.catches], HEADS_SEAT)) / 1000, 2)
         self.model.geom_pos[self.shut] = AWAY if self.locked or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front
-        self.model.dof_frictionloss[self.turns] = CLIMBS if self.locked and any(low < ring < high for low, high in CLIMBS_AT) else RUBS
+        self.pulls = float(tool_mount.pulls_at(ring + dims.MOUNT_TURN)) if self.locked else 0.0
+        self.model.dof_frictionloss[self.turns], self.data.qfrc_applied[self.turns] = LOOSE + RUBS * self.pulls, -BACKWARDS * self.pulls * tool_change.RING_WAY
         self.tells = ring > (self.opens if self.tells else self.shuts)
         mount, touches, shut = self.board.own.mount, gap < WIRE and beside < 1.0, self.switch and self.tells
         if touches != (mount.name is not None):

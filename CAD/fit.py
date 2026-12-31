@@ -34,7 +34,7 @@ import looked
 import mounts
 import order
 import solids
-from screws import AGAIN, AGAIN_BEFORE, HEAD_HIGH, HOLDERS, SCREWS, SHORT, WASHER
+from screws import AGAIN, AGAIN_BEFORE, HEAD_HIGH, HOLDERS, SCREWS, SHORT
 
 sys.path.append(str(solids.CAD / "skin"))
 from workers import side_by_side  # noqa: E402
@@ -85,7 +85,7 @@ def screw_places(group, drawn, joints):
         at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 and (q - p) @ into < 0 for q in over)]
         ring = [p for g in SCREWS if g[8] and g[5:7] == (part, d) for p in seats(drawn[part], d, g[9], joints[g[8][0]], g[8][1])]
         at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 for q in ring)]      # screws on a circle of their own, where they are the same size
-    return [p - WASHER.get(name, 0.0) * into for p in at], into
+    return at, into
 
 
 @lru_cache
@@ -442,7 +442,7 @@ def mounted(i):
                 if not metal.metal(at + d * into + r * (around * np.cos(w) + beside * np.sin(w)))]
         if bare:
             wrong.append(f"{where}: too little metal round it, {min(bare):.1f} mm in")
-        if size and min(long, high) < IN_METAL * size:
+        if size and min(long, high) < min([IN_METAL * size, *(mounts.SHORT[t] for t in things if t in mounts.SHORT)]) - .01:
             wrong.append(f"{where}: only {min(long, high):.1f} mm of thread")
         if long > high - .5 and not through:
             wrong.append(f"{where}: the screw goes {long:g} mm in and meets the end of its hole")
@@ -464,6 +464,8 @@ def mounted(i):
             while left and up < STACK:                              # from the metal outwards: each lies on it or on another that this screw holds
                 pad = solids.cylinder(at - (up + .1) * into, at - (up + .3) * into, mounts.THREAD[thread] + (0 if pin else 1))
                 over = [t for t in things if sum(solids.common(pad, s) for s in all_[t]) >= .95 * solids.volume(pad)]
+                rim = solids.cylinder(at - (up + .1) * into, at - (up + .3) * into, mounts.HEAD[thread])
+                over += [t for t in things if t in mounts.SLOTTED and sum(solids.common(rim, s) for s in all_[t]) >= .2 * solids.volume(rim)]
                 left, up = [t for t in left if t not in over], up + .5 if over else STACK
             wrong += [f"{where}: {t} does not cover it" for t in left]
             tops = [d for t in things for s in all_[t] for d in np.arange(up, 13, .5) if solids.common(s, solids.cylinder(at - (d + .1) * into, at - (d + .3) * into, 2.0)) > .3]
@@ -528,7 +530,7 @@ def zero_pin(name):
         return f"{name}: its two sides have no zero pin's hole in line"
     foot, low, high = both[0]
     all_ = everything()[0]
-    things = [(n, s, _box(s)) for n in order.there(tuple(all_), "camera bracket", None, True) for s in all_[n]]
+    things = [(n, s, _box(s)) for n, s in lets_pass(name, [(n, s) for n in order.there(tuple(all_), "camera bracket", None, True) for s in all_[n]])]
     if name in ASIDE:
         import travel                                       # here, as it reads this file itself
         things = [(n, s, _box(s)) for n, s in ((n, travel.turned(s, solids.joints()["J5"], ASIDE[name]) if link >= 5 else s) for n, link, s in travel.bodies())]
@@ -544,12 +546,20 @@ def zero_pin(name):
     finished = [(n, link, s) for n, link, pieces, *_ in try_skin.things() if room.ROOM not in n and not n.endswith("turning away") and n not in tools and n.split(", ")[0] not in travel.TOOLS
                 for s in pieces]
     finished += [(n, link, s) for n, (link, s) in try_skin.pieces().items()]
+    finished = [(n, link, s) for (n, s), (_, link, _) in zip(lets_pass(name, [(n, s) for n, _, s in finished]), finished)]
     in_it = hits(way, [(n, s, _box(s)) for n, s in ((n, travel.turned(s, solids.joints()["J5"], ASIDE[name]) if name in ASIDE and link >= 5 else s) for n, link, s in finished)])
     off = COVERS.get(name, ())
     more = [n for n in in_it if n not in off]
     if more:
         return f"{name}: on the finished arm its zero pin meets {', '.join(more)}" + (f" with {' and '.join(off)} taken off" if off else "")
     return "" if not off or set(off) & set(in_it) or name == "J1" else f"{name}: {' and '.join(off)} is not in its zero pin's way any more: COVERS names it for nothing"
+
+
+def lets_pass(name, things):
+    """For J6's zero pin the lock ring is turned by hand, until its notch stands before the pin."""
+    import travel
+    j6 = solids.joints()["J6"]
+    return [(n, travel.turned(s, j6, dims.RING_FOR_PIN - dims.MOUNT_TURN) if name == "J6" and n.startswith("lock ring") else s) for n, s in things]
 
 
 def overlap(names):

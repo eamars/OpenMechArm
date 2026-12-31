@@ -37,7 +37,8 @@ import stamp  # noqa: E402
 
 KEPT = HERE / ".meshes"
 VENDOR = REPO / "Hardware" / "vendor" / "models"
-DENSITY = {"aluminium": 2.70e-6, "steel": 7.85e-6, "ABS": 1.05e-6}        # kg per mm³
+DENSITY = {"aluminium": 2.70e-6, "7075": 2.81e-6, "steel": 7.85e-6, "ABS": 1.05e-6}        # kg per mm³
+PLASTIC = ("ABS", "POM")
 COARSE = 2.5            # mm: how far a piece may stand off the part before it is cut again
 HOLE = 10.0             # mm: round holes up to this wide are filled in the pieces
 UNUSED = 24 * 3600.0   # s: how long after its last use a mesh is kept that no longer belongs to the CAD
@@ -50,7 +51,7 @@ def _described():
 
 def _tools_described():
     """The metal ones: a gripper's printed parts are plain boxes in the simulator (arm/bought.toml)."""
-    return [p for p in tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["tool_part"] if p["material"] != "ABS"]
+    return [p for p in tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["tool_part"] if p["material"] not in PLASTIC]
 
 
 def _skin_described():

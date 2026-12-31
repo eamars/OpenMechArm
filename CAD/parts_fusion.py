@@ -20,7 +20,6 @@ importlib.reload(mounted)
 REPO = Path(__file__).resolve().parents[1]
 MM = 0.1                    # Fusion's API works in cm
 DENSITY = 2.70e-6           # kg per mm³, aluminium 6061
-STEEL = {"lock ring": 7.85e-6}      # the parts that are not
 
 
 # ---------------------------------------------------------------- geometry, in mm

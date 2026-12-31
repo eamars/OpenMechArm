@@ -1,6 +1,6 @@
 """Has everything bought its place on the drawn parts? (arm/bought.toml against the STEP files, zero pose)
 
-Run:  python CAD/room.py          (well under a minute)
+Run:  python CAD/room.py          (some minutes)
 
   place    nothing bought cuts into a drawn part, a joint, a screw head or another bought thing, and nothing hangs in the air.
            With each tool and camera. Wires too: they may only run into plugs, clamps and boards
@@ -56,6 +56,8 @@ WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is
 # what stands on or in one another by design
 TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hotend, heater, lower", "nozzle"), *(("hotend, heater", f"hotend, wires, to the {n}") for n in ("heater", "sensor")),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
+            *((f"tool plate, shoulder screw {i}, head", "lock ring") for i in (1, 2, 3)),            # they pull it back by 0.2 as it is shut, and it is drawn unbent
+            *((f"lock pad {i}", "lock ring") for i in (1, 2, 3)),          # a pad's screw hole is taken as full, up to its slant's higher side. sim/shapes_check.py holds the ring against the drawn pads
             ("hotend, heater", "hotend, heater, lower"), ("hotend, heater, Rapido's", "hotend, heater, Rapido's, lower"), ("hotend, heater, Rapido's, lower", "nozzle"), ("hotend, heater, Rapido's", "nozzle"), ("hotend, heater, Rapido's", "hotend, Rapido, heatsink"),
             *(("hotend, heater, Rapido's", f"hotend, wires, to the Rapido's {n}") for n in ("heater", "sensor")), ("hotend, Rapido, heatsink", "hotend, Rapido, tube's coupling"), ("hotend, Rapido, heatsink", "hotend, Rapido block, shelf"),
             *(("hotend, Rapido, heatsink", f"hotend, Rapido block, {n}") for n in ("back", "front", "fan's side", "air's side")),        # it hangs in a round bore, which the walls' boxes do not show
@@ -273,7 +275,7 @@ def place(fitted):
     for i, (s, pieces) in enumerate(items):
         own, solid = s.get("joint"), pieces[0]
         for piece in pieces:
-            hit = cuts(piece, [f for f in around if f[0] != own])
+            hit = cuts(piece, [f for f in around if f[0] != own and frozenset((s["name"], f[0])) not in together])
             if hit:
                 wrong.append(f"{s['name']} cuts into {hit}")
                 break

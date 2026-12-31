@@ -114,7 +114,8 @@ output_face = [628.9, 0.0, 191.0]
 limit = [-170.0, 170.0]
 speed_limit = 120.0
 torque_limit = 9.0          # with more, a tool that is stuck could be twisted off its balls
-lock_torque = 16.0          # only while it turns the tool lock at a holder, and back to the other before the arm leaves (CAD/tool_mount.py)
+shut_torque = 7.5           # and as it shuts the tool lock at a holder: the lock is shut where J6 reaches that (CAD/tool_mount.py)
+lock_torque = 16.0          # only while it opens the tool lock at a holder, and back to the other before the arm leaves (CAD/tool_mount.py)
 
 # The tool face: the back of the plate that every tool has, seated on the quick mount. It turns with J6. Positions that the kinematics takes or
 # gives are of this face: its centre, the direction a tool points (out), and a second direction
@@ -208,20 +209,23 @@ step = "wrist/tool-flange"
 [[part]]
 name = "lock ring"
 moves_with = "J6"
-material = "steel"
+material = "7075"
 step = "wrist/lock-ring"
-
-[[part]]
-name = "switch bridge"
-moves_with = "J6"
-material = "aluminium"
-step = "wrist/switch-bridge"
 
 # Drawn too, but only there with a tool on: what it weighs and where it touches is in arm/bought.toml, with each tool.
 [[tool_part]]
 name = "tool plate"
 material = "aluminium"
 step = "wrist/tool-plate"
+# What the lock has of plastic: its three pads, one file in a frame of its own (arm/bought.toml, "lock pad 1"), and the bridge of its switch, printed
+[[tool_part]]
+name = "lock pad"
+material = "POM"
+step = "wrist/lock-pad"
+[[tool_part]]
+name = "switch bridge"
+material = "ABS"
+step = "wrist/switch-bridge"
 # The gripper's printed parts, drawn in a frame of their own: the tool face at 0, z outwards.
 [[tool_part]]
 name = "gripper body"

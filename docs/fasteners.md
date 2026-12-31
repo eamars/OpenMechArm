@@ -31,7 +31,7 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 
 ## Washers
 
-One kind, wide M3. Three lie under the screws that stop the tool mount's lock ring, whose slots are wider than those screws' heads. Two lie under each tool's earth lug screw: there the usual M3 x 10 would otherwise come out behind and touch the flange. One is a gauge as well, for the lock's switch.
+Two kinds. Wide M3: two lie under each tool's earth lug screw, where the usual M3 x 10 would otherwise come out behind and touch the flange. M4 of 300 HV: one under each of a tool's three shoulder screws. It passes the lock's pull on to the soft plate, and it sets how high the screw's head sits: a lock that shuts too early or too late gets another one.
 
 ## Where the design trusts a printed part's position
 
@@ -55,6 +55,8 @@ Gone from the upper arm and the forearm (2026-12-24):
 
 Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 10 cap heads with 2 mm of plastic under them, and on the next
 bracket the same screws with 4 mm. So the countersunk screws are gone from the arm.
+
+New with the wedge ring: three M2 x 3 for its pads. Gone with it: nine disc springs, three M3 x 10 and their washers.
 
 Gone from the tool flange:
 

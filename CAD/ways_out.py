@@ -33,11 +33,12 @@ FRAME = {"base plate", "base top", "shoulder bracket", "upper arm", "forearm", "
 OUTPUT = {"J1": "shoulder bracket to base joint", "J2": "upper arm to shoulder joint", "J3": "forearm to elbow joint", "J4": "wrist bracket 1 to J4", "J5": "wrist bracket 2 to J5", "J6": "tool flange to J6"}
 RING = {"J1": "base joint to top plate", "J2": "shoulder joint to bracket", "J3": "elbow joint to upper arm", "J4": "J4 to end wall", "J5": "J5 to wrist bracket 1", "J6": "J6 to wrist bracket 2"}
 WHOLE = {"wrist": "end wall to forearm", "top of the base": "top plate to posts"}
-CARRIED = {"base top": "top of the base", "shoulder bracket": "beyond J1", "upper arm": "beyond J2", "forearm": "beyond J3", "forearm end wall": "wrist", "wrist bracket 1": "beyond J4", "wrist bracket 2": "beyond J5", "tool flange": "beyond J6"}
+CARRIED = {"base top": "top of the base", "shoulder bracket": "beyond J1", "upper arm": "beyond J2", "forearm": "beyond J3", "forearm end wall": "wrist", "wrist bracket 1": "beyond J4", "wrist bracket 2": "beyond J5", "tool flange": "beyond J6",
+           **{f"lock pad {k}": "beyond J6" for k in (1, 2, 3)}, **{f"lock ring, magnet {k}": "lock ring" for k in (1, 2, 3)}}
 CABLES_END = {"lock ring's switch": "lock switch", **{f"sensors, {on}": f"temperature sensor 1, {on}" for on in ("base", "shoulder", "upper arm", "forearm")}}      # names of arm/cables.toml that no thing has
 TURNED = {"beyond J4": [{"J5": 60.0}, {"J5": -60.0}], "wire strap, wrist bracket 1": [{}, {"J5": 45.0}, {"J5": -45.0}, {"J5": 90.0}, {"J5": -90.0}]}         # J5 turned aside for the keys: a screw is reached if it is in one of these poses
 LIFTS = (5.0, 12.0, 25.0)       # mm that a thing is lifted first, off its seat, where it does not get away straight
-OWN = {"lock ring": "lock ring's stops", "stop ring 1": "base turn's stop in the top plate", "stop ring 2": "shoulder's stops in the bracket", "stop ring 4": "elbow's stop in the upper arm"}
+OWN = {"lock ring": "tool flange to J6", "stop ring 1": "base turn's stop in the top plate", "stop ring 2": "shoulder's stops in the bracket", "stop ring 4": "elbow's stop in the upper arm"}
 AFTER = {"skin, wrist 1, body": ["skin, wrist 1, cap"], "skin, wrist 1, seam": ["skin, wrist 1, cap"],       # what else is first: its screws are reached past the motor, with the cap off;
          "skin, base, back": ["skin, base, corner"], "front piece of the base's skin": ["skin, base, back"],      # the corner laps over the cover, whose screws hold it to the front;
          "T board, base": ["front piece of the base's skin"], "T board, shoulder": ["shell of the shoulder's skin"],      # and a board's plugs and screws are under its shell

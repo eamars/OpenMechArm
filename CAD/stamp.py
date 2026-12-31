@@ -27,7 +27,7 @@ KINDS = (       # which files make a kind, and its group in the tree: the first 
     (r"skin, ", (SKINS, "shells")), (r"in the skin |cables, .* skin\b", (SKINS, "lights and fans in them")), (r"tool, |(metal, )?tool plate$", ("tools",)),
     (r"metal, ", ("metal",)), (r"cables, ", ("cables",)), (r"screws ", ("screws",)),
     (r"boards", ("boards",)), (r"wired camera", ("cameras",)), (r"", ("bought parts",)))
-BLACKENED = ("lock ring",)   # steel, blackened like the screws
+BLACKENED = ("lock ring",)   # its hard coat is as dark as the screws
 
 
 def _text(path):
@@ -54,7 +54,7 @@ def boards():
 
 def board(name):
     """Its STEP file: a board's is written by Hardware/boards/check.py, that of a part of ours, printed or of the tools' holders, by trials/trials.py."""
-    ours = (CAD / folder / f"{name.replace(' ', '-')}.step" for folder in ("carriers", "rack"))
+    ours = (CAD / folder / f"{name.replace(' ', '-')}.step" for folder in ("carriers", "rack", "wrist"))
     return next((f for f in ours if f.exists()), CAD.parent / "Hardware" / "boards" / name / f"{name}.step")
 
 

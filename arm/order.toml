@@ -115,7 +115,7 @@
 "end wall to forearm" = { nm = 2, held = "forearm", glue = true }
 "shoulder's stops in the bracket" = { nm = 8, held = "BLD-VICE", glue = true, why = "less than every other M8, as a hit bends these two the most" }
 "elbow's stop in the upper arm" = { nm = 12, held = "BLD-VICE", glue = true }
-"lock ring's stops" = { nm = 1.2, held = "hand", glue = true }
+"lock pad *" = { nm = 0.1, held = "hand", glue = true, why = "it presses on 0.8 mm of plastic; the pocket holds the pad, and the lock ring presses it home" }
 "mast to its foot" = { nm = 12, held = "BLD-VICE", glue = true }
 "mast's foot to the bench" = { nm = 12, held = "bench strip, mast*", glue = false }
 "mast's camera head to the mast" = { nm = 2, held = "hand", grip = 45, glue = false, why = "it presses on plastic, which gives, and which thread glue cracks" }
@@ -829,13 +829,19 @@ uses = { "PLG-GH-3" = 1, "PLG-GH-PIN" = 2, "RES-120" = 1, "RES-120-FUSE" = 1 }
 tools = ["BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER"]
 [[step]]
 apart = "mount"
-do = "The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, one of the three that the tool plate gets later, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: nine in all, each a shallow cone: the first with its wide rim away from the flange, the next the other way round, so that the two rims meet, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed"
-adds = ["tool flange", "lock ring", "tool mount, seat pin*", "tool mount, disc springs*", "tool mount, washer*"]
-screws = ["lock ring's stops"]
-way = { "tool mount, seat pin*" = [30, 0, 0], "tool mount, disc springs*" = [-30, 0, 0], "lock ring" = [-50, 0, 0], "tool mount, washer*" = [-60, 0, 0] }
-see = [0.75, -1, 0.55]
+do = "The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, one of the three that the tool plate gets later, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: the three pads of white or black plastic into the pockets in its wall's back, the slanted side up. Each has its hole a little out of the middle and goes on one way round only; no screw goes in by force. An M2 x 3 through each, a small drop of thread glue on it, 0.1 N·m: its head lies below the pad's face"
+adds = ["tool flange", "tool mount, seat pin*", "lock pad*"]
+way = { "tool mount, seat pin*" = [30, 0, 0], "lock pad*" = [-30, 0, 0] }
+see = [-0.75, -1, 0.55]
 uses = { "BAL-8" = 3 }
-tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-GREASE"]
+tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-KEYS"]
+[[step]]
+apart = "mount"
+do = "The lock ring. First its three magnets, each into the hole at the deep end of a ramp, in epoxy, a day: they lie a little below the ramp's floor, and which way round does not matter, as they only pull at the pads' steel screws. Then a thin film of grease on the pads, the ramps and the flange's hub, and the ring over the hub from behind, its ramps towards the pads, its two lever ends clear of the stop on the flange. Until the flange is on J6 it lies there loose. Turned back to the stop, the magnets hold it"
+adds = ["lock ring", "lock ring, magnet*"]
+way = { "lock ring*" = [-50, 0, 0] }
+see = [-0.75, -1, 0.55]
+tools = ["BLD-EPOXY", "BLD-GREASE"]
 [[step]]
 apart = "wrist"
 takes = ["mount"]
@@ -1380,7 +1386,7 @@ adds = []
 screws = ["touch probe's holder, plate to its posts"]
 shows = { "holder of the touch probe, plate" = [[0, 0, 4], [-40, -40, 0]] }
 see = [0.75, -1, 0.55]
-tools = ["BLD-PTFE", "BLD-ADJUSTABLE"]
+tools = ["BLD-SLIP-TAPE", "BLD-ADJUSTABLE"]
 
 [[step]]
 apart = "touch probe"

@@ -111,7 +111,7 @@ def switch(front):
     """The switch that feels the lock ring: on its bridge in the flange, and as it is set."""
     parts, out = solids.parts(), np.array(mounts.on_flange(1, D.SWITCH_AT, 0.0)) - mounts.on_flange(0, 0, 0.0)
     here = lambda r, angle, high: np.array(mounts.on_flange(r, angle, high))
-    items = [(parts["tool flange"], METAL), (parts["lock ring"], POST), (parts["switch bridge"], TOOL)]
+    items = [(parts["tool flange"], METAL), (parts["lock ring"], POST), *((p, TOOL) for s, ps in solids.bought() if s["name"] == "switch bridge" for p in ps)]
     items += [(p, SCREW) for s, ps in solids.bought() if s["name"].startswith("lock switch") for p in ps]
     side = here(1, D.SWITCH_AT + 90, 0.0) - here(0, 0, 0.0)
     top = here(0, 0, D.BRIDGE_AT + D.BRIDGE)
@@ -124,14 +124,14 @@ def switch(front):
                          ((30, 610), "one M3 in a slot: loosened,\nthe bridge slides out and in", where(m3 + (3, 0, 0))), ((520, 30), "the ring's bore presses the lever\nonly when the ring is shut", where(here(D.RING_BORE / 2 - 1.5, 1.0, D.SWITCH_FLOOR + 5)))], None
     turned = tool_mount.set_at()
     items[1] = (solids.placed(parts["lock ring"], spun(here(0, 0, 0.0), turned)), POST)
-    lever, rest = (here(r - w / 2, a, 5.0) for (r, w), a in ((D.RING_LEVER, D.RING_LEVERS[0] - turned), (D.REST, D.RESTS[0])))
-    lever, rest = np.array(lever), np.array(rest)
-    middle, across = (lever + rest) / 2, (rest - lever) / np.linalg.norm(rest - lever)
-    axes = np.column_stack([np.cross(across, (1, 0, 0)), across, (1, 0, 0)])
-    key = solids.block(middle + (14, 0, 0), axes, (9.2, 8.0, 44.0))
+    neck = D.RING_LEVERS[0] - D.MOUNT_TURN                  # a lever's angle with the ring open: the stop's flat side lies along it
+    along, across = (here(1, neck + a, 0.0) - here(0, 0, 0.0) for a in (0, 90))
+    middle = here(0, 0, 5.0) + (D.RING_STOP[0] + D.REST_END) / 2 * along + (tool_mount.KEY - D.RING_LEVER[1]) / 2 * across
+    slab = lambda a: solids.block(middle + (17, 0, 0), np.column_stack([math.cos(a) * along + math.sin(a) * across, math.cos(a) * across - math.sin(a) * along, (1, 0, 0)]), (12.0, tool_mount.KEY, 38.0))
+    key = solids.BRepAlgoAPI_Common(solids.BRepAlgoAPI_Common(slab(0.0), slab(math.pi / 3)).Shape(), slab(-math.pi / 3)).Shape()        # six-sided
     items += [(key, TOOL)]
     picture, where = seen(items, 180 + 24, -20, 270, here(6, -20, 14.0))
-    return picture, [((30, 30), f"an 8 mm hex key between a lever end\nof the ring and the rest beside it:\nthe ring stands {tool_mount.set_at():.1f} degrees before locked", where(middle + (24, 0, 0))),
+    return picture, [((30, 30), f"a {tool_mount.KEY:g} mm hex key between the stop\nand the neck of the lever beside it:\nthe ring stands {D.MOUNT_TURN - tool_mount.set_at():.1f} degrees from open", where(middle + (24, 0, 0))),
                      ((30, 600), "now the bridge is pushed outwards\nuntil the meter beeps, and tightened", where(m3 + (3, 0, 0)))], None
 
 
@@ -141,15 +141,15 @@ def mount(half):
     parts, bought = solids.parts(), [(s["name"], p) for s, ps in solids.bought({"tool plate"}) for p in ps]
     named = lambda colour, *starts: [(p, colour) for n, p in bought if n.startswith(starts)]
     face, back = D.FLANGE, D.FLANGE + D.MOUNT_GAP
-    arm = [(parts["tool flange"], METAL), (parts["lock ring"], POST), (parts["switch bridge"], STEEL), *named(STEEL, "tool mount, seat pin", "tool mount, washer"),
-           *named(RED, "tool mount, disc"), *named(SCREW, "contact block", "lock switch")]
+    arm = [(parts["tool flange"], METAL), (parts["lock ring"], POST), *named(STEEL, "switch bridge", "tool mount, seat pin"),
+           *named(RED, "lock pad"), *named(SCREW, "contact block", "lock switch")]
     balls = [solids.BRepPrimAPI_MakeSphere(solids.pnt(here(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS]
-    tool = [(solids.tool_parts()["tool plate"], TOOL), *named(STEEL, "tool plate, shoulder screw"), *((b, STEEL) for b in balls)]
+    tool = [(solids.tool_parts()["tool plate"], TOOL), *named(STEEL, "tool plate, shoulder screw", "tool plate, washer"), *((b, STEEL) for b in balls)]
     if half == "arm":
         picture, where = seen(arm, 215, -25, 280, here(0, 0, face))
         rest, lever = D.RESTS[1], D.RING_LEVERS[1]
         return picture, [((30, 10), "the wrist camera's place", where(here(D.CAMERA_EAR[1] - 3, D.CAMERA_EAR[0], face - 1))), ((500, 10), "three seats, two hard rollers each", where(here(33, 333, face))),
-                         ((30, 560), "contacts: 24 V, CAN, tool present", where(here(5, 180, face))), ((600, 600), "ways in for the screws", where(here(34, 293, face - 4))),
+                         ((30, 560), "contacts: 48 V, CAN, tool present", where(here(5, 180, face))), ((600, 600), "ways in for the screws", where(here(34, 293, face - 4))),
                          ((30, 650), "lock ring, two lever ends", where(here(D.RING_LEVER[0] - 3, lever, face - 7))), ((380, 650), "a rest, to squeeze a lever against", where(here(D.REST[0] - 3, rest, face)))], None
     if half == "tool":
         picture, where = seen(tool, 35, -22, 280, here(0, 0, back))
@@ -165,10 +165,10 @@ def mount(half):
     j6 = [(p, SCREW) for ps in solids.joint_shapes(solids.joints()["J6"]).values() for p in ps]
     picture, where = seen([(solids.cut(solids.placed(p, turned), away), c) for p, c in arm + tool + j6], 90, 0, 250, middle - (4, 0, 0))
     there = lambda x, r: middle + (x, 0, r)
-    spring = turned[:3, :3] @ here(34, 237.5, D.FLANGE_WALL - tool_mount.LOCKED / 2) + turned[:3, 3]
+    pad = turned[:3, :3] @ here(D.PAD_AT, D.MOUNT_PADS[1], D.FLANGE_WALL) + turned[:3, 3]
     return picture, [((30, 10), "the ring pulls at the screw's head", where(there(-12, 38))), ((520, 10), "flange", where(there(-3, 40.5))), ((670, 90), "tool plate", where(there(4, 36))),
                      ((670, 380), "contacts", where(there(-4, 0))), ((30, 550), "J6", where(there(-24, -20))), ((180, 610), "lock ring", where(there(tool_mount.BACK + D.RING / 2 - face, -38))),
-                     ((560, 640), "disc springs", where(spring))], None
+                     ((560, 640), "a pad, one of three", where(pad))], None
 
 
 def holding(used):

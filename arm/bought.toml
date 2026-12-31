@@ -63,6 +63,24 @@ origin = [0.0, 0.0, 0.0]
 x = [-0.21814, 0.97592, 0.0]
 z = [0.0, 0.0, 1.0]
 
+[frame."lock pad 1"]        # to each of the three pads under the lock ring's ramps
+in = "tool face"
+origin = [0.0, 0.0, 0.0]
+x = [-0.43837, 0.89879, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[frame."lock pad 2"]
+in = "tool face"
+origin = [0.0, 0.0, 0.0]
+x = [-0.55919, -0.82904, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[frame."lock pad 3"]
+in = "tool face"
+origin = [0.0, 0.0, 0.0]
+x = [0.99756, -0.06976, 0.0]
+z = [0.0, 0.0, 1.0]
+
 [frame."lock switch"]       # to the switch in the tool flange's middle that feels the lock ring
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
@@ -1869,46 +1887,52 @@ frame = "tool face"
 cylinder = [[27.37, -8.39, -0.8], [36.28, -12.93, -0.8], 6.0]
 mass = 0.0022
 [[shape]]
-name = "tool mount, disc springs 1"      # three of 12.5 x 6.2 x 0.35 in a row, as high as with a tool locked
+name = "lock pad 1"          # POM, our own (CAD/wrist): the lock ring's ramps run up on them
 on = "J6"
-frame = "tool face"
-cylinder = [[-14.9, 30.56, -7.2], [-14.9, 30.56, -5.9], 12.5]
-bore = 6.2
-mass = 0.0008
+frame = "lock pad 1"
+box = [[30.0, -3.5, -6.6], [39.0, 3.5, -3.1]]
+printed = "lock pad"        # milled, not printed: the part that is drawn
+copy = 1
+mass = 0.0002
 [[shape]]
-name = "tool mount, disc springs 2"
+name = "lock pad 2"
 on = "J6"
-frame = "tool face"
-cylinder = [[-18.27, -28.68, -7.2], [-18.27, -28.68, -5.9], 12.5]
-bore = 6.2
-mass = 0.0008
+frame = "lock pad 2"
+box = [[30.0, -3.5, -6.6], [39.0, 3.5, -3.1]]
+printed = "lock pad"
+copy = 2
+mass = 0.0002
 [[shape]]
-name = "tool mount, disc springs 3"
+name = "lock pad 3"
 on = "J6"
-frame = "tool face"
-cylinder = [[33.63, -5.03, -7.2], [33.63, -5.03, -5.9], 12.5]
-bore = 6.2
-mass = 0.0008
+frame = "lock pad 3"
+box = [[30.0, -3.5, -6.6], [39.0, 3.5, -3.1]]
+printed = "lock pad"
+copy = 3
+mass = 0.0002
 [[shape]]
-name = "tool mount, washer 1"      # wider than the ring's slot, which the screw's head is not
+name = "lock ring, magnet 1"      # 5 x 2, in the deep end of each ramp: over a pad's screw while the ring is open, it keeps it there. Drawn with the ring shut
 on = "J6"
 frame = "tool face"
-cylinder = [[-14.9, 30.56, -11.5], [-14.9, 30.56, -10.7], 9.0]
-bore = 3.2
-mass = 0.0004
+cylinder = [[-25.67, 23.94, -9.4], [-25.67, 23.94, -7.4], 5.0]
+mass = 0.0003
 [[shape]]
-name = "tool mount, washer 2"
+name = "lock ring, magnet 2"
 on = "J6"
 frame = "tool face"
-cylinder = [[-18.27, -28.68, -11.5], [-18.27, -28.68, -10.7], 9.0]
-bore = 3.2
-mass = 0.0004
+cylinder = [[-7.9, -34.2, -9.4], [-7.9, -34.2, -7.4], 5.0]
+mass = 0.0003
 [[shape]]
-name = "tool mount, washer 3"
+name = "lock ring, magnet 3"
 on = "J6"
 frame = "tool face"
-cylinder = [[33.63, -5.03, -11.5], [33.63, -5.03, -10.7], 9.0]
-bore = 3.2
+cylinder = [[33.57, 10.26, -9.4], [33.57, 10.26, -7.4], 5.0]
+mass = 0.0003
+[[shape]]
+name = "switch bridge"      # printed: it carries the switch that feels the lock ring, and slides as that is set
+on = "J6"
+box = [[638.1, -11.2, 202.3], [640.3, 14.2, 218.2]]
+printed = "switch bridge"
 mass = 0.0004
 [[shape]]
 name = "contact block"      # our own round board with spring pins, drawn (Hardware/boards/contact-block): 24 V, CAN, earth, tool present. 1.2 thick, from z = -6.3
@@ -2050,46 +2074,70 @@ frame = "tool face"
 cylinder = [[-20.70, 26.97, 0.0], [-20.70, 26.97, 8.0], 13.0]
 mass = 0.0015
 [[shape]]
-name = "tool plate, shoulder screw 1"      # Ø5 x 10 with an M4 thread, which is all in the plate
+name = "tool plate, washer 1"      # M4 of 300 HV, one under each shoulder
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
-cylinder = [[20.46, 27.15, -10.0], [20.46, 27.15, 0.0], 5.0]
+cylinder = [[20.46, 27.15, -0.8], [20.46, 27.15, 0.0], 9.0]
+bore = 4.3
+mass = 0.0003
+[[shape]]
+name = "tool plate, washer 2"
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
+frame = "tool face"
+cylinder = [[-33.26, 7.07, -0.8], [-33.26, 7.07, 0.0], 9.0]
+bore = 4.3
+mass = 0.0003
+[[shape]]
+name = "tool plate, washer 3"
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
+frame = "tool face"
+cylinder = [[13.28, -31.3, -0.8], [13.28, -31.3, 0.0], 9.0]
+bore = 4.3
+mass = 0.0003
+[[shape]]
+name = "tool plate, shoulder screw 1"      # Ø5 x 10; its M4 thread, 8 long, goes through the washer into the plate
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
+frame = "tool face"
+cylinder = [[20.46, 27.15, -10.8], [20.46, 27.15, -0.8], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 1, head"
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
-cylinder = [[20.46, 27.15, -14.0], [20.46, 27.15, -10.0], 9.0]
+cylinder = [[20.46, 27.15, -14.8], [20.46, 27.15, -10.8], 9.0]
 mass = 0.002
 [[shape]]
 name = "tool plate, shoulder screw 2"
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
-cylinder = [[-33.26, 7.07, -10.0], [-33.26, 7.07, 0.0], 5.0]
+cylinder = [[-33.26, 7.07, -10.8], [-33.26, 7.07, -0.8], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 2, head"
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
-cylinder = [[-33.26, 7.07, -14.0], [-33.26, 7.07, -10.0], 9.0]
+cylinder = [[-33.26, 7.07, -14.8], [-33.26, 7.07, -10.8], 9.0]
 mass = 0.002
 [[shape]]
 name = "tool plate, shoulder screw 3"
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
-cylinder = [[13.28, -31.3, -10.0], [13.28, -31.3, 0.0], 5.0]
+cylinder = [[13.28, -31.3, -10.8], [13.28, -31.3, -0.8], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 3, head"
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
-cylinder = [[13.28, -31.3, -14.0], [13.28, -31.3, -10.0], 9.0]
+cylinder = [[13.28, -31.3, -14.8], [13.28, -31.3, -10.8], 9.0]
 mass = 0.002
 # The gripper (CAD/gripper) as outlines, 0.6 kg. The two jaws slide apart along y, 0 to 86 mm; drawn closed on the powder cup's handle, 23.5 wide.
 # All that slides with a jaw is called "gripper, finger +" or "-". python CAD/gripper/try_gripper.py checks that the drawn parts lie inside

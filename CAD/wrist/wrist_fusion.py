@@ -6,7 +6,9 @@ The parts (docs/mechanics.md):
   wrist bracket 1  an L on J4's output; its second leg holds J5
   wrist bracket 2  an angle on J5's output; its round head holds J6, which lies over the floor
   tool flange      the arm's half of the quick mount: a hub on J6's output with a wall in front, which has the seats for a tool's balls
-  lock ring        steel, behind that wall: turned, it pulls a tool's three shoulder screws. Drawn locked
+  lock ring        behind that wall: turned, it runs up on the three pads and draws a tool's three shoulder screws back. Drawn shut, as far as it turns as a rule
+  lock pad         POM, three alike in the wall's back. A frame of its own
+  switch bridge    printed: it carries the switch that feels the ring
   tool plate       the tool's half, one on every tool. Drawn where it is with a tool on
 
 J4 is held by the forearm's end wall (CAD/forearm/forearm_fusion.py).
@@ -248,25 +250,25 @@ def bridge_outline(j6, slides, more, low, high):
 def switch_bridge(j6):
     low, high = BRIDGE_AT, BRIDGE_AT + BRIDGE
     s, (x, y) = bridge_outline(j6, 0.0, 0.0, low, high)
-    (end, r), half, side, mill = BRIDGE_TONGUE, (SWITCH_BAY[1] - BRIDGE_PLAY[0]) / 2, x + BRIDGE_SLIDE + BRIDGE_ROUND, 2.0
+    (end, r), half, side, mill = BRIDGE_TONGUE, (SWITCH_BAY[1] - BRIDGE_PLAY) / 2, x + BRIDGE_SLIDE + BRIDGE_ROUND, 2.0
     at = lambda *p: beside_switch(j6, *p)
-    block = lambda x0, x1, y0, y1: pf.prism([at(x0, y0, low), at(x1, y0, low), at(x1, y1, low), at(x0, y1, low)], j6["axis"], BRIDGE)
+    block = lambda x0, x1, y0, y1, z=low: pf.prism([at(x0, y0, z), at(x1, y0, z), at(x1, y1, z), at(x0, y1, z)], j6["axis"], high + 1 - z if z > low else BRIDGE)
     s.add_solid(block(12.0, end - r, -half, half))                                             # the tongue, between the bay's walls
     s.add_solid(block(12.0, end, r - half, half - r))
     for k in (-1, 1):
         s.add_cyl(at(end - r, k * (half - r), low), at(end - r, k * (half - r), high), 2 * r)
-    corner = block(side - 1, side + mill, -half - mill, 1 - half)                              # as round as the cutter where it leaves the bridge
+    corner = block(side - 1, side + mill, -half - mill, 1 - half)
     corner.cut_cyl(at(side + mill, -half - mill, low - 1), at(side + mill, -half - mill, high + 1), 2 * mill)
     s.add_solid(corner)
     s.cut_cyl(on_mount(j6, 0, 0, low - 1), on_mount(j6, 0, 0, high + 1), 2 * BRIDGE_INNER)
-    pf.bevel(s, on_mount(j6, 0, 0, high), j6["axis"], 2 * BRIDGE_INNER, BRIDGE_EDGE)          # the switch's two wires pass here
     ends = [(x + k * BRIDGE_SLIDE, y) for k in (-1, 1)]
     for p in ends:
-        s.cut_cyl(beside_switch(j6, *p, low - 1), beside_switch(j6, *p, high + 1), M3_HOLE)
-    side = [M3_HOLE / 2 * k for k in (-1, 1)]
-    s.cut_solid(pf.prism([beside_switch(j6, ends[a][0], y + side[b], low - 1) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))], j6["axis"], BRIDGE + 2))
-    for p in SWITCH_HOLES:                                  # the switch's own screws, cut through: they hang down into its case and hold it where it is
-        s.cut_cyl(beside_switch(j6, *p, low - 1), beside_switch(j6, *p, high + 1), M2_TAP)
+        s.cut_cyl(at(*p, low - 1), at(*p, high + 1), M3_HOLE)
+    slot = [M3_HOLE / 2 * k for k in (-1, 1)]
+    s.cut_solid(pf.prism([at(ends[a][0], y + slot[b], low - 1) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))], j6["axis"], BRIDGE + 2))
+    s.cut_solid(block(0.0, 40.0, y - 10.0, y + M3_HEAD_BORE / 2, low + BRIDGE_HEAD))         # lower where its M3's head slides
+    for p in SWITCH_HOLES:                                  # the switch's own screws cut their thread here, hang down into its case and hold it where it is
+        s.cut_cyl(at(*p, low - 1), at(*p, high + 1), M2_PLASTIC)
     return s
 
 
@@ -283,8 +285,7 @@ def tool_flange(j6, p6):
         tip.add_cyl(on_mount(j6, REST[0], angle, FLANGE_WALL - 1), on_mount(j6, REST[0], angle, top), 2 * REST[1])
         tip.cut_cyl(on_mount(j6, 0, 0, FLANGE_WALL - 2), on_mount(j6, 0, 0, top + 1), 2 * REST_END)
         s.cut_solid(tip)
-    for angle in MOUNT_SPRINGS:
-        s.add_cyl(on_mount(j6, MOUNT_AT, angle, SPRING_POST_END), on_mount(j6, MOUNT_AT, angle, FLANGE), SPRING_POST)
+    ring_stop(s, j6)
     carry(s, j6, p6["output"], FLANGE)
     # the middle, and the pockets round it
     s.cut_cyl(pf.add(c, a, MIDDLE_FLOOR), pf.add(c, a, top), MIDDLE)
@@ -310,61 +311,131 @@ def tool_flange(j6, p6):
     for angle in MOUNT_STUDS:
         s.cut_cyl(on_mount(j6, MOUNT_AT, angle, 0), on_mount(j6, MOUNT_AT, angle, top), STUD_WAY)
         s.cut_cone(on_mount(j6, MOUNT_AT, angle, FLANGE - STUD_MOUTH), STUD_WAY, on_mount(j6, MOUNT_AT, angle, top), STUD_WAY + 2 * STUD_MOUTH + 2)
+    for angle in MOUNT_PADS:                                # in its back, for the pads that the ring's ramps run up on
+        wide, long, corner = PAD_POCKET
+        pocket(s, j6, angle, PAD_AT - long / 2, PAD_AT + long / 2, wide, FLANGE_WALL - 1, FLANGE_WALL + PAD_DEEP, corner)
     pf.mounts(s, "tool flange")
-    for angle in MOUNT_SPRINGS:
-        s.cut_cyl(on_mount(j6, MOUNT_AT, angle, 0), on_mount(j6, MOUNT_AT, angle, top), M3_TAP)
     pf.zero_slot(s, j6, c[0] + FLANGE_WALL - 1, c[0] + top)     # J6's zero pin goes through wall and ring into bracket 2
     return s
 
 
-def lock_ring(j6, turn=0.0):
-    """`turn` = 0 locked, -MOUNT_TURN open."""
-    seat = FLANGE + MOUNT_GAP - STUD_LONG           # where the shoulder screws' heads bear
-    back = seat - RING_SEAT
-    low, high, s = back - 1, back + RING + 1, pf.Solid()
-    s.add_cyl(on_mount(j6, 0, 0, back), on_mount(j6, 0, 0, back + RING), RING_D)
-    for angle in RING_LEVERS:
-        pf.lobe(s, on_mount(j6, 0, 0, back), j6["axis"], RING, RING_D / 2, on_mount(j6, RING_LEVER[0] - RING_LEVER[1] / 2, angle + turn, back), RING_LEVER[1] / 2, MOUNT_ROOT)
-    s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, high), RING_BORE)
-    zero, angle = ZERO_AT["J6"]                     # the zero pin's way through the locked ring, open to its bore
-    s.cut_solid(finger(j6, angle - 90 + turn, 20.0, zero + 2.5, 5.0, low, high))
-    first, r, wide = RING_PRESSES
-    curved_slot(s, j6, r - wide / 2, wide, first + turn, angle - 90 + turn, low, high)
-    for angle in MOUNT_SPRINGS:
-        air = math.degrees((SPRING_SLOT - SPRING_POST) / 2 / MOUNT_AT)
-        curved_slot(s, j6, MOUNT_AT, SPRING_SLOT, angle - RING_PAST + air + turn, angle + MOUNT_TURN - 0.5 + turn, low, high)       # the ring stops at the posts both ways
-    edge, ridge, foot = RING_WAY
-    middle = (ridge + foot) / 2
-    r, wide = (20.0 + 57.0) / 2, 37.0               # across: from inside the bore to past the lever ends, as a step at a lever's root would raise the stress
-    for angle in MOUNT_STUDS:
-        angle += turn
-        curved_slot(s, j6, MOUNT_AT, RING_NECK, angle - 1, angle + MOUNT_TURN, low, high)            # a degree more than the ring turns: it never comes to the screws' necks
-        s.cut_cyl(on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, low), on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, high), STUD_WAY)
-        # on its back: the head's seat, the slope up to the ridge, the ramp down from there, and the thin place where the head comes in
-        at = lambda way, frame: [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, way, frame, 0))]
-        turned = angle + RING_SEAT_TILT
-        side, out = at(1, turned + 90), at(1, turned)
-        face = lambda t, z: pf.add(on_mount(j6, r, turned, z), side, t - math.radians(RING_SEAT_TILT) * MOUNT_AT)
-        s.cut_slab(face((edge - 5.2) / 2, seat - 2), side, j6["axis"], edge + 5.2, 4.0, wide)
-        _facet(s, j6, face(edge, seat), face(ridge, back), out, wide)
-        turned = angle + math.degrees(middle / MOUNT_AT)
-        side, out = at(1, turned + 90), at(1, turned)
-        face = lambda t, z: pf.add(on_mount(j6, r, turned, z), side, t - middle)
-        _facet(s, j6, face(ridge, back), face(foot, back + RING_DROP), out, wide)
-        s.cut_slab(face(foot + 5.6, back + RING_DROP - 2), side, j6["axis"], 11.2, 4.0, wide)
+def ring_stop(solid, j6):
+    """What stops the open ring: the last of the RESTS, filled up to a flat side that lies along a lever's neck, and going on behind the wall."""
+    neck = RING_LEVERS[0] - MOUNT_TURN                      # a lever's angle with the ring open
+    middle = -(RING_LEVER[1] + REST[1]) / 2                 # beside that line, and the rest's own middle lies on this one too
+    turn = math.degrees(math.asin(-middle / (REST[0] - REST[1] / 2)))
+    if abs((neck - turn - RESTS[2] + 180) % 360 - 180) > 0.05:
+        raise ValueError(f"dims.RESTS: the third has to stand at {(neck - turn) % 360:.1f} degrees, or its side does not lie along the open ring's lever")
+    tip = pf.Solid()
+    tip.add_solid(spoke(j6, neck, (REST[0] - REST[1] / 2) * math.cos(math.radians(turn)), REST[0], REST[1], FLANGE_WALL, FLANGE, middle))
+    tip.add_solid(spoke(j6, neck, RING_STOP[0], REST[0], RING_STOP[2], RING_STOP[1], FLANGE_WALL + 1, -(RING_LEVER[1] + RING_STOP[2]) / 2))
+    r, rim, side = RING_STOP_ROOT, FLANGE_D / 2, RING_LEVER[1] / 2                 # a curve from that side into the wall's rim
+    long = math.sqrt((rim + r) ** 2 - (side - r) ** 2)
+    at = lambda u, v: on_mount(j6, math.hypot(u, v), neck + math.degrees(math.atan2(v, u)), FLANGE_WALL)
+    root = pf.prism([at(u, v) for u, v in ((long, -side - 1), (long, -side), (long, r - side), (long * rim / (rim + r), (r - side) * rim / (rim + r)), (rim - 4, (r - side) * rim / (rim + r)), (rim - 4, -side - 1))],
+                    j6["axis"], FLANGE - FLANGE_WALL)
+    solid.add_solid(root)
+    low, high, turn = FLANGE_WALL - 1, FLANGE + 1, math.degrees(math.atan2(r - side, long))
+    free = sector(j6, rim, REST[0] + 5, neck + turn, neck + 8, low, high)       # beside that side nothing of the rest's own curve stays
+    free.add_cyl(on_mount(j6, rim + r, neck + turn, low), on_mount(j6, rim + r, neck + turn, high), 2 * r)
+    free.add_solid(pf.prism([pf.add(at(u, v), j6["axis"], -1) for u, v in ((long, r - side), (long, -side), (2 * long, -side), (2 * long, 2 * (r - side)))], j6["axis"], high - low))
+    under = pf.Solid()                                      # what goes on behind the wall is cut to that side already
+    under.add_cyl(on_mount(j6, 0, 0, FLANGE_WALL), on_mount(j6, 0, 0, high), 2 * REST[0] + 20)
+    free.keep_inside(under)
+    solid.cut_solid(free)
+    round_ = pf.Solid()
+    round_.add_cyl(on_mount(j6, 0, 0, 0), on_mount(j6, 0, 0, FLANGE), 2 * REST_END)
+    tip.keep_inside(round_)
+    solid.add_solid(tip)
+
+
+def flank(j6, r0, r1, a0, a1, at, high, above):
+    """What lies up to `above` in front of a screw thread's flank, between two distances and two angles less than half a turn apart: the flank is `high` over J6's output at the angle
+    `at`, and falls by RAMP_RISE for each degree towards larger angles."""
+    s = pf.Solid()
+    s.add_flank(lambda r, a: on_mount(j6, r, a, high - RAMP_RISE * (a - at)), (r0, r1), (a0, a1), pf.add([0, 0, 0], j6["axis"], above))
     return s
 
 
-def _facet(solid, j6, a, b, across, wide):
-    """Cut away what lies behind the flat strip from a to b, this wide along `across`."""
-    along = [q - p for p, q in zip(a, b)]
-    long = math.sqrt(sum(v * v for v in along))
-    along = [v / long for v in along]
-    down = pf._cross(along, across)
-    if sum(p * q for p, q in zip(down, j6["axis"])) > 0:
-        down = [-v for v in down]
-    middle = [(p + q) / 2 for p, q in zip(a, b)]
-    solid.cut_slab(pf.add(middle, down, 1.5), along, across, long, wide, 3.0)
+def ramp_groove(j6, angle, back):
+    """The way of one pad in the ring's front, whose back is at `back`: `angle` is the pad's with the ring open."""
+    r0, r1, deep = RAMP_GROOVE
+    top, a0, a1 = back + RING, angle - RAMP_ENDS - 2, angle + RAMP_BEYOND
+    low, high, c = top - deep, top + 1, RAMP_CORNER
+    near, far = r0 + c, r1 - c                              # as round as its cutter at its end, whose side is straight between the two corners
+    s = sector(j6, r0, r1, a0, a1 - math.degrees(math.asin(c / near)), low, high)
+    s.add_solid(sector(j6, near, r1, a0, a1 - math.degrees(math.asin(c / far)), low, high))
+    ends = [math.sqrt(r * r - c * c) for r in (near, far)]
+    for r in ends:
+        s.add_solid(_rod(j6, a1, r, -c, c, low, high))
+    s.add_solid(spoke(j6, a1, *ends, 2 * c, low, high, -c))
+    s.keep_inside(flank(j6, r0 - 5, r1 + 5, a0 - 1, a1 + 8, angle - RAMP_ENDS, top, 10.0))
+    return s
+
+
+def lock_ring(j6, turn=0.0):
+    """`turn` = 0 shut, as far as the lock turns as a rule; -MOUNT_TURN open."""
+    back, turn = RING_BACK, turn + MOUNT_TURN               # its angles in dims.py are counted with the ring open
+    top = back + RING
+    low, high, s = back - 1, top + 1, pf.Solid()
+    s.add_cyl(on_mount(j6, 0, 0, back), on_mount(j6, 0, 0, top), RING_D)
+    for angle in RING_LEVERS:
+        pf.lobe(s, on_mount(j6, 0, 0, back), j6["axis"], RING, RING_D / 2, on_mount(j6, RING_LEVER[0] - RING_LEVER[1] / 2, angle + turn - MOUNT_TURN, back), RING_LEVER[1] / 2, RING_ROOT)
+    s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, high), RING_BORE)
+    for angle in MOUNT_STUDS:                               # the way of each head, and the slot of its neck, which goes on until the lock is shut
+        s.cut_cyl(on_mount(j6, MOUNT_AT, angle + turn, low), on_mount(j6, MOUNT_AT, angle + turn, high), STUD_WAY)
+        curved_slot(s, j6, MOUNT_AT, RING_NECK, angle - RING_NECK_TURN + turn, angle + turn, low, high)
+    for angle in MOUNT_PADS:
+        s.cut_solid(ramp_groove(j6, angle + turn, back))
+        wide, deep = RING_MAGNET
+        s.cut_cyl(on_mount(j6, PAD_SCREW_AT, angle + turn, top - RAMP_GROOVE[2] - deep), on_mount(j6, PAD_SCREW_AT, angle + turn, high), wide)
+    s.cut_solid(switch_bay(j6, turn, low, high))
+    angle, wide, out = RING_PIN
+    s.cut_solid(finger(j6, angle + turn, 20.0, out, wide, low, high))
+    s.cut_solid(climb(j6, RING_BAY[0], angle + turn, RING_PIN_FLANK + turn, low, high))
+    return s
+
+
+def switch_bay(j6, turn, low, high):
+    """Where the switch's lever comes out of the ring's bore, and the straight flank that presses it in as the ring shuts. Its two corners are as round as the cutter."""
+    out, a1, a0, end = RING_BAY
+    c, far = RING_BAY_CORNER, out - RING_BAY_CORNER
+    spot = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+    (ax, ay), (bx, by) = spot(out, a0), spot(RING_BORE / 2, end)
+    long = math.hypot(ax - bx, ay - by)
+    nx, ny = (ay - by) / long, (bx - ax) / long             # square to the flank, towards the axis
+    if nx * ax + ny * ay > 0:
+        nx, ny = -nx, -ny
+    level = nx * ax + ny * ay + c                           # the corner's middle lies on this line, and `far` from the axis
+    along = math.sqrt(far ** 2 - level ** 2)
+    x, y = max(((nx * level - s * ny * along, ny * level + s * nx * along) for s in (1, -1)), key=lambda p: (p[0] - bx) * (ax - bx) + (p[1] - by) * (ay - by))
+    middle = math.degrees(math.atan2(y, x))
+    s = sector(j6, 20.0, out, middle + turn, a1 + turn - math.degrees(math.asin(c / far)), low, high)
+    for r, a in ((far, middle), (far, a1 - math.degrees(math.asin(c / far)))):
+        s.add_cyl(on_mount(j6, r, a + turn, low), on_mount(j6, r, a + turn, high), 2 * c)
+    s.add_solid(spoke(j6, a1 + turn, 20.0, math.sqrt(far ** 2 - c ** 2), c, low, high, -c / 2))
+    to = [(x, y), (x - c * nx, y - c * ny), (bx, by), spot(20.0, end), spot(20.0, middle)]
+    s.add_solid(pf.prism([on_mount(j6, math.hypot(*p), math.degrees(math.atan2(p[1], p[0])) + turn, low) for p in to], j6["axis"], high - low))
+    return s
+
+
+def climb(j6, out, a0, a1, low, high):
+    """A straight flank in the ring's bore, from `out` at one angle to the bore at another."""
+    a, b = on_mount(j6, out, a0, low), on_mount(j6, RING_BORE / 2, a1, low)
+    return pf.prism([a, b, on_mount(j6, 20.0, a1, low), on_mount(j6, 20.0, a0, low)], j6["axis"], high - low)
+
+
+def lock_pad(j6=None):
+    """One of the three pads, in a frame of its own (arm/bought.toml, "lock pad 1"): x outwards, z towards the tool, 0 on J6's axis in the tool face. Its face is the ramps' own flank."""
+    wide, long, corner = PAD
+    floor, out = FLANGE_WALL + PAD_DEEP - FLANGE - MOUNT_GAP, FLANGE_WALL - PAD_OUT - FLANGE - MOUNT_GAP          # what lies in its pocket, and the middle of its face
+    s = pf.rounded([PAD_AT - long / 2, -wide / 2, out - 2], [PAD_AT + long / 2, wide / 2, floor], 2, corner)
+    behind = pf.Solid()                                     # it stands out more on the side of larger angles
+    behind.add_flank(lambda r, a: [r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), out - RAMP_RISE * a], (PAD_AT - 8, PAD_AT + 8), (-12, 12), [0, 0, -8.0])
+    s.cut_solid(behind)
+    s.cut_cyl([PAD_SCREW_AT, 0, out - 4], [PAD_SCREW_AT, 0, floor + 1], PAD_HOLE)
+    s.cut_cyl([PAD_SCREW_AT, 0, out - 4], [PAD_SCREW_AT, 0, out + PAD_SINK + PAD_HEAD[1]], PAD_HEAD[0])
+    return s
 
 
 def tool_plate(j6):

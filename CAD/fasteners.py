@@ -26,16 +26,17 @@ from pathlib import Path
 
 import numpy as np
 
+import dims
 import fit
 import mounts
 import order
 import solids
 from screws import HEAD_HIGH, HOLDERS, SCREWS, STEEL, weight
 
-SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
-HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
+SOLD = [3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
+HEADS = {3.8: "cap", 5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("T board carrier", "board tray", "forearm board", "mark's sensor", "wire clamp, shoulder bracket", "wire clamp, base", "wire clamp, J4's back", "wire strap", "wire saddle", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "camera bracket", "plug post, shoulder", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
-UNDER_HEAD = {"clamp's resistor": 2.5, "forearm board, standoff": 9.6, "wire clamp": 4.0, "wire saddle": 4.0, "wire strap, wrist bracket 1": 2.0, "earth lug": 0.8, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
+UNDER_HEAD = {"lock pad": round(dims.PAD_OUT + dims.PAD_DEEP - dims.PAD_SINK - dims.PAD_HEAD[1], 2), "clamp's resistor": 2.5, "forearm board, standoff": 9.6, "wire clamp": 4.0, "wire saddle": 4.0, "wire strap, wrist bracket 1": 2.0, "earth lug": 0.8, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
 THROUGH = ("control board, standoff", "forearm board, standoff")     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
 OTHERS = [           # screws of neither list: (size, length, how many in each, what for, the things of arm/bought.toml that take so many each)
     ("M3", 10, 2, "T boards and the clamp's board, into their printed carriers", ("T board, base", "T board, shoulder", "T board, elbow", "clamp board")),
@@ -72,7 +73,7 @@ def mount_screws():
             continue
         into = np.array(into, float)
         probes = [solids.Probe(s) for t in things for s in everything[t]]
-        beside = fit.under_the_head(into, mounts.HEAD[thread]) if things[0] in ours else np.zeros((1, 3))          # our own metal has its screws' holes, an outline has not
+        beside = fit.under_the_head(into, mounts.HEAD[thread]) if things[0] in ours or things[0] in mounts.SLOTTED else np.zeros((1, 3))          # what is drawn has its screws' holes, an outline has not
         for at in (np.array(p, float) for p in places):
             there = lambda d: any(p.metal(at - d * into + b) for p in probes for b in beside)
             inside = [d for d in np.arange(.25, 40, .25) if there(d)]
@@ -150,7 +151,7 @@ def short():
     """The screws of mounts.py that, at a length that is sold, hold by less than one and a half diameters, or have nothing found under the head: sentences.
     The thing held has to be drawn for a screw that fits."""
     return [f"{thing}, on the {part}: {size} x {sold}, {held:.1f} mm in the metal" for thing, part, size, sold, held in
-            sorted({(thing, part, size, sold, round(held, 1)) for thing, part, size, sold, _, _, _, thick, held, _ in mount_screws() if held < fit.IN_METAL * float(size[1:]) - .01 or thick < .5})]
+            sorted({(thing, part, size, sold, round(held, 1)) for thing, part, size, sold, _, _, _, thick, held, _ in mount_screws() if held < mounts.SHORT.get(thing, fit.IN_METAL * float(size[1:])) - .01 or thick < .5})]
 
 
 def _by(row):

@@ -11,7 +11,7 @@ Where the holders stand and how fast the arm moves is in tool_change.toml, next 
 are the drawn parts (CAD/rack, CAD/wrist).
 
 How a tool is let go: the arm slides it into its holder from the side, a little high, and goes down until the tool plate lies on the holder. Four studs of
-the holder now stand beside the lock ring's two lever ends. J6 turns by 30 degrees; the ring stands still, so it opens, and the tool stays lying in the
+the holder now stand beside the lock ring's two lever ends. J6 turns by some 21 degrees; the ring stands still, so it opens, and the tool stays lying in the
 holder's recess. Taking it is the same backwards. A lever end has some air between its studs: J6 turns that much further, and comes back by as much, so
 that the ring stands free of the studs before the arm moves on.
 
@@ -28,7 +28,7 @@ For other programs:
     Room(tool)                                      that scene for moves/trial.py
     REST_DEG                                        the pose in which every motion begins and ends
 
-A motion's file has a row every 0.02 s: t_s, J1_deg to J6_deg, tool (what is on the arm, a number) and ring_deg (the lock ring against the flange: 0 locked, -30 open).
+A motion's file has a row every 0.02 s: t_s, J1_deg to J6_deg, tool (what is on the arm, a number) and ring_deg (the lock ring against the flange: 0 locked, as far as it goes as a rule, -21 open).
 """
 
 from __future__ import annotations
@@ -96,9 +96,12 @@ def held(name, turn=0.0):
     return face_pose(at, radius, face, turn + (0.0 if towards > 0 else 180.0))
 
 
+SHUT_AT = -dims.RING_LEVERS[0]          # degrees the tool face has to be turned in a holder, so that the lever ends of a shut ring come in between the studs
+
+
 def waiting(tool):
     """The tool face's pose for a tool that lies in its holder: turned by what opens the ring."""
-    return held(TOOLS[tool], dims.MOUNT_TURN)
+    return held(TOOLS[tool], SHUT_AT + dims.MOUNT_TURN)
 
 
 # ---- shapes
@@ -324,7 +327,7 @@ def take(tool):
 
 def let_go(tool):
     m = begin(REST_DEG, tool)
-    before = held(TOOLS[tool])
+    before = held(TOOLS[tool], SHUT_AT)
     before[:3, 3] += [0, 0, MOVE["lift"]] - MOVE["draw"] * into(tool)
     m.joints(before).line(MOVE["draw"] * into(tool), MOVE["slide"]).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"]).wait(MOVE["wait"])
     turn_ring(m, 1)

@@ -13,10 +13,11 @@ import math
 
 import dims
 
-DRILL = {"M3": 2.5, "M8": 6.8, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
-THREAD = {"M3": 3.0, "M8": 8.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
-HEAD = {"M3": 5.5, "M8": 13.0, "pin Ø4": 4.0}
-KEY = {"M3": 2.5, "M8": 6.0, "pin Ø4": 4.0}
+DRILL = {"M2": 1.6, "M3": 2.5, "M8": 6.8, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M2": 2.0, "M3": 3.0, "M8": 8.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M2": 3.8, "M3": 5.5, "M8": 13.0, "pin Ø4": 4.0}
+SLOTTED = ("switch bridge",)        # its screw stands in a slot: nothing of it is met on the screw's own line
+KEY = {"M2": 1.5, "M3": 2.5, "M8": 6.0, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, OUT_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, 1, 0), (0, -1, 0)
 J6_FACE, AXIS_Z = 628.9, 191.0
@@ -39,6 +40,9 @@ def on_upper_arm(step, side):
     """A place in the two rows of threads on the upper arm's outer face: the step along the bar from the shoulder, and which row."""
     return dims.UPPER_ROW + dims.UPPER_ROW_STEP * step, 77.0, AXIS_Z + side * dims.UPPER_ROW_OFF
 
+
+# mm in the metal, less than one and a half diameters: the flange's wall has no more behind a pad's pocket. The screw only keeps the pad there, and by sum the thread stands five times what 0.1 N·m pulls
+SHORT = {f"lock pad {i}": 2.2 for i in (1, 2, 3)}
 
 MOUNTS = [
     # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
@@ -118,7 +122,8 @@ MOUNTS = [
     ("wrist bracket 2", ["spare: the pattern"], "M3", 9.0, 6.0, IN_Y, [(604.0, -47.0, z) for z in (172.0, 210.0)]),
     ("wrist bracket 2", ["spare: the skin"], "M3", 9.0, 6.0, OUT_Y, [(546.0, -38.0, z) for z in (166.0, 219.0)]),
     ("tool flange", ["camera bracket, foot"], "M3", 6.5, 6.0, IN_X, [on_flange(44.0, dims.CAMERA_EAR[0], dims.FLANGE, off) for off in (-7.5, 7.5)]),
-    ("tool flange", ["switch bridge"], "M3", 9.2, 8.5, IN_X, [on_flange(*dims.BRIDGE_SCREW, dims.BRIDGE_AT)]),
+    *(("tool flange", [f"lock pad {i}"], "M2", dims.FLANGE - dims.FLANGE_WALL - dims.PAD_DEEP, dims.PAD_SCREW - 0.8, OUT_X, [on_flange(dims.PAD_SCREW_AT, a, dims.FLANGE_WALL + dims.PAD_DEEP)]) for i, a in enumerate(dims.MOUNT_PADS, 1)),
+    ("tool flange", ["switch bridge"], "M3", 9.2, 8.6, IN_X, [on_flange(*dims.BRIDGE_SCREW, dims.BRIDGE_AT)]),
     ("tool flange", ["contact block, ear 1"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
     ("tool flange", ["contact block, ear 2"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[1], dims.MIDDLE_EAR_FLOOR)]),
     ("tool flange", ["spare: an earth lug, but the contact block's ears earth the flange"], "M3", 10.5, 9.2, IN_X, [on_flange(*dims.EARTH_AT, dims.EARTH_FLOOR)]),

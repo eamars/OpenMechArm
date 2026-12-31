@@ -119,7 +119,7 @@ def main() -> int:
     below = D.BASE_PLATE[2] - D.POST_HEAD_SINK
     base = {"below": long["posts to base plate"] - below, "on top": long["top plate to posts"] - (D.BASE_SEAT + D.TOP_POCKET - D.POST_GROOVE[1])}
     held = "tools' holders, plate and foot to the posts"
-    thin = {"below": long[held] - (D.HOLDER_FOOT[4] - D.POST_HEAD_SINK), "on top": long[held] - D.HOLDER_FLOOR - D.HOLDER_WALL}
+    thin = {"below": long[held] - (D.HOLDER_FOOT[4] - D.POST_HEAD_SINK), "on top": long[held] - D.HOLDER_FLOOR - D.HOLDER_TAPE - D.HOLDER_WALL}
     print(f"An M8 drawn to {tight('top plate to posts'):g} N·m pulls with {pull / 1000:.1f} kN and turns its post with {least:.1f} to {most:.1f} N·m")
     for what, d in (("base post", D.POST_D), ("holder post, probe post", D.HOLDER_POST)):
         by = [2 / 3 * pull * f * ((d / 2) ** 3 - 4.5 ** 3) / ((d / 2) ** 2 - 4.5 ** 2) / 1000 for f in SLIPS]

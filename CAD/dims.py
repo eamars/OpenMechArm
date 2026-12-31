@@ -3,6 +3,8 @@
 The drawing scripts (CAD/*/*_fusion.py) draw the parts from these; loads.py checks them. Millimetres. docs/mechanics.md says why the parts are as they are.
 """
 
+import math
+
 # ================================================================ holes the parts share
 
 M3_TAP, M8_TAP = 2.5, 6.8   # drawn at the drill size; the shop taps them
@@ -68,18 +70,20 @@ SWING = 36.0                # nothing behind J5's axis is further from it than t
 BRACKET_2_BACK = 27.5       # and its rear end is cut flat this far behind J5's axis: J6's seat lies 94.4 mm from there, where a Ø20 cutter ends
 
 # The quick mount: the tool flange on J6, the lock ring behind its wall, and the tool plate that every tool has. Heights count from J6's
-# output towards the tool, with the ring locked and a tool on; angles as in the tool face's frame, from up towards its y.
+# output towards the tool, with the ring shut and a tool on; angles as in the tool face's frame, from up towards its y.
 # Three balls in the tool plate sit on three pairs of pins in the flange: they place the tool. Three shoulder screws in the tool plate reach
-# through the flange, and the ring, turned by MOUNT_TURN, pulls their heads back against disc springs: that holds it
+# through the flange, and the ring, turned, draws their heads back: three flat ramps in its front run up on three pads in the wall's back. The ring
+# bends a little and is its own spring, and friction holds it (docs/developments_plans/ADR-021-simpler_tool_changer)
 FLANGE_D = 82.0             # the wall that carries it all
 FLANGE_HUB = 53.0           # what stands on J6's output. The ring turns round it
 FLANGE = 14.0
-FLANGE_WALL = 8.4           # from here to the front: 5.6 of wall
-MOUNT_AT = 34.0             # balls, shoulder screws and springs all stand this far out: just outside the foot of a bought tool, Ø63
+FLANGE_WALL = 8.8           # from here to the front: 5.2 of wall
+MOUNT_AT = 34.0             # balls and shoulder screws stand this far out: just outside the foot of a bought tool, Ø63
 MOUNT_STUDS = [53.0, 168.0, 293.0]      # the second stands 5 degrees off a third of a turn, so that a tool goes on in one position only
 MOUNT_SEATS = [93.0, 213.0, 333.0]
-MOUNT_SPRINGS = [116.0, 237.5, 351.5]   # where the ring has room for them between its keyholes, open and locked
-MOUNT_TURN = 30.0           # degrees from open to locked, towards larger angles
+MOUNT_PADS = [116.0, 236.0, 356.0]       # each 23 degrees behind a ball, clear of the ways and of the switch's bay
+MOUNT_TURN = 21.0           # degrees from open to where the lock stops as a rule, towards larger angles: as drawn
+MOUNT_SHUTS = (12.0, 29.5)  # from here to here it may stop, as the parts come out: before, a head has not gone in; after, no tool is there (CAD/tool_mount.py)
 MOUNT_ROOT = 4.0            # radius of the curves where lobes, levers and rests run into a round rim
 MOUNT_GAP = 0.3             # between flange and tool plate: only the balls touch
 # The balls and pins: bearing balls, bearing rollers of Ø6 x 10, all glued in
@@ -88,56 +92,64 @@ SEAT_DEEP = 3.5             # the pins lie this deep, a little over half, so tha
 SEAT_POCKET = (26.6, 39.4)  # each pair's pocket, from and to this far from the axis: longer than the pins, clear of its round corners
 SEAT_PIN_AT = 33.2          # the pins' middles, so that their ends clear the pocket's round corners
 SEAT_PIN_CORNER, SEAT_CORNER = 1.5, 2.0       # that pocket's; the deeper ones'
-# The shoulder screws: Ø5 x 10 with M4 threads
+# The shoulder screws: Ø5 x 10 with M4 threads, a washer under each shoulder: on the bare plate it would stand on a ring of metal 0.35 wide
 STUD, STUD_LONG, STUD_HEAD, STUD_HEAD_HIGH, STUD_TAP = 5.0, 10.0, 9.0, 4.0, 3.3
+STUD_WASHER = (9.0, 4.3, 0.8)       # outside, hole, thick: M4, 300 HV
+STUD_SEAT = FLANGE + MOUNT_GAP - STUD_WASHER[2] - STUD_LONG         # where the heads bear on the ring's back. Behind them they pass the heads of J6's own screws with 1.5 mm of air
 STUD_WAY = 10.5             # their heads' way through wall and ring: 0.75 to spare on each side
 STUD_MOUTH = 1.0            # bevel on those ways in the flange's face: the heads find in from 1.75 off, and draw a tool that lies loose in its holder to the middle
-# The lock ring, from 3 mm steel plate. On its back, beside each neck, a ramp for the screw's head, and at its end a shallow seat in which the head comes to rest
-RING = 3.0
+# The lock ring, 7075 with a hard coat. Its angles are counted with the ring open. In its flat back the ways of the three heads, in its front the grooves of the three ramps
+RING = 5.0
 RING_D = 84.0               # a little wider than the wall: the rim outside the keyholes carries the most, and the studs of a tool's holder push on it as well
-RING_BORE, RING_NECK = 53.25, 5.8       # the bore 53.20 to 53.30 when the ring comes out of the salt bath, the hub 53.0 or up to 0.05 less: 0.1 to 0.18 mm of air to each side
-RING_SEAT = 0.2             # how deep the head's seat is: to open, the ring has to be pressed over its edge
-RING_DROP = 0.87            # how much thinner the ring is where the heads come in
-RING_WAY = (5.7, 7.1, 12.9)     # along the way of the head, from its middle when locked: the seat's edge, the ridge, the ramp's foot. Longer seats would push the ramp into
-                            # the keyhole, and the heads would not always go in. A flat ridge, 1 mm wide, would raise the ring's stress by a quarter
-RING_SEAT_TILT = 6.0        # degrees by which the seat's edge is turned. The heads come along a curve: over a straight edge square to it the outer side of a head
-                            # climbs nearly a degree before its inner side. Turned, both leave the seat at 3.5 (CAD/tool_mount.py)
-RING_PAST = 0.6             # degrees past locked, where the ring stops: on the flange's spring posts, as at its other end, and not on the tool's screws, whose seats
-                            # in the tool plate are near their limit from tightening alone
+RING_BORE, RING_NECK, RING_NECK_TURN = 53.4, 5.8, 31.0       # on the hub of 53.0, both to 0.1: nothing is fitted; the necks' slots go on so many degrees from the ways
+RING_PAST = 0.0             # degrees that the ring's way goes on past locked. The wedge ring has no such end: J6 stops where the lock is tight. Stays until Software/change.py asks for that
 RING_LEVER = (55.0, 11.0)   # its two lever ends: how far out, how wide
-RING_LEVERS = [0.0, 180.0]  # square to the way a tool slides into its holder on the bench, so that the holder's studs stand beside its mouth (CAD/rack)
-# Disc springs 12.5 x 6.2 x 0.35, three in a row at each place, round a post on the flange's wall. An M3 x 10 with a wide washer on the post's end keeps
-# the ring from sliding back when it is open. Free, three are 2.4 mm high; open 1.8, on the ridge 1.1, locked 1.3, and 0.1 more where they bend the ring; flat, 1.05
-SPRING_POST, SPRING_POST_END = 6.0, 3.6      # wall and post end stand so that half the usual error of a shoulder screw's length, +0.25, is allowed for
-SPRING_SLOT = 6.6           # the ring's curved slots, in which the posts stand
-SPRINGS = 3
+RING_LEVERS = [-30.0 + MOUNT_TURN, 150.0 + MOUNT_TURN]      # shut as drawn. Open they stand at -30 and 150: so a tool waits in its holder at the angle it always had
+RING_ROOT = 3.0             # the curves at the levers' necks: small, so that the open ring meets its stop with flat metal
+# The ramps are cut like the flank of a screw thread, so that a pad meets one alike at every angle, and the pads' faces are flanks of the same thread
+RAMP_SLOPE = 4.0            # degrees at MOUNT_AT. Friction holds a ramp of 4 degrees 2.3 times over at the least that is assumed (CAD/tool_mount.py)
+RAMP_RISE = MOUNT_AT * math.tan(math.radians(RAMP_SLOPE)) * math.pi / 180          # mm a degree
+RAMP_ENDS = 28.0            # degrees from open: there a ramp is level with the ring's front. The lock stops some 7 before it
+RAMP_GROOVE = (29.4, 40.0, 1.2)     # from and to so far out: inside it stays a rim, 0.9 thick beside the switch's bay; and its flat floor's depth, which begins where the ring is open
+RAMP_BEYOND, RAMP_CORNER = 9.0, 3.0         # degrees that the groove goes on past a pad's middle as the ring is open; its end's two corners
+RING_MAGNET = (5.1, 2.2)    # a hole for a disc of 5 x 2 in each groove's floor, over the steel head of a pad's screw while the ring is open: they keep it there
+RING_BAY = (28.5, 8.0, -2.3, -11.3)      # while the ring is open the switch's lever stands in this bay of the bore: how far out, from and to, and the end of the flank that presses the lever in
+RING_BAY_CORNER = 1.5       # radius of its corners
+RING_PIN = (312.0, 5.0, 32.5)       # J6's zero pin passes the ring here, with no tool on: angle, how wide, how far out
+RING_FOR_PIN = 83.0         # degrees from open that the ring is turned for it, by hand, past where it would be shut
+RING_PIN_FLANK = 302.0      # and the switch's lever climbs out of that notch again up to here, as the ring is turned on by hand
+# The pads: POM, each in a pocket of the wall's back, under an M2 x 3
+PAD, PAD_AT, PAD_OUT, PAD_DEEP = (7.0, 9.0, 2.0), 34.5, 0.8, 2.4       # wide, long, its corners; its middle; how far it stands out of the wall there, and how deep in it. Longer, its pocket
+                            # would break into the switch's bay
+RING_BACK = FLANGE_WALL - PAD_OUT + (RAMP_ENDS - MOUNT_TURN) * RAMP_RISE - RING     # the shut ring's back over J6's output, as it is drawn: unbent, on its pads. The heads pull it 0.2 off that
+PAD_POCKET = (7.1, 9.1, 1.6)
+PAD_SCREW, PAD_HOLE = 3.0, 2.4          # how long it is under its head; its hole in the pad
+PAD_SCREW_AT = 35.1         # and how far out it is: beside the pad's middle, as a pad turned round by half would slant the wrong way. So it does not go on
+PAD_SINK, PAD_HEAD = 0.4, (4.2, 2.0)    # its head lies so far under the pad's face: that head's hole, and how high it is
 # The flange's middle: the contacts' block with the wires under it, and round it, in the wide gaps between J6's screws, a pocket each for the
 # block's two ears, the switch that feels the ring's bore, and an earth lug that is not used: the ears earth the flange
 MIDDLE, MIDDLE_FLOOR = 33.0, 3.0
 MIDDLE_EARS, MIDDLE_EAR_AT, MIDDLE_EAR, MIDDLE_EAR_FLOOR = [102.6, 282.6], 19.5, 9.0, 8.0
 EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0
 SWITCH_AT, SWITCH_BAY, SWITCH_FLOOR = 10.0, (28.5, 14.2), 3.2         # its angle; how far out the bay goes, through the hub's rim, and how wide; its floor
-# The switch hangs on a bridge by two M2 x 6 through its own two holes, and the bridge lies on a shelf beside the bay, on one M3 x 10 in a slot. So the switch
+# The switch hangs on a printed bridge by two M2 x 6 through its own two holes, and the bridge lies on a shelf beside the bay, on one M3 x 10 in a slot. So the switch
 # slides 1.5 mm outwards or inwards as it is set, and nothing presses on its case. All in the frame of its angle: outwards, and to the side
 SWITCH_HOLES = [(18.4, -3.25), (18.4, 3.25)]        # where the switch's holes come to stand if it clicks just where its maker says; 1.2 mm more or less
-BRIDGE = 1.5                # so its M3's head stays 0.3 below the flange's face
-M2_TAP = 1.6                # drawn at the drill size, as every thread
+BRIDGE, BRIDGE_HEAD = 2.2, 1.4      # printed, whole layers of 0.2; under its M3's head it is thinner, or that head would meet the tool plate
+M2_TAP, M2_PLASTIC = 1.6, 1.8       # drawn at the drill size, as every thread; and where it cuts its thread into plastic
 BRIDGE_AT, BRIDGE_SLIDE = 9.2, 1.5                  # its underside over J6's output: J6's screws end at 9.0 beside it
 BRIDGE_SCREW = (20.0, -32.5)                        # distance and angle, as on the mount. Between two of J6's screws
 BRIDGE_ROUND, BRIDGE_INNER = 2.9, 16.4              # its corners' radius; its side towards the contact block, on a circle about J6's axis
 BRIDGE_AIR, BRIDGE_EDGE = 0.3, 0.3                  # round it on its shelf; its broken edge, where the switch's two wires pass
-BRIDGE_TONGUE, BRIDGE_PLAY = (26.7, 2.2), (0.05, 0.15)      # it reaches out over the switch between the bay's two walls, so far and with corners so round, and is narrower than the bay by so
-                            # much, least and most (both drawings give the width to 0.05). So it can only slide: a screw that is tightened cannot turn it
-RING_PRESSES = (7.8, 28.4, 8.4)     # from this angle on, up to the zero pin's slot, the ring's bore is wider, this far out, with a round end of the last
-                            # figure. The round end of the switch's lever stands 4.25 to the side of the switch's middle, at 0.5 degrees, and comes out there. The switch
-                            # is set at 1.8 degrees, and one that the arm has proven tells the ring shut before it is locked and after the heads are in their seats: shut means
-                            # latched (CAD/tool_mount.py). The springs pull at the heads with all they have until 17 degrees open, and with less until 25
+BRIDGE_TONGUE, BRIDGE_PLAY = (26.7, 2.2), 0.3      # it reaches out over the switch between the bay's two walls, so far and with corners so round, and is narrower than the bay by so
+                            # much. So it can only slide: a screw that is tightened cannot turn it by more than a degree
 # What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
 CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
 CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
-RESTS, REST, REST_END = [19.43, 199.43, 304.0], (49.0, 9.0), 47.0      # for a hand that turns the ring. This far round, and cut off square so far out, they pass the studs of a
-                            # tool's holder with 3.4 mm of air wherever J6 stands, also at a holder that stands 1 mm off, where the ring draws the arm over by up to 2.7 mm (sim/change_check.py).
-                            # An 8 mm key between a lever end and the first two holds the ring 2.1 degrees before locked: there the switch is set
+RESTS, REST, REST_END = [19.43, 199.43, 317.0], (49.0, 9.0), 47.0      # for a hand that turns the ring. This far round, and cut off square so far out, they pass the studs of a
+                            # tool's holder with 3.4 mm of air wherever J6 stands, also at a holder that stands 1 mm off, where the ring draws the arm over by up to 2.7 mm (sim/change_check.py)
+RING_STOP = (44.4, 3.6, 6.5)            # and the third reaches back beside a lever's neck, where the open ring stops, flat on flat: from so far out, down to so far over J6's output, so wide
+RING_STOP_ROOT = 2.0        # the curve from that side into the wall's rim: small, so that the key that sets the switch lies flat on it
 # The tool plate: round, with a lobe round each ball and shoulder screw. All from its back
 TOOL_PLATE, TOOL_PLATE_D = 8.0, 58.0
 TOOL_LOBE = 6.5             # radius
@@ -176,15 +188,16 @@ HOLDER_PLUG = (40.0, -28.0)                # behind the tool's lobe the mouth is
 HOLDER_BALL = (-37.0, -18.0, 7.5, 5.5)     # a notch in the floor on the other side, so far out, from and to along y, its corners' radius, for the 10 mm mill: one of the mount's balls passes there as J6 turns, and
                             # stands 0.15 out of the tool plate's front, up to 0.4 with the tolerances. No wider mouth instead: two lobes rest on the last millimetre of floor beside the notch, and without
                             # them a tool with its weight towards the arm would tip into the mouth (sim/shapes_check.py)
-HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: a tool slides in 1.5 over its edge (sim/apps/tool_change.toml)
-HOLDER_AIR = 0.3            # round the tool plate's lobes at the recess's floor. More would let a knocked tool creep by twice as much more
+HOLDER_FLOOR, HOLDER_WALL = 3.7, 4.0    # thickness under the tape; and so far its edge stands over a waiting tool's front: a tool slides in 1.5 over it (sim/apps/tool_change.toml)
+HOLDER_TAPE = 0.3           # slip tape on the recess's floor and side (UHMW-PE, 3M 5423): the tool turns and slides on it, so the recess is cut wider and deeper by that
+HOLDER_AIR = 0.3            # round the tool plate's lobes at the recess's floor, inside the tape. More would let a knocked tool creep by twice as much more
 HOLDER_LEAD = 3.0           # bevel on the recess's edge, over most of its depth: a tool let go a little high slides home by its weight, though the holder stands 1 mm off
-HOLDER_STUDS = (54.2, 11.6, 62.0)       # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
-                            # 2 of air to the lever end. A holder 1 mm off and turned by 0.8 degrees at once just leaves room for the studs' own places and
+HOLDER_STUDS = (54.2, 11.75, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
+                            # 1.25 of air to the lever end on each side. A holder 1 mm off and turned by 0.8 degrees at once just leaves room for the studs' own places and
                             # the ring's play on its hub, which may take 0.4 of it. J6 turns until the
                             # ring is at its end, so how much it is does not matter otherwise
-HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 11.5   # how thick; how high over the tool face: they cover 2.8 of the open ring's edge as a tool is let go. A tool
-                            # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 1.8 of that edge
+HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.1   # how thick; how high over the tool face: they cover 4.6 of the open ring's edge as a tool is let go. A tool
+                            # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 3.6 of that edge
 HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
 HOLDER_POST = 20.0
 HOLDER_POST_FLATS = (17.0, 4.0, 15.0)   # two flats near the upper end, for a spanner: how far across, how far under the plate they begin, how long. The end itself stays
@@ -198,7 +211,7 @@ HOTEND_FOOT, HOTEND_FOOT_CORNER = (26.0, 25.0), 11.0        # the hotend's wedge
 PROBE_HOLDER = (-125.0, 208.0)          # degrees round J1 and how far out: the waiting probe's axis. There it is clear of the arm's skin and of the control board
 PROBE_HOLDER_FACE = 108.0               # its tool face over the bench
 PROBE_POSTS = [(-40.0, -78.0), (40.0, -78.0)]   # in the holder's frame, y towards the open side
-PROBE_POST_LONG = PROBE_HOLDER_FACE - TOOL_PLATE - HOLDER_FLOOR - 12.0          # from the base plate's top up
+PROBE_POST_LONG = PROBE_HOLDER_FACE - TOOL_PLATE - HOLDER_TAPE - HOLDER_FLOOR - 12.0         # from the base plate's top up
 HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into a steel strip: as far apart as those of the base's strips, so that it is the same strip
 
 # ================================================================ the forearm (docs/mechanics.md)

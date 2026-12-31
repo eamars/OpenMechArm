@@ -33,7 +33,6 @@ SCREWS = [
     ("J5 to wrist bracket 1", "M3", 10, 5.5, 3.0, "wrist bracket 1", 3.4, 8, ("J5", 32.0), (0, -1, 0)),
     ("wrist bracket 2 to J5", "M3", 20, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J5", 22.0), (0, -1, 0)),
     ("J6 to wrist bracket 2", "M3", 10, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J6", 32.0), (-1, 0, 0)),
-    ("lock ring's stops", "M3", 10, 5.5, 3.0, "tool flange", 2.5, 3, ("J6", 34.0), (1, 0, 0)),
     ("tool flange to J6", "M3", 20, 5.5, 3.0, "tool flange", 3.4, 8, ("J6", 22.0), (-1, 0, 0)),
 ]
 # more M8, on parts that are not the arm's own metal: the tools' holders (CAD/rack/rack_fusion.py) and the fixed camera's mast: length, how many in each, whether one stands for every tool or once
@@ -45,8 +44,8 @@ HOLDERS = {"tools' holders, plate and foot to the posts": (25, 4, True), "tools'
 AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "plug plate": False, "Jetson tray": False, "control board": False}
 AGAIN_BEFORE = {}
 SHORT = {"base turn's stop in the top plate": 10.0}       # mm in the thread, less than one and a half diameters: CAD/loads.py has the sum
-WASHER = {"lock ring's stops": 0.8}     # mm of washer under these heads (arm/bought.toml has the washers)
-HEAD_HIGH = {5.5: 3.0, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M3, M4, M6, M8. All socket head cap screws
+HEAD_HIGH = {3.8: 2.0, 5.5: 3.0, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M2, M3, M4, M6, M8. All socket head cap screws
+SHOULDER_THREAD = 8.0           # mm of M4 on a tool's shoulder screw
 STEEL = 7.85e-6                 # kg/mm³
 
 

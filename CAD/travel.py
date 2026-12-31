@@ -46,7 +46,7 @@ from workers import side_by_side  # noqa: E402
 # which joint each part turns with (0 = the bench)
 LINK = {p["name"]: 0 if p["moves_with"] == "bench" else int(p["moves_with"][1])
         for p in tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
-NEAR = 2.0                  # mm a tool has to keep from everything it is turned past
+NEAR = 1.0                  # mm a tool has to keep from everything it is turned past, as in the trial of every motion (moves/trial.py). The nearest are a tool's screw heads, which pass J6's own with 1.5
 CLEAR = 0.5                 # mm everything else has to keep at a joint's limit
 PAST = 2.0                  # degrees between a joint's limit and its stop
 SEARCH = 20.0               # degrees past the limit of a joint without a ring, in which metal is looked for

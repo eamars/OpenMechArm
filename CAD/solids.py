@@ -329,9 +329,9 @@ def _where_it_lies(name, *pose):
 
 
 def tool_parts():
-    """The milled parts that are only there with a tool on. The printed ones lie in a frame of their own."""
+    """The metal parts that are only there with a tool on. Those of plastic lie in a frame of their own."""
     arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
-    return {p["name"]: step(CAD / f"{p['step']}.step") for p in arm["tool_part"] if p["material"] != "ABS"}
+    return {p["name"]: step(CAD / f"{p['step']}.step") for p in arm["tool_part"] if p["material"] not in ("ABS", "POM")}
 
 
 def parts():

@@ -37,13 +37,13 @@ PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench stri
 
 def levels():
     """Heights over the bench: the plate's underside, the recess's floor, the plate's top, the studs' tops."""
-    floor = HOLDER_FACE - TOOL_PLATE
-    return floor - HOLDER_FLOOR, floor, floor + HOLDER_WALL, HOLDER_FACE + HOLDER_STUD_TOP
+    floor = HOLDER_FACE - TOOL_PLATE - HOLDER_TAPE
+    return floor - HOLDER_FLOOR, floor, HOLDER_FACE - TOOL_PLATE + HOLDER_WALL, HOLDER_FACE + HOLDER_STUD_TOP
 
 
 def recess():
-    """Radius of the round recess: the tool plate's lobes and their air."""
-    return MOUNT_AT + TOOL_LOBE + HOLDER_AIR
+    """Radius of the round recess: the tool plate's lobes, their air, and the tape."""
+    return MOUNT_AT + TOOL_LOBE + HOLDER_AIR + HOLDER_TAPE
 
 
 def holder_plate():

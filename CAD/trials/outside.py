@@ -20,8 +20,12 @@ for n in ("adsk", "adsk.core", "adsk.fusion"):
 sys.modules["adsk"].core, sys.modules["adsk"].fusion = sys.modules["adsk.core"], sys.modules["adsk.fusion"]
 import numpy as np  # noqa
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse  # noqa
-from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCone, BRepPrimAPI_MakeCylinder  # noqa
-from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt  # noqa
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace  # noqa
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCone, BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakePrism  # noqa
+from OCP.GeomAPI import GeomAPI_PointsToBSplineSurface  # noqa
+from OCP.collections import Array2_gp_Pnt  # noqa
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt, gp_Vec  # noqa
+from OCP.GeomAbs import GeomAbs_C2  # noqa
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain  # noqa
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer  # noqa
 from OCP.Interface import Interface_Static  # noqa
@@ -69,6 +73,16 @@ class Solid:
     def cut_slab(self, *a): self._put(self._slab(*a), BRepAlgoAPI_Cut)
     def add_slab(self, *a): self._put(self._slab(*a), BRepAlgoAPI_Fuse)
 
+    def add_flank(self, place, radii, angles, up):
+        """What lies between a screw thread's flank and the same flank moved by `up`: place(r, a) = where it is so far out at this angle, degrees."""
+        rs, turns = np.linspace(*radii, 5), np.linspace(*angles, 2 + int((angles[1] - angles[0]) / 3))
+        grid = Array2_gp_Pnt(1, len(rs), 1, len(turns))
+        for i, r in enumerate(rs, 1):
+            for k, a in enumerate(turns, 1):
+                grid.SetValue(i, k, gp_Pnt(*(float(v) for v in place(r, a))))
+        face = BRepBuilderAPI_MakeFace(GeomAPI_PointsToBSplineSurface(grid, 3, 8, GeomAbs_C2, 1e-5).Surface(), 1e-6).Face()
+        self._put(BRepPrimAPI_MakePrism(face, gp_Vec(*(float(v) for v in up))).Shape(), BRepAlgoAPI_Fuse)
+
     def shape(self):
         u = ShapeUpgrade_UnifySameDomain(self.body, True, True, False)
         u.Build()
@@ -102,7 +116,7 @@ def part(name):
         "base post 1": lambda: bf.base_post(a[0], (-45.0, -45.0)),
         "forearm": lambda: ff.forearm(a[2], P["J3"], a[3]), "forearm end wall": lambda: ff.end_wall(a[2], a[3], P["J4"]),
         "wrist bracket 1": lambda: wf.bracket_1(a[3], P["J4"], a[4], P["J5"]), "wrist bracket 2": lambda: wf.bracket_2(a[4], P["J5"], a[5], P["J6"]),
-        "tool flange": lambda: wf.tool_flange(a[5], P["J6"]), "lock ring": lambda: wf.lock_ring(a[5]), "switch bridge": lambda: wf.switch_bridge(a[5]), "tool plate": lambda: wf.tool_plate(a[5]), **rf.MAKE, **of.MAKE, **cf.MAKE}
+        "tool flange": lambda: wf.tool_flange(a[5], P["J6"]), "lock ring": lambda: wf.lock_ring(a[5]), "switch bridge": lambda: wf.switch_bridge(a[5]), "lock pad": wf.lock_pad, "tool plate": lambda: wf.tool_plate(a[5]), **rf.MAKE, **of.MAKE, **cf.MAKE}
     return make[name]()
 
 
@@ -115,7 +129,7 @@ def skin(section):
 
 
 FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm"],
-          "forearm": ["forearm", "forearm end wall"], "wrist": ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "switch bridge", "tool plate"],
+          "forearm": ["forearm", "forearm end wall"], "wrist": ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "lock pad", "switch bridge", "tool plate"],
           "rack": rf.PARTS, "probe": of.PARTS, "carriers": cf.PARTS}
 NAMES = [n for names in FOLDER.values() for n in names]
 
