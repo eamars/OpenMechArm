@@ -1,11 +1,11 @@
 # ADR-021: a simpler tool changer
 
 - **Asked:** Can the tool changer be made simpler and cheaper to mill without a weak place in it, and is there one to buy that does the job?
-- **Came out:** Proposed: a wedge ring in the place of today's latch and springs. All of it can be ordered online, the tool lifts off at 8.3 N·m at the least where 4.1 are needed, and the arm's half costs some US$ 190 instead of 280. Nothing bought does the job for under US$ 1,000.
+- **Came out:** Accepted: a wedge ring in the place of today's latch and springs. All of it can be ordered online, the tool lifts off at 8.3 N·m at the least where 4.1 are needed, and the arm's half costs some US$ 190 instead of 280. Nothing bought does the job for under US$ 1,000.
 - **When:** 2026-12-31
 
-**Status:** proposed, 2026-12-31, by the master coordinator, for the owner to decide. Nothing is drawn.
-**Closed when** the wedge ring is drawn, each of its parts has a shop's price, and the arm changes its tools with it in the simulator; or when the owner says no.
+**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". It is being drawn.
+**Closed when** the wedge ring is drawn, each of its parts has a shop's price, and the arm changes its tools with it in the simulator.
 
 **What started it (owner, 2026-12-31):** "how to optimize and simplify the design so it will reach the target strength without adding fragile path. And if any part if prone to fail, then we should design the part easily replaceable and low cost to make."
 
