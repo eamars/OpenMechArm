@@ -270,27 +270,24 @@ def pieces(shape):
     return out
 
 
+def pieces_of(s):
+    """The solids of one thing of arm/bought.toml. Only a wire has more than one."""
+    if "printed" in s:                  # the drawn part as far as it lies in this box
+        _, at, axes = s["board"]
+        box = (*s["at"], *np.ravel(s["axes"]), *s["size"]) if s["kind"] == "box" else (*np.ravel(s["ends"]), s["d"])
+        return [_limb(s["name"], s["printed"], *(tuple(map(float, v)) for v in (np.column_stack([axes, at]).ravel(), box)))]
+    if s["kind"] in ("box", "strip"):
+        return [block(s["at"], s["axes"], s["size"])]
+    if s["kind"] == "wire":
+        return wire(s["points"], s["d"])
+    a, b = s["ends"]
+    rod = cylinder(a, b, s["d"])
+    return [cut(rod, cylinder(a - (b - a), b + (b - a), s["bore"])) if s["bore"] else rod]
+
+
 def bought(fitted=()):
-    """Everything bought (arm/bought.toml) with its solids: (shape, its pieces). Only a wire has more than one."""
-    out = []
-    for s in bought_items.shapes(fitted):
-        if "printed" in s:              # the drawn part as far as it lies in this box
-            _, at, axes = s["board"]
-            box = (*s["at"], *np.ravel(s["axes"]), *s["size"]) if s["kind"] == "box" else (*np.ravel(s["ends"]), s["d"])
-            pieces = [_limb(s["name"], s["printed"], *(tuple(map(float, v)) for v in (np.column_stack([axes, at]).ravel(), box)))]
-        elif s["kind"] in ("box", "strip"):
-            pieces = [block(s["at"], s["axes"], s["size"])]
-        elif s["kind"] == "weight":
-            continue
-        elif s["kind"] == "wire":
-            pieces = wire(s["points"], s["d"])
-        else:
-            a, b = s["ends"]
-            pieces = [cylinder(a, b, s["d"])]
-            if s["bore"]:
-                pieces = [cut(pieces[0], cylinder(a - (b - a), b + (b - a), s["bore"]))]
-        out.append((s, pieces))
-    return out
+    """Everything bought (arm/bought.toml) with its solids: (shape, its pieces)."""
+    return [(s, pieces_of(s)) for s in bought_items.shapes(fitted) if s["kind"] != "weight"]
 
 
 @lru_cache(maxsize=None)
