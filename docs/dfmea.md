@@ -166,7 +166,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 
 **102 guards, each looked at once.** Where each is, what trips it and what shows that it works stands in [the review's list](developments_plans/ADR-018-v3/dfmea-review/README.md#2-the-guards-that-v2-has); the numbers here are its numbers. Asked of each: if it were not there, how bad is what it stands against, how often does that come, and would one see it?
 
-**Verdict: 80 stay, 20 come out, 2 went with the old tool lock.** What comes out does so on the owner's word only: what is a program soon, what is a part when its board is next touched.
+**Verdict: 80 stay, 20 come out, 2 went with the old tool lock.** The owner left such decisions to me on 2027-01-01, where there is a reason for them: "make decision with your professional justification where possible and I will trust you". So what is a program comes out now, and what is a part when its board is next touched. Any of it comes back from git.
 
 ### What comes out
 
