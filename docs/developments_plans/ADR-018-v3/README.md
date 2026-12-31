@@ -1,6 +1,6 @@
 # ADR-018: what v3 is
 
-**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is being drawn since 2026-12-31, on the owner's word. How far the shoulder has to turn is [studied](shoulder-range/README.md) for the owner: from -110° to +3°, as drawn, is enough for work on a table 330 mm or more from the base's axis. More would move the stops on the shoulder bracket and the upper arm, so what follows from the metal is made once the owner has taken that.
+**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is being drawn since 2026-12-31, on the owner's word. How far the shoulder has to turn is studied for the owner, from [what it costs](shoulder-range/README.md) and from [what people do with such arms](uses/README.md): from -110° to +3°, as drawn, is enough. Where the arm stands and how long it is limit it more. The second page has the requirements that are proposed to the owner. What follows from the metal is made once they have taken them.
 
 **What closes it:** the metal can be ordered. That is so when what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut.
 
@@ -43,7 +43,7 @@ After that, once and only for what moved: tool paths, making pages, drawings, an
 
 - Boards, wires and skin, but for what a moved face asks of them.
 - Another motor at the shoulder: the PHU20 stays at this stage (owner, 2026-12-31).
-- Programs: leading by hand, the measuring, and motions that use what was measured. None of them is to change the metal. The measuring is built in the simulator now, before the metal is drawn, so that what it would ask of the metal is known in time; leading by hand follows it (owner, 2026-12-31). On the arm they wait for the real joints.
+- Programs: leading by hand, the measuring, and motions that use what was measured. None of them is to change the metal. The measuring is built in the simulator, and asks nothing of the metal; leading by hand follows it (owner, 2026-12-31). On the arm they wait for the real joints.
 
 ## For the owner
 
