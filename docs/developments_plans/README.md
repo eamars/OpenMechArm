@@ -49,6 +49,7 @@ Made by `python behind.py make pages` from the first lines of each page.
 
 | Page | Asked | Came out | When |
 |---|---|---|---|
+| [ADR-018, shop-prices](ADR-018-v3/shop-prices/README.md) | What does the arm's machined metal cost at JLC and at 嘉立创, what do tight tolerances add to it, and which shop asks for what? | On the metal of 1 January, reckoned from what both pages showed the day before: some US$1,230 at JLC for 15 parts, and some ¥4,930 or US$740 at 嘉立创 for 14 of them, a quarter and a fifth less than with the tight sizes. The shoulder bracket, the lock ring and its pads have no price yet. The holders' posts are bought for ¥95. | 2027-01-01 |
 | [ADR-018, tight-sizes](ADR-018-v3/tight-sizes/README.md) | Which sizes on our milled and turned parts are asked finer than ±0.10 mm, what does each do for the arm, and which can be looser? | No part needs the dearest class. With looser fits, pins and seats a measured arm is 0.06 mm off over the printing plate, not 0.05. That saves US$386 at JLC, or ¥1,178 at 嘉立创. How flat the joints' seats are asked stays as it is, 0.03, as that does not count for the class. | 2026-12-31 |
 | [ADR-008](ADR-008-spare_mounting_points/README.md) | Where does the metal get spare threads, so that a printed fixture can bridge a mistake or an upgrade? | 33 new M3 threads, 38 mm apart: 25 on the base plate, 4 on the forearm, 2 on each wrist bracket. The upper arm has its own two rows already. They cost some 6 minutes of tapping and next to no strength. | 2026-12-26 |
 
@@ -114,9 +115,3 @@ Made by `python behind.py make pages` from the first lines of each page.
 | [ADR-013, research, probe-fetch](ADR-013-v2/research/probe-fetch.md) | How does the arm fetch its touch probe without a crash when a zero may be wrong? | Behind three guards: a halt 200 mm above the probe, which is clear in 226 simulated cases of wrong zeros; a camera's look at dots on the holder; and a slow way down that stops on a touch. Built without the dots ([zeroing](../zeroing.md)). | 2026-12-29 |
 | [ADR-013, research, zero-first-step](ADR-013-v2/research/zero-first-step.md) | How does the arm get its first rough zero without pins, and know that a zero is still its own? | A joint proves its zero by its own data: its unique number, and its sensor's raw count less its position. For a joint that lost it, magnet marks at J1 to J3. By sum the wrist camera could find J1 to J5 too, to 0.25°. | 2026-12-29 |
 | [ADR-012, research, zeroing](ADR-012-zeros/research/zeroing.md) | How can the arm set and check its zeros with less work, and never crash at the probe's holder? | Recommended: the pins stay for rare use, and before its first tool the arm checks itself by gravity, by a slow and weak first fetch and by the wrist camera's picture of a mark. The owner chose [magnet marks and the touch probe](ADR-012-zeros/README.md) for v2. | 2026-12-28 |
-
-## Not in the table
-
-These do not say at their head what was asked, what came out, when, or of which subject they are.
-
-- [What the shops ask for our metal](ADR-018-v3/shop-prices/README.md)

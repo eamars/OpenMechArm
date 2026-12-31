@@ -2,7 +2,7 @@
 
 - **Asked:** What does the arm's machined metal cost at JLC and at 嘉立创, what do tight tolerances add to it, and which shop asks for what?
 - **Came out:** On the metal of 1 January, reckoned from what both pages showed the day before: some US$1,230 at JLC for 15 parts, and some ¥4,930 or US$740 at 嘉立创 for 14 of them, a quarter and a fifth less than with the tight sizes. The shoulder bracket, the lock ring and its pads have no price yet. The holders' posts are bought for ¥95.
-- **When:** 2027-01-01, the prices themselves read on 2026-12-31
+- **When:** 2027-01-01
 - **Subject:** Metal and prices
 
 ## The metal of 1 January 2027
