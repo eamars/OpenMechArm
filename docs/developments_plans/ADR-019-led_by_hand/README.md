@@ -1,16 +1,17 @@
 # ADR-019: the arm led by hand
 
-**Status:** open. A first version is built in the simulator (owner, 2026-12-31), after the program that measures the arm. Studied on 2026-12-31 by one researcher; the master coordinator read it and checked the figures it rests on against EYOU's manual. Nothing in the design is changed by it, and the metal can be ordered without it.
+**Status:** open. Studied, built and tried in the simulator (2026-12-31). The master coordinator checked the figures it rests on against EYOU's manual. It changes nothing in the metal, which can be ordered without it.
 
-**What closes it:** the first joint on the bench shows whether it turns evenly enough ("What the first joint has to show"). If it does, the version from the simulator goes onto the arm; if not, it is dropped.
+**What closes it:** the first joint on the bench shows whether it turns evenly enough ("What the first joint has to show"). If it does, what is built goes onto the arm; if not, it is dropped.
 
 **What started it (owner, 2026-12-31):** "Previous the agent mentioned due to the gear reduction ratio I might not be able to hand change the pose of the arm. However I think with software enabled especially the force feedback, the controller can provide torque based on the real time force feedback. Not sure if the motor supports that. If possible then I think this is a good improvement from the controller side to make the arm even more self contained."
 
-The question: can a person take the arm at the tool and push it to a new pose, with the six joints that are ordered and only software added? How hard do they have to push, and does the metal have to be ready for it? All of it is reckoned or simulated; nothing is measured on an EYOU joint.
+The question: can a person take the arm at the tool and push it to a new pose, with the six joints that are ordered and only software added? How hard do they have to push, and does the metal have to be ready for it? All of it is reckoned or simulated; nothing is measured on an EYOU joint. To try it with the mouse: `python sim/pull.py`.
 
 **In short**
 
-- **Yes, it is worth building, as software alone.** Pushed slowly, a joint starts at about 11 N at the tool, the weight of 1.1 kg. Led at 100 mm/s it takes 16 to 28 N. That is right for showing the arm a pose now and then. It is not light, and straight out or in it takes about twice as much.
+- **Yes, and it is built, as software alone.** Led at 100 mm/s the arm takes 15 to 38 N at the tool sideways, up and down, the weight of 1.5 to 4 kg. That is right for showing the arm a pose now and then. It is not light.
+- **Straight out and in, far from the base, is where it does badly:** up to 70 N ("What it does not do").
 - **Without such software the earlier word stands:** with only its weight carried, one joint takes 30 to 90 N.
 - **Nothing in the metal, no wire through a joint, no sensor.** The hold-to-run grip that is planned for first runs is enough for a first version.
 - **One figure decides it, and nobody gives it: how evenly EYOU's gears turn.** The first joint on the bench shows it.
@@ -27,16 +28,16 @@ N at the hand, which holds the gripper's body. First with the weight carried and
 | 450 | 51 / 11 | 51 / 11 | 42 / 10 | 30 / 11 | 29 / 11 |
 | 650, tool level | 35 / 8 | 35 / 8 | 35 / 8 | 85 / 32 | 29 / 11 |
 
-A push straight on, several joints together. The middle of 56 working poses; in brackets what nine of ten stay under:
+A push straight on without the law, several joints together. The middle of 56 working poses; in brackets what nine of ten stay under. With the law, see "Built, and tried".
 
-| | Weight carried only | 60 % of the friction carried too, as torque | With the law, starting | With the law, at 100 mm/s |
-|---|---|---|---|---|
-| Sideways | 41 (66) | 16 (26) | 11 (15) | 16 (26) |
-| Up or down | 50 (87) | 20 (35) | 11 (19) | 16 (34) |
-| Out or in | 89 (146) | 36 (58) | 24 (32) | 40 (66) |
+| | Weight carried only | 60 % of the friction carried too, as torque |
+|---|---|---|
+| Sideways | 41 (66) | 16 (26) |
+| Up or down | 50 (87) | 20 (35) |
+| Out or in | 89 (146) | 36 (58) |
 
 - **What is easy:** a push with one arm, sitting, should stay under some 20 to 25 N in most directions, by EN 1005-3 [1].
-- **Out and in is the heavy way.** The hand is then about level with the shoulder's axis, so the shoulder feels nothing of the push and stays behind. If the law is reckoned for the tool as a whole, what the other joints feel moves the shoulder too, and such a push is first felt at 14 N. That form is not simulated.
+- **Out and in is the heavy way.** The hand is then about level with the shoulder's axis, so the shoulder feels next to nothing of the push.
 
 ## What feels the hand
 
@@ -45,38 +46,64 @@ The gear's friction sits on the motor's side, so the motor feels mostly friction
 | | At rest | Moving |
 |---|---|---|
 | Motor's current, 0x6077 | 50 / 30 N. With nobody pushing, J2's motor may stand anywhere from 5 to 52 N·m, by what came before | 17 / 10 N; 8 / 4 once friction is known to 15 % |
-| **The two encoders' difference, 0x2776** | **2 to 4 N** | **5 to 9 N,** the gear's own unevenness; less once that is learnt |
+| **The two encoders' difference** | **2 to 4 N** | **5 to 9 N,** the gear's own unevenness; less once that is learnt |
 | Motion sensors on our boards | nothing under 25 N: 10 N lean the upper arm by 0.2 thousandths of a radian | only a knock |
 
-**Over CAN:** the drive forms the difference itself and may send it in every cycle, 4 bytes. All four telegrams that a joint may send are in use, so one makes room. A line with three joints is 46 % busy today and may be 60. With it every 2 ms it is 60 %, every 4 ms 53 %. Readings that are 2 ms older change nothing in the model, so every 4 ms should do.
+**Over CAN:** each joint sends what its motor's encoder counts (0x2775) every 4 ms, and the control board takes the angle off it. The lines with three joints are 54 % busy with it, 60 allowed (`python arm/buses.py`). The drive forms the difference itself as well (0x2776), but whether that may ride in a telegram EYOU's papers say in two ways.
 
 ## How the joint gives way
 
-It stays in the position mode that we use anyway. Every 2 ms the controller reckons for each joint:
+It stays in the position mode that we use anyway. Every 2 ms the control board reckons:
 
-1. **Felt:** the arm's weight by sum, less the torque in the gear, which is the encoders' difference times the gear's stiffness. What this came to at rest, before anybody pushed, is taken off.
-2. **Speed:** what is felt above a small threshold, divided by a drag. Never more than 0.15 m/s at the tool.
+1. **Felt, for each joint:** the arm's weight by sum, less the torque in the gear, which is the encoders' difference times the gear's stiffness. In the first second nobody pushes, and what is felt then shows a tool that is heavier than thought. Only what is more than the joint's own friction is taken off for it: friction feels the other way round once the joint has moved, and would then count twice. Taken off whole, it sent the stretched arm off by 205 mm with nobody at it.
+2. **Speed:** what is felt above a small threshold, divided by a drag.
 3. **Target:** the last one, and this speed for 2 ms.
+
+A person chooses one of two ways:
+
+- **The tool keeps its direction.** J1 to J3 give way, and the wrist turns against them. The three have one threshold together and one drag for the tool, 50 N for each m/s whichever way it goes. What the wrist feels is reckoned over to them, so a twist alone moves nothing.
+- **The tool turns as well.** Each of the six joints gives way by itself, with its own threshold and drag.
 
 What is felt is smoothed first, over 0.12 to 0.16 s. At the big joints a small part goes into the speed unsmoothed; without it the stretched arm with 2 kg swings. The drive needs the settings that [the shoulder's page](../ADR-006-shoulder_motor/under-load/README.md) asks for: position from the output's encoder, gain 20 a second, speed feed forward.
 
 **Why not torque mode:** there friction has to be given as a figure, and we know it to a third. So 60 % can be given at the most. The 20 N for up or down are 37 if friction is a third higher than thought, and 3 if it is a third lower: then the arm all but runs off by itself. In position mode the drive's own speed loop overcomes friction 8,000 times a second, whatever its size. A torque loop of our own would swing: CAN is too slow for a spring as stiff as the gear.
 
-**How it does.** One joint, simulated by the model of that same page, with a hand of 1 kg on it:
+**What one joint by itself showed,** J2 and J5 in the model of that same page (`lead.py`):
 
-| | J2 | J5 |
-|---|---|---|
-| Starts at, pushed slowly | 12 N | 11 N |
-| At 20 N the tool goes | 110 mm/s | 150, the limit |
-| Let go, it runs on / stands after | 6 mm / 0.1 s | 8 mm / 0.1 s |
-| Led 150 mm in 2.5 s, at the most | 22 N | 16 N |
-| with friction a third lower / higher | 22 / 22 | 16 / 16 |
-| with a tool 0.3 kg heavier than thought | 22 | 17 |
-| from the worst place on the gear | 28 | 27 |
-| Nobody pushes for 30 s, tool 0.3 or 1 kg heavier than thought | stands | stands |
+- **It stays calm** with the drive's speed loop at 15 to 40 Hz, readings 6 ms old and a gear 20 % softer than thought.
+- **It swings when something hard holds the tool.** So it is led in the open, not pressed onto the bench.
 
-- **It stays calm** with the drive's speed loop at 15 to 40 Hz, readings 6 ms old, a gear 20 % softer than thought, and from the folded arm to the stretched one with 2 kg.
-- **It swings in two cases:** J5 with 2 kg in the gripper and a heavy hand on it, and either joint when something hard holds the tool. So it is led in the open, not pressed onto the bench.
+## Built, and tried
+
+The control board's own program and its watch lead the simulated arm, all six joints at once, on gears that give, stick and turn as unevenly as the list at the end has it. The hand is a spring that goes 150 mm in 2.5 s, 110 mm/s at its fastest, stays for a second and lets go.
+
+**In ten poses, the tool keeping its direction** (`python sim/lead_check.py poses`). N while it goes at its fastest, the heavier of the two ways. For out and in also the most it took, as the hand is then ahead and pulls on:
+
+| Fingers | Sideways | Up or down | Out or in | at the most |
+|---|---|---|---|---|
+| down, 200 mm out | 34 | 38 | 32 | 46 |
+| leaning by 20°, 270 out, the pose of the short check | 23 | 31 | 34 | 40 |
+| down, 350 out, base turned by 60° | 26 | 22 | 27 | 29 |
+| down, 500 out | 16 | 19 | 38 | 61 |
+| leaning by 30°, 450 out | 21 | 23 | 36 | 42 |
+| leaning by 34°, 310 out, forearm rolled by 40° | 35 | 30 | 37 | 45 |
+| level, 450 out | 29 | 32 | 24 | 28 |
+| level, 600 out, 300 up | 20 | 23 | 38 | 57 |
+| 45° down, wrist nearly straight, 480 out | 27 | 21 | 34 | 41 |
+| level, 700 out, with 2 kg | 17 | 22 | 40 | 69 |
+
+- **Let go at rest it stands** within 6 mm, in each of these poses and ways, and also with friction a third lower or higher, or with 0.3 kg more in the gripper than it knows of. Left alone for a minute after 40 of these leads, it crept by 3 mm at the most.
+- **It is calm:** the tool swings by 5 mm at the most about its way. No drive stopped with a fault.
+- **It is no faster than it may be:** 0.15 m/s for the elbow, the tool face and the fingers' ends, and 45° a second for each joint. The hand's own point, between tool face and fingers, may reach 0.2 m/s as the tool turns.
+- **When the computer falls silent the arm stands** after 0.1 s, with its drives on. If the control board led it faster than it may, or without having been told to, its watch would shut the drives' gates.
+
+## What it does not do
+
+- **Out and in at the edge it hardly feels.** 500 mm out, such a push has a lever of 65 mm at the elbow; friction behind the gear and the gear's unevenness swallow most of it. With 2 kg and 700 mm out it takes up to 69 N, and the quite straight arm does not go further out at all, as no joint could take it there.
+  - A cure that is not built: the arm takes it that the hand only pushes and never twists, which makes that lever some 215 mm. Its price is that a twist of the hand is then taken for a push, so it is built only if this way bothers whoever leads the arm.
+- **Let go while it goes at its fastest it runs on by 14 to 26 mm,** and stands after some 0.3 s as a rule. It is smoothed for calm, and its own slowing down feels like a push. So: come to rest, then let go.
+- **The tool turns after all,** by up to 16° in these poses, where the wrist is nearly straight, where a joint is at its limit, or where a push is more than J5 holds.
+- **It does not look what it is led against.** That is for the person who leads it.
 
 ## What it asks of the hardware
 
@@ -91,10 +118,9 @@ What is felt is smoothed first, over 0.12 to 0.16 s. At the big joints a small p
 ## What could hurt a person, and what covers it
 
 - **A hand between the arm and the bench, or in the elbow's scissors:** both hands have their place, on the tool and on the grip. Let go or clenched, the grip stops the arm.
-- **The arm takes something else for a push and goes by itself,** as with a load of more than a kilogram that it does not know of: 0.15 m/s at the most, and the grip.
-- **Somebody leans on it as it learns its rest:** the law takes no more than two thirds of its threshold for rest, so the arm stays put when they let go.
+- **The arm takes something else for a push and goes by itself,** as with a load that it does not know of: 0.15 m/s at the most, and the grip.
+- **Somebody leans on it as it learns its rest:** it takes off no more than two thirds of its threshold for that.
 - **The 48 V die:** stretched out with 2 kg the tool falls 110 to 190 mm until the brakes have caught the arm, as at any other time ([safety](../../safety.md#the-emergency-stop-in-two-steps)). No hand goes under it.
-- **The control board's second processor** lets the arm go only where it was told to. In software it needs a way of being led.
 
 ## What others do, with such gears and no torque sensor
 
@@ -105,18 +131,18 @@ What is felt is smoothed first, over 0.12 to 0.16 s. At the big joints a small p
 
 ## What the first joint has to show
 
-1. **It turns evenly.** The bare joint goes slowly round once each way, and 0x2776 is written down. The middle of both ways stays within 12 steps up and down, as it comes or after taking off what repeats at every turn. At 6 the arm is led with 25 N at the most, at 12 with 28, at 24 with 35 and by jerks. **If it fails here, this is not built on the joints' own encoders.**
+1. **It turns evenly.** The bare joint goes slowly round once each way, and the two encoders' difference is written down. The middle of both ways stays within 12 steps up and down, as it comes or after taking off what repeats at every turn. At 6 the arm is led with 25 N at the most, at 12 with 28, at 24 with 35 and by jerks. **If it fails here, this is not built on the joints' own encoders.**
 2. **It feels a weight at rest.** 0.5 and 1 kg, hung on a lever of 0.5 m, on and off: 9 to 14 and 18 to 28 steps at a PHU20, and back within 4.
 3. **It is led.** The law, a lever and a luggage scale: it starts at 15 N or less, stands within 0.2 s of letting go, and stays there for a minute.
 
 ## What the figures rest on, and what nobody has checked
 
-- **Friction,** 23.0 / 13.8 / 4.4 N·m: Harmonic Drive's joints. It decides the push without the law, and hardly touches the push with it.
+- **Friction,** 23.0 / 13.8 / 4.4 N·m: Harmonic Drive's joints. It decides the push without the law, and hardly touches the push with it. After a lead J1 may rest 0.07° beside its target, as its torque limit is barely above it.
 - **The gear's unevenness:** Harmonic Drive allows 1 arc minute from top to bottom at the PHU20's size and 1.5 at the PHU14's [5]. All of it is taken as twice a turn of the motor, the worst way. EYOU gives no figure.
-- **Friction behind the gear,** in the output's bearing and seal: 1.5 / 0.9 / 0.5 N·m, assumed. Nothing feels it, so the hand carries it. If it is twice that, J2 is led with 26 N, not 22, and J5 with 20, not 16.
-- **0x2776:** that it is new every 2 ms, and takes both encoders at the same moment.
-- **Not in the model:** the gear winds up and back by slightly different ways, 1 to 2 N; all six joints at once; J3, taken as lying between the two. The hand is assumed to be a spring of 500 N/m.
-- **Scripts:** [`push.py`](push.py) for the push by pose and direction, and for what each sensor sees; [`lead.py`](lead.py) for the joint with a hand and the law, the CAN line and the picture.
+- **Friction behind the gear,** in the output's bearing and seal: 1.5 / 0.9 / 0.5 N·m, assumed. Nothing feels it, so the hand carries it. If it is twice that, J2 by itself is led with 26 N, not 22, and J5 with 20, not 16.
+- **0x2775 and the angle:** that a joint takes both at the same moment.
+- **Not in the model:** the gear winds up and back by slightly different ways, 1 to 2 N. The hand is assumed to be a spring of 500 N/m.
+- **Scripts of the study:** [`push.py`](push.py) for the push by pose and direction without the law, and for what each sensor sees; [`lead.py`](lead.py) for one joint with a hand and the law, and the picture.
 
 1. [EN 1005-3, tables 1 and 2](https://cdn.standards.iteh.ai/samples/31655/634bfdeff8734b6b9a14f48568844ef6/SIST-EN-1005-3-2002-A1-2008.pdf): 50 to 62 N, times 0.8 for a movement, times [0.5 for what is recommended](https://www.ergoibv.com/wp-content/uploads/2024/06/17__Module-ENForces.pdf)
 2. [Stolt and others, 2015](https://lup.lub.lu.se/search/files/5827355/8051548.pdf)

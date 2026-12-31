@@ -412,6 +412,7 @@ falls = ["J2", "J3"]        # the arm falls when one of these opens: only after 
 weights = 20                # ms between two sums of what each joint has to give to hold the arm, which the computer sends for as long as the arm is to be led
 silent = 100                # ms without one, and the arm stands where it is
 rests = 1000                # ms from its beginning in which nobody pushes: in the second half it finds out what it feels then. A tool that is heavier than thought shows there
+sticks = 0.5                # of `dead` that may be friction, which feels the other way round once the joint has moved. So only what was more than that is taken off
 leaned = 0.67               # of `dead` that this may come to. So when somebody leaned on it meanwhile it does not run off once they let go
 drag = 50.0                 # N at the tool for each m/s that it goes, whichever way, when it keeps its direction
 least = 0.4                 # N·m for each rad/s that a joint takes besides: for the stretched arm, where no joint takes the tool further out

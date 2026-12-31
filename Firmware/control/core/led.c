@@ -149,9 +149,12 @@ void led_cycle(int32_t *target) {
     int32_t to[JOINTS];
     direction_t points;
     for (int j = 0; j < JOINTS; j++) {
-        felt[j] = feels(j) - within(now.rest[j], LED[j].dead * LED_LEANED);
+        felt[j] = feels(j) - within(beyond(now.rest[j], LED[j].dead * LED_STICKS), LED[j].dead * LED_LEANED);
     }
     if (now.keeps) {
+        for (int j = CARRIES; j < JOINTS; j++) {
+            felt[j] = beyond(felt[j], LED[j].dead);         // less than that is its friction, which would send the joints before it off with nobody pushing
+        }
         wrist_shares(target, felt);
     }
     for (int j = 0; j < JOINTS; j++) {
