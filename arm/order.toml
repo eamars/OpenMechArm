@@ -1438,7 +1438,7 @@ screws = ["tools' holders to the bench"]
 shows = { "bench strip, holder*" = [0, 0, -60] }
 see = [0.75, -1, 0.55]
 [[step]]
-do = "The first tool, taken by the arm. First the gripper comes off by hand, the way it went on, and is laid into the recess of its holder, its motor hanging down through the opening. Then on the arm's page 'Switch on, to take a tool' and 'Take the gripper', the grip held, nobody within 1.2 m, the other hand on the stop button. J6 turns until the ring is as tight as it has to be, and only then, and if the lock switch says shut, does the gripper get its power. If the page says that the switch does not, the gripper stays in its holder and the switch is set again, {step: The lock switch is set}"
+do = "The first tool, taken by the arm. First the gripper comes off by hand, the way it went on, and is laid into the recess of its holder, its motor hanging down through the opening. Then on the arm's page 'Switch on', and after it 'Take the gripper', the grip held, nobody within 1.2 m, the other hand on the stop button. J6 turns until the ring is as tight as it has to be, and only then, and if the lock switch says shut, does the gripper get its power. If the page says that the switch does not, the gripper stays in its holder and the switch is set again, {step: The lock switch is set}"
 adds = []
 open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe"
 [[step]]
