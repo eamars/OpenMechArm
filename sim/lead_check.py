@@ -26,7 +26,7 @@ import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
 import traced  # noqa: E402
 from control_board import Board  # noqa: E402
-from soft_gears import HAND, SoftArm  # noqa: E402
+from soft_gears import HAND, SoftArm, library  # noqa: E402
 from workers import side_by_side  # noqa: E402
 
 ARM = kinematics.load()
@@ -257,6 +257,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     names, good = sys.argv[1:], True
     arm_model.meshes.parts()
+    library()                                           # once, before the workers all begin to build it
     if names == ["poses"]:
         lines = ten_poses()
         for well, line in lines:

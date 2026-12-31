@@ -285,9 +285,9 @@ def wire_breaks():
 def joint_fails():
     arm, board = running()
     arm.joints[3].fail("E123")
-    took = stands_after(arm)
-    say(took < 0.65 and board.why == "J4 reports 4210" and not any(m.fell for m in arm.motors), f"J4 gets too hot: all six slow down under power and stand after {took:.2f} s; the board: {board.why}")
-    say(board.set_up() and not board.switch_on() and standing(arm) and board.why == "J4 reports 4210", "while it is too hot the arm cannot be switched on")
+    took, hot = stands_after(arm), board.link.text["fault"]["4210"].format(joint="J4")
+    say(took < 0.65 and board.why == hot and not any(m.fell for m in arm.motors), f"J4 gets too hot: all six slow down under power and stand after {took:.2f} s; the board: {board.why}")
+    say(board.set_up() and not board.switch_on() and standing(arm) and board.why == hot, "while it is too hot the arm cannot be switched on")
     arm, board = running()
     for joint in arm.joints:
         joint.od[0x605E, 0] = joint.od[0x605C, 0] = 0

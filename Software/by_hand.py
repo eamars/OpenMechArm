@@ -798,6 +798,8 @@ class ByHand(UpFirst, Steps):
             stands = self._led
             link.lead_ends()
             yield from self._answer("lead")
+            if link.state != "on":
+                raise Stuck(link.why or f"the arm is {link.state}")
             if stands:
                 raise Stuck("the arm stands and gives way no more: for a moment nothing told it how heavy it is")
             self.came = "the arm stands where it was led to"

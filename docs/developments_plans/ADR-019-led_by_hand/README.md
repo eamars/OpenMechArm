@@ -102,6 +102,7 @@ The control board's own program and its watch lead the simulated arm, all six jo
 - **Out and in at the edge it hardly feels.** 500 mm out, such a push has a lever of 65 mm at the elbow; friction behind the gear and the gear's unevenness swallow most of it. With 2 kg and 700 mm out it takes up to 69 N, and the quite straight arm does not go further out at all, as no joint could take it there.
   - A cure that is not built: the arm takes it that the hand only pushes and never twists, which makes that lever some 215 mm. Its price is that a twist of the hand is then taken for a push, so it is built only if this way bothers whoever leads the arm.
 - **Let go while it goes at its fastest it runs on by 14 to 26 mm,** and stands after some 0.3 s as a rule. It is smoothed for calm, and its own slowing down feels like a push. So: come to rest, then let go.
+- **A hard push switches a joint off:** one that comes within 0.15 s, from 90 N on at the fingertips and from 140 on at the gripper's body, in the middle of the reach with the fingers down. Leading takes 25 to 40. The brakes then hold, the page says which joint it was, and one switches on again. That is as it should be.
 - **The tool turns after all,** by up to 16° in these poses, where the wrist is nearly straight, where a joint is at its limit, or where a push is more than J5 holds.
 - **It does not look what it is led against.** That is for the person who leads it.
 

@@ -36,6 +36,7 @@ import math
 import random
 import re
 import struct
+import tomllib
 from collections import deque
 from functools import lru_cache
 from pathlib import Path
@@ -64,12 +65,11 @@ SHIPPED = {
     (0x605B, 0): 0, (0x605C, 0): 0, (0x605E, 0): 0,         # C and the EDS file disagree on the first two
     (0x2100, 0): 1, (0x252A, 0): 1, (0x252E, 0): 1,
 }
-FAULTS = {                              # EYOU's name, what 0x603F and the alarm say, the bit in the error register
-    "E123": (0x4210, 3, "the motor is too hot"), "E124": (0x4310, 3, "the drive is too hot"), "E126": (0x7121, 0, "stalled"),
-    "E130": (0x3210, 2, "the line is too high"), "E131": (0x3220, 2, "the line is too low"), "E203": (0x7510, 0, "lost its first encoder"),
-    "E212": (0x7514, 0, "its two encoders disagree"), "E301": (0x5454, 0, "safe stop"), "E302": (0x8611, 0, "too far behind its target"),
-    "E406": (0x8130, 4, "no heartbeat from the controller"),
+FAULTS = {                              # EYOU's name, what 0x603F and the alarm say, the bit in the error register. Its words are in arm/buses.toml, [fault]
+    "E123": (0x4210, 3), "E124": (0x4310, 3), "E126": (0x7121, 0), "E130": (0x3210, 2), "E131": (0x3220, 2), "E203": (0x7510, 0), "E212": (0x7514, 0), "E301": (0x5454, 0), "E302": (0x8611, 0),
+    "E406": (0x8130, 4),
 }
+WORDS = tomllib.loads((Path(__file__).resolve().parents[1] / "arm" / "buses.toml").read_text(encoding="utf-8"))["fault"]
 # reasons why a setting is refused (C, table 5-1)
 NO_OBJECT, NO_SUB, READ_ONLY, SIZE, RANGE, NOT_NOW = 0x06020000, 0x06090011, 0x06010002, 0x06070010, 0x06090030, 0x08000022
 NOT_IN_PDO, PDO_LONG, BAD_COMMAND = 0x06040041, 0x06040042, 0x05040001
@@ -542,7 +542,7 @@ class Joint:
             return
         self.fault = code
         self.broken = code if stays else self.broken
-        self._note(f"{code}, {FAULTS[code][2]}")
+        self._note(f"{code}: {WORDS[f'{FAULTS[code][0]:04X}'].format(joint='the joint')}")
         self._say(0x80 + self.node, struct.pack("<HB5x", FAULTS[code][0], self.get((0x1001, 0))))
         moving = self.state in ("enabled", "quick stop")
         if moving and code != "E301" and self.od[0x2103, 0] == 3 and self._slows(0x605E):

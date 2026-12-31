@@ -413,7 +413,8 @@ class Link:
         setting = next((s["name"] for s in joint["settings"] if tuple(s["at"]) == (slow.get("index"), slow.get("sub"))), f"0x{detail:04X}") if joint else ""
         board = self.text["board"][at]["name"] if 0 <= at < len(self.text["board"]) else ""
         tool = self._at_tool(self.says["tool"][detail]) if why == "tool" else ""
-        return self.text[of][why].format(joint=joint["name"] if joint else "", board=board, tool=tool, detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
+        words = self.text["fault"].get(f"{detail:04X}") if why == "fault" else None
+        return (words or self.text[of][why]).format(joint=joint["name"] if joint else "", board=board, tool=tool, detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
 
     def _at_tool(self, state):
         return self.text["at_tool"][state].format(tool=self.tool and self.tool["name"] or "tool")
