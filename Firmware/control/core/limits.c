@@ -48,7 +48,7 @@ void limits_cycle(bool on) {
         }
         uint32_t lock = j != LOCK_JOINT || now.lock == 0 ? 0 : now.way == LOCK_SHUTS ? may->shut : may->lock;
         bool lifts = j == GRAVITY_JOINT && heard && gravity_level();
-        int32_t back_rule = lock ? (int32_t) lock : now.of[j].strong ? may->strong : lifts ? LIFT_BY_GRAVITY : may->back;
+        int32_t back_rule = (int32_t) (lock ? lock : now.of[j].strong ? may->strong : lifts ? LIFT_BY_GRAVITY : may->back);
         int32_t forth = (int32_t) joints_share(j, (uint32_t) least((int32_t) (lock ? lock : may->forth), now.of[j].asked_forth));
         int32_t back = (int32_t) joints_share(j, (uint32_t) least(back_rule, now.of[j].asked_back));
         if (forth != now.of[j].forth || back != now.of[j].back) {
