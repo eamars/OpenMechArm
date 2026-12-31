@@ -125,4 +125,4 @@ The closest margin is a pad's: in the hardest knock, at 80 °C and with only 4 p
 - **Software:** "shut" is no longer a place but a torque, 7.5 N·m, that J6 reaches between 12 and 29.5° from open. The arm remembers that angle for each tool. The reading of the switch's setting goes.
 - **Making:** drawings, tool paths, pages and pictures of these parts, and their prices at the shops, the pads' among them.
 - **Electronics:** nothing.
-- **The DFMEA:** line W9 is weighed again. Of the six guards that wait for this, two go with the latch and the set switch (88, 93).
+- **The DFMEA:** line W9 is weighed again, 28 in the place of 56. Of the six guards that waited for this, two went with the latch and the set switch (88, 93), three are how the lock works (40, 41, 92), and one weighs too little ([77](../../dfmea.md#what-comes-out)).

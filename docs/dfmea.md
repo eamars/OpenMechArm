@@ -43,7 +43,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | | What goes wrong | What follows | S | O | What shows it | D | SxOxD | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | W8 | The mains stay away longer than the UPS lasts: some 10 minutes at half its load and 2 at full ([a dealer's page](https://msy.com.au/product/cyberpower-systems-pfc-sinewave-series-1350va-810w-tower-ups-cp1350epfclcd-78323)) | the arm falls as in M11, most likely in a long print with nobody there | 5 | 2 (a) | the UPS tells the computer, and no program listens | 5 | 50 | **a program, no part:** on battery the arm goes to its rest pose and onto its brakes ([`todo.md`](todo.md)) |
-| W9 | A tool is carried off with its lock not quite shut, and falls | the tool is broken | 7 | 2 (a) | the switch at the lock ring, and J6 at the ring's ends | 4 | 56 | weighed again with the tool changer's new form. Six of v2's guards stand here |
+| W9 | A tool is carried off with its lock not quite shut, and falls | the tool is broken | 7 | 2 (a) | J6 feels the lock tighten: it reaches 7.5 N·m, and between 12 and 29.5° from open. For a tool put on by hand the switch under the ring, as no job begins until it says shut | 2 | 28 | nothing more. Weighed again on 2026-12-31 with the wedge ring ([ADR-021](developments_plans/ADR-021-simpler_tool_changer/README.md)); with the latch it was 56 |
 | W10 | A plug works loose inside the arm | the joint behind it falls silent, and all six stand on their brakes | 4 | 2 (a) | the page names the joint at once | 1 | 8 | none: seen and put back |
 
 ## The shoulder's motor: PHU20 or PHU25
@@ -166,7 +166,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 
 **102 guards, each looked at once.** Where each is, what trips it and what shows that it works stands in [the review's list](developments_plans/ADR-018-v3/dfmea-review/README.md#2-the-guards-that-v2-has); the numbers here are its numbers. Asked of each: if it were not there, how bad is what it stands against, how often does that come, and would one see it?
 
-**Verdict: 77 stay, 19 come out, 6 wait for the tool changer's new form.** What comes out does so on the owner's word only: what is a program soon, what is a part when its board is next touched.
+**Verdict: 80 stay, 20 come out, 2 went with the old tool lock.** What comes out does so on the owner's word only: what is a program soon, what is a part when its board is next touched.
 
 ### What comes out
 
@@ -180,6 +180,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | **C6. The tool's 48 V, looked after six times over** (73 to 76, 78, 79) | 48 V on open contacts | 4 | 2 (a) | 5 | a spark as the next tool comes on, and worn gold; 48 V may be touched. The circuit that reads "tool present" (72) and the switch that limits the current (81) are enough | in the program the trial once a minute and four looks; on the board, when it is next laid out, the second switch and the memory |
 | **C7. The look at the amps** (70) | the trunk sits on a joint's plug, past the board's sensor and fuse | 4 | 1 (a) | 10 | it can only happen as the plugs go in, and the main fuse is still there. It only writes words, and needs figures from the bench first | the look, and what the bench would have to measure for it |
 | **C8. The trigger wires of the two bench cameras,** no guard, but the same question | the two pictures are not of the same instant | 2 | 10 | 5 | training takes each picture with the time at which it came, as the owner asked on 2026-12-30 | 3 m of wire to each, a resistor soldered onto each camera, two outputs on the control board |
+| **C9. A tool came or went and the lock ring was not seen open** (77) | **two failures:** the switch is stuck on shut, and the lock is not | 7 | 1 | 4 | the arm itself needs no switch to know that the lock is tight, as J6 feels it at every change. And a switch that never says open shows at the next change, as the ring comes to its stop | the state "doubt" in the program of the T board, and its cases in the checks |
 
 ### What stays
 
@@ -191,9 +192,9 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | **A crash at speed,** which costs a joint and two months | 7 | 19, 21 to 25, 27, 30, 42, 43, 87, 91 |
 | **A wrong zero,** which nobody sees before the crash | 7 | 31 to 34, 89, 90, 99 to 102 |
 | What the search for the zeros takes for granted, weighed above | up to 9 | 95 to 98 |
-| No guard, but how the thing works | | 6, 9, 14, 17, 29, 38, 39, 44, 45, 46, 51, 68, 71, 72, 80, 83, 84 |
+| No guard, but how the thing works | | 6, 9, 14, 17, 29, 38, 39, 40, 41, 44, 45, 46, 51, 68, 71, 72, 80, 83, 84, 92 |
 | Weighs little, but taking it out saves nothing: the fuses beside the CAN lines' resistors | 4 | 11 |
 
-**Waiting for the tool changer's new form:** 40, 41, 77, 88, 92, 93. All six look after the lock ring or its switch.
+**The six that waited for the tool changer's new form,** weighed again on 2026-12-31 with the wedge ring. 40, 41 and 92 stay, as they are how the lock works: a tool whose ring is open is not carried off, J6 pushes harder only at a holder, and it feels the lock tighten and come open. 88 and 93 went with the old lock: there is no latch any more, and no fixed end by which the switch could be measured. 77 comes out, C9.
 
 **One cause behind five of them.** 22, 30 and 31, and 59 and 60 of C4, are there because the shoulder's gear does not stand its motor's full push into the rear stops ([ADR-005](developments_plans/ADR-005-shoulder_stop/README.md)). The program is written and tried, so it stays. If that metal is ever drawn anew, a stop that gives more is the first thing to look at.
