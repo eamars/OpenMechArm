@@ -1,5 +1,9 @@
 # What the shops ask for our metal
 
+- **Asked:** What does the arm's machined metal cost at JLC, what do tight tolerances add to it, and which shop asks for what?
+- **Came out:** US$1,870 at JLC: 1,259 the arm's own metal, 101 the tools', 509 the bench's. The shoulder bracket has no price yet, and JLC cannot make the lock ring. Tight sizes add 424 on eight parts. One hole in the base top should move.
+- **When:** 2026-12-31
+
 **All 21 machined parts at JLC, 31 December 2026,** as they are drawn on that day, uploaded to [JLC's quote page](https://jlccnc.com/cnc-machining-quote) only to see the prices. Nothing was ordered or put into the cart, and nobody there was asked anything. PCBWay has not been asked yet.
 
 | US dollars, without delivery | |
