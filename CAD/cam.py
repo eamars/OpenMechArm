@@ -44,7 +44,7 @@ OUT = HERE.parent / "out" / "making"
 G = 0.25                            # mm, the grid a clamping is cut on
 V = mill.G                          # mm, the grid the block is kept on between clampings
 BELOW = 0.5                         # how far below the part's lower edge its outline is cut
-BOARD = 4.0                         # how deep a drill or cutter may go into a board that lies under the part
+BOARD = 6.5                         # how deep a drill or cutter may go into a board that lies under the part, 18 thick or more: an M8 right through needs 6.1
 CHANGE = 8.0                        # s, a tool change (assumed)
 KC = {"6061": 0.8, "7075": 0.9}     # J to cut 1 mm3 (assumed)
 VC = 100.0                          # m/min, drills
@@ -220,7 +220,8 @@ def plan(name):
             elif what == "floors":
                 steps.append(dict(name=f"floors Ø{d}", strategy="flat", tool=f"mill {d}", expr=dict(
                     tolerance="0.01mm", stepover=f"{.6 * d}mm", tool_feedCutting=f"{.7 * m['feed']}mmpm",
-                    bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{(to - .1 if to is not None else low) - low:.3f}mm", **avoid)))
+                    bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{(to - .1 if to is not None else low) - low:.3f}mm", **avoid)
+                    | (dict(doRamp="true", rampAngle="3deg", rampClearanceHeight="0.5mm") if cut.get("ramp") else {})))
             elif what == "walls":
                 steps.append(dict(name=f"walls Ø{d}", strategy="contour3d", tool=f"mill {d}", expr=dict(
                     tolerance="0.01mm", maximumStepdown=f"{cut.get('step', min(m['deep'], .8 * m['flute']))}mm", flatAreaMachining="false",

@@ -27,6 +27,7 @@
 #               cone     round holes `d` across whose bottom is a 90 degree cone, at the places `at` (their middles), with a hole `small` across through it
 #             `walls` with `step`: no deeper than this in one pass, where the cutter fills a slot from side to side
 #             `slopes` with `step` and `flattest`: other steps than 0.5 mm, and faces that slant less than 15 degrees.
+#             `floors` with `ramp`: the cutter goes down on a slope, for a floor with walls all round, where it cannot come from beside
 #             With `start`, a step begins at that level: what stands higher is gone already. With `out`, the cutter stands that far out of its chuck, further than JLC's table. With `inside`, a step keeps to round openings: each is x, y, z of its middle on the face, and its diameter
 
 [forearm]
@@ -83,7 +84,7 @@ held = "two vices, on the bar's straight sides. It lies on its outer face, mille
 jaw = [[[75.0, 50.5, 145.0], [115.0, 110.0, 165.0]], [[75.0, 50.5, 217.0], [115.0, 110.0, 237.0]],
        [[188.0, 50.5, 145.0], [228.0, 110.0, 165.0]], [[188.0, 50.5, 217.0], [228.0, 110.0, 237.0]]]
 rest = [[[-40.0, 77.0, 171.0], [40.0, 110.0, 211.0]], [[262.0, 77.0, 143.0], [338.0, 110.0, 239.0]], [[120.0, 77.0, 176.0], [183.0, 110.0, 206.0]]]
-cut = [{ rough = 20, to = 47.0 }, { rough = 10, to = 47.0 }, "floors 10", "holes", { slot = 3, at = [43.3, 47.0, 216.0], to = 52.2, out = 14 }, { walls = 10, to = 47.0 }, { bevel = 8, at = [0.0, 43.3, 191.0], d = 13.0 }]
+cut = [{ rough = 20, to = 47.0 }, { rough = 10, to = 47.6 }, "floors 10", "holes", { slot = 3, at = [43.3, 47.6, 216.0], to = 52.2, out = 14 }, { walls = 10, to = 47.6 }, { bevel = 8, at = [0.0, 43.3, 191.0], d = 13.0 }]
 
 [forearm-end-wall]
 name = "forearm end wall"
@@ -324,7 +325,7 @@ held = "a square of 6 mm plate, flat on an aluminium plate, a strap on each corn
 jaw = [[[638.19, -65.0, 126.0], [653.19, -53.0, 138.0]], [[638.19, -65.0, 244.0], [653.19, -53.0, 256.0]], [[638.19, 53.0, 126.0], [653.19, 65.0, 138.0]], [[638.19, 53.0, 244.0], [653.19, 65.0, 256.0]]]
 board = [[[614.19, -65.0, 126.0], [632.19, 65.0, 256.0]]]
 cut = [{ rough = 10, to = 637.19, inside = [[637.19, 0.0, 191.0, 116.0]] }, { floors = 10, to = 637.19, inside = [[637.19, 0.0, 191.0, 116.0]] },
-       { rough = 10, inside = [[637.19, 0.0, 191.0, 53.2]] }, { rough = 4, inside = [[637.19, 0.0, 191.0, 81.0]] }, { floors = 4, start = 637.0, inside = [[637.19, 0.0, 191.0, 81.0]] }, "holes",
+       { rough = 10, inside = [[637.19, 0.0, 191.0, 53.2]] }, { rough = 4, inside = [[637.19, 0.0, 191.0, 81.0]] }, { floors = 4, start = 637.0, ramp = true, inside = [[637.19, 0.0, 191.0, 81.0]] }, "holes",
        { slopes = 4, step = 0.02, flattest = 3, inside = [[637.19, 0.0, 191.0, 81.0]] }, { walls = 4, inside = [[637.19, 0.0, 191.0, 81.0]] }, { walls = 3, inside = [[637.19, 0.0, 191.0, 62.0]] }]
 
 [[lock-ring.clamping]]
@@ -362,7 +363,7 @@ bored = [642.9, 0.0, 191.0, 82.0]
 jaw = [[[638.0, -80.0, 158.0], [665.0, -25.0, 188.0]], [[638.0, 25.0, 158.0], [665.0, 80.0, 206.0]]]
 rest = [[[642.9, -40.0, 160.0], [660.0, -24.0, 188.0]], [[642.9, 24.0, 160.0], [660.0, 40.0, 204.0]]]
 cut = ["face 20", { rough = 10, to = 637.7 }, { rough = 4, to = 637.7 }, { rough = 4, start = 637.9, inside = [[637.7, -31.19, 175.79, 14.0], [637.7, 28.77, 171.6, 14.0], [637.7, 2.42, 225.62, 14.0]] }, { floors = 4, start = 629.3 }, { walls = 4, to = 637.7 },
-       { walls = 4, start = 637.7, inside = [[637.7, -31.19, 175.79, 14.0], [637.7, 28.77, 171.6, 14.0], [637.7, 2.42, 225.62, 14.0]] }, { bevel = 8, at = [629.2, 0.0, 191.0], d = 10.8 }]
+       { walls = 4, start = 637.7, to = 640.1, inside = [[637.7, -31.19, 175.79, 14.0], [637.7, 28.77, 171.6, 14.0], [637.7, 2.42, 225.62, 14.0]] }, { bevel = 8, at = [629.2, 0.0, 191.0], d = 10.8 }]
 
 [tool-plate]
 name = "tool plate"
