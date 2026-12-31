@@ -150,6 +150,7 @@ VIEWS = {       # what is cut away; how many mm of height the picture shows; fro
     "behind": ("no pad", 108.0, (0, 58)), **{v: (v, 15.0, "ramp") for v in PADS}, "above, close": ("whole", 112.0, (0, 52)), "ball": ("cut", 9.0, (0, 4)), "ball, wide": ("cut", 26.0, (0, 4)), "stud": ("cut", 34.0, (0, 5)), "stud on": ("whole", 46.0, (28, 22)), "levers": ("whole", 44.0, (0, 89.9)),
     "recess": ("cut", 26.0, (0, 6)), "recess, chip": ("cut", 26.0, (0, 6)), "knock": ("whole", 60.0, (55, 16)), "from below": ("whole", 60.0, (20, -35)),
     "side": ("whole", 250.0, (62, 10)), "side, close": ("whole", 80.0, (62, 10))}
+LIT = {"switch": 2.0, "from below": 1.6}            # Fusion's light comes from above: what is seen from below is shown so many times brighter
 AWAY, LEAST, SIZE = 520.0, math.radians(2.5), (1320, 1056)        # mm to the eye, or nearer, as Fusion has no lens narrower than about 2 degrees
 ON_LEVER = 53.0                                     # mm from the axis: the middle of a lever end
 
@@ -448,7 +449,8 @@ def coarse():
 
 def drawn_by_fusion(k, view):
     from PIL import Image
-    return Image.open(OUT / "pictures" / told_cached()["views"][view]["folder"] / f"{k:04d}.png").convert("RGB")
+    drawn = Image.open(OUT / "pictures" / told_cached()["views"][view]["folder"] / f"{k:04d}.png").convert("RGB")
+    return drawn.point(lambda v: min(int(v * LIT[view]), 255)) if view in LIT else drawn
 
 
 @lru_cache

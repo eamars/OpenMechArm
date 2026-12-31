@@ -34,7 +34,7 @@ J6 turns by some 21° between open and shut. Counted from the open ring's stop:
 
 ## Putting a tool back
 
-As a film: `out/film/tool-change-putting-back.mp4`, with the lock before this one as well. [`film/`](../film/README.md) says how both films are made.
+As a film: `out/film/tool-change-putting-back.mp4`. [`film/`](../film/README.md) says how both films are made.
 
 ![1](pictures/tool-change/back-1.png)
 
@@ -107,6 +107,12 @@ Each case was tried in the simulator with the arm's own program, or calculated. 
 
 ### Not noticed
 
+![1  A pad is missing in the flange](pictures/tool-change/what-if/pad-missing.png)
+
+![2  A hard chip lies between a ramp and its pad](pictures/tool-change/what-if/chip-on-a-ramp.png)
+
+![3  A hard grain lies between a ball and its roller](pictures/tool-change/what-if/grain-under-a-ball.png)
+
 | | What if | In the metal | What tells the arm | What the arm does | Rests on |
 |---|---|---|---|---|---|
 | 1 | **A pad is missing in the flange,** forgotten as the flange was put together | the ring bears on two pads and tilts. A ball lifts at 0.2 to 2.5 N·m, by which pad it is; the heaviest tool asks for 4.1 | **not noticed.** The lock gets tight at 22 to 28°, where a good one may as well | works on with a tool that rocks. So after the flange was apart: three pads, and a pull at the first tool by hand | `CAD/lock_what_if.py` |
@@ -117,6 +123,36 @@ Each case was tried in the simulator with the arm's own program, or calculated. 
 |  | **A pad is oily** | the ring pulls harder, up to 1,230 N. It holds by friction alone, and at 0.08, the least that is assumed, it does so 2.3 times over. Below about 0.035 it would creep open. So no grease with MoS₂ or PTFE | not noticed | works on, rightly. If the ring crept all the same, see case 5 | `CAD/tool_mount.py` |
 
 ### Noticed, but somebody has to help
+
+![4  A tool is put on by hand, and its ring is not tight](pictures/tool-change/what-if/on-by-hand.png)
+
+![5  A hand opens the ring while the arm works](pictures/tool-change/what-if/opened-by-hand.png)
+
+![6  The switch under the ring never says “shut”](pictures/tool-change/what-if/switch-stands-wrong.png)
+
+![7  A lever end comes down on a stud](pictures/tool-change/what-if/lever-on-a-stud.png)
+
+![8  The holder is too high](pictures/tool-change/what-if/holder-too-high.png)
+
+![9  The holder is full](pictures/tool-change/what-if/holder-full.png)
+
+![10  The ring jams and does not turn back](pictures/tool-change/what-if/ring-jams.png)
+
+![11  The ring jams as it shuts, and turned back it ends just short of open](pictures/tool-change/what-if/does-not-shut.png)
+
+![13  The studs do not hold the ring](pictures/tool-change/what-if/no-studs.png)
+
+![14  The lock is open, but the tool sticks to the flange](pictures/tool-change/what-if/tool-sticks.png)
+
+![15  The ring's switch is stuck shut](pictures/tool-change/what-if/switch-sticks.png)
+
+![16  Emergency stop with the ring half turned](pictures/tool-change/what-if/emergency-stop.png)
+
+![17  The 48 V die as the tool slides in](pictures/tool-change/what-if/power-dies-sliding-in.png)
+
+![18  The 48 V die with the ring half turned](pictures/tool-change/what-if/power-dies-half-turned.png)
+
+![19  The tool is gone, and its ring was never open](pictures/tool-change/what-if/tool-vanished.png)
 
 | | What if | In the metal | What tells the arm | What the arm does | Rests on |
 |---|---|---|---|---|---|
@@ -141,6 +177,26 @@ Each case was tried in the simulator with the arm's own program, or calculated. 
 ### Noticed, and put right by the arm
 
 In all of these the tool ends up safe, on the arm or in its holder, and the arm goes back to its resting pose.
+
+![20  The holder stands a little off](pictures/tool-change/what-if/one-mm-off.png)
+
+![21  The holder is too far off, and a tool is to be taken](pictures/tool-change/what-if/misses-the-mouths.png)
+
+![22  A chip lies in the recess](pictures/tool-change/what-if/chip-not-noticed.png)
+
+![23  The holder is too low](pictures/tool-change/what-if/holder-too-low.png)
+
+![24  A waiting tool was knocked](pictures/tool-change/what-if/knocked.png)
+
+![25  The lock gets tight too early, too late or not at all](pictures/tool-change/what-if/lock-not-tight.png)
+
+![26  The ring opens a little too little](pictures/tool-change/what-if/one-head-caught.png)
+
+![27  The tool does not lie down in its recess](pictures/tool-change/what-if/lies-too-high.png)
+
+![28  The arm comes with its ring shut](pictures/tool-change/what-if/comes-shut.png)
+
+![29  The holder is empty](pictures/tool-change/what-if/holder-empty.png)
 
 | | What if | In the metal | What tells the arm | What the arm does | Rests on |
 |---|---|---|---|---|---|

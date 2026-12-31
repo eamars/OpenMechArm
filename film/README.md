@@ -51,12 +51,10 @@ A film for [`zeroing.md`](../docs/zeroing.md), 109 seconds: a new control board 
 
 ## The lock of a tool, seen close
 
-**The what-ifs' pictures and both films still show the old lock,** with its latch and its springs.
-
 The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show one of the screws' heads and one of the ring's ramps close by as well:
 
 1. `python arm/noted.py film/lock.py run`, then `python arm/noted.py film/lock.py scene`.
-2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 3,000 pictures take five minutes; `shots(0, 19)` takes only what the page's own pictures need, in seconds.
+2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 4,000 pictures take four minutes; `shots(0, 19)` takes only what the page's own pictures need, in seconds.
 3. `python arm/noted.py film/lock.py pictures`, and `python film/lock.py films`.
 
 **Run through `arm/noted.py`, each step keeps what it was made from,** and Fusion's script writes the same beside its pictures. So after a change run steps 1 and 3 first: a block that is the same as before keeps its file, and step 3 says whether Fusion has to draw anything again. If it has to, take the old `pictures/` folder of that scene away before step 2.
@@ -64,8 +62,8 @@ The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, puttin
 The page's what-ifs, one picture each, come from [`what_if.py`](what_if.py). [`what_if_cases.py`](what_if_cases.py) is the list: what is wrong, the moment that is shown, and the words beside it.
 
 1. `python arm/noted.py film/what_if.py run`, or `python film/what_if.py run <case>` for one alone, then `python arm/noted.py film/what_if.py scene`. `try` draws them coarsely without Fusion, to see whether the eye stands well.
-2. In Fusion the same calls with `use("out/software/lock/what-if")`. Its scene uses the blocks of the lock's own as well: bring those first, then its own. 58 pictures take 11 seconds, bringing the blocks a minute.
-3. `python arm/noted.py film/what_if.py pictures`. A change of words alone needs steps 1 and 3, some five minutes, and not Fusion.
+2. In Fusion the same calls with `use("out/software/lock/what-if")`. Its scene uses the blocks of the lock's own as well: bring all that its `scene.json` names. 56 pictures take 7 seconds, bringing the blocks as long.
+3. `python arm/noted.py film/what_if.py pictures`. A change of words alone needs steps 1 and 3, some three minutes, and not Fusion.
 
 ## The arm's picture
 
