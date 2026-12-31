@@ -69,7 +69,7 @@
    "2253 mm²",
    "passes, with notes"
   ],
-  "of": "f45a8dab1f9cca2302be46436b6644e9"
+  "of": "43c4505751791cb59efe8d4445b02101"
  },
  "base-plate": {
   "name": "base plate",
@@ -81,7 +81,7 @@
    "1",
    "12 min"
   ],
-  "of": "417e4ed88442b743872e14e99a39be92"
+  "of": "fd96b0584eff7da6cbabaf0871bb2fe1"
  },
  "base-post-1": {
   "name": "base post 1",
@@ -104,7 +104,7 @@
    "1",
    "16 min"
   ],
-  "of": "fdf1099fffb199d9782c5df028e6326a"
+  "of": "9e6f97ee5a5e523fa4ec8a03a033469d"
  },
  "bench-strip": {
   "name": "bench strip",
@@ -115,7 +115,7 @@
    "flat steel bar 40 x 10, any common kind, as rolled",
    "1"
   ],
-  "of": "1b1867794020476456adab7bb307da4d"
+  "of": "02a6317aa55b431689dfb9120c97940a"
  },
  "board-spacer-10": {
   "name": "board spacer 10",
@@ -187,7 +187,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "4db762ba23866b2bb36bafb622a692a3"
+  "of": "e84f1e712dc53af5b867fd746ca4d900"
  },
  "camera-post-front": {
   "name": "camera post front",
@@ -209,9 +209,9 @@
    "on J3",
    "219 x 98 x 35 mm",
    "3",
-   "23 min"
+   "24 min"
   ],
-  "of": "3d5448fa1ff2d181121a9430a1ce75e1"
+  "of": "dff2459c6354a62e325f102f7d717086"
  },
  "forearm-end-wall": {
   "name": "forearm end wall",
@@ -223,7 +223,7 @@
    "2",
    "11 min"
   ],
-  "of": "40967b469a3a64f9c7baa2c4b855d8a0"
+  "of": "fb33bfdaf1f246492630bf5838ea91ac"
  },
  "gripper-body": {
   "name": "gripper body",
@@ -235,7 +235,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "3ef5f0a505e7575974855b5d5d94b31c"
+  "of": "2813d3685468a819c99138c3f8c48dee"
  },
  "gripper-jaw": {
   "name": "gripper jaw",
@@ -247,7 +247,7 @@
    "333 mm²",
    "passes, with notes"
   ],
-  "of": "16a81ce85def8745e912ba08362df34c"
+  "of": "840d3f3c9a9c23ee1a945874cd94c3d7"
  },
  "gripper-pinion": {
   "name": "gripper pinion",
@@ -259,7 +259,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "ea78cfefcedc8fc48eef326099a60605"
+  "of": "98c0f0fcdae059f0005e5d0dfc5946d7"
  },
  "holder-foot": {
   "name": "holder foot",
@@ -281,20 +281,9 @@
    "one for each tool: two on the bench, the touch probe's on the base plate",
    "165 x 124 x 30 mm",
    "2",
-   "18 min"
+   "19 min"
   ],
-  "of": "c51e02fb0deb0b1deb0ca018828b9dfd"
- },
- "holder-post": {
-  "name": "holder post",
-  "row": [
-   "<img src=\"holder-post-part.png\" alt=\"part\" width=\"140\">",
-   "[Holder post](holder-post.md)",
-   "two under each holder's plate on the bench",
-   "round bar Ø20: the outside may stay as the bar is supplied",
-   "3"
-  ],
-  "of": "8d1650736afb589900e058cba0caf034"
+  "of": "e4e1896fc4a31c169d2eba200776fb28"
  },
  "hotend-wedge": {
   "name": "hotend wedge",
@@ -308,17 +297,28 @@
   ],
   "of": "0d71ca184b8dd6d172d261729fb1b24f"
  },
+ "lock-pad": {
+  "name": "lock pad",
+  "row": [
+   "<img src=\"lock-pad-part.png\" alt=\"part\" width=\"140\">",
+   "[Lock pad](lock-pad.md)",
+   "in the back of the tool flange's wall, three, each under one M2 x 3: the lock ring's ramps run up on them",
+   "POM plate or strip of 6 mm, all pads side by side out of one piece",
+   "2"
+  ],
+  "of": "f7cecaa24dd79d5965f221200bd1cc7f"
+ },
  "lock-ring": {
   "name": "lock ring",
   "row": [
    "<img src=\"lock-ring-part.png\" alt=\"part\" width=\"140\">",
    "[Lock ring](lock-ring.md)",
    "behind the tool flange's wall",
-   "120 x 94 x 3 mm",
+   "130 x 130 x 6 mm",
    "1",
-   "86 min"
+   "36 min"
   ],
-  "of": "123921d29d6fb040a20bfa5793e9c708"
+  "of": "01af0d5206933e46eb73097eeb775bb5"
  },
  "mark-plug-J1": {
   "name": "mark plug J1",
@@ -389,7 +389,7 @@
    "round bar Ø20: the outside may stay as the bar is supplied",
    "3"
   ],
-  "of": "4f911be9af4ecd02548e61de85e791df"
+  "of": "0f12ffdcdcf7ccd5e844a7545e3bed1d"
  },
  "shoulder-bracket": {
   "name": "shoulder bracket",
@@ -401,7 +401,7 @@
    "3",
    "57 min"
   ],
-  "of": "ac0c31cc31ff37b183885318b91eb6ba"
+  "of": "0b3ac078a2a2ae4ca92733c41ea8c257"
  },
  "skin-base-back": {
   "name": "skin, base, back",
@@ -670,36 +670,14 @@
  "switch-bridge": {
   "name": "switch bridge",
   "row": [
-   "<img src=\"switch-bridge-part.png\" alt=\"part\" width=\"140\">",
+   "<img src=\"switch-bridge-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Switch bridge](switch-bridge.md)",
    "in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6",
-   "85 x 35 x 1.5 mm",
-   "1",
-   "6 min"
+   "2.2 mm",
+   "none",
+   "passes, with notes"
   ],
-  "of": "481f11b4413cd155e7f2d3f3a7e6e82d"
- },
- "thick-centring-plug": {
-  "name": "thick centring plug",
-  "row": [
-   "<img src=\"thick-centring-plug-part.png\" alt=\"part\" width=\"140\">",
-   "[Thick centring plug](thick-centring-plug.md)",
-   "centres the upper arm on J2 while it is screwed on",
-   "round bar Ø16, the same for both plugs",
-   "2"
-  ],
-  "of": "d83b475a4c0ecba4d0d82670e0a65a91"
- },
- "thin-centring-plug": {
-  "name": "thin centring plug",
-  "row": [
-   "<img src=\"thin-centring-plug-part.png\" alt=\"part\" width=\"140\">",
-   "[Thin centring plug](thin-centring-plug.md)",
-   "centres the forearm and every part of the wrist while they are screwed on",
-   "round bar Ø16, the same for both plugs",
-   "2"
-  ],
-  "of": "8f859ac3c8bb56cb72873c9627bb0d28"
+  "of": "7ccde44fc94d55895f217a9b488345c6"
  },
  "tool-flange": {
   "name": "tool flange",
@@ -709,9 +687,9 @@
    "on J6",
    "105 x 99 x 20 mm",
    "2",
-   "69 min"
+   "60 min"
   ],
-  "of": "f8f41ba583999edd7c2aa73698b70a0b"
+  "of": "16476e0f686894f55ed65a667b587ed8"
  },
  "tool-plate": {
   "name": "tool plate",
@@ -721,7 +699,7 @@
    "one on every tool",
    "98 x 98 x 8 mm",
    "1",
-   "21 min"
+   "22 min"
   ],
   "of": "12d1b7021c57eb802421836db1a49981"
  },
@@ -733,9 +711,9 @@
    "on J2, holds J3; the shoulder's two hard stops meet its keys",
    "409.5 x 102 x 45 mm",
    "2",
-   "45 min"
+   "54 min"
   ],
-  "of": "f1ad357cdb1342b99e854d17d8f35c84"
+  "of": "ceac031dc48b8134fa7337738ca5bf86"
  },
  "wire-clamp-base": {
   "name": "wire clamp base",
@@ -819,7 +797,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "a575683f94a196e8450e0d8d9ddb16ad"
+  "of": "0780544ec1e80ae0ca702e5764a1106d"
  },
  "wire-clamp-upper-arm": {
   "name": "wire clamp upper arm",
@@ -891,7 +869,7 @@
    "3",
    "34 min"
   ],
-  "of": "a0de16b840947b75b0c6c2480073bd42"
+  "of": "c680e910afde13efaa92a8e16fea7f52"
  },
  "wrist-bracket-2": {
   "name": "wrist bracket 2",
@@ -903,6 +881,6 @@
    "4",
    "25 min"
   ],
-  "of": "230ddad2d326e5f491915ffe61732e8f"
+  "of": "cd10d2040fa3d25be1c42b7d6cf9b461"
  }
 }

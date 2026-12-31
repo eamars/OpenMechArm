@@ -2,7 +2,7 @@
 
 Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../../CAD/wrist/lock-ring.step)
 
-**Lock ring of the quick tool mount, Ø84 with two levers, 3 thick.**
+**Lock ring of the quick tool mount, Ø84 with two levers, 5 thick.**
 
 A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/lock-ring.pdf).
 
@@ -12,43 +12,49 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | --- | --- |
 | Place | behind the tool flange's wall |
 | Pieces | 1 |
-| Material | 42CrMo4 steel (4140) bought quenched and tempered, about 30 HRC, cut from thicker stock and ground on both faces to 3.0. Ramps, seats, bore and lever ends milled; the other openings and the outline milled or cut by laser or water jet, as the shop likes. Nitrocarburised as the last step, in a salt bath (QPQ) or in gas |
-| Block | 120 x 94 x 3 mm, 0.27 kg |
-| Finished | 110 x 84 x 3 mm, 56 g |
-| Process | 3-axis mill, one clamping, the part held in two ways one after the other. The arrows show where the tool comes from |
-| Cutting | about 86 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 10, 6, 4 |
-| As supplied | both faces |
+| Material | 7075-T651, one clamping, its back as the plate is supplied; hard coated all round, 30 to 50 µm, as the last step |
+| Block | 130 x 130 x 6 mm, 0.28 kg |
+| Finished | 108.8 x 84 x 5 mm, 40 g |
+| Process | 3-axis mill, one clamping, the part held in two ways one after the other. The arrow shows where the tool comes from |
+| Cutting | about 36 minutes, tool changes counted, clamping not |
+| Tools | end mills 20, 10, 6, 4, 3; drill 9.5; centre drill 6 |
+| As supplied | the side opposite the front |
 
 ## The clampings
 
 Orange is cut in this clamping, light grey is the part from before, dark grey still to be cut away. Blue are the jaws or screws, mid grey is what the part lies on, and brown a board under it.
 
 <table>
-<tr><th width="50%" valign="top">1a. Tool over the back, where the ramps are</th><th width="50%" valign="top">1b. Tool over the back, still in its place</th></tr>
+<tr><th width="50%" valign="top">1a. Tool over the front, where the ramps are</th><th width="50%" valign="top">1b. Tool over the front, still in its place</th></tr>
 <tr><td width="50%" valign="top"><img src="lock-ring-clamping-1a.png" alt="clamping 1a" width="412"></td><td width="50%" valign="top"><img src="lock-ring-clamping-1b.png" alt="clamping 1b" width="412"></td></tr>
-<tr><td width="50%" valign="top">Held: flat on an aluminium plate, a strap on each corner.</td><td width="50%" valign="top">Held: the straps off, three M6 screws with washers through its spring slots into the plate under it.</td></tr>
+<tr><td width="50%" valign="top">Held: a square of 6 mm plate, flat on an aluminium plate, a strap on each corner.</td><td width="50%" valign="top">Held: the straps off, three M6 screws with washers through the ways of the tool's three heads into the plate under it.</td></tr>
 </table>
 
 ## The steps
 
 | Clamping | What | Tool | Minutes |
 | --- | --- | --- | --- |
-| 1a | rough out | end mill 10 | 7.7 |
-|  | rough out | end mill 4 | 28.6 |
-|  | finish the walls | end mill 4 | 2.4 |
-| 1b | rough out | end mill 20 | 15.5 |
-|  | rough out | end mill 6 | 12.4 |
-|  | finish the floors | end mill 4 | 8.6 |
-|  | finish the walls | end mill 4 | 5.5 |
-|  | finish the walls | end mill 6 | 4.7 |
+| 1a | rough out | end mill 10 | 6.5 |
+|  | finish the floors | end mill 10 | 1.1 |
+|  | rough out | end mill 10 | 0.9 |
+|  | rough out | end mill 4 | 10.0 |
+|  | finish the floors | end mill 4 | 0.2 |
+|  | centre 3 holes | centre drill 6 | 0.1 |
+|  | drill 3 holes | drill 9.5 | 0.1 |
+|  | floor of 3 holes | end mill 4 | 0.2 |
+|  | bore 3 holes | end mill 6 | 0.4 |
+|  | finish the walls | end mill 4 | 8.1 |
+|  | finish the walls | end mill 3 | 1.3 |
+| 1b | rough out | end mill 20 | 3.7 |
+|  | rough out | end mill 6 | 2.0 |
+|  | finish the walls | end mill 6 | 0.6 |
 
 ## Cut last, and what it has to be true to
 
-The ramps, the seats for the screws' heads and the bore. Their depth counts from the ring's own back face, ground before: so the zero for heights is taken there, not on the plate under it.
+The outline, once three screws through the ways of the tool's heads hold it instead of the straps. It has to be true to nothing. The grooves with their ramps and the heads' ways come before it, in the same clamping, which keeps them one pattern.
 
 ## What else the shop should know
 
-Before the hard skin, in this order: the blank from thicker stock, bought quenched and tempered, both faces ground to 3.0 ±0.02 and flat to 0.03, as nobody was found who sells this steel so treated as 3 mm plate; openings and outline roughed, by mill, laser or water jet; freed of its stress; then the last cuts, the slots within Ø0.1 of their places, the bore Ø53.21 to 53.25, the ramps smoothed along the way of the heads; its edges broken by hand, as it is never turned over. After the hard skin nothing is cut, ground or polished, only measured: the bore 53.20 to 53.30, the seats' depth of 0.2, the flatness.
+It is cut from the front alone, and every height counts from the front once that is milled. The back stays as the plate is supplied, flat to 0.1 mm with the ring lying free. The ramps are flanks of a screw thread and not tilted planes. Hard coat comes last, all sizes count with it on, and every edge is broken before it, those of the back by hand.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 1 January 2027.</sub>

@@ -1,53 +1,37 @@
 # Switch bridge
 
-Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../../CAD/wrist/switch-bridge.step)
+Making sheet, printed. [All sheets](README.md) · [the part as a STEP file](../../CAD/wrist/switch-bridge.step)
 
-**Bridge of the lock ring's switch, 26 x 15 x 1.5.**
+**Bridge of the lock ring's switch, 25 x 16 x 2.2.**
 
-A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/switch-bridge.pdf).
+| On the bed, as it is printed. One square is 10 mm | The same seen from below |
+| --- | --- |
+| <img src="switch-bridge-on-the-bed.png" alt="on the bed" width="520"> | <img src="switch-bridge-from-below.png" alt="from below" width="290"> |
 
-<img src="switch-bridge-part.png" alt="part" width="520">
+Orange is held at one end and gets support from the bed, yellow is held on both sides and bridged by the printer, red is held by nothing.
 
 | | |
 | --- | --- |
 | Place | in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6 |
 | Pieces | 1 |
-| Material | 6061-T6, as machined |
-| Block | 85 x 35 x 1.5 mm, 12 g |
-| Finished | 25.4 x 15.8 x 1.5 mm, 0.8 g |
-| Process | 3-axis mill, one clamping. The arrows show where the tool comes from |
-| Cutting | about 6 minutes, tool changes counted, clamping not |
-| Tools | end mills 4, 3; drills 1.6; taps M2; centre drill 6; bevel cutter 8 |
-| As supplied | both faces |
+| Material | ABS |
+| Size | 25.3 x 15.8 x 2.2 mm |
+| Height | 2.2 mm, 11 layers of 0.2 mm |
+| On the bed | 1.9 cm² |
+| Weighs | about 0.3 g, without support |
+| Profile | 4 walls, 5 layers above and below, 40 % grid |
 
-## The clamping
+## How it lies, and what needs support
 
-Orange is cut in this clamping, light grey is the part from before, dark grey still to be cut away. Blue are the jaws or screws, mid grey is what the part lies on, and brown a board under it.
+Printed flat, as it lies, in layers of 0.2, no support. The M2 cut their own thread into its holes. Under a gram: one spare.
 
-<table>
-<tr><th width="100%" valign="top">1. Tool over the front</th></tr>
-<tr><td width="100%" valign="top"><img src="switch-bridge-clamping-1.png" alt="clamping 1" width="460"></td></tr>
-<tr><td width="100%" valign="top">Held: a strip of plate on double-sided tape on an aluminium board, a strap over each end. The straps stay on to the end, as they hold what is cut off.</td></tr>
-</table>
+Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-## The steps
+## What the checker says
 
-| Clamping | What | Tool | Minutes |
-| --- | --- | --- | --- |
-| 1 | centre 2 holes | centre drill 6 | 0.1 |
-|  | drill 2 holes | drill 1.6 | 0.1 |
-|  | tap 2 holes | tap M2 | 0.1 |
-|  | slot | end mill 3 | 0.4 |
-|  | rough out | end mill 4 | 4.1 |
-|  | finish the walls | end mill 4 | 0.2 |
-|  | bevel | bevel cutter 8 | 0.1 |
+Prints. Look at these on purpose:
 
-## Cut last, and what it has to be true to
+- 1 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
+- Bottom outer edge not fully chamfered (11 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-Nothing. Both faces stay as supplied.
-
-## What else the shop should know
-
-The tongue's two straight sides slide in the tool flange with 0.05 to 0.15 mm of play: its width is the one tight size. The edge of its inner curve broken by 0.3 mm, without a burr: two thin wires pass there.
-
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 31 December 2026.</sub>

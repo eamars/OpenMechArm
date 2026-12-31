@@ -32,6 +32,6 @@ Nothing. Both ends flat, and square to the axis.
 
 ## What else the shop should know
 
-As the longer posts of the other holders, and best cut together with them. The two flats are for a spanner only: ±0.2.
+The two should come out alike, so both are cut to length against the same stop. The two flats are for a spanner only: ±0.2.
 
 <sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

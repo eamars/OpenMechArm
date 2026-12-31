@@ -14,7 +14,7 @@ A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawin
 | --- | --- |
 | Place | under the bench top, two under the base plate, along its sides, one under each tool's holder on the bench and one under the mast's foot: the M8 end in them |
 | Pieces | 5 |
-| Material | steel, as cut and tapped |
+| Material | flat steel bar 40 x 10, sawn, drilled and tapped by its seller |
 | Cut from | flat steel bar 40 x 10, any common kind, as rolled |
 | Weighs | 0.62 kg |
 | Threads | 2 x M8, drilled 6.8 right through |

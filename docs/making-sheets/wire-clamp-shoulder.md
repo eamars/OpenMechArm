@@ -15,9 +15,9 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | in the trough of the bracket's foot, beside the shoulder joint, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 35.6 x 24.1 x 12.4 mm |
+| Size | 35.6 x 24.1 x 12 mm |
 | Height | 35.6 mm, 178 layers of 0.2 mm |
-| On the bed | 1.0 cm² |
+| On the bed | 0.9 cm² |
 | Weighs | about 1 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
@@ -36,4 +36,4 @@ Prints. Look at these on purpose:
 - Flat levels off the 0.2 mm layer grid (mm from bed): 25.7. The slicer moves each by up to 0.10 mm.
 - 20 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 
-<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 1 January 2027.</sub>

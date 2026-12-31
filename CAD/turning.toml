@@ -2,7 +2,8 @@
 #
 #   name      as in arm/arm.toml
 #   called    what the sheet calls it, where that name is one of several alike
-#   axis      the line a turned part spins about, in the frame of its STEP file; for the strip, along it
+#   axis      the line a turned part spins about, in the frame of its STEP file; for the strip, along it; for the pad, the way it slants
+#   up        only for the pad: from where its slanted face is cut
 #   stock     what it is cut from
 #   clamping  one after the other: how it is held, and what is cut then
 #   last      what it has to be true to
@@ -57,7 +58,8 @@ steps = ["saw to length", "drill 6.8 right through, twice", "tap M8 right throug
 
 [lock-pad]
 name = "lock pad"
-axis = "z"
+axis = "y"
+up = "-z"
 stock = "POM plate or strip of 6 mm, all pads side by side out of one piece"
 last = "The slanted face: a flank of a screw thread, 3.2 over the back in the middle, ±0.05. The ring slides on it and has to bear on all of its width."
 more = "It slants one way only, and the screw's hole stands 0.6 beside the middle, so a pad goes in one way round. POM gives: a sharp cutter, light cuts, no coolant needed. Not printed: a printed pad creeps under the ring's pull."

@@ -17,7 +17,7 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Finished | 50 x 31 x 20 mm, 72 g |
 | Process | 3-axis mill, two clampings, number 1 held in two ways one after the other. The arrows show where the tool comes from |
 | Cutting | about 4 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 4, 3; drills 7.3, 3.4, 2.5; taps M3; centre drill 6 |
+| Tools | end mills 20, 4, 3; drills 7.3, 3.4, 2.5; tap M3; centre drill 6 |
 | As supplied | both faces |
 | Why two | Its outline, bore and four holes from the front, its back as the plate was supplied. From the side, second: the two threads that press the probe's shank. |
 

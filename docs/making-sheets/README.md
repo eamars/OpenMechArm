@@ -8,32 +8,29 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 
 |  | Part | Where it goes | Block | Clampings | Cutting |
 | --- | --- | --- | --- | --- | --- |
-| <img src="forearm-part.png" alt="part" width="140"> | [Forearm](forearm.md) | on J3 | 219 x 98 x 35 mm | 3 | 23 min |
-| <img src="upper-arm-part.png" alt="part" width="140"> | [Upper arm](upper-arm.md) | on J2, holds J3; the shoulder's two hard stops meet its keys | 409.5 x 102 x 45 mm | 2 | 45 min |
+| <img src="forearm-part.png" alt="part" width="140"> | [Forearm](forearm.md) | on J3 | 219 x 98 x 35 mm | 3 | 24 min |
+| <img src="upper-arm-part.png" alt="part" width="140"> | [Upper arm](upper-arm.md) | on J2, holds J3; the shoulder's two hard stops meet its keys | 409.5 x 102 x 45 mm | 2 | 54 min |
 | <img src="forearm-end-wall-part.png" alt="part" width="140"> | [Forearm end wall](forearm-end-wall.md) | holds J4 | 98 x 95 x 25 mm | 2 | 11 min |
 | <img src="base-plate-part.png" alt="part" width="140"> | [Base plate](base-plate.md) | on the bench | 310 x 310 x 12 mm | 1 | 12 min |
 | <img src="base-top-part.png" alt="part" width="140"> | [Base top](base-top.md) | holds J1 | 130 x 130 x 15 mm | 1 | 16 min |
 | <img src="shoulder-bracket-part.png" alt="part" width="140"> | [Shoulder bracket](shoulder-bracket.md) | on J1, holds J2 | 127 x 126 x 85 mm | 3 | 57 min |
-| <img src="switch-bridge-part.png" alt="part" width="140"> | [Switch bridge](switch-bridge.md) | in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6 | 85 x 35 x 1.5 mm | 1 | 6 min |
 | <img src="wrist-bracket-1-part.png" alt="part" width="140"> | [Wrist bracket 1](wrist-bracket-1.md) | on J4, holds J5 | 108 x 100 x 81 mm | 3 | 34 min |
 | <img src="wrist-bracket-2-part.png" alt="part" width="140"> | [Wrist bracket 2](wrist-bracket-2.md) | on J5, holds J6 | 105.5 x 92.5 x 81 mm | 4 | 25 min |
-| <img src="holder-plate-part.png" alt="part" width="140"> | [Holder plate](holder-plate.md) | one for each tool: two on the bench, the touch probe's on the base plate | 165 x 124 x 30 mm | 2 | 18 min |
+| <img src="holder-plate-part.png" alt="part" width="140"> | [Holder plate](holder-plate.md) | one for each tool: two on the bench, the touch probe's on the base plate | 165 x 124 x 30 mm | 2 | 19 min |
 | <img src="holder-foot-part.png" alt="part" width="140"> | [Holder foot](holder-foot.md) | under each tool holder's two posts, and one under the camera's mast: bolted to the bench | 177 x 68 x 12 mm | 1 | 2 min |
-| <img src="lock-ring-part.png" alt="part" width="140"> | [Lock ring](lock-ring.md) | behind the tool flange's wall | 120 x 94 x 3 mm | 1 | 86 min |
-| <img src="tool-flange-part.png" alt="part" width="140"> | [Tool flange](tool-flange.md) | on J6 | 105 x 99 x 20 mm | 2 | 69 min |
-| <img src="tool-plate-part.png" alt="part" width="140"> | [Tool plate](tool-plate.md) | one on every tool | 98 x 98 x 8 mm | 1 | 21 min |
+| <img src="lock-ring-part.png" alt="part" width="140"> | [Lock ring](lock-ring.md) | behind the tool flange's wall | 130 x 130 x 6 mm | 1 | 36 min |
+| <img src="tool-flange-part.png" alt="part" width="140"> | [Tool flange](tool-flange.md) | on J6 | 105 x 99 x 20 mm | 2 | 60 min |
+| <img src="tool-plate-part.png" alt="part" width="140"> | [Tool plate](tool-plate.md) | one on every tool | 98 x 98 x 8 mm | 1 | 22 min |
 | <img src="probe-foot-part.png" alt="part" width="140"> | [Probe foot](probe-foot.md) | on the touch probe's tool plate | 74 x 56 x 20 mm | 2 | 4 min |
 
-## Turned and sawn
+## Turned, sawn, and the lock's pads
 
 |  | Part | Where it goes | Cut from | Clampings |
 | --- | --- | --- | --- | --- |
 | <img src="base-post-1-part.png" alt="part" width="140"> | [Base post](base-post-1.md) | between base plate and top plate; its flat end stands in the top plate's groove | round bar Ø35 | 4 |
-| <img src="holder-post-part.png" alt="part" width="140"> | [Holder post](holder-post.md) | two under each holder's plate on the bench | round bar Ø20: the outside may stay as the bar is supplied | 3 |
 | <img src="probe-post-part.png" alt="part" width="140"> | [Probe post](probe-post.md) | under the touch probe's holder plate, on the base plate | round bar Ø20: the outside may stay as the bar is supplied | 3 |
-| <img src="thick-centring-plug-part.png" alt="part" width="140"> | [Thick centring plug](thick-centring-plug.md) | centres the upper arm on J2 while it is screwed on | round bar Ø16, the same for both plugs | 2 |
-| <img src="thin-centring-plug-part.png" alt="part" width="140"> | [Thin centring plug](thin-centring-plug.md) | centres the forearm and every part of the wrist while they are screwed on | round bar Ø16, the same for both plugs | 2 |
 | <img src="bench-strip-part.png" alt="part" width="140"> | [Bench strip](bench-strip.md) | under the bench top, two under the base plate, along its sides, one under each tool's holder on the bench and one under the mast's foot: the M8 end in them | flat steel bar 40 x 10, any common kind, as rolled | 1 |
+| <img src="lock-pad-part.png" alt="part" width="140"> | [Lock pad](lock-pad.md) | in the back of the tool flange's wall, three, each under one M2 x 3: the lock ring's ramps run up on them | POM plate or strip of 6 mm, all pads side by side out of one piece | 2 |
 
 ## Printed
 
@@ -49,6 +46,7 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="wire-clamp-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp wrist](wire-clamp-wrist.md) | wrist bracket 1, two M3 x 10 | 44 mm | none | passes, with notes |
 | <img src="wire-cradle-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire cradle wrist](wire-cradle-wrist.md) | wrist bracket 2, two M3 x 10 | 38 mm | 18 mm² | passes, with notes |
 | <img src="wire-strap-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire strap wrist](wire-strap-wrist.md) | wrist bracket 1, two M3 x 10 | 3 mm | none | passes, with notes |
+| <img src="switch-bridge-on-the-bed.png" alt="on the bed" width="140"> | [Switch bridge](switch-bridge.md) | in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6 | 2.2 mm | none | passes, with notes |
 | <img src="wire-clamp-bench-trunk-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench trunk](wire-clamp-bench-trunk.md) | base plate, beside the control board, two M3 x 10 | 7.2 mm | none | passes, with notes |
 | <img src="wire-clamp-bench-cables-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench cables](wire-clamp-bench-cables.md) | base plate, beside the control board's plugs, two M3 x 10 | 7.2 mm | none | passes, with notes |
 | <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | right edge of the shoulder bracket's foot, two M3 x 10 | 14.2 mm | 2253 mm² | passes, with notes |

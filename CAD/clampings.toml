@@ -6,7 +6,7 @@
 #   leaves    what no cutter gets out, said on purpose: x, y, z, no more than so many mm3, and why it does no harm
 #   clamping  one after the other. `up` is the side the tool comes from, `right` the direction that lies to the right on the machine
 #     from    that side in plain words, for the picture and the table
-#     held    how, in plain words, for the table in docs/making.md
+#     held    how, in plain words, for the part's page in docs/making-sheets
 #     jaw     what presses on the part, or on a packer that does and is a jaw too: a box (two corners). The simulation keeps every tool and holder off it and measures how much metal it touches
 #     rest    what the part lies on: a box
 #     board   a board under the part that a drill may go into (BOARD in cam.py): a box

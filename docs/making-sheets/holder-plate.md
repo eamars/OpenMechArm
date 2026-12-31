@@ -2,7 +2,7 @@
 
 Making sheet, milled. [All sheets](README.md) · [the part as a STEP file](../../CAD/rack/holder-plate.step)
 
-**Tool holder, plate, 155 x 114 x 23.5: a tool waits in its recess, and its four studs hold the lock ring while J6 turns.**
+**Tool holder, plate, 155 x 114 x 22.1: a tool waits in its recess, and its four studs hold the lock ring while J6 turns.**
 
 A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on [the drawing](../drawings/holder-plate.pdf).
 
@@ -14,10 +14,10 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Pieces | 3 |
 | Material | 6061-T651, as machined |
 | Block | 165 x 124 x 30 mm, 1.66 kg |
-| Finished | 155 x 114 x 23.5 mm, 0.25 kg |
+| Finished | 155 x 114 x 22.1 mm, 0.25 kg |
 | Process | 3-axis mill, two clampings. The arrows show where the tool comes from |
-| Cutting | about 18 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 10; drills 9; centre drill 6; bevel cutter 8 |
+| Cutting | about 19 minutes, tool changes counted, clamping not |
+| Tools | end mills 20, 10; drill 9; centre drill 6; bevel cutter 8 |
 | As supplied | no face: all are cut |
 | Why two | All of its shape from above. The underside, second: what the vice held is cut off flat. It has no holes near its two front arms to screw it down by while its outline is cut. |
 
@@ -35,14 +35,14 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 
 | Clamping | What | Tool | Minutes |
 | --- | --- | --- | --- |
-| 1 | mill flat | end mill 20 | 1.9 |
+| 1 | mill flat | end mill 20 | 2.8 |
 |  | rough out | end mill 20 | 6.7 |
-|  | rough out | end mill 10 | 0.7 |
+|  | rough out | end mill 10 | 0.8 |
 |  | finish the floors | end mill 10 | 2.5 |
 |  | centre 4 holes | centre drill 6 | 0.1 |
 |  | drill 4 holes | drill 9 | 0.1 |
-|  | finish the walls | end mill 10 | 1.4 |
-|  | bevel | bevel cutter 8 | 0.1 |
+|  | finish the walls | end mill 10 | 1.3 |
+|  | bevel | bevel cutter 8 | 0.2 |
 | 2 | mill flat | end mill 20 | 3.7 |
 
 ## Cut last, and what it has to be true to
@@ -53,4 +53,4 @@ Nothing. The underside (2) is only cut flat.
 
 Recess, studs and holes come from one clamping (1). Turned over (2), the plate lies on its milled upper side, and the two arms are not pressed together while the underside is cut.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 28 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 31 December 2026.</sub>

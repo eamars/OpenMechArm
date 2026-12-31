@@ -10,7 +10,7 @@ cut (CAD/cam.py check) and docs/making.md, "For the shop drawings".
 Printed: how it lies on the bed (CAD/printing.toml), what hangs and needs support, measured here; the material and the note from BOM.csv; the verdict of the checker of the
 owner's skill design-for-3dp, which runs in Fusion (CAD/cam_fusion.py, "print").
 
-Turned, and the sawn strip: from what bar, how it is held and what is cut then (CAD/turning.toml), and its sizes, measured on a cut through it.
+Turned, the sawn strip and the lock's small pads: from what stock, how it is held and what is cut then (CAD/turning.toml), and its sizes, measured on a cut through it.
 
 Nothing is typed here. A part whose simulated cut or whose check in Fusion is not of the part as drawn now gets no sheet, and its old one in out/ is taken away. Its page
 in docs stays, and `current` calls it older than its part: the simulated cuts are not in git, so that a fresh copy of the repository could not write it again.
@@ -47,10 +47,11 @@ import bom
 SHEETS = cam.OUT / "sheets"
 DOCS = solids.REPO / "docs" / "making-sheets"
 MADE = DOCS / "made.json"                               # of each page: the part, its row on the first page, and what it was made from
-DENSITY = {"6061": 2.70, "7075": 2.81, "steel": 7.85}                 # g/cm3
+DENSITY = {"6061": 2.70, "7075": 2.81, "steel": 7.85, "POM": 1.41}    # g/cm3
 ABS, FILL = 1.05, .8                                    # g/cm3, and what is left of a solid print at the owner's walls and infill (assumed)
 NUMBER = ["one", "two", "three", "four"]
 SHORT = 20.0                                            # mm, the widest gap a print bridges without a closer look (the checker's own limit)
+LONG = 16                                               # rows of steps in one clamping: a longer list is drawn together
 FREE = 5.0                                              # mm²: what hangs free in one place and is smaller only curls a little (assumed)
 PAGE, EDGE = (210.0, 297.0), 12.0                       # mm
 DARK, GREY, RED, GREEN = "#23272e", "#6b727d", "#b3261e", "#2e7d32"
@@ -273,7 +274,7 @@ def without():
     """[(part, why it has no page)]: every made part on the parts list that nobody has told how to make, or whose page could not be written yet."""
     pages, files, out = made(), {str(cam.step_file(n).relative_to(solids.CAD)).replace("\\", "/"): n for n in described()}, []
     for line in bom.lines():
-        if not line["sku"].startswith(("MET-", "PRT-")):
+        if not line["sku"].startswith(("MET-", "PRT-")) or line["how"] == "buy":
             continue
         its = [files[f] for f in bom.drawn_as(line) if f in files]
         if its and cam.slug(its[0]) in pages:
@@ -285,14 +286,13 @@ def without():
 
 
 def first_page():
-    """README.md of the pages: every made part, the milled ones in the order of docs/making.md."""
-    pages, table_ = made(), (solids.REPO / "docs" / "making.md").read_text(encoding="utf-8").split("## Clampings")[1]
-    place = {n: table_.lower().find(f"**{n.replace('holder ', 'tool holder, ') if n.startswith('holder ') else n},**") for n in described()}
+    """README.md of the pages: every made part, in the order of the files that say how."""
+    pages = made()
     groups = {"clampings": [], "turning": [], "printing": [], "skin": []}
-    for name in sorted(described(), key=lambda n: (place[n] if described()[n][0] == "clampings" else 0, list(described()).index(n))):
+    for name in described():
         if row := pages.get(cam.slug(name), {}).get("row"):
             groups["skin" if name.startswith("skin, ") else described()[name][0]].append(row)
-    head = {"clampings": ("Milled", ["", "Part", "Where it goes", "Block", "Clampings", "Cutting"]), "turning": ("Turned and sawn", ["", "Part", "Where it goes", "Cut from", "Clampings"]),
+    head = {"clampings": ("Milled", ["", "Part", "Where it goes", "Block", "Clampings", "Cutting"]), "turning": ("Turned, sawn, and the lock's pads", ["", "Part", "Where it goes", "Cut from", "Clampings"]),
             "printing": ("Printed", ["", "Part", "Where it goes", "Height", "Support", "The checker"]), "skin": ("The printed skin", ["", "Piece", "Where it goes", "Height", "Support", "The checker"])}
     out = ["# How each part is made", "One page for each part we have made or print ourselves: from what it is cut, how it is held in each clamping, with which tools, and what is cut last; or how it lies on the "
            "printer's bed and what needs support. Each is a recommendation: how a part is cut stays the shop's business. What the milled parts have in common and what they taught is in [Making the milled parts](../making.md).",
@@ -333,7 +333,7 @@ def count(n, what):
 
 
 def numbered(clampings):
-    """Each clamping's number as docs/making.md counts them. Where only what holds the part changes, its place stays: both have one number, 1a and 1b."""
+    """Each clamping's number. Where only what holds the part changes, its place stays: both have one number, 1a and 1b."""
     of, out = [sum(not c["stays"] for c in clampings[:k + 1]) for k in range(len(clampings))], []
     for k, n in enumerate(of):
         out.append(f"{n}{'abc'[of[:k].count(n)] if of.count(n) > 1 else ''}")
@@ -366,6 +366,16 @@ def in_words(c, minutes):
             rows[-1][2] += took
         else:
             rows.append([what, tool, took])
+    if len(rows) > LONG:                                                    # the same work with one tool after the other is one row
+        short = []
+        for what, tool, took in rows:
+            kind, size = tool.rsplit(" ", 1)
+            if short and re.sub(r"\d+ holes?", "", short[-1][0]) == re.sub(r"\d+ holes?", "", what) and short[-1][1].startswith(kind + " "):
+                n = [int(re.search(r"\d+", w)[0]) for w in (short[-1][0], what) if re.search(r"\d+", w)]
+                short[-1] = [re.sub(r"\d+ holes?", f"{sum(n)} holes", what), short[-1][1] if size in short[-1][1][len(kind):].replace(",", "").split() else f"{short[-1][1]}, {size}", short[-1][2] + took]
+            else:
+                short.append([what, tool, took])
+        return short
     return rows
 
 
@@ -416,10 +426,11 @@ def milled(name, tall=82.0):
             over, under = (next((c["side"].split(",")[0] for c in job["clampings"] if mill.AXES[c["up"]] == (k, way)), None) for way in (s, -s))
             kept.append(over or (f"the side opposite {under}" if under else "one of its sides"))
     used = sorted({(kind, float(size.split(" ")[0].strip("M"))) for t in job["tools"] for kind, size in [t.split(" ", 1) if not t.startswith("flat") else ("drill", t.split()[-1])]})
-    names = dict(mill="end mills", drill="drills", tap="taps", spot="centre drill", bevel="bevel cutter")
+    many = {kind for kind, _ in used if sum(k == kind for k, _ in used) > 1}
+    names = {k: name + "s" * (k in many) for k, name in dict(mill="end mill", drill="drill", tap="tap", spot="centre drill", bevel="bevel cutter").items()}
     tools = "; ".join(f"{names[k]} {', '.join(f"{'M' * (k == 'tap')}{d:g}" for kind, d in sorted(used, reverse=True) if kind == k)}" for k in names if any(kind == k for kind, _ in used))
     rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", re.sub(r"^CNC( from [^,]*)?, ", "", line["how"])), ("Block", f"{by(block[1] - block[0])}, {weighs(np.prod(block[1] - block[0]) / 1000 * DENSITY[metal])}"),
-            ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(moved, 'clamping')}{''.join(f", {'number ' + i[:-1] if moved > 1 else 'the part'} held in two ways one after the other" for i in numbered(job['clampings']) if i.endswith('b'))}. The arrows show where the tool comes from"),
+            ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(moved, 'clamping')}{''.join(f", {'number ' + i[:-1] if moved > 1 else 'the part'} held in two ways one after the other" for i in numbered(job['clampings']) if i.endswith('b'))}. {'The arrows show' if moved > 1 else 'The arrow shows'} where the tool comes from"),
             ("Cutting", f"about {result['minutes']:.0f} minutes, tool changes counted, clamping not"), ("Tools", tools),
             ("As supplied", "no face: all are cut" if not kept else kept[0] if len(kept) == 1 else "both faces")]
     if name in machining.REASONS:
@@ -447,7 +458,7 @@ def milled(name, tall=82.0):
         small = 8.0 if n < 3 and len(rows) < 13 else 7.2 if n < 4 and len(rows) < 17 else 6.4
         for what, tool, took in rows:
             page.text(x, at, what, small)
-            page.text(x + wide * (.52 if n < 3 else .47), at, tool, small, colour=GREY)
+            page.text(x + wide * (.40 if n < 3 else .47), at, tool, small, colour=GREY)
             at = page.text(x + wide, at, f"{max(took / 60, .1):.1f}{' min' * (n < 3)}", small, colour=GREY, across="right") + .5
         ends.append(at)
     y = max(ends) + 3
@@ -677,10 +688,13 @@ def turned(name):
     shape, draw, along = solids.step(cam.step_file(name)), cam.scene_tools(), cam.unit("+" + how["axis"])
     tri = mill.triangles(shape)
     lo, hi = tri.reshape(-1, 3).min(0), tri.reshape(-1, 3).max(0)
-    middle, long, round_ = (lo + hi) / 2, float((hi - lo) @ along), how["axis"] == "z"
-    up = np.array([0, 1, 0]) if round_ else np.array([0, 0, 1])
+    middle, long, round_, flat = (lo + hi) / 2, float((hi - lo) @ along), how["axis"] == "z", "up" in how
+    up = np.array([0, 1, 0]) if round_ else cam.unit(how.get("up", "+z"))
+    holes = [h for h in solids.Probe(shape).rounds() if h["whole"]]
+    if flat:                                                                # a small plate with one hole: cut through that hole, not through its middle
+        middle = middle + ((holes[0]["at"] - middle) @ np.cross(along, up)) * np.cross(along, up)
     front = np.cross(along, up)
-    page, line, y = begin(name, "making sheet, turned" if round_ else "making sheet, sawn", how.get("called"))
+    page, line, y = begin(name, "making sheet, " + ("turned" if round_ else "milled" if flat else "sawn"), how.get("called"))
     y = page.text(EDGE, y + .5, "A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.", 8.5, PAGE[0] - 2 * EDGE, GREY) + 4
     part, edges = draw.mesh(tri)
     whole = cropped(draw.shot([draw.actor(part, (.84, .85, .87)), draw.lines(edges)], up, along, middle, lean=(-.55, .75, .5))[0])[0]
@@ -688,7 +702,7 @@ def turned(name):
     far = 2 * float(np.linalg.norm(hi - lo))
     half = mill.triangles(solids.cut(shape, solids.block(middle + far / 2 * front, np.eye(3), [far] * 3)))
     level = np.abs((half - middle) @ front).max(1) < 1e-3
-    marks = [middle + s * long / 2 * along + q * up * float((hi - lo) @ up) / 2 for s in (-1, 1) for q in (-1, 1)]
+    marks = [middle + s * long / 2 * along + q * up * abs(float((hi - lo) @ up)) / 2 for s in (-1, 1) for q in (-1, 1)]
     actors = [draw.actor(draw.mesh(half[k])[0], c) for k, c in ((level, (.98, .82, .60)), (~level, (.84, .85, .87)))] + [draw.lines(draw.mesh(half)[1])]
     cut, places, _ = draw.shot(actors, up, along, middle, lean=(0, 1, 0), marks=marks)
     cut, places = cropped(cut, places)
@@ -702,7 +716,6 @@ def turned(name):
             page.axes.plot([x_of(t)] * 2, [min(y - 1, low), max(y + 1, low)] if y > low else [y - 1, high], color=GREY, lw=.4)
         page.text((x_of(a) + x_of(b)) / 2, y + (1 if y > low else -4.2), words, 8, across="center")
     size(0, long, high - 5, f"{long:.4g}")
-    holes = [h for h in solids.Probe(shape).rounds() if h["whole"]]
     if round_:
         bores, bodies = [round(2 * h["r"], 3) for h in holes], {}
         for face in solids.faces(shape):                                    # from the surfaces themselves: a mesh is some hundredths off
@@ -712,6 +725,10 @@ def turned(name):
                 bodies[round(float(t.min()), 1), round(float(t.max()), 1)] = d
         for (a, b), d in sorted(bodies.items()):
             size(a, b, low + 5, f"Ø{d:.5g}" + (f", {b - a:.4g} long" if len(bodies) > 1 and b - a > 20 else ""))
+    elif flat:                                                              # how thick at both ends
+        for s in (0, 1):
+            end = tri.reshape(-1, 3)[np.abs((tri.reshape(-1, 3) - (hi if s else lo)) @ along) < .01] @ up
+            page.text(x_of(s * long) + (2 if s else -2), (high + low) / 2, f"{end.max() - end.min():.3g}", 8, across="left" if s else "right")
     else:
         a, b = sorted(float((h["at"] - lo) @ along) for h in holes)
         size(a, b, low + 5, f"{b - a:.4g}")
@@ -719,13 +736,18 @@ def turned(name):
     for h in holes:
         kinds.setdefault((cam.TAP.get(round(2 * h["r"], 1), f"Ø{2 * h['r']:.3g}"), round(2 * h["r"], 1), round(float(h["height"]), 1)), []).append(h)
     shots = [page.cut("part", EDGE - 1, y, 64, 61, 280), page.cut("cut", EDGE + 68, y, PAGE[0] - 2 * EDGE - 66, 61, 520)]
-    page.text(EDGE + 74, y + 62, "Cut through the middle", 8, colour=GREY)
+    through_ = "Cut through the hole" if flat else "Cut through the middle"
+    page.text(EDGE + 74, y + 62, through_, 8, colour=GREY)
     page.text(EDGE, y + 62, "The part", 8, colour=GREY)
     y += 72
-    grams = solids.volume(shape) / 1000 * DENSITY["6061" if "6061" in line["how"] else "steel"]
+    grams = solids.volume(shape) / 1000 * DENSITY[next((k for k in ("6061", "POM") if k in line["how"]), "steel")]
     through = float((hi - lo) @ up)
-    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].removeprefix("turned, ")), ("Cut from", how["stock"]), ("Weighs", weighs(grams))]
-    if holes:
+    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].removeprefix("turned, ").removeprefix("CNC, ")), ("Cut from", how["stock"]), ("Weighs", weighs(grams))]
+    if flat:
+        across = np.abs(np.cross(along, up))
+        rows += [("Size", by(hi - lo)), ("Hole", " and ".join(f"Ø{2 * h['r']:.3g}" for h in sorted(holes, key=lambda h: h["r"])) + ", one behind the other, "
+                  f"{abs(float((holes[0]['at'] - (lo + hi) / 2) @ across)):.1g} beside the middle")]
+    elif holes:
         rows.append(("Threads", "; ".join(f"{len(v)} x {k}, drilled {d:g}" + (" right through" if not round_ and deep >= through - .1 else f", {deep:.3g} deep") for (k, d, deep), v in kinds.items())))
     if round_:                                                              # flats beside the axis: how far across, and where along the part
         flats = {}
@@ -740,7 +762,7 @@ def turned(name):
         rows += [("Flats", f"{len(f)}, {a:g} across, {b:g} long, " + ("from one end" if c < .05 else f"beginning {c:g} from one end")) for (a, b, c), f in flats.items()]
     y = page.pairs(EDGE, y, rows, PAGE[0] - 2 * EDGE) + 3
     n, called = len(how["clamping"]), how.get("called", name)
-    page.said += [f"A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/{cam.step_file(name).stem}.pdf).", beside(["The part", "Cut through the middle"], shots), facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}",
+    page.said += [f"A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawing](../drawings/{cam.step_file(name).stem}.pdf).", beside(["The part", through_], shots), facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}",
                   beside([f"{k}. {sentence(c['held'])[:-1]}" for k, c in enumerate(how["clamping"], 1)], ["<br>".join(c["steps"]) for c in how["clamping"]]),
                   "## What it has to be true to", sentence(how["last"]), "## What else the shop should know", sentence(how["more"])]
     page.row = [shots[0].replace("280", "140"), f"[{called[0].upper() + called[1:]}]({{slug}}.md)", line["where it goes"], how["stock"], str(n)]

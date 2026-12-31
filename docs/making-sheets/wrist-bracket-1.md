@@ -15,7 +15,7 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Finished | 99.5 x 94 x 75 mm, 0.26 kg |
 | Process | 3-axis mill, three clampings. The arrows show where the tool comes from |
 | Cutting | about 34 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 10, 6, 4, 3; drills 10, 6.5, 3.8, 3.4, 2.5; reamer 4; taps M3; centre drill 6; bevel cutter 8 |
+| Tools | end mills 20, 10, 6, 4, 3; drills 9.8, 6.5, 4, 3.4, 2.5; tap M3; centre drill 6; bevel cutter 8 |
 | As supplied | no face: all are cut |
 | Why three | It is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; it is also the stock the vice holds while the rest is cut. |
 
@@ -39,7 +39,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | sink 9 holes | drill 6.5 | 0.2 |
 |  | drill 4 holes | drill 2.5 | 0.2 |
 |  | drill 8 holes | drill 3.4 | 0.2 |
-|  | drill 1 hole | drill 10 | 0.1 |
+|  | drill 1 hole | drill 9.8 | 0.1 |
 |  | floor of 9 holes | end mill 4 | 0.7 |
 |  | bore 1 hole | end mill 6 | 0.3 |
 |  | tap 4 holes | tap M3 | 0.1 |
@@ -51,8 +51,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | centre 14 holes | centre drill 6 | 0.2 |
 |  | drill 5 holes | drill 2.5 | 0.2 |
 |  | drill 8 holes | drill 3.4 | 0.2 |
-|  | drill 1 hole | drill 3.8 | 0.1 |
-|  | ream 1 hole | reamer 4 | 0.1 |
+|  | drill 1 hole | drill 4 | 0.1 |
 |  | tap 5 holes | tap M3 | 0.1 |
 |  | slot | end mill 6 | 1.5 |
 |  | finish the walls | end mill 10 | 1.4 |
@@ -62,6 +61,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | slot | end mill 3 | 0.9 |
 |  | finish the walls | end mill 10 | 0.3 |
 |  | finish the walls | end mill 20 | 0.2 |
+|  | bevel | bevel cutter 8 | 0.1 |
 
 ## Cut last, and what it has to be true to
 
@@ -69,6 +69,6 @@ J5's pocket (2) and the seat on J4 (3): square to each other. Both are cut from 
 
 ## What else the shop should know
 
-From below (2) the place across is taken from the straight sides of the plate for J5, the pocket's depth from that plate's inner face, all cut before (1). From behind (3) the zero pin's slot takes its middle from the Ø11 bore (1) and its direction from the same two sides. Never clamped across the pocket for J5.
+From below (2) the place across is taken from the straight sides of the plate for J5, the pocket's depth from that plate's inner face, all cut before (1). From behind (3) the zero pin's slot takes its middle from the Ø10.8 bore (1) and its direction from the same two sides. Never clamped across the pocket for J5.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 1 January 2027.</sub>

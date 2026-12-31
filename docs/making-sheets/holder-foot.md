@@ -15,9 +15,9 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Material | 6061-T651, as machined |
 | Block | 177 x 68 x 12 mm, 0.39 kg |
 | Finished | 167 x 58 x 12 mm, 0.29 kg |
-| Process | 3-axis mill, one clamping, the part held in two ways one after the other. The arrows show where the tool comes from |
+| Process | 3-axis mill, one clamping, the part held in two ways one after the other. The arrow shows where the tool comes from |
 | Cutting | about 2 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 10; drills 9; centre drill 6 |
+| Tools | end mills 20, 10; drill 9; centre drill 6 |
 | As supplied | both faces |
 
 ## The clampings

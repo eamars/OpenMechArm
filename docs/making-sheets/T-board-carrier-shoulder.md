@@ -15,7 +15,7 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | right edge of the shoulder bracket's foot, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 87 x 61.6 x 14.2 mm |
+| Size | 86.6 x 61.6 x 14.2 mm |
 | Height | 14.2 mm, 71 layers of 0.2 mm |
 | On the bed | 2.0 cm² |
 | Weighs | about 17 g, without support |
@@ -38,4 +38,4 @@ Prints. Look at these on purpose:
 - 17 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (8 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 30 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 1 January 2027.</sub>
