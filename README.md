@@ -156,6 +156,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
 | [`docs/zeroing.md`](docs/zeroing.md) | the arm's zero: how it is set for the first time, joint by joint in pictures, what happens at every start and after a power cut, and which pins are due after a repair |
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running the arm |
+| [`docs/requirements.md`](docs/requirements.md) | what the arm has to be able to do: ten lines with a figure each, and how each is verified, on the design and on the real arm |
 | [`docs/dfmea.md`](docs/dfmea.md) | what can go wrong while every part works, weighed line by line: how bad, how likely, whether one would see it, and what is done about it |
 | [`docs/accuracy.md`](docs/accuracy.md) | tolerances, printing, heat, measuring the arm |
 | [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins |
