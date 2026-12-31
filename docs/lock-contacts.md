@@ -22,8 +22,8 @@ Forces are for one place, at rest and in the knock. "x2" means the part stands t
 | pad on a ramp of the ring, POM on hard coat | 170 to 410 N, 820 in the knock | x1 in the knock at 80 °C, counted as if only 4 parts in 10 of the face bore; at rest x4 | loses 0.01 to 0.13 mm. That is 0.2 to 3° more for J6 |
 | a pad's slow creep under the pull | the same, for years, up to 80 °C | the pull sinks by 5 to 19 %, and the next change brings it back. The tool still lifts at 6.6 N·m only, where 4.1 are asked | – |
 | head on the ring's flat back, steel on hard coat | 170 to 410 N, 830 in the knock | its ring of contact is 9 wide; it slides there as the lock shuts | the coat loses 0.001 mm greased, half of it if badly greased |
-| the ring, bent between heads and pads | the same | 26 to 137 MPa at rest, x3.3; x1.4 in the knock | no wear, and far below what tires it |
-| the flange's wall between pads and pins | the same | x4.9 at rest, x1.4 in the knock | – |
+| the ring, bent between heads and pads | the same | 25 to 141 MPa at rest, x3.2; x1.4 in the knock | no wear, and far below what tires it |
+| the flange's wall between pads and pins | the same | x5.0 at rest, x1.4 in the knock | – |
 | shoulder screw on its washer on the tool plate | its own tightening, 1.5 N·m | the washer passes it on to the aluminium over a ring 9 wide | glued. A paint line shows whether it has turned |
 | the open ring on its stop | up to 370 N | x4.4 | – |
 | lever end on a stud of the holder | 240 N each as the lock opens, more for a few thousandths of a second as it comes | the stud keeps x1.8 | a flat on the stud, seen from outside |

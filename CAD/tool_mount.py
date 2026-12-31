@@ -50,6 +50,7 @@ RING_YIELD, WALL_YIELD = 450.0, 275.0       # MPa: 7075-T651 plate of 6 to 12.5 
 PAD_YIELD = 45.0                # MPa, POM at 80 degrees (Hostaform's product manual, figure 3); 54 at 60
 # What the drawings ask, mm, each to both sides (docs/accuracy.md), and what is bought
 EXACT = 0.05                    # the pins' pockets (deep, wide), the ball holes' depth, and the four heights between a pad's pocket and the ring's back
+BOWED = 0.10                    # the lock ring's back, which stays as its plate is supplied: how flat it is, lying free
 AROUND = 0.10                   # the places of heads, ways, pads and levers
 WASHER = 0.10                   # a washer's thickness (ISO 7089, M4: 0.7 to 0.9)
 SHOULDER = (0.0, 0.25)          # a shoulder screw's length over its name (Ganter's ISO 7379)
@@ -234,6 +235,14 @@ def switch_tells():
     return tuple(float(D.MOUNT_TURN - v) for v in (*np.percentile(shut, (99, 1)), *np.percentile(opened, (99, 1))))
 
 
+def bowed(luck):
+    """mm by which a ring that is not flat stands nearer to each head than an even one, on its three pads: bent like a saddle, the way that is softest for it, any way round."""
+    way, high = luck.uniform(0, 2 * np.pi, (MOUNTS, 1)), luck.uniform(0, BOWED / 2, (MOUNTS, 1)) * (D.MOUNT_AT / (D.RING_D / 2)) ** 2
+    heads, pads = (np.radians(a) for a in (D.MOUNT_STUDS, D.MOUNT_PADS))
+    plane = lambda a: np.column_stack([np.ones(3), np.cos(a), np.sin(a)])
+    return high * (np.cos(2 * heads + way) - np.cos(2 * pads + way) @ (plane(heads) @ np.linalg.inv(plane(pads))).T)
+
+
 def by_lot(gives):
     """Mounts with every height somewhere inside its tolerance, all values equally likely, shut by J6 with all it may lose and at any friction with grease. gives = what the ring gives, mm for each N,
     3 x 3. For each: degrees from open at which the lock stops; N at the three heads; mm of air left between the open ring and the heads that go in; mm by which the head that
@@ -247,7 +256,7 @@ def by_lot(gives):
     face = D.FLANGE_WALL - D.PAD_OUT + pocket - pad                                             # the pads' face, at its middle
     asked = _j6()["shut_torque"] * luck.uniform(*arrives(), MOUNTS)
     force = pull(asked, luck.uniform(*RUB, MOUNTS), luck.uniform(*RUB, MOUNTS))
-    k, each = np.linalg.inv(gives), luck.normal(0, APART, (MOUNTS, 3))
+    k, each = np.linalg.inv(gives), luck.normal(0, APART, (MOUNTS, 3)) + bowed(luck)
     take = (force - (each @ k.T).sum(1)) / k.sum()                                              # mm the ring gives before it pulls so hard
     deep = head + D.RING + thick - face - take                                                  # of the ramp where the pad's middle then stands
     stops = D.RAMP_ENDS - (deep - groove) / D.RAMP_RISE

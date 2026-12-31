@@ -140,7 +140,7 @@ CORNER, BED = 1.0, 0.4                      # upright edges; the edge on the pri
 # lower left corner of its back, x and y along its edges
 FRAME = dict(y=(-49.2, -43.6))              # 0.8 off the joint's back, 6 behind the board
 DEEP, FEET_FACE = (-54.4, -43.6), -41.0     # as deep as the feet, wherever no pins of the board are; the bracket's rear edge
-FEET = [dict(x=(-17.5, -6.5), z=(136.2, 145.0), screw=(-12.0, 138.8)), dict(x=(-51.5, -41.5), z=(136.6, 149.0), screw=(-46.5, 141.0))]      # with their threads in the bracket (CAD/mounts.py)
+FEET = [dict(x=(-17.5, -6.5), z=(136.6, 145.0), screw=(-12.0, 138.8)), dict(x=(-51.5, -41.5), z=(136.6, 149.0), screw=(-46.5, 141.0))]      # with their threads in the bracket (CAD/mounts.py)
 LEGS = [dict(x=(-20.0, -9.2), z=(143.0, 197.5), deep=182.0), dict(x=(-51.5, -38.0), z=(147.0, 212.0), deep=164.0)]          # the first ends beside the unused power socket of the joint
 BAR = dict(x=(-39.0, -19.0), z=(150.0, 162.0))      # between the two
 BOARD_FRAME = "T board behind J2"
@@ -199,9 +199,9 @@ HEAD_X, HEAD_FOOT = (-15.0, 15.0), 8.0      # its foot, as long as the profile i
 HEAD_REAR = (4.0, 24.0)                     # the wall at its rear on which it stands on the printer: how thick, how high
 HEAD_WAY = 14.0                             # for that head and its key, from above
 
-# The post for the wrist camera's plug at the shoulder, in the arm's frame: its foot behind the bracket's rear edge, between the wires' hold and the earth lug, nothing of it lower than the bracket, as the base's stop passes below, and the
+# The post for the wrist camera's plug at the shoulder, in the arm's frame: its foot behind the bracket's rear edge, between the wires' hold and the earth lug, 0.3 higher than the bracket's underside, as the base's stop passes below, and the
 # tongue beside the plug; the notches for the tie, round the plug's upper half: the lower one has the latch's lever
-PLUG_POST = dict(screw=(38.0, 138.8), x=(34.5, 41.9), foot=(136.2, 148.0), under=144.6, tongue=(34.5, 41.5), y=(-50.3, -46.0), high=183.0, tie=(173.6, 177.0, 1.0))
+PLUG_POST = dict(screw=(38.0, 138.8), x=(34.5, 41.9), foot=(136.6, 148.0), under=144.6, tongue=(34.5, 41.5), y=(-50.3, -46.0), high=183.0, tie=(173.6, 177.0, 1.0))
 
 # ---------------------------------------------------------------- the Jetson's tray: the bench is z = 0
 TRAY, TRAY_CORNER = dict(x=(-340.0, -174.0), y=(-8.0, 149.0), z=(0.0, 3.0)), 6.0
@@ -244,7 +244,7 @@ BOARD_TRAY = dict(floors=[((-26.0, -114.0), (62.0, -70.0)), ((56.0, -102.0), (73
 # The bend begins 8 deep in the joint's bore, so the bundle leans a little to its far side to pass the edge of the mouth (arm/wiring.py). Over it, J2's body leaves 0.9
 SADDLE = dict(corner=135.2, rise=0.5, bend=17.0, floor=132.9, end=19.2, half=9.7, top=141.5, foot=141.3, over=145.3, ears=[(11.0, -14.0), (11.0, 14.0)], first=7.6, out=17.4)
 # the hold is behind the turn that follows, in the trough of the bracket's foot beside the joint's body: from the bracket's side a hand reaches its ties
-HOLD_SHOULDER = dict(x=36.5, half=6.0, y=(-18.8, -9.4), low=141.6, slot=(1.0, 2.6), web=1.4, plate=145.0, way=(28.9, 36.0), rear=-45.0, foot=136.2, ear=(18.4, 33.4), screws=[(22.0, 138.8), (30.0, 138.8)])      # clear of the heads of three of the bracket's screws, which stand 3 over the foot
+HOLD_SHOULDER = dict(x=36.5, half=6.0, y=(-18.8, -9.4), low=141.6, slot=(1.0, 2.6), web=1.4, plate=145.0, way=(28.9, 36.0), rear=-45.0, foot=136.6, ear=(18.4, 33.4), screws=[(22.0, 138.8), (30.0, 138.8)])      # clear of the heads of three of the bracket's screws, which stand 3 over the foot
 
 # the others are drawn where they stand in the arm's zero pose
 # a mark's sensor: a rod Ø d in the hole of dims.MARK_SENSOR, for a case so long, wide and thick (TO-92, lying flat), which sits `seat` deep in its end; its legs' groove, wide and deep.

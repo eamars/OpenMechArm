@@ -290,8 +290,8 @@ def tool_flange(j6, p6):
     # the middle, and the pockets round it
     s.cut_cyl(pf.add(c, a, MIDDLE_FLOOR), pf.add(c, a, top), MIDDLE)
     pf.bevel(s, pf.add(c, a, MIDDLE_FLOOR), a, CABLE_HOLE)
-    for (r, angle), wide, floor in [((MIDDLE_EAR_AT, q), MIDDLE_EAR, MIDDLE_EAR_FLOOR) for q in MIDDLE_EARS] + [(EARTH_AT, EARTH_POCKET, EARTH_FLOOR)]:
-        s.cut_solid(finger(j6, angle, 10.0, r + wide / 2, wide, floor, top))
+    for angle in MIDDLE_EARS:
+        s.cut_solid(finger(j6, angle, 10.0, MIDDLE_EAR_AT + MIDDLE_EAR / 2, MIDDLE_EAR, MIDDLE_EAR_FLOOR, top))
     pocket(s, j6, SWITCH_AT, 5.0, *SWITCH_BAY, SWITCH_FLOOR, top, SEAT_CORNER)
     for angle in p6["output"]:                              # its side just touches the recess of a screw: that runs out into it, or the wall between them would end in two feather edges
         at = [q - p for p, q in zip(c, pf.around(c, a, WRIST_OUT / 2, angle))]

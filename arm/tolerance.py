@@ -81,7 +81,8 @@ SQUARE, APART = 0.1, 0.1            # what the drawing asks between a part's two
 FLAT = 0.03         # mm: how flat the drawing asks each face under an output. EYOU asks 0.01, which milling does not give
 FIT = 0.1           # mm that each hole which centres something may be over its name: a joint's pocket, the rim on J1's output, the centring pin's hole, the zero pin's round hole and its slot
 RING = {"J1": 0.035, "J2": 0.035} | dict.fromkeys(("J3", "J4", "J5", "J6"), 0.030)     # how far under its name EYOU grinds a joint's ring (h7), and J1's output
-PLACE = 0.1         # mm to any side that a hole of a joint's screw pattern, or a pin's hole, may stand off its place, counted from its seat: within Ø0.2
+PLACE = 0.1         # mm to any side that a hole of a joint's screw pattern may stand off its place, counted from its seat: within Ø0.2
+PIN_PLACE = 0.05    # the same for the zero pin's round hole and its slot: within Ø0.1. Every part that has one is in the class ±0.05 anyway
 POSTS, FLOORS = 0.05, 0.05          # mm: how far the base's four posts may differ in length, and the four floors they stand on in height
 STOP_AT, STOP_FACE = 0.05, 0.05     # mm: a shoulder stop's thread off its place (within Ø0.1), and the face of a key that meets its ring
 TONGUE = 0.05       # mm: the forearm's tongue and the slot it lies in, each either way
@@ -109,14 +110,14 @@ def play(name):
 named = lambda s: next(n for n, its in SEATS.items() if its is s)
 placed = lambda mm, s: math.sqrt(mm ** 2 + 3 * play(named(s)) ** 2)     # with the play on top: what a spread like that comes to as "anywhere between plus and minus"
 ZERO = math.sqrt(2 * room((0, FIT), (0, ZERO_UNDER)) / 4)               # the zero pin in its round hole and in its slot, the same way. At the most it is (FIT + ZERO_UNDER), 0.11.
-#                                                                        That the two holes stand PLACE off, which the drawings allow, is counted in the last class only: cut in one clamping with their seat they stand within 0.03
+#                                                                        That the two holes stand PIN_PLACE off, which the drawings allow, is counted in the last class only: cut in one clamping with their seat they stand within 0.03
 apart = lambda s: general(s[3]) if s is SEATS["J1"] else APART          # J1's seat is on the base, which hangs on no joint
 CLASSES = {
     "nothing asked: the general class": lambda s: (placed(general(s[3]), s), square(s[0]) / s[0], flat(s[1]) / s[1], 0.2, math.sqrt(2) * general(s[2]) / s[2]),
     "the list, but the seats' distances left to it": lambda s: (placed(general(s[3]), s), SQUARE / s[0], FLAT / s[1], 0.1, ZERO / s[2]),
     "the drawings' list asked": lambda s: (placed(apart(s), s), SQUARE / s[0], FLAT / s[1], 0.1, ZERO / s[2]),
     "the list, but the seats' angle left to it": lambda s: (placed(apart(s), s), square(s[0]) / s[0], FLAT / s[1], 0.1, ZERO / s[2]),
-    "the drawings' list, and the pins' holes too anywhere in their Ø0.2": lambda s: (placed(apart(s), s), SQUARE / s[0], FLAT / s[1], 0.1, math.hypot(ZERO, math.sqrt(1.5) * PLACE) / s[2]),
+    "the drawings' list, and the pins' holes too anywhere in their Ø0.1": lambda s: (placed(apart(s), s), SQUARE / s[0], FLAT / s[1], 0.1, math.hypot(ZERO, math.sqrt(1.5) * PIN_PLACE) / s[2]),
 }
 ASKED = "the drawings' list asked"
 KINDS = ("where the axes stand, by seats and fits", "how square each part's two seats are", "how flat the faces under the outputs are", "along the axes (ours and the joint maker's)", "the zeros")

@@ -71,7 +71,7 @@ def forearm(j3, p3, j4):
         s.add_solid(one)
         s.add_box([to - far, top, z], [to, y_out, z + side * (half - r)])
     for down, wide in FORK_BED:
-        s.cut_solid(pf.rounded([fork, y_in - 1, z - wide], [end + 20, y_out + 1 if down is None else axis + down, z + wide], 1, POCKET_CORNER))
+        s.cut_solid(pf.rounded([fork - FORK_BED_ON, y_in - 1, z - wide], [end + 20, y_out + 1 if down is None else axis + down, z + wide], 1, POCKET_CORNER))
     pf.carry(s, j3, p3["output"], 54.0, FOREARM_FLAT, M3_HOLE, M3_HEAD_BORE, FOREARM_FLOOR, ELBOW_CABLE_HOLE)
     pf.bevel(s, [x3, top, z], [0, -1, 0], ELBOW_CABLE_HOLE)
     for y, zz in _wall_places(j4, WALL_SCREWS):

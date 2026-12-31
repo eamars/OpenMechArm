@@ -102,7 +102,6 @@ STUD_MOUTH = 1.0            # bevel on those ways in the flange's face: the head
 RING = 5.0
 RING_D = 84.0               # a little wider than the wall: the rim outside the keyholes carries the most, and the studs of a tool's holder push on it as well
 RING_BORE, RING_NECK, RING_NECK_TURN = 53.4, 5.8, 31.0       # on the hub of 53.0, both to 0.1: nothing is fitted; the necks' slots go on so many degrees from the ways
-RING_PAST = 0.0             # degrees that the ring's way goes on past locked. The wedge ring has no such end: J6 stops where the lock is tight. Stays until Software/change.py asks for that
 RING_LEVER = (55.0, 11.0)   # its two lever ends: how far out, how wide
 RING_LEVERS = [-30.0 + MOUNT_TURN, 150.0 + MOUNT_TURN]      # shut as drawn. Open they stand at -30 and 150: so a tool waits in its holder at the angle it always had
 RING_ROOT = 3.0             # the curves at the levers' necks: small, so that the open ring meets its stop with flat metal
@@ -111,26 +110,25 @@ RAMP_SLOPE = 4.0            # degrees at MOUNT_AT. Friction holds a ramp of 4 de
 RAMP_RISE = MOUNT_AT * math.tan(math.radians(RAMP_SLOPE)) * math.pi / 180          # mm a degree
 RAMP_ENDS = 28.0            # degrees from open: there a ramp is level with the ring's front. The lock stops some 7 before it
 RAMP_GROOVE = (29.4, 40.0, 1.2)     # from and to so far out: inside it stays a rim, 0.9 thick beside the switch's bay; and its flat floor's depth, which begins where the ring is open
-RAMP_BEYOND, RAMP_CORNER = 9.0, 3.0         # degrees that the groove goes on past a pad's middle as the ring is open; its end's two corners
-RING_MAGNET = (5.1, 2.2)    # a hole for a disc of 5 x 2 in each groove's floor, over the steel head of a pad's screw while the ring is open: they keep it there
+RAMP_BEYOND, RAMP_CORNER = 10.0, 3.0        # degrees that the groove goes on past a pad's middle as the ring is open; its end's two corners
+RING_MAGNET = (5.2, 2.2)    # a hole for a disc of 5 x 2, which the hard coat makes 0.04 narrower, in each groove's floor, over the steel head of a pad's screw while the ring is open: they keep it there
 RING_BAY = (28.5, 8.0, -2.3, -11.3)      # while the ring is open the switch's lever stands in this bay of the bore: how far out, from and to, and the end of the flank that presses the lever in
 RING_BAY_CORNER = 1.5       # radius of its corners
 RING_PIN = (312.0, 5.0, 32.5)       # J6's zero pin passes the ring here, with no tool on: angle, how wide, how far out
 RING_FOR_PIN = 83.0         # degrees from open that the ring is turned for it, by hand, past where it would be shut
 RING_PIN_FLANK = 302.0      # and the switch's lever climbs out of that notch again up to here, as the ring is turned on by hand
 # The pads: POM, each in a pocket of the wall's back, under an M2 x 3
-PAD, PAD_AT, PAD_OUT, PAD_DEEP = (7.0, 9.0, 2.0), 34.5, 0.8, 2.4       # wide, long, its corners; its middle; how far it stands out of the wall there, and how deep in it. Longer, its pocket
-                            # would break into the switch's bay
+PAD, PAD_AT, PAD_OUT, PAD_DEEP = (8.0, 8.0, 2.2), 34.7, 0.8, 2.4       # wide, long, its corners; its middle; how far it stands out of the wall there, and how deep in it. In the middle of the
+                            # groove: a flat cutter leaves a ridge along both of its walls, as high as 0.15 where a pad ended 0.6 beside one
 RING_BACK = FLANGE_WALL - PAD_OUT + (RAMP_ENDS - MOUNT_TURN) * RAMP_RISE - RING     # the shut ring's back over J6's output, as it is drawn: unbent, on its pads. The heads pull it 0.2 off that
-PAD_POCKET = (7.1, 9.1, 1.6)
+PAD_POCKET = (8.1, 8.1, 2.1)              # its corners are for a cutter of 4
 PAD_SCREW, PAD_HOLE = 3.0, 2.4          # how long it is under its head; its hole in the pad
-PAD_SCREW_AT = 35.1         # and how far out it is: beside the pad's middle, as a pad turned round by half would slant the wrong way. So it does not go on
+PAD_SCREW_AT = 35.3         # and how far out it is: 0.6 beside the pad's middle, as a pad turned round by a half or a quarter would slant the wrong way. So it does not go on
 PAD_SINK, PAD_HEAD = 0.4, (4.2, 2.0)    # its head lies so far under the pad's face: that head's hole, and how high it is
 # The flange's middle: the contacts' block with the wires under it, and round it, in the wide gaps between J6's screws, a pocket each for the
-# block's two ears, the switch that feels the ring's bore, and an earth lug that is not used: the ears earth the flange
+# block's two ears, which earth the flange too, and the switch that feels the ring's bore
 MIDDLE, MIDDLE_FLOOR = 33.0, 3.0
 MIDDLE_EARS, MIDDLE_EAR_AT, MIDDLE_EAR, MIDDLE_EAR_FLOOR = [102.6, 282.6], 19.5, 9.0, 8.0
-EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0
 SWITCH_AT, SWITCH_BAY, SWITCH_FLOOR = 10.0, (28.5, 14.2), 3.2         # its angle; how far out the bay goes, through the hub's rim, and how wide; its floor
 # The switch hangs on a printed bridge by two M2 x 6 through its own two holes, and the bridge lies on a shelf beside the bay, on one M3 x 10 in a slot. So the switch
 # slides 1.5 mm outwards or inwards as it is set, and nothing presses on its case. All in the frame of its angle: outwards, and to the side
@@ -228,8 +226,9 @@ FOREARM_BAR, FOREARM_FLAT = 60.0, 20.0      # the bar: width, thickness. No narr
 FOREARM_END, FOREARM_NECK = 40.0, 40.0      # radius of the round end at the elbow, as wide as that joint, and of the curves from it to the bar
 FOREARM_THICK, FOREARM_WIDE = 30.0, 92.0    # the fork, and the wall across it
 FORK_LONG, FORK_CURVE = 62.0, 40.0          # the fork's length; radius of the curves that widen the bar to it
-FORK_BED = [(20.0, 33.5), (28.0, 29.5), (None, 22.0)]    # steps that follow J4's round body 1 mm off it: down to this far from its
+FORK_BED = [(20.6, 33.5), (28.6, 29.5), (None, 22.0)]    # steps that follow J4's round body 1 mm off it: down to this far from its
                             # axis, half the width there. The last goes right through
+FORK_BED_ON = 4.5           # and so far they go on behind the fork's root, so that their round corners lie clear of the joint's rear edge
 FOREARM_FLOOR = 6.0         # left under the elbow screws' heads: M3 x 20, 4.5 mm in the thread
 FOREARM_BOARD = ((42.0, 76.0), (-20.0, 18.0))       # four M3 threads carry the board, 8 over the bar: along the arm from the elbow's axis, and from the middle line
 FOREARM_SPARE = 34.5        # two more beside the elbow's axis, for whatever comes there: so far from the middle line
@@ -239,7 +238,7 @@ WALL_SCREW_DEEP = 10.5      # M3 x 20 on the wall's flat front, 8 mm in the fore
 WALL_SCREWS = [(36.0, 41.0), (18.0, 41.0), (33.5, 31.5)]   # each on both sides: the offset from J4's axis, across and up
 # A tongue on the wall's back lies between the fork's two sides, under J4: it places the wrist and carries it while it is screwed on.
 # How far it reaches in, its thickness from the outer face, and the gap on each side of it
-WALL_TONGUE = (8.0, 6.0, 0.1)
+WALL_TONGUE = (8.0, 6.0, 0.2)       # as much as an M3 has in its hole, or the tongue would hold the wall where a screw binds
 
 # ================================================================ upper arm, shoulder bracket, base (docs/mechanics.md)
 
@@ -277,6 +276,7 @@ UPPER_END = 48.0            # radius of both round ends: round the elbow joint, 
 UPPER_NECK = 60.0           # radius of the four curves between bar and ends
 UPPER_FLOOR = 5.0           # left at the inner face under a hole that is sunk from outside: the shoulder screws' heads sit on it
 UPPER_PAD = 4.0             # how far the pad stands out of the inner face: so far the bar is off the shoulder joint's output
+UPPER_LOW = (73.0, 0.6)     # round the shoulder that face lies deeper, but for pad and keys: so far out, by so much. The two stop rings pass there, 1 mm beside it
 # Two rows of M3 threads along its outer face, one pattern for everything that is fixed there: wire clips, boards, later the skin.
 # The first from the shoulder's axis, their distance, and each row's distance from the middle line.
 UPPER_ROW, UPPER_ROW_STEP, UPPER_ROW_OFF = 71.0, 19.0, 15.0

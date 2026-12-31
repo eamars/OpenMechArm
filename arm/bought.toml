@@ -469,7 +469,7 @@ mass = 0.0
 [[shape]]
 name = "T board carrier, shoulder, foot"      # printed, all of it one piece (CAD/carriers): two feet and a flat frame between the joint's back and the board
 on = "J1"
-box = [[-17.5, -54.4, 136.2], [-6.5, -41.0, 145.0]]
+box = [[-17.5, -54.4, 136.6], [-6.5, -41.0, 145.0]]
 printed = "T board carrier shoulder"
 mass = 0.002
 [[shape]]
@@ -1163,7 +1163,7 @@ mass = 0.0001
 [[shape]]
 name = "wire clamp, shoulder bracket, ear"
 on = "J1"
-box = [[18.4, -45.0, 136.2], [33.4, -41.0, 145.0]]
+box = [[18.4, -45.0, 136.6], [33.4, -41.0, 145.0]]
 printed = "wire clamp shoulder"
 mass = 0.0005
 [[shape]]
@@ -1890,7 +1890,7 @@ mass = 0.0022
 name = "lock pad 1"          # POM, our own (CAD/wrist): the lock ring's ramps run up on them
 on = "J6"
 frame = "lock pad 1"
-box = [[30.0, -3.5, -6.6], [39.0, 3.5, -3.1]]
+box = [[30.7, -4.0, -6.6], [38.7, 4.0, -3.1]]
 printed = "lock pad"        # milled, not printed: the part that is drawn
 copy = 1
 mass = 0.0002
@@ -1898,7 +1898,7 @@ mass = 0.0002
 name = "lock pad 2"
 on = "J6"
 frame = "lock pad 2"
-box = [[30.0, -3.5, -6.6], [39.0, 3.5, -3.1]]
+box = [[30.7, -4.0, -6.6], [38.7, 4.0, -3.1]]
 printed = "lock pad"
 copy = 2
 mass = 0.0002
@@ -1906,7 +1906,7 @@ mass = 0.0002
 name = "lock pad 3"
 on = "J6"
 frame = "lock pad 3"
-box = [[30.0, -3.5, -6.6], [39.0, 3.5, -3.1]]
+box = [[30.7, -4.0, -6.6], [38.7, 4.0, -3.1]]
 printed = "lock pad"
 copy = 3
 mass = 0.0002
@@ -1914,19 +1914,19 @@ mass = 0.0002
 name = "lock ring, magnet 1"      # 5 x 2, in the deep end of each ramp: over a pad's screw while the ring is open, it keeps it there. Drawn with the ring shut
 on = "J6"
 frame = "tool face"
-cylinder = [[-25.67, 23.94, -9.4], [-25.67, 23.94, -7.4], 5.0]
+cylinder = [[-25.82, 24.08, -9.4], [-25.82, 24.08, -7.4], 5.0]
 mass = 0.0003
 [[shape]]
 name = "lock ring, magnet 2"
 on = "J6"
 frame = "tool face"
-cylinder = [[-7.9, -34.2, -9.4], [-7.9, -34.2, -7.4], 5.0]
+cylinder = [[-7.94, -34.39, -9.4], [-7.94, -34.39, -7.4], 5.0]
 mass = 0.0003
 [[shape]]
 name = "lock ring, magnet 3"
 on = "J6"
 frame = "tool face"
-cylinder = [[33.57, 10.26, -9.4], [33.57, 10.26, -7.4], 5.0]
+cylinder = [[33.76, 10.32, -9.4], [33.76, 10.32, -7.4], 5.0]
 mass = 0.0003
 [[shape]]
 name = "switch bridge"      # printed: it carries the switch that feels the lock ring, and slides as that is set
@@ -3734,7 +3734,7 @@ mass = 0.003
 name = "plug post, shoulder, foot"      # printed (CAD/carriers): one M3 x 10 into the right edge of the shoulder bracket's foot
 on = "J1"
 fitted = "boards"
-box = [[34.5, -45.0, 136.2], [41.9, -41.0, 148.0]]
+box = [[34.5, -45.0, 136.6], [41.9, -41.0, 148.0]]
 printed = "camera plug post"
 mass = 0.002
 [[shape]]

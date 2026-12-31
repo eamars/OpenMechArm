@@ -126,7 +126,6 @@ MOUNTS = [
     ("tool flange", ["switch bridge"], "M3", 9.2, 8.6, IN_X, [on_flange(*dims.BRIDGE_SCREW, dims.BRIDGE_AT)]),
     ("tool flange", ["contact block, ear 1"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
     ("tool flange", ["contact block, ear 2"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[1], dims.MIDDLE_EAR_FLOOR)]),
-    ("tool flange", ["spare: an earth lug, but the contact block's ears earth the flange"], "M3", 10.5, 9.2, IN_X, [on_flange(*dims.EARTH_AT, dims.EARTH_FLOOR)]),
 ]
 
 

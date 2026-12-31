@@ -126,18 +126,18 @@ def shoulder_bracket(j1, p1, j2, p2):
 
 
 def _pad_and_keys(j2, y1):
-    """What stands out of the upper arm's inner face (y1): the round pad on the shoulder joint's output, the two keys of the shoulder's stops
+    """What stands out of the upper arm's inner face where that lies deeper (y1, UPPER_LOW): the round pad on the shoulder joint's output, the two keys of the shoulder's stops
     on either side of it, and the web between them."""
     c, a = j2["output_face"], j2["axis"]
     x0, x1, up = KEY                                        # the key, from the shoulder's axis
     front = c[1] - j2["spec"]["ring_to_output"] + PHU20_SEAT + KEY_CLEAR
-    if abs(y1 - front - KEY_THICK) > 1e-6:
-        raise RuntimeError(f"the key has {y1 - front:.2f} mm of room, it is {KEY_THICK} thick")
+    if abs(y1 - UPPER_LOW[1] - front - KEY_THICK) > 1e-6:
+        raise RuntimeError(f"the key has {y1 - UPPER_LOW[1] - front:.2f} mm of room, it is {KEY_THICK} thick")
     t, r = math.radians(-KEY_BELOW), j2["spec"]["out_d"] / 2
     along, square = [math.cos(t), 0.0, math.sin(t)], [-math.sin(t), 0.0, math.cos(t)]
     at = lambda u, v, y: [c[0] + u * along[0] + v * square[0], y, c[2] + u * along[2] + v * square[2]]
     s = pf.Solid()
-    s.add_slab(at(0, 0, (front + y1) / 2), along, [0, 1, 0], 2 * x1 + 10, KEY_THICK, 2 * up)       # one bar through both, then its two round ends
+    s.add_slab(at(0, 0, (front + y1) / 2), along, [0, 1, 0], 2 * x1 + 10, y1 - front, 2 * up)       # one bar through both, then its two round ends
     s.cut_cyl([c[0], front - 1, c[2]], [c[0], y1 + 1, c[2]], 2 * x0)
     ends = pf.Solid()
     ends.add_cyl([c[0], front, c[2]], [c[0], y1, c[2]], 2 * x1)
@@ -152,7 +152,7 @@ def _pad_and_keys(j2, y1):
             web.cut_cyl(at(u, v, c[1] - 1), at(u, v, y1 + 1), 2 * KEY_CORNER)
     s.add_solid(web)
     s.add_slab(at(0, 0, (c[1] + y1) / 2), along, [0, 1, 0], 2 * x0 + 2, y1 - c[1], 2 * up)
-    s.add_cyl(c, pf.add(c, a, UPPER_PAD), 2 * r)
+    s.add_cyl(c, pf.add(c, a, y1 - c[1]), 2 * r)
     return s
 
 
@@ -169,7 +169,9 @@ def upper_arm(j2, p2, j3, p3):
     for c, to in ((c2, 1), (c3, -1)):
         s.add_cyl([c[0], y0, zc], [c[0], y1, zc], 2 * UPPER_END)
         s.add_solid(pf.neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
-    s.add_solid(_pad_and_keys(j2, y0))
+    out, deep = UPPER_LOW
+    s.cut_cyl([c2[0], y0 - 1, zc], [c2[0], y0 + deep, zc], 2 * out)
+    s.add_solid(_pad_and_keys(j2, y0 + deep))
     pf.mark_magnet(s, j2, c2[1] - j2["spec"]["ring_to_output"] + PHU20_SEAT + KEY_CLEAR, [0, 1, 0])
     d, high = MARK_BOSS
     s.add_cyl(pf.mark_at(j3, y0 - high, True), pf.mark_at(j3, y0 + 1, True), d)
