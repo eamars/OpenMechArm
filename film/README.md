@@ -51,12 +51,12 @@ A film for [`zeroing.md`](../docs/zeroing.md), 109 seconds: a new control board 
 
 ## The lock of a tool, seen close
 
-**The pictures and films made so far still show the old lock,** with its latch and its springs.
+**The what-ifs' pictures and both films still show the old lock,** with its latch and its springs.
 
-The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show the ring with one of its heads close by as well:
+The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show one of the screws' heads and one of the ring's ramps close by as well:
 
 1. `python arm/noted.py film/lock.py run`, then `python arm/noted.py film/lock.py scene`.
-2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 3,000 pictures take five minutes; `shots(0, 18)` takes only what the page's own pictures need, in seconds.
+2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 3,000 pictures take five minutes; `shots(0, 19)` takes only what the page's own pictures need, in seconds.
 3. `python arm/noted.py film/lock.py pictures`, and `python film/lock.py films`.
 
 **Run through `arm/noted.py`, each step keeps what it was made from,** and Fusion's script writes the same beside its pictures. So after a change run steps 1 and 3 first: a block that is the same as before keeps its file, and step 3 says whether Fusion has to draw anything again. If it has to, take the old `pictures/` folder of that scene away before step 2.

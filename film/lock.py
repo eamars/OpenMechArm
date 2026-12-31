@@ -2,15 +2,13 @@
 
     python film/lock.py run             the arm puts a tool back and takes it, in the simulator with its control board: every movement at the holder is written down. The page's pictures have the hotend's, the films the touch probe's
     python film/lock.py scene           the parts as blocks for Fusion, whole and cut open, and where each stands in every picture; film/film_fusion.py draws them
-    python film/lock.py pictures        the page's pictures out of Fusion's, with names and figures, to docs/pictures/tool-change/
+    python film/lock.py pictures        the page's pictures out of Fusion's, with names, to docs/pictures/tool-change/
     python film/lock.py films           two films, to out/film/
-    python film/lock.py ring            what the drawn ring does to the heads at each angle, from its STEP file
-    python film/lock.py sums            two of the page's what-ifs that no check has: a grain under a ball, and springs that pull no more
 
 Left out, so that something can be seen: J6 and the wrist above the flange, the tool itself under its plate, the wires, the holder's posts and foot. The films leave out as well what arm/ready.toml does not call ready.
-Cut open means: in front, all that lies further out than the middle of the screws, balls and springs is taken away, and the front half of the holder.
-Everything stands where the simulator has it (sim/holders.py). It turns the ring but does not lift it: how high the ring lies on the heads comes
-from the drawn ring here, `lift`.
+Cut open means: in front, all that lies further out than the middle of the screws, balls and pads is taken away, and the front half of the holder.
+Everything stands where the simulator has it (sim/holders.py). It turns the ring but does not move it to and fro: how far back its ramps have brought it comes from the drawn ramps here, `lift`.
+A shut ring is bent by the 0.2 mm that the heads pull it off its pads. As a block it cannot be: it is drawn on the heads, and in the view of a ramp on its pad.
 """
 
 from __future__ import annotations
@@ -38,56 +36,21 @@ FILMS = {"back": REPO / "out" / "film" / "tool-change-putting-back.mp4", "take":
 FPS = 25
 TOOL, FILMED = "hotend", "touch probe"              # whose changes the page's pictures show, and whose the films
 FACE_UP = D.FLANGE + D.MOUNT_GAP                    # mm over J6's output: the tool face, the frame everything is in here, z towards the tool
-SEAT = FACE_UP - D.STUD_LONG                        # there the heads bear on the ring
-BACK = SEAT - D.RING_SEAT                           # the locked ring's back
-LOCKED_SPRINGS = D.FLANGE_WALL - BACK - D.RING
-SPRINGS = (1.8, 1.55, 1.3, 1.1)                     # mm: how high a stack of three is drawn; each picture takes the nearest
-STEEL, RING, TOOL_BLUE, HEAD, POST, SPRING = (0.80, 0.81, 0.83), (0.95, 0.57, 0.12), (0.36, 0.56, 0.80), (0.20, 0.21, 0.24), (0.70, 0.71, 0.74), (0.25, 0.68, 0.32)
+SEAT, BACK = D.STUD_SEAT, D.RING_BACK               # there the heads bear on the ring; and the back of the shut ring on its pads
+STEEL, RING, TOOL_BLUE, HEAD, PAD, MAGNET = (0.80, 0.81, 0.83), (0.95, 0.57, 0.12), (0.36, 0.56, 0.80), (0.20, 0.21, 0.24), (0.25, 0.68, 0.32), (0.10, 0.12, 0.45)
 ROLLER, BALL, DARK, SWITCH, HOLDER = (0.62, 0.64, 0.68), (0.86, 0.20, 0.20), (0.34, 0.35, 0.40), (0.66, 0.30, 0.78), (0.52, 0.54, 0.57)
 GOLD, BOARD = (0.83, 0.68, 0.30), (0.31, 0.49, 0.41)
 BESIDE = 2.95                                       # mm further out than the screws' middle: here the ring is cut along the slot for their necks, just beside it
-FRONT = (14.0, 166.0)                               # degrees in the frame of the locked tool at its holder, the arm's side in the middle: here it is cut open
+LEVER = D.RING_LEVERS[1]                            # degrees: the lever end whose studs are seen on the left from the arm, on the shut ring
+ARM_SIDE = LEVER - 90.0                             # and what then looks towards the arm, with the tool shut in at its holder
+FRONT = (ARM_SIDE - 76.0, ARM_SIDE + 76.0)          # degrees in the frame of the locked tool at its holder, the arm's side in the middle: here it is cut open
 
 
-# ---- the drawn ring and the heads
-
-@lru_cache
-def _ring():
-    from OCP.gp import gp_Lin
-    probe = solids.Probe(solids.step(REPO / "CAD" / "wrist" / "lock-ring.step"))
-    along = solids.direction(np.array(mounts.on_flange(0, 0, 1.0)) - np.array(mounts.on_flange(0, 0, 0.0)))
-
-    def back(r, angle):
-        """mm over J6's output: the locked ring's back at this place. None where it is open."""
-        probe._ray.Perform(gp_Lin(solids.pnt(mounts.on_flange(r, angle, -5.0)), along), 0, 30)
-        n = probe._ray.NbPnt()
-        return min(probe._ray.WParameter(i) for i in range(1, n + 1)) - 5.0 if n else None
-    return back
-
-
-UNDER = [(r, a) for r in (2.95, 3.4, 3.9, 4.49) for a in np.radians(np.arange(0, 360, 5))]        # places under a head, beside the slot for its neck
-
-
-def bears(turned, stud=D.MOUNT_STUDS[0]):
-    """The highest place of the ring's back under this head, as if it were locked: mm over J6's output. None: nothing of the ring is under it, the head can leave."""
-    under = []
-    for r, a in UNDER:
-        x, y = D.MOUNT_AT + r * math.cos(a), r * math.sin(a)
-        under.append(_ring()(math.hypot(x, y), stud - turned + math.degrees(math.atan2(y, x))))
-    under = [u for u in under if u is not None]
-    return min(under) if under else None
-
-
-@lru_cache
-def _lifts():
-    at = np.arange(-D.MOUNT_TURN - 0.5, 1.01, 0.25)
-    rest = D.SPRING_POST_END - BACK                 # the washers stop it there
-    return at, np.array([rest if (b := bears(t)) is None else max(SEAT - b, rest) for t in at])
-
-
-def lift(turned):
-    """mm the ring lies further towards the tool than when it is locked, on the heads of a tool that sits: against the springs above zero, on its washers at -0.5."""
-    return float(np.interp(turned, *_lifts()))
+def lift(turned, held=False):
+    """mm the ring lies further towards the tool than the shut one on its pads, so many degrees from shut (open: -21): on its ramps, or on the flange's wall. held: no further back than a sitting
+    tool's heads let it."""
+    front = min(D.FLANGE_WALL, D.FLANGE_WALL - D.PAD_OUT + max(D.RAMP_ENDS - D.MOUNT_TURN - turned, 0.0) * D.RAMP_RISE)
+    return max(front - BACK - D.RING, SEAT - BACK if held else -9.0)
 
 
 # ---- the run
@@ -108,7 +71,7 @@ def _runs(way, tool):
         flange = pose(there.link)
         if np.linalg.norm(flange[:3, 3] - [0, 0, D.HOLDER_FACE]) < 200:
             rows.append({"t": there.arm.clock.now, "flange": flange, "tool": pose(there.body), "ring": there.ring, "locked": there.locked, "torque": abs(there.arm.motors[5].torque),
-                         "power": bool(there.board.own.mount.supplied), "j6": there.arm.angles()[5]})
+                         "tells": bool(there.tells), "power": bool(there.board.own.mount.supplied), "j6": there.arm.angles()[5]})
     there.arm.clock.every(0.005, look)
     while not (change.done or change.failed):
         change.tick()
@@ -133,6 +96,7 @@ class Run:
         self.way, self.rows = way, {k: rows[k] for k in rows.files}
         self.t, self.ring = self.rows["t"], self.rows["ring"]
         self.at, self.up = self.rows["flange"][:, :3, 3], self.rows["flange"][:, 2, 3] - D.HOLDER_FACE      # the flange; how far it is over where it is on a tool that lies
+        self.sits = np.linalg.norm(self.at - self.rows["tool"][:, :3, 3], axis=1) < 0.5
         self.before = np.abs(self.at[:, 0]) < 1.0                           # straight before the holder, on the way in or out
 
     def when(self, good, after=0.0):
@@ -163,24 +127,6 @@ def outside(first, last, r=D.MOUNT_AT):
     a = math.radians(first)
     big = BRepPrimAPI_MakeCylinder(gp_Ax2(solids.pnt((0, 0, -60)), solids.direction((0, 0, 1)), solids.direction((math.cos(a), math.sin(a), 0))), 120.0, 120.0, math.radians(last - first)).Shape()
     return solids.cut(big, solids.cylinder((0, 0, -61), (0, 0, 61), 2 * r)) if r else big
-
-
-def disc_springs(angle, high):
-    """Three of them in a row, as high as asked, from the wall backwards: each a cone, its way round the other than its neighbour's."""
-    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakePolygon
-    from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
-    from OCP.gp import gp_Ax1
-    big, small, thick, _ = (12.5, 6.2, 0.35, 0.45)
-    cone, middle, out = high / D.SPRINGS - thick, on(D.MOUNT_AT, angle, D.FLANGE_WALL), []
-    for k in range(D.SPRINGS):
-        top, flip = -k * high / D.SPRINGS, k % 2
-        inner, outer = (top - cone, top) if flip else (top, top - cone)
-        ring = BRepBuilderAPI_MakePolygon()
-        for r, z in ((small / 2, inner), (big / 2, outer), (big / 2, outer - thick), (small / 2, inner - thick)):
-            ring.Add(solids.pnt(middle + [r, 0, z]))
-        ring.Close()
-        out.append(BRepPrimAPI_MakeRevol(BRepBuilderAPI_MakeFace(ring.Wire()).Face(), gp_Ax1(solids.pnt(middle), solids.direction((0, 0, 1)))).Shape())
-    return out
 
 
 def beside_the_switch(out, side, high):
@@ -250,46 +196,68 @@ def our_board(name):
 
 
 def made():
-    """The blocks: name -> colour -> shapes. Those cut open have ", cut" in their name."""
+    """The blocks: name -> colour -> shapes. Those cut open have ", cut" in their name, those of the two close views ", head close" and ", ramp close"."""
     import tool_mount
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere
     drawn = solids.parts()
     of = {s["name"]: [_here(p) for p in pieces] for s, pieces in solids.bought({"tool plate"})}
     named = lambda *starts: [p for n, pieces in of.items() if n.startswith(starts) for p in pieces]
-    flange = {STEEL: [_here(drawn["tool flange"])], ROLLER: named("tool mount, seat pin"),
-              POST: named("tool mount, washer") + [solids.cylinder(on(D.MOUNT_AT, a, D.SPRING_POST_END - 0.5), on(D.MOUNT_AT, a, D.SPRING_POST_END - 3.0), 5.5) for a in D.MOUNT_SPRINGS], **our_board("contact-block")}
-    tool = {TOOL_BLUE: [_here(solids.tool_parts()["tool plate"])], HEAD: named("tool plate, shoulder screw"),
-            BALL: [BRepPrimAPI_MakeSphere(solids.pnt(on(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS], **our_board("pad-board")}
-    ring, screw = _here(drawn["lock ring"]), named("tool plate, shoulder screw 1")
-    s = D.MOUNT_STUDS[0]
-    beyond, rest = outside(0, 360, D.MOUNT_AT + BESIDE), outside(s + D.MOUNT_TURN / 2 + 50, s + D.MOUNT_TURN / 2 + 310, 0.0)       # of the ring, close: only the piece that one head goes along
-    close = {"ring, close": {RING: solids.pieces(solids.cut(solids.cut(ring, beyond), rest))}, "head, close": {HEAD: [p for q in screw for p in solids.pieces(solids.cut(q, beyond))]}}
-    whole = {"flange": flange, "bridge": {ROLLER: [_here(drawn["switch bridge"])]}, "switch": {SWITCH: [p for n, pieces in of.items() if n == "lock switch" for p in pieces], ROLLER: [_here(drawn["switch bridge"])]}, "lever": {SWITCH: lever()},
-             "ring": {RING: [ring]}, "tool": tool,
+    pads = [_here(solids.own_board(s)) for s, _ in solids.bought(()) if s["name"].startswith("lock pad")]
+    sunk = D.FLANGE_WALL - D.PAD_OUT + D.PAD_SINK                           # the head of a pad's screw, an M2, over J6's output
+    screws = [solids.cylinder(on(D.PAD_SCREW_AT, a, sunk + low), on(D.PAD_SCREW_AT, a, sunk + top), wide) for a in D.MOUNT_PADS
+              for low, top, wide in ((0.0, D.PAD_HEAD[1], 3.8), (D.PAD_HEAD[1], D.PAD_HEAD[1] + D.PAD_SCREW, D.M2_TAP))]
+    flange = {STEEL: [_here(drawn["tool flange"])], ROLLER: named("tool mount, seat pin"), PAD: pads, HEAD: screws, **our_board("contact-block")}
+    tool = {TOOL_BLUE: [_here(solids.tool_parts()["tool plate"])], HEAD: named("tool plate, shoulder screw"), GOLD: named("tool plate, washer"),
+            BALL: [BRepPrimAPI_MakeSphere(solids.pnt(on(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS]}
+    for colour, shapes in our_board("pad-board").items():
+        tool.setdefault(colour, []).extend(shapes)
+    ring = {RING: [_here(drawn["lock ring"])], MAGNET: named("lock ring, magnet")}
+
+    def piece(looks, middle, half, r, inner=0.0):
+        """What of it lies between two angles, further in than r and further out than `inner`."""
+        offs = [outside(0, 360, r), outside(middle + half, middle + 360 - half, 0.0), *([solids.cylinder((0, 0, -61), (0, 0, 61), 2 * inner)] if inner else [])]
+        out = {}
+        for colour, shapes in looks.items():
+            for shape in shapes:
+                left = [shape]
+                for off in offs:
+                    left = [p for q in left for p in solids.pieces(solids.cut(q, off))]
+                out.setdefault(colour, []).extend(left)
+        return {colour: shapes for colour, shapes in out.items() if shapes}
+    close = {"ring, head close": piece(ring, HEAD_MIDDLE, 50, D.MOUNT_AT + BESIDE), "tool, head close": piece({HEAD: named("tool plate, shoulder screw 1")}, HEAD_AT, 30, D.MOUNT_AT + BESIDE),
+             "ring, ramp close": piece(ring, RAMP_MIDDLE, 24, D.PAD_SCREW_AT, D.RAMP_GROOVE[0]), "flange, ramp close": piece(flange, D.MOUNT_PADS[0] + 10, 16, D.PAD_SCREW_AT, D.RAMP_GROOVE[0])}
+    bridge = named("switch bridge")
+    whole = {"flange": flange, "switch": {SWITCH: of["lock switch"], ROLLER: bridge}, "lever": {SWITCH: lever()}, "ring": ring, "tool": tool,
              "holder": {HOLDER: [solids.step(REPO / "CAD" / "rack" / "holder-plate.step")]}}
-    for high in SPRINGS:
-        whole[f"springs {high}"] = {SPRING: [p for a in D.MOUNT_SPRINGS for p in disc_springs(a, high)]}
     turns, still = outside(FRONT[0] - D.MOUNT_TURN, FRONT[1]), outside(*FRONT)          # what turns with J6 is cut open further, so that it stays open in front
     front = solids.box((-200, 0, 0), (200, 200, 400))
     out = dict(whole)
     for name, looks in whole.items():
         off = front if name == "holder" else still if name == "ring" else turns
-        out[f"{name}, cut"] = {c: [p for s in shapes for p in solids.pieces(solids.cut(s, off))] for c, shapes in looks.items()}
+        out[f"{name}, cut"] = {c: got for c, shapes in looks.items() if (got := [p for s in shapes for p in solids.pieces(solids.cut(s, off))])}
     return out | close
 
 
 # ---- the pictures: from where they are seen, and what stands where in each
 
-ABOVE, OPEN, RING_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE, HEAD_CLOSE = "above", "cut open", "the ring's back", "the flange's front", "the tool's back", "the holder alone", "one head, close"
+ABOVE, OPEN, CLOSER, RING_FRONT, FLANGE_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE = "above", "cut open", "cut open, closer", "the ring's front", "the flange's back", "the flange's front", "the tool's back", "the holder alone"
+HEAD_CLOSE, RAMP_CLOSE = "one head, close", "one ramp, close"
 VIEWS = {       # what is looked at, from how far, degrees: round the holder from the arm's side on, and up; the angle from the picture's top to its bottom, its size
     ABOVE: ((0.0, 0.0, 176.0), 520.0, 0.0, 52.0, 17.0, (1200, 900)),
     OPEN: ((0.0, 0.0, 192.0), 520.0, 0.0, 7.0, 10.4, (1200, 760)),
-    RING_BACK: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
+    CLOSER: ((0.0, 0.0, 174.5), 520.0, 0.0, 4.0, 4.6, (1200, 760)),
+    RING_FRONT: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
+    FLANGE_BACK: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
     FLANGE_FRONT: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
     TOOL_BACK: ((0.0, 0.0, 184.0), 520.0, 0.0, 52.0, 11.5, (1200, 900)),
     HOLDER_ALONE: ((0.0, -28.0, 170.0), 520.0, 0.0, 52.0, 14.5, (1200, 900)),
-    HEAD_CLOSE: (None, 280.0, None, 9.0, 2.7, (1800, 570)),                     # it rides with the ring: beside_the_ring()
+    HEAD_CLOSE: (None, 280.0, None, 9.0, 3.5, (900, 570)),                      # these two stand still beside the ring: beside_the_ring()
+    RAMP_CLOSE: (None, 280.0, None, 3.0, 3.5, (900, 570)),
 }
+CUT = {OPEN: ", cut", CLOSER: ", cut", HEAD_CLOSE: ", head close", RAMP_CLOSE: ", ramp close"}       # which blocks a view has: all others the whole ones
+HEAD_AT = D.MOUNT_STUDS[0]                                          # on the shut ring; its way through the ring lies MOUNT_TURN further round
+HEAD_MIDDLE = HEAD_AT + D.MOUNT_TURN / 2
+RAMP_MIDDLE = D.MOUNT_PADS[0] + D.MOUNT_TURN / 2
 
 
 def eye(view):
@@ -298,18 +266,20 @@ def eye(view):
     return [(np.array(at) + far * np.array([math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)])).tolist(), list(at), [0.0, 0.0, 1.0]]
 
 
-def beside_the_ring(ring, lifted):
-    """Straight from outside, a little from above, on the middle of the way that a head has along the ring. It does not go along when the ring is lifted in the flange: that is to be seen."""
-    _, far, _, up, *_ = VIEWS[HEAD_CLOSE]
-    here = lambda r: (np.array(ring) @ [*(on(r, D.MOUNT_STUDS[0] + D.MOUNT_TURN / 2, 4.6) - [0, 0, lifted]), 1.0])[:3]
-    at, e = here(D.MOUNT_AT), math.radians(up)
-    away = here(D.MOUNT_AT + 1) - at
+def beside_the_ring(view, ring, lifted):
+    """Straight from outside, a little from above, on the middle of the way that a head, or a pad, has along the ring. It does not go along when the ring moves to and fro: that is to be seen."""
+    _, far, _, up, *_ = VIEWS[view]
+    r, angle, high = (D.MOUNT_AT, HEAD_MIDDLE, 4.6) if view == HEAD_CLOSE else (D.PAD_SCREW_AT, RAMP_MIDDLE, 8.0)
+    here = lambda r: (np.array(ring) @ [*(on(r, angle, high) - [0, 0, lifted]), 1.0])[:3]
+    at, e = here(r), math.radians(up)
+    away = here(r + 1) - at
     return [(at + far * (away * math.cos(e) + np.array([0, 0, math.sin(e)]))).tolist(), at.tolist(), [0.0, 0.0, 1.0]]
 
 
-def pixels(view, points):
-    """Where places in the holder's frame, mm, are in that view's picture."""
-    (e, at, up), angle, (wide, high) = eye(view), VIEWS[view][4], VIEWS[view][5]
+def pixels(view, points, frame=None):
+    """Where places in the holder's frame, mm, are in that view's picture. frame: for a view that does not stand still."""
+    (e, at, up), angle, (wide, high) = frame["eyes"][view] if frame else eye(view), VIEWS[view][4], VIEWS[view][5]
+    e = np.array(e)
     ahead = np.array(at) - e
     ahead /= np.linalg.norm(ahead)
     right = np.cross(ahead, up)
@@ -321,30 +291,37 @@ def pixels(view, points):
 
 
 def places(rows, i):
-    """Where the blocks stand in this row of a run, and which springs are seen."""
+    """Where the blocks stand in this row of a run."""
     from scene import square
-    ring, flange = float(rows["ring"][i]), rows["flange"][i].copy()
-    flange[:3, :3] = square(flange[:3, :3])
-    tool = rows["tool"][i].copy()
-    tool[:3, :3] = square(tool[:3, :3])
-    a, up = math.radians(ring), lift(ring)
-    turn = np.array([[math.cos(a), -math.sin(a), 0, 0], [math.sin(a), math.cos(a), 0, 0], [0, 0, 1, up], [0, 0, 0, 1.0]])
-    stands = {"flange": flange, "bridge": flange, "switch": flange, "lever": flange @ lever_turned(-ring), "ring": flange @ turn, "tool": tool, "holder": np.eye(4), **{f"springs {h}": flange for h in SPRINGS}}
-    shown = min(SPRINGS, key=lambda h: abs(h - (LOCKED_SPRINGS - up)))
-    return ({**{f"{n}{e}": p[:3].tolist() for n, p in stands.items() for e in ("", ", cut")}, "ring, close": stands["ring"][:3].tolist(), "head, close": tool[:3].tolist()},
-            [f"springs {h}{e}" for h in SPRINGS if h != shown for e in ("", ", cut")])
+    ring, flange, tool = float(rows["ring"][i]), rows["flange"][i].copy(), rows["tool"][i].copy()
+    sits = np.linalg.norm(flange[:3, 3] - tool[:3, 3]) < 0.5
+    for p in (flange, tool):
+        p[:3, :3] = square(p[:3, :3])
+    a = math.radians(ring)
+    turn = lambda up: np.array([[math.cos(a), -math.sin(a), 0, 0], [math.sin(a), math.cos(a), 0, 0], [0, 0, 1, up], [0, 0, 0, 1.0]])
+    stands = {"flange": flange, "switch": flange, "lever": flange @ lever_turned(-ring), "ring": flange @ turn(lift(ring, sits)), "tool": tool, "holder": np.eye(4)}
+    return {**{f"{n}{e}": p[:3].tolist() for n, p in stands.items() for e in ("", ", cut")}, "ring, head close": stands["ring"][:3].tolist(), "tool, head close": tool[:3].tolist(),
+            "ring, ramp close": (flange @ turn(lift(ring)))[:3].tolist(), "flange, ramp close": flange[:3].tolist()}
 
 
 def moments(run):
     """The steps of a change by name: at which time of the run each is shown."""
-    r, back, over = run, run.way == "back", holds()[0] + 1.1                 # degrees: there the heads are on the edge of their seats
-    if back:
-        down = r.when(~r.rows["power"] & (r.up < play()[3] + 0.1))          # with its power off, if it had any: the first thing the arm does there
+    import tool_mount
+    r, tells = run, run.rows["tells"]
+    if run.way == "back":
+        down = r.when(~r.rows["power"] & r.before & (r.up < drop() + 0.1))             # with its power off, if it had any: the first thing the arm does there
         gone = r.when(~r.rows["locked"])
-        return {"in": r.when(r.before & (r.at[:, 1] < 42.0)), "down": down, "latch": r.when(r.ring < -over), "ramp": r.when(r.ring < -21.0), "drop": r.when(r.ring < -29.3, gone), "free": r.when(r.up > 4.7, gone), "up": r.when(r.up > 22.0, gone)}
+        return {"in": r.when(r.before & (r.at[:, 1] < 42.0)), "down": down, "loose": r.when(r.ring < tool_mount.begins() - D.MOUNT_TURN - 0.4), "ramp": r.when(~tells), "drop": r.when(r.ring < -20.9, gone),
+                "free": r.when(r.up > drop() + 2.9, gone), "up": r.when(r.up > 22.0, gone)}
     sits = r.when(r.up < 0.0)
-    shut = r.when(r.ring > 0.3)
-    return {"over": r.when(r.up < 22.0), "sits": sits, "ramp": r.when(r.ring > -21.0), "latch": r.when(r.ring > -over), "shut": shut, "up": r.when(r.up > 5.3, shut), "out": r.when(r.at[:, 1] > 42.0, shut)}
+    tight = r.when(r.ring > r.ring.max() - 0.03)
+    return {"over": r.when(r.up < 22.0), "sits": sits, "ramp": r.when(r.ring > -17.0, sits), "says": r.when(tells, sits), "tight": tight, "up": r.when(r.up > 5.3, tight), "out": r.when(r.at[:, 1] > 42.0, tight)}
+
+
+def drop():
+    """mm over its place at which a tool is let go."""
+    import tool_change
+    return tool_change.MOVE["drop"]
 
 
 def film_times(run):
@@ -352,10 +329,10 @@ def film_times(run):
     t, m = run.t, moments(run)
     if run.way == "back":
         first, last = run.when(run.before & (run.at[:, 1] < 72.0)), run.when(run.up > 40.0, m["drop"])
-        slow = [(m["down"] - 0.55, m["down"], 3.0), (run.when(run.ring < -0.05, m["down"] + 0.2) - 0.3, m["drop"] + 0.25, 6.0)]
+        slow = [(m["down"] - 0.55, m["down"], 3.0), (run.when(run.ring < -0.05, m["down"]) - 0.2, m["drop"] + 0.1, 6.0)]
     else:
-        first, last = run.when(run.up < 40.0), run.when(run.at[:, 1] > 72.0, m["shut"])
-        slow = [(m["sits"] - 0.7, m["sits"], 3.0), (run.when(run.ring > -29.9, m["sits"] + 0.1) - 0.3, m["shut"] + 0.15, 6.0)]
+        first, last = run.when(run.up < 40.0), run.when(run.at[:, 1] > 72.0, m["tight"])
+        slow = [(m["sits"] - 0.7, m["sits"], 3.0), (run.when(run.ring > -20.9, m["sits"] + 0.1) - 0.2, m["tight"] + 0.2, 4.0)]
     out, now = [], first
     while now < last:
         times = next((s for a, b, s in slow if a <= now < b), 1.0)
@@ -378,71 +355,45 @@ def frames(files=None):
     """Only where everything stands, for other pictures of the same blocks."""
     old = SCENE / "scene.json"
     files = files or json.loads(old.read_text(encoding="utf-8"))["blocks"]
-    kind = lambda n: next((v for v, end in ((OPEN, ", cut"), (HEAD_CLOSE, ", close")) if n.endswith(end)), ABOVE)
-    uncut = [n for n in files if kind(n) == ABOVE]
-    views = {v: {"folder": v.replace("'", "").replace(",", "").replace(" ", "-"), "angle": math.radians(VIEWS[v][4]), "size": list(VIEWS[v][5]),
-                 "without": [n for n in files if kind(n) != (v if v in (OPEN, HEAD_CLOSE) else ABOVE)]} for v in VIEWS}
-    twice, unready = ["bridge", "bridge, cut"], [f"{n}{e}" for n in ("switch", "lever") for e in ("", ", cut") if not ready.ready("lock switch")[0]]      # the switch's block has its bridge too
+    kind = lambda n: next((end for end in CUT.values() if n.endswith(end)), "")
+    views = {v: {"folder": v.replace("'", "").replace(",", "").replace(" ", "-"), "angle": math.radians(VIEWS[v][4]), "size": list(VIEWS[v][5]), "without": [n for n in files if kind(n) != CUT.get(v, "")]} for v in VIEWS}
+    unready = [f"{n}{e}" for n in ("switch", "lever") for e in ("", ", cut") if not ready.ready("lock switch")[0]]
     out, parts = [], {}
 
     def add(run, t, seen, without=(), **more):
-        stands, hidden = places(run.rows, run.row(t))
-        close = beside_the_ring(stands["ring"], lift(float(run.ring[run.row(t)])))
-        out.append({"t": t, "places": stands, "without": [*hidden, *without], "eyes": {v: close if v == HEAD_CLOSE else eye(v) for v in seen}, "way": run.way, **more})
+        i = run.row(t)
+        stands, turned = places(run.rows, i), float(run.ring[i])
+        eyes = {v: beside_the_ring(v, stands[f"ring{CUT[v]}"], lift(turned) if v == RAMP_CLOSE else lift(turned, run.sits[i])) if VIEWS[v][0] is None else eye(v) for v in seen}
+        out.append({"t": t, "places": stands, "without": list(without), "eyes": eyes, "way": run.way, **more})
     runs = {way: Run(way) for way in FILMS}
     for way, run in runs.items():
         parts[way] = len(out)
         for step, t in moments(run).items():
-            add(run, t, (ABOVE, OPEN), twice, step=step)
+            add(run, t, (ABOVE, OPEN, CLOSER, HEAD_CLOSE, RAMP_CLOSE), step=step)
     run = runs["take"]
     parts["named"] = len(out)
-    sits = moments(run)["up"]                                               # locked, and up out of the recess
     lies = {n: np.eye(4)[:3].tolist() for n in files}
-    for only, view in (("ring", RING_BACK), ("flange", FLANGE_FRONT), ("tool", TOOL_BACK), ("holder", HOLDER_ALONE)):
+    for only, view in (("ring", RING_FRONT), ("flange", FLANGE_BACK), ("flange", FLANGE_FRONT), ("tool", TOOL_BACK), ("holder", HOLDER_ALONE)):
         shown = ("flange", "switch", "lever") if only == "flange" else (only,)
-        add(run, sits, (view,), [n for n in uncut if n not in shown], step=only)
-        up = np.eye(4)                                                      # ring and tool as they lie in the holder, their backs up; the flange turned over
-        up[:3, :3], up[:3, 3] = np.diag([-1.0, -1.0, 1.0] if only == "flange" else [-1.0, 1.0, -1.0]), [0, 0, 180.0 - (FACE_UP - BACK if only == "ring" else 0)]
+        add(run, moments(run)["up"], (view,), [n for n in files if kind(n) == "" and n not in shown], step=view)
+        up = np.eye(4)                                                      # as the arm looks at them, or turned over: the ring's front and the flange's look towards the tool, so down
+        over = view in (RING_FRONT, FLANGE_FRONT)
+        up[:3, :3], up[:3, 3] = np.diag([-1.0, -1.0, 1.0] if over else [-1.0, 1.0, -1.0]), [0, 0, 180.0 + (FACE_UP - BACK - D.RING if only == "ring" else 0)]
         out[-1]["places"] = lies if only == "holder" else {**lies, **{n: up[:3].tolist() for n in shown}}
     for way in FILMS:
         run = Run(way, FILMED)
         parts[f"{way}, film"] = len(out)
         for t, slower in film_times(run):
-            add(run, t, (ABOVE, OPEN, HEAD_CLOSE), unready, slower=slower)
+            add(run, t, (ABOVE, OPEN, HEAD_CLOSE, RAMP_CLOSE), unready, slower=slower)
     parts["end"] = len(out)
     old.write_text(json.dumps({"fps": FPS, "blocks": files, "views": views, "parts": parts, "frames": out}), encoding="utf-8")
     print(f"{len(files)} blocks; {parts}")
     return 0
 
 
-# ---- names, figures and the way of a head, drawn over Fusion's pictures
+# ---- names, drawn over Fusion's pictures
 
 INK, SOFT, PAPER = (28, 30, 34), (105, 110, 118), (255, 255, 255)
-LATCHED, HELD, LOOSE, FREE = (70, 160, 90), (170, 210, 150), (246, 190, 70), (215, 219, 225)
-
-def play():
-    """mm of air between a lever end and a stud, degrees J6 turns through it, mm the lever ends pass over the studs as a tool slides in, and mm over its place at which it is let go."""
-    import tool_change
-    middle = D.RING_LEVER[0] - D.RING_LEVER[1] / 2
-    air = math.hypot(D.HOLDER_STUDS[0] - middle, D.HOLDER_STUDS[1]) - (D.RING_LEVER[1] + D.HOLDER_STUD) / 2
-    return air, tool_change.play(), tool_change.MOVE["lift"] - (D.HOLDER_STUD_TOP - (FACE_UP - BACK - D.RING)), tool_change.MOVE["drop"]
-
-
-
-@lru_cache
-def holds():
-    """What the drawn ring does with the heads as it opens, degrees from locked: they lie in their seats until the first, are pulled until the second, cannot leave until the third."""
-    fine = np.arange(0.0, D.MOUNT_TURN, 0.05)
-    first = next(t for t in fine if lift(-t) > 0.002)
-    rests = next(t for t in fine if t > 10 and lift(-t) <= D.SPRING_POST_END - BACK + 0.003)
-    leaves = next(t for t in fine if t > 10 and bears(-t) is None)
-    return first, rests, leaves
-
-
-def pull(turned):
-    """N at the three heads together."""
-    import tool_mount
-    return 3 * tool_mount.spring(LOCKED_SPRINGS - lift(turned)) if -turned < holds()[1] else 0.0
 
 
 @lru_cache
@@ -481,41 +432,6 @@ def arrow(pen, a, b, colour=INK, width=4, both=False, tip=14):
         pen.polygon([tuple(end), tuple(end - way * tip + side * tip * 0.5), tuple(end - way * tip - side * tip * 0.5)], fill=colour)
 
 
-def track(wide, high, turned, fallen=0.0, size=24, figures=False):
-    """One head on its way along the ring, true to scale: cut just beside the slot for the screw's neck. The ring stands still, as at the holder. fallen: mm the tool
-    has come off. Below it, what each place means for the tool."""
-    from PIL import Image, ImageDraw
-    big = 2
-    im = Image.new("RGB", (wide * big, high * big), PAPER)
-    pen, (first, rests, leaves), beside, lifts = ImageDraw.Draw(im), holds(), BESIDE, lift(turned)
-    scale, r = wide * big / 34.0, D.MOUNT_AT + beside
-    x = lambda opened: wide * big - (math.radians(opened) * D.MOUNT_AT + 7.0) * scale          # it opens to the left, as seen from the arm
-    y = lambda up: (up + 0.4) * scale
-    pieces = [[]]
-    for a in np.arange(-13.0, 46.0, 0.1):
-        up = _ring()(r, D.MOUNT_STUDS[0] + a)
-        pieces = [*pieces, []] if up is None and pieces[-1] else pieces
-        if up is not None:
-            pieces[-1].append((a, up))
-    for piece in filter(None, pieces):
-        pen.polygon([(x(a), y(up + lifts)) for a, up in piece] + [(x(a), y(BACK + D.RING + lifts)) for a, _ in reversed(piece)], fill=tuple(int(255 * c) for c in RING), outline=INK)
-    half = math.degrees(math.sqrt((D.STUD_HEAD / 2) ** 2 - beside ** 2) / D.MOUNT_AT)
-    pen.rectangle((x(-turned + half), y(SEAT - D.STUD_HEAD_HIGH + fallen), x(-turned - half), y(SEAT + fallen)), fill=tuple(int(255 * c) for c in HEAD))
-    middle, top = x(-turned), y(BACK + D.RING + 0.75)
-    low = top + 0.9 * scale
-    words(pen, (middle, y(SEAT - D.STUD_HEAD_HIGH / 2 + fallen)), "head", size * big, PAPER, "mm")
-    words(pen, (x(-8.0), y(BACK + 1.7 + lifts)), "ring", size * big, INK, "mm")
-    pen.line((middle, y(SEAT + fallen), middle, top - 4), fill=INK, width=2 * big)
-    pen.polygon([(middle, top - 2), (middle - 0.3 * scale, top - 0.55 * scale), (middle + 0.3 * scale, top - 0.55 * scale)], fill=INK)
-    for a, b, colour, said, anchor, at in ((-1.0, first, LATCHED, "in its seat", "ra", -1.0), (first, rests, HELD, "held", "ma", (first + rests) / 2), (rests, leaves, LOOSE, "loose", "la", rests + 1.5), (leaves, 31.0, FREE, "free", "ra", 31.0)):
-        pen.rectangle((x(b), top, x(a), low), fill=colour)
-        words(pen, (x(at), low + 6), said, size * big, anchor=anchor)
-    if figures:
-        for a in (0, 5, 10, 15, 20, 25, 30):
-            words(pen, (x(a), (top + low) / 2), f"{a}°", int(size * 0.9) * big, anchor="mm")
-    return im.resize((wide, high), Image.LANCZOS)
-
-
 def seen(view, k):
     from PIL import Image
     folder = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))["views"][view]["folder"]
@@ -528,7 +444,7 @@ def few(sheet):
     most = sheet.resize((800, 800 * sheet.height // sheet.width))
     with_own = Image.new("RGB", (800, most.height + 200))
     with_own.paste(most, (0, 0))
-    own = [tuple(int(255 * c * light) for c in part) for part in (RING, TOOL_BLUE, HEAD, SPRING, BALL, SWITCH, GOLD, BOARD) for light in (1.0, 0.8, 0.55)] + [LATCHED, HELD, LOOSE, FREE, INK, SOFT]
+    own = [tuple(int(255 * c * light) for c in part) for part in (RING, TOOL_BLUE, HEAD, PAD, MAGNET, BALL, SWITCH, GOLD, BOARD) for light in (1.0, 0.8, 0.55)] + [INK, SOFT]
     for i, colour in enumerate(own):
         ImageDraw.Draw(with_own).rectangle((i * 800 // len(own), most.height, (i + 1) * 800 // len(own), with_own.height), fill=colour)
     return sheet.quantize(palette=with_own.quantize(256), dither=Image.Dither.NONE)
@@ -546,71 +462,66 @@ def where(frame, block, point):
 def parts_named(scene_):
     """The sheet with every part's name."""
     from PIL import Image, ImageDraw
-    k = scene_["parts"]["take"] + list(STEPS["take"]).index("shut")
-    f, n = scene_["frames"][k], scene_["parts"]["named"]
-    sheet = Image.new("RGB", (2400, 2750), PAPER)
+    k, n = scene_["parts"]["take"] + list(STEPS["take"]).index("tight"), scene_["parts"]["named"]
+    sheet = Image.new("RGB", (2400, 3560), PAPER)
     pen = ImageDraw.Draw(sheet)
-    corners = {ABOVE: (0, 60), OPEN: (1200, 60), RING_BACK: (0, 980), FLANGE_FRONT: (1200, 980), TOOL_BACK: (0, 1900), HOLDER_ALONE: (1200, 1900)}
-    sheet.paste(seen(ABOVE, k), corners[ABOVE])
-    sheet.paste(seen(OPEN, k).crop((0, 60, 1200, 760)), corners[OPEN])
-    alone = (RING_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE)
-    for k_, view in enumerate(alone):
-        sheet.paste(seen(view, n + k_).crop((0, 30, 1200, 880)), corners[view])
-    down = {ABOVE: 0, OPEN: 60, **dict.fromkeys(alone, 30)}
-
-    def to(view, frame, block, *points):
-        px = pixels(view, [where(frame, block, p) for p in points]) + corners[view] - [0, down[view]]
-        return [tuple(q) for q in px]
-    for view, text in ((ABOVE, "Locked, in its holder. J6 is taken away"), (OPEN, "The same from the arm's side, cut open"), (RING_BACK, "The lock ring alone, from J6's side"),
-                       (FLANGE_FRONT, "The arm's half turned over: here the tool sits"), (TOOL_BACK, "The tool's half alone, from the arm's side"), (HOLDER_ALONE, "The holder's plate alone")):
+    cells = [(ABOVE, k, "Locked, in its holder. J6 is taken away"), (OPEN, k, "The same from the arm's side, cut open"), (CLOSER, k, "Its middle, closer: pad and ramp, ball and rollers, a screw's head"), (HOLDER_ALONE, n + 4, "The holder's plate alone"),
+             (RING_FRONT, n, "The lock ring, turned over: this side goes towards the tool"), (FLANGE_BACK, n + 1, "The tool flange from J6's side: on this the ring lies"),
+             (FLANGE_FRONT, n + 2, "The tool flange turned over: here the tool sits"), (TOOL_BACK, n + 3, "The tool's half, from the arm's side")]
+    down = {v: 60 if v in (OPEN, CLOSER) else 30 for v, *_ in cells}
+    corners = {v: (1200 * (i % 2), 60 + 890 * (i // 2)) for i, (v, *_) in enumerate(cells)}
+    for view, at, text in cells:
+        sheet.paste(seen(view, at).crop((0, down[view], 1200, 760 if view in (OPEN, CLOSER) else 850)), corners[view])
         words(pen, (corners[view][0] + 24, corners[view][1] - 46), text, 38, bold=True)
+    frames_ = {view: scene_["frames"][at] for view, at, _ in cells}
+
+    def name(view, text, at, block, *points, anchor="mm"):
+        """at: from the left upper corner of this view's part of the sheet."""
+        px = pixels(view, [where(frames_[view], block, p) for p in points]) + corners[view] - [0, down[view]]
+        named(pen, text, (corners[view][0] + at[0], corners[view][1] + at[1]), [tuple(q) for q in px], anchor=anchor)
+    left, right, top, low = 24, 1176, 30, 780
     s1, s2, s3 = D.MOUNT_STUDS
-    x, top = corners[ABOVE]
-    named(pen, "lock ring", (x + 660, top + 60), to(ABOVE, f, "ring", on(39.0, 262, BACK)))
-    named(pen, "one of its two lever ends", (x + 24, top + 60), to(ABOVE, f, "ring", on(53, 180, BACK)), anchor="lm")
-    named(pen, "studs, one piece with the plate", (x + 1180, top + 60), to(ABOVE, f, "holder", (-60, -11, 180.5), (-60, 11, 180.5)), anchor="rm")
-    named(pen, "head of a shoulder screw, in its seat", (x + 24, top + 840), to(ABOVE, f, "tool", on(D.MOUNT_AT, s2, SEAT - 3.9)), anchor="lm")
-    named(pen, "keyhole: here the head goes in and out", (x + 1180, top + 840), to(ABOVE, f, "ring", on(D.MOUNT_AT, s1 + 30, BACK)), anchor="rm")
-    named(pen, "tool flange, it turns with J6", (x + 24, top + 790), to(ABOVE, f, "flange", on(17, 145, 0.0)), anchor="lm")
-    named(pen, "holder's plate", (x + 1180, top + 790), to(ABOVE, f, "holder", (-66, 21, 166)), anchor="rm")
-    x, top = corners[OPEN]
-    named(pen, "flange", (x + 640, top + 60), to(OPEN, f, "flange", on(20, 90, 0.0)))
-    named(pen, "shoulder screw, in the tool", (x + 1180, top + 130), to(OPEN, f, "tool", on(D.MOUNT_AT, s1, 2.0)), anchor="rm")
-    named(pen, "lock ring", (x + 830, top + 60), to(OPEN, f, "ring", on(30.5, 70, BACK + 0.2)), anchor="lm")
-    named(pen, "disc springs", (x + 20, top + 130), to(OPEN, f, "flange", on(D.MOUNT_AT, 125.5, 7.8)), anchor="lm")
-    named(pen, "lever end", (x + 20, top + 200), to(OPEN, f, "ring", on(52, 180, BACK + 1.0)), anchor="lm")
-    named(pen, "ball, in the tool", (x + 440, top + 690), to(OPEN, f, "tool", on(D.MOUNT_AT, 93, 18.5)), anchor="mm")
-    named(pen, "two rollers, in the flange", (x + 480, top + 740), to(OPEN, f, "flange", on(D.MOUNT_AT, 85, 13.2)), anchor="mm")
-    named(pen, "tool plate, the tool hangs under it", (x + 1180, top + 740), to(OPEN, f, "tool", on(D.MOUNT_AT, 71, 19.0)), anchor="rm")
-    named(pen, "recess, tight only at its floor", (x + 1180, top + 690), to(OPEN, f, "holder", (-41.5, 1, 164.6)), anchor="rm")
-    x, top = corners[RING_BACK]
-    f = scene_["frames"][n]
-    named(pen, "seat, 0.2 deep", (x + 1180, top + 30), to(RING_BACK, f, "ring", on(38.5, s3 - 2, SEAT)), anchor="rm")
-    named(pen, "edge", (x + 1180, top + 90), to(RING_BACK, f, "ring", on(38.5, s3 + 10.4, BACK)), anchor="rm")
-    named(pen, "ramp", (x + 1180, top + 150), to(RING_BACK, f, "ring", on(38.5, s3 + 16, BACK + 0.4)), anchor="rm")
-    named(pen, "keyhole", (x + 1180, top + 210), to(RING_BACK, f, "ring", on(37, s3 + 32, BACK + 1)), anchor="rm")
-    named(pen, "slots for the springs' posts", (x + 24, top + 30), to(RING_BACK, f, "ring", on(D.MOUNT_AT, 252, BACK + 1)), anchor="lm")
-    named(pen, "lever end", (x + 24, top + 820), to(RING_BACK, f, "ring", on(53, 180, BACK)), anchor="lm")
-    named(pen, "the switch feels this rim", (x + 1180, top + 820), to(RING_BACK, f, "ring", on(26.9, 0.0, BACK + 1.5)), anchor="rm")
-    x, top = corners[FLANGE_FRONT]
-    f = scene_["frames"][n + 1]
-    named(pen, "six hard rollers, two for each ball", (x + 24, top + 30), to(FLANGE_FRONT, f, "flange", on(33, 209, 14), on(33, 97, 14)), anchor="lm")
-    named(pen, "switch", (x + 1180, top + 30), to(FLANGE_FRONT, f, "flange", on(19, 9, 8.5)), anchor="rm")
-    named(pen, "way for a head, its mouth bevelled", (x + 1180, top + 820), to(FLANGE_FRONT, f, "flange", on(38.7, s3, 14)), anchor="rm")
-    named(pen, "eleven spring pins", (x + 340, top + 820), to(FLANGE_FRONT, f, "flange", pin(-9.2, -6.4)), anchor="lm")
-    named(pen, "rest for a hand", (x + 24, top + 820), to(FLANGE_FRONT, f, "flange", on(47, 200, 14)), anchor="lm")
-    x, top = corners[TOOL_BACK]
-    f = scene_["frames"][n + 2]
-    named(pen, "under each head: here it bears on the ring", (x + 1180, top + 30), to(TOOL_BACK, f, "tool", on(D.MOUNT_AT + 3.6, s1, SEAT)), anchor="rm")
-    named(pen, "ball, one of three", (x + 24, top + 820), to(TOOL_BACK, f, "tool", on(D.MOUNT_AT + 2.5, D.MOUNT_SEATS[0], 12.5)), anchor="lm")
-    named(pen, "gold pads, for the spring pins", (x + 24, top + 30), to(TOOL_BACK, f, "tool", pin(9.2, -6.4)), anchor="lm")
-    named(pen, "lobe: its rim lies in the recess", (x + 1180, top + 820), to(TOOL_BACK, f, "tool", on(D.MOUNT_AT + 5.5, s1, FACE_UP + 1)), anchor="rm")
-    x, top = corners[HOLDER_ALONE]
-    f = scene_["frames"][n + 3]
+    opened, floor = D.MOUNT_TURN, D.HOLDER_FACE - D.TOOL_PLATE              # what is counted from the open ring stands so much further round on the drawn one
+    name(ABOVE, "lock ring", (640, top), "ring", on(39.0, 262, BACK))
+    name(ABOVE, "one of its two lever ends", (left, top), "ring", on(53, LEVER, BACK), anchor="lm")
+    name(ABOVE, "studs, one piece with the plate", (right, top), "holder", (-60, -11, 180.5), (-60, 11, 180.5), anchor="rm")
+    name(ABOVE, "head of a shoulder screw, behind the ring", (left, low), "tool", on(D.MOUNT_AT, s2, SEAT - 3.9), anchor="lm")
+    name(ABOVE, "keyhole: here the head goes in and out", (right, low), "ring", on(D.MOUNT_AT, s1 + opened, BACK), anchor="rm")
+    name(ABOVE, "tool flange, it turns with J6", (left, low - 56), "flange", on(17, 145, 0.0), anchor="lm")
+    name(OPEN, "tool flange", (600, top), "flange", on(20, ARM_SIDE, 0.0))
+    name(OPEN, "lever end", (left, top + 60), "ring", on(52, LEVER, BACK + 1.0), anchor="lm")
+    name(OPEN, "lock ring", (right, top + 60), "ring", on(52, LEVER - 180, BACK + 1.0), anchor="rm")
+    name(OPEN, "holder's plate", (left, 660), "holder", (60, 1, 164.6), anchor="lm")
+    name(OPEN, "tool plate, the tool hangs under it", (right, 660), "tool", on(D.MOUNT_AT, 71, 20.0), anchor="rm")
+    pad = D.MOUNT_PADS[0]
+    name(CLOSER, "pad (POM)", (left, top), "flange", on(D.MOUNT_AT, pad + 4, D.FLANGE_WALL - 0.2), anchor="lm")
+    name(CLOSER, "ramp in the ring", (430, top), "ring", on(D.MOUNT_AT, pad + 13, BACK + D.RING - 0.4))
+    name(CLOSER, "lock ring", (700, top), "ring", on(D.MOUNT_AT, 84, BACK + 2.5))
+    name(CLOSER, "head of a shoulder screw", (right, top), "tool", on(D.MOUNT_AT, s1 + 3, SEAT - 2.0), anchor="rm")
+    name(CLOSER, "ball, in the tool", (300, 780), "tool", on(D.MOUNT_AT, D.MOUNT_SEATS[0], 17.5))
+    name(CLOSER, "its two rollers, in the flange", (600, 726), "flange", on(D.MOUNT_AT, D.MOUNT_SEATS[0] - 7.6, 12.6), on(D.MOUNT_AT, D.MOUNT_SEATS[0] + 7.6, 12.6))
+    name(CLOSER, "washer under its shoulder", (right, 780), "tool", on(D.MOUNT_AT, s1 + 5, 13.9), anchor="rm")
+    ramp = D.MOUNT_PADS
+    name(RING_FRONT, "three ramps", (left, top), "ring", on(37, ramp[0] + 12, BACK + D.RING - 0.5), on(37, ramp[1] + 10, BACK + D.RING - 0.5), anchor="lm")
+    name(RING_FRONT, "a magnet in each: it holds the open ring", (right, top), "ring", on(D.PAD_SCREW_AT, ramp[2] + opened, BACK + D.RING - 1.2), anchor="rm")
+    name(RING_FRONT, "keyhole", (left, low), "ring", on(D.MOUNT_AT, s2 + opened, BACK + D.RING), anchor="lm")
+    name(RING_FRONT, "lever end", (right, low), "ring", on(53, LEVER - 180, BACK + D.RING), anchor="rm")
+    name(FLANGE_BACK, "three pads (POM): on them the ramps run up", (left, top), "flange", on(D.PAD_AT, ramp[0], D.FLANGE_WALL - D.PAD_OUT), on(D.PAD_AT, ramp[1], D.FLANGE_WALL - D.PAD_OUT), anchor="lm")
+    name(FLANGE_BACK, "way for a head", (right, top), "flange", on(D.MOUNT_AT, s1, D.FLANGE_WALL), anchor="rm")
+    name(FLANGE_BACK, "stop of the open ring", (right, low), "flange", on((D.RING_STOP[0] + D.REST_END) / 2, D.RESTS[2], D.RING_STOP[1]), anchor="rm")
+    name(FLANGE_BACK, "rest for a hand", (left, low), "flange", on(47, D.RESTS[1], D.FLANGE_WALL), anchor="lm")
+    name(FLANGE_FRONT, "six hard rollers, two for each ball", (left, top), "flange", on(33, 209, 14), on(33, 97, 14), anchor="lm")
+    name(FLANGE_FRONT, "the switch under its printed bridge", (right, top), "switch", on(19, 358, D.BRIDGE_AT + D.BRIDGE), anchor="rm")
+    name(FLANGE_FRONT, "way for a head, its mouth bevelled", (right, low), "flange", on(38.7, s3, 14), anchor="rm")
+    name(FLANGE_FRONT, "eleven spring pins", (left, low), "flange", pin(-9.2, -6.4), anchor="lm")
+    name(TOOL_BACK, "under each head: here it bears on the ring", (right, top), "tool", on(D.MOUNT_AT + 3.6, s1, SEAT), anchor="rm")
+    name(TOOL_BACK, "gold pads, for the spring pins", (left, top), "tool", pin(9.2, -6.4), anchor="lm")
+    name(TOOL_BACK, "ball, one of three", (left, low), "tool", on(D.MOUNT_AT + 2.5, D.MOUNT_SEATS[0], 12.5), anchor="lm")
+    name(TOOL_BACK, "washer under each screw's shoulder", (right, low), "tool", on(D.MOUNT_AT + 4.0, s1, 13.6), anchor="rm")
     studs, wall = D.HOLDER_STUDS[0], D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR
-    named(pen, "the lever ends press on these sides", (x + 1180, top + 30), to(HOLDER_ALONE, f, "holder", (-studs - 3, -6.2, 177), (-studs - 3, 6.2, 180)), anchor="rm")
-    named(pen, "recess: its floor carries the tool", (x + 24, top + 820), to(HOLDER_ALONE, f, "holder", (wall - 2.0, 0, D.HOLDER_FACE - D.TOOL_PLATE)), anchor="lm")
-    named(pen, "its wall, bevelled 45°", (x + 1180, top + 820), to(HOLDER_ALONE, f, "holder", (-wall - 1.5, 0, D.HOLDER_FACE - D.TOOL_PLATE + 2.5)), anchor="rm")
+    name(HOLDER_ALONE, "the lever ends press on these sides", (right, top), "holder", (-studs - 3, -6.2, 177), (-studs - 3, 6.2, 180), anchor="rm")
+    name(HOLDER_ALONE, "recess: its floor carries the tool", (left, low), "holder", (wall - 2.0, 0, floor), anchor="lm")
+    name(HOLDER_ALONE, "its wall, bevelled", (right, low), "holder", (-wall - 1.5, 0, floor + 2.5), anchor="rm")
     return sheet
 
 
@@ -622,40 +533,12 @@ def pin(x, y):
     return (np.linalg.inv(tool_change.FACE) @ [*(middle + axes @ [x, y, 1.0]), 1.0])[:3]
 
 
-def way():
-    """What holds the tool at each angle of the ring, with the figures."""
-    import tool_mount
-    from PIL import Image, ImageDraw
-    wide, over, scale = 1800, 200, 1800 / 34.0
-    first, rests, leaves = holds()
-    sheet = Image.new("RGB", (wide, 1010), PAPER)
-    sheet.paste(track(wide, 560, 0.0, size=30, figures=True), (0, over))
-    pen = ImageDraw.Draw(sheet)
-    x, y = lambda a: wide - (math.radians(a) * D.MOUNT_AT + 7.0) * scale, lambda up: over + (up + 0.4) * scale
-    words(pen, (24, 14), "One of the three heads on the ring, cut along its way, true to scale", 38, bold=True)
-    named(pen, "seat, 0.2 mm deep", (1776, 110), (x(-6.5), y(SEAT)), anchor="rm")
-    named(pen, "edge", (1180, 110), (x(10.4), y(BACK)))
-    named(pen, "ramp, 0.9 mm down", (900, 110), (x(16.5), y(BACK + 0.42)))
-    named(pen, "keyhole", (430, 110), (x(D.MOUNT_TURN), y(BACK + 1.0)))
-    arrow(pen, (x(6.2), y(2.6)), (x(9.6), y(2.6)))
-    words(pen, (x(7.9), y(2.0)), "opens", 30, anchor="mm")
-    rows = [(LATCHED, f"0 to {first:.0f}°", f"The head lies in its seat. {pull(0):.0f} N hold the tool. To open, the ring has to be pressed over the edge: that is the latch."),
-            (HELD, f"{first:.0f} to {rests:.0f}°", f"Held with {pull(-rests + 0.2):.0f} to {pull(-10):.0f} N, but nothing keeps the ring from turning but friction. Past {tool_mount.switch_tells()[3]:.0f}° the tool's power is off."),
-            (LOOSE, f"{rests:.0f} to {leaves:.0f}°", "The springs reach the heads no more. The tool hangs on them, 0.2 mm loose."),
-            (FREE, f"from {leaves:.0f}° on", "The head goes through the keyhole. The tool is free.")]
-    for i, (colour, angle, text) in enumerate(rows):
-        top = 790 + i * 52
-        pen.rectangle((24, top, 64, top + 36), fill=colour)
-        words(pen, (84, top + 18), angle, 28, anchor="lm", bold=True)
-        words(pen, (290, top + 18), text, 28, anchor="lm")
-    return sheet
-
-
 # each step's title; what is said in the picture is in step()
-STEPS = {"back": {"in": "The tool slides in, 5.5 mm high", "down": "Down: each lever end is between two studs", "latch": "J6 turns, the ring stands still: over the edge", "ramp": "The heads run down the ramps",
-                  "drop": "The heads are free: the tool drops into its recess", "free": "J6 goes back a little, the arm looks whether the tool stayed", "up": "The arm goes up"},
-         "take": {"over": "The arm comes down over the tool", "sits": "The flange sits on the three balls", "ramp": "J6 turns back: the ramps pull at the heads", "latch": "Up to the edge", "shut": "The heads drop into their seats",
-                  "up": "Up, out of the recess", "out": "And out, 5.5 mm high"}}
+STEPS = {"back": {"in": "The tool slides in, a little higher than it will lie", "down": "Down: each lever end is between two studs", "loose": "J6 turns, the ring stands still: the pull is gone", "ramp": "The heads run on, and the switch says “open”",
+                  "drop": "The heads are over the keyholes: the tool drops into its recess", "free": "J6 goes back a little, the arm looks whether the tool stayed", "up": "The arm goes up"},
+         "take": {"over": "The arm comes down over the tool, its ring open", "sits": "The flange sits on the three balls", "ramp": "J6 turns the other way: the heads come behind the ring", "says": "The switch says “shut”, but nothing pulls yet",
+                  "tight": "The ramps push the ring back, it pulls at the heads: tight", "up": "The tool gets its power, then up, out of the recess", "out": "And out over the studs"}}
+HEAD_SAID, RAMP_SAID = "One screw's head on the ring", "One of the ring's three ramps on its pad"
 
 
 def step(scene_, way_, name):
@@ -664,58 +547,74 @@ def step(scene_, way_, name):
     k = scene_["parts"][way_] + number
     f, run = scene_["frames"][k], Run(way_)
     i = run.row(f["t"])
-    turned, up, gap = float(run.ring[i]), float(run.up[i]), float(run.at[i][2] - run.rows["tool"][i][2, 3])
-    sheet = Image.new("RGB", (2000, 910), PAPER)
+    up, close = float(run.up[i]), bool(run.sits[i]) or name == "drop"                   # close: what the ring does is seen in the two close views
+    sheet = Image.new("RGB", (2000, 910 if close else 820), PAPER)
     pen = ImageDraw.Draw(sheet)
-    left, right = seen(ABOVE, k).crop((60, 50, 1140, 850)).resize((972, 720), Image.LANCZOS), seen(OPEN, k).crop((40, 160, 1160, 700)).resize((1008, 486), Image.LANCZOS)
-    sheet.paste(left, (0, 80))
-    sheet.paste(right, (992, 70))
-    if gap < 2.0:
-        sheet.paste(track(980, 305, turned, max(gap, 0.0) if not run.rows["locked"][i] else 0.0), (1010, 560))
-    a = lambda *p, block="holder": tuple((pixels(ABOVE, where(f, block, p))[0] - [60, 50]) * 0.9 + [0, 80])
-    b = lambda *p, block="holder": tuple((pixels(OPEN, where(f, block, p))[0] - [40, 160]) * 0.9 + [992, 70])
+    high = 70 if close else 150
+    low = 100 if name in ("in", "out") else 50
+    sheet.paste(seen(ABOVE, k).crop((60, low, 1140, low + 800)).resize((972, 720), Image.LANCZOS), (0, 80))
+    sheet.paste(seen(OPEN, k).crop((40, 160, 1160, 700)).resize((1008, 486), Image.LANCZOS), (992, high))
+    if close:
+        for view, x, said in ((HEAD_CLOSE, 1010, HEAD_SAID), (RAMP_CLOSE, 1505, RAMP_SAID)):
+            sheet.paste(seen(view, k).resize((482, 305), Image.LANCZOS), (x, 560))
+            words(pen, (x, 872), said, 25, SOFT)
+    a = lambda *p, block="holder": tuple((pixels(ABOVE, where(f, block, p))[0] - [60, low]) * 0.9 + [0, 80])
+    b = lambda *p, block="holder": tuple((pixels(OPEN, where(f, block, p))[0] - [40, 160]) * 0.9 + [992, high])
+    near = lambda view, x, *p, block: tuple(pixels(view, where(f, block, p), f)[0] * 482 / 900 + [x, 560])
+    head = lambda *p, block="tool, head close": near(HEAD_CLOSE, 1010, *p, block=block)
+    ramp = lambda *p, block="ring, ramp close": near(RAMP_CLOSE, 1505, *p, block=block)
     words(pen, (24, 14), f"{number + 1}  {STEPS[way_][name]}", 40, bold=True)
-    words(pen, (1010, 872), f"ring open by {max(-turned, 0):.0f}°     pull at the heads {pull(turned) if run.rows['locked'][i] else 0:.0f} N     power {'on' if run.rows['power'][i] else 'off'}", 27, SOFT)
+    if TOOL != "touch probe":
+        words(pen, (24, sheet.height - 40), f"The tool's 48 V: {'on' if run.rows['power'][i] else 'off'}", 25, SOFT)
+    over = D.HOLDER_FACE + up + FACE_UP                 # the flange's back, over the bench
 
     def turns(forth):
-        rim = [a(*(np.array([-math.cos(math.radians(q)), math.sin(math.radians(q)), 0]) * 17 + [0, 0, D.HOLDER_FACE + up + FACE_UP])) for q in np.linspace(40, 140, 20)]
+        rim = [a(*(np.array([-math.cos(math.radians(q)), math.sin(math.radians(q)), 0]) * 17 + [0, 0, over])) for q in np.linspace(40, 140, 20)]
         rim = rim if forth else rim[::-1]
         pen.line(rim[:-1], fill=INK, width=6, joint="curve")
         arrow(pen, rim[-3], rim[-1], width=6, tip=22)
-        named(pen, "J6 turns the flange", (24, 800), a(*(np.array([0.62, 0.1, 0]) * 26 + [0, 0, D.HOLDER_FACE + up + FACE_UP])), anchor="lm")
-        named(pen, "the ring cannot turn", (948, 800), a(-50, 0, D.HOLDER_FACE + up + FACE_UP - BACK), anchor="rm")
-    floor = D.HOLDER_FACE - D.TOOL_PLATE
+        named(pen, "J6 turns the flange", (24, 790), a(*(np.array([0.62, 0.1, 0]) * 26 + [0, 0, over])), anchor="lm")
+        named(pen, "the studs hold the ring", (948, 790), a(-50, 0, over - BACK), anchor="rm")
+    slides = lambda ys: arrow(pen, *[a(0, y, D.HOLDER_FACE + 8) for y in ys], width=8, tip=26)
+    edge, screw = b(*on(D.MOUNT_AT, 74, FACE_UP + 5), block="tool"), b(*on(D.MOUNT_AT, HEAD_AT, SEAT - 0.4), block="tool")
     if name in ("in", "out"):
-        named(pen, f"5.5 mm higher than it {'will lie' if name == 'in' else 'lay'}", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 7.5), block="tool"), anchor="rm")
-        named(pen, f"the lever ends pass {play()[2]:.1f} mm over the studs", (1980, 100), b(-52, 4, D.HOLDER_FACE + up + FACE_UP - BACK - D.RING), anchor="rm")
-        arrow(pen, *[a(0, y, D.HOLDER_FACE + 8) for y in ((-12, -52) if name == "in" else (-52, -12))], width=8, tip=26)
+        named(pen, "the lever ends pass over the studs", (1980, high + 30), b(-52, 4, over - BACK - D.RING), anchor="rm")
+        named(pen, "higher than it will lie" if name == "in" else "higher than it lay", (1980, high + 470), edge, anchor="rm")
+        slides((-12, -52) if name == "in" else (-52, -12))
     if name == "down":
-        named(pen, f"{play()[0]:.1f} mm of air to each stud", (948, 100), [a(-51, 5.8, D.HOLDER_FACE + up + 9), a(-51, -5.8, D.HOLDER_FACE + up + 9)], anchor="rm")
-        named(pen, f"{play()[3]:.1f} mm to go", (1980, 540), b(-37.5, 6, floor + 0.8), anchor="rm")
-    if name in ("latch", "ramp"):
-        turns(way_ == "back")
-    if name == "latch":
-        named(pen, "0.2 mm up and over: the latch" if way_ == "back" else "over the edge, then 0.2 mm down: the latch", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 0.3), block="tool"), anchor="rm")
+        named(pen, "air to both studs", (948, 100), [a(-54, 6.1, over - 5.3), a(-54, -6.1, over - 5.3)], anchor="rm")
+        named(pen, "a little is left to go", (1980, high + 470), b(-37.5, 6, D.HOLDER_FACE - D.TOOL_PLATE + 0.5), anchor="rm")
+        named(pen, "tight", (1130, 590), head(*on(D.MOUNT_AT, HEAD_AT + 3, SEAT)))
+    if name == "loose":
+        turns(True)
+        named(pen, "air: nothing pulls", (1150, 590), head(*on(D.MOUNT_AT + 2, HEAD_AT + 4, SEAT)))
+        named(pen, "the ring sinks down its ramp", (1980, 590), ramp(*on(D.PAD_SCREW_AT, D.MOUNT_PADS[0], D.FLANGE_WALL - D.PAD_OUT), block="flange, ramp close"), anchor="rm")
     if name == "ramp":
-        named(pen, "the springs still pull: the tool sits firm" if way_ == "back" else "the ramps pull the tool onto its balls", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 0.3), block="tool"), anchor="rm")
+        turns(way_ == "back")
+        named(pen, "still behind the ring" if way_ == "back" else "it comes behind the ring", (1160, 590), head(*on(D.MOUNT_AT, HEAD_AT, 0.5)))
     if name == "drop":
         turns(True)
-        named(pen, f"{play()[3]:.1f} mm down, by its own weight", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 2), block="tool"), anchor="rm")
-        named(pen, "the heads leave through the keyholes", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 3), block="tool"), anchor="rm")
+        named(pen, "it drops by its own weight", (1980, high + 470), edge, anchor="rm")
+        named(pen, "the heads leave through the keyholes", (1980, high + 30), screw, anchor="rm")
+        named(pen, "magnet: it holds the ring here", (1980, 590), ramp(*on(D.PAD_SCREW_AT, D.MOUNT_PADS[0] + D.MOUNT_TURN, BACK + D.RING - 2.0)), anchor="rm")
     if name == "free":
-        named(pen, f"back by {play()[1]:.1f}°: free of the studs", (948, 100), [a(-51, 5.8, D.HOLDER_FACE + up + 9), a(-51, -5.8, D.HOLDER_FACE + up + 9)], anchor="rm")
-        named(pen, "3 mm up. More than 0.9 mm apart, the wire says: no tool", (1980, 540), b(*on(20, 90, FACE_UP), block="tool"), anchor="rm")
+        named(pen, "free of the studs", (948, 100), [a(-54, 6.1, over - 5.3), a(-54, -6.1, over - 5.3)], anchor="rm")
+        named(pen, "it stayed: the pins feel no tool", (1980, high + 470), b(*on(20, ARM_SIDE, FACE_UP), block="tool"), anchor="rm")
+    if name == "up":
+        named(pen, "the tool lies in its recess" if way_ == "back" else "out of its recess", (1980, high + 470), edge, anchor="rm")
     if name == "over":
-        named(pen, "ways with bevelled mouths: they find heads up to 1.75 mm off", (1980, 90), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], D.FLANGE), block="flange"), anchor="rm")
-        named(pen, "the tool lies by its own weight", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 5), block="tool"), anchor="rm")
+        named(pen, "ways for the heads, their mouths bevelled", (1980, high + 20), b(*on(D.MOUNT_AT, HEAD_AT, D.FLANGE), block="flange"), anchor="rm")
+        named(pen, "the tool lies by its own weight", (1980, high + 470), edge, anchor="rm")
     if name == "sits":
-        named(pen, "0.2 mm further down than it needs: the balls lie in their seats", (1980, 540), b(*on(D.MOUNT_AT, 93, 17.0), block="tool"), anchor="rm")
-        named(pen, "felt 0.9 mm before it sits", (1980, 100), b(*on(16, 60, 12), block="flange"), anchor="rm")
-    if name == "shut":
-        named(pen, "0.2 mm down into the seats", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 0.3), block="tool"), anchor="rm")
-        named(pen, f"J6 feels the end, then goes back by {play()[1]:.1f}°", (948, 800), a(*on(17, 60, 0.0), block="flange"), anchor="rm")
-    if name == "up" and way_ == "take":
-        named(pen, "first its power, then 5.5 mm up", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 5), block="tool"), anchor="rm")
+        named(pen, "a ball between its two rollers", (1980, high + 470), b(*on(D.MOUNT_AT, D.MOUNT_SEATS[0], 16.5), block="tool"), anchor="rm")
+        named(pen, "in the keyhole", (1110, 590), head(*on(D.MOUNT_AT, HEAD_AT, 1.5)))
+    if name == "says":
+        turns(False)
+        named(pen, "behind the ring, with air", (1170, 590), head(*on(D.MOUNT_AT + 2, HEAD_AT + 4, SEAT)))
+    if name == "tight":
+        turns(False)
+        named(pen, "the ring pulls at the head", (1175, 590), head(*on(D.MOUNT_AT, HEAD_AT + 3, SEAT)))
+        named(pen, "the ramp has run up on the pad", (1980, 590), ramp(*on(D.PAD_SCREW_AT, D.MOUNT_PADS[0], D.FLANGE_WALL - D.PAD_OUT), block="flange, ramp close"), anchor="rm")
     return sheet
 
 
@@ -723,7 +622,7 @@ def pictures():
     from PIL import Image
     PICTURES.mkdir(parents=True, exist_ok=True)
     scene_ = told()
-    sheets = {"parts": parts_named(scene_), "way-of-a-head": way(), **{f"{w}-{n}": step(scene_, w, name) for w, steps in STEPS.items() for n, name in enumerate(steps, 1)}}
+    sheets = {"parts": parts_named(scene_), **{f"{w}-{n}": step(scene_, w, name) for w, steps in STEPS.items() for n, name in enumerate(steps, 1)}}
     for name, sheet in sheets.items():
         few(sheet).save(PICTURES / f"{name}.png", optimize=True)
         print(f"{name}: {(PICTURES / f'{name}.png').stat().st_size // 1000} kB")
@@ -734,29 +633,28 @@ def begins(run):
     """From which time of the run on each step is told in the film."""
     r, m = run, moments(run)
     if run.way == "back":
-        turns = r.when(r.ring < -0.05, m["down"] + 0.05)
-        ends = r.when(r.ring < -29.9)
-        return dict(zip(m, (0.0, r.when(r.up < 5.3, m["in"]), turns, r.when(r.ring < -16.0), m["drop"] - 0.03, ends + 0.25, m["free"] + 0.6)))
-    return dict(zip(m, (0.0, r.when(r.up < 0.9), r.when(r.ring > -29.9, m["sits"] + 0.1), r.when(r.ring > -16.0), r.when(r.ring > -holds()[0]), r.when(r.up > 0.1, m["shut"]), r.when(r.at[:, 1] > 0.5, m["up"]))))
+        return dict(zip(m, (0.0, r.when(r.up < 5.3, m["in"]), r.when(r.ring < -0.05, m["down"]), m["ramp"] - 0.12, m["drop"] - 0.12, r.when(r.up > drop() + 0.1, m["drop"]), m["free"] + 0.6)))
+    return dict(zip(m, (0.0, r.when(r.up < 0.9), r.when(r.ring > -20.9, m["sits"] + 0.1), m["says"] - 0.02, r.when(r.ring > -4.0, m["says"]), r.when(r.up > 0.1, m["tight"]), r.when(r.at[:, 1] > 0.5, m["up"]))))
 
 
 def film_picture(job):
+    import tool_mount
     from PIL import Image, ImageDraw
     way_, k, n = job
     f, run = _cached()["frames"][k], _run(way_)
     i, m = run.row(f["t"]), _begins(way_)
-    turned = float(run.ring[i])
     name = [s_ for s_, t in m.items() if t <= f["t"]][-1]
     sheet = Image.new("RGB", (1920, 1080), PAPER)
     pen = ImageDraw.Draw(sheet)
     sheet.paste(seen(ABOVE, k).resize((1100, 825), Image.LANCZOS), (-60, 120))
     sheet.paste(seen(OPEN, k).crop((40, 60, 1160, 720)).resize((900, 530), Image.LANCZOS), (1020, 100))
-    sheet.paste(seen(HEAD_CLOSE, k).resize((900, 285), Image.LANCZOS), (1000, 712))
-    words(pen, (1000, 668), "One of the three heads on the ring, cut along the ring's slot", 26, SOFT)
-    state = next((said for until, said in zip(holds(), ("the heads lie in their seats", "the heads are held", "the heads are loose")) if -turned < until), "the heads are free")
+    for view, x, said in ((HEAD_CLOSE, 1000, HEAD_SAID), (RAMP_CLOSE, 1465, RAMP_SAID)):
+        sheet.paste(seen(view, k).resize((445, 282), Image.LANCZOS), (x, 706))
+        words(pen, (x, 668), said, 23, SOFT)
+    pulls = run.sits[i] and float(run.ring[i]) > tool_mount.begins() - D.MOUNT_TURN
+    state = "nothing holds the tool" if not run.sits[i] else "the ring pulls at the heads: the tool sits firmly" if pulls else "the heads are behind the ring, but nothing pulls" if run.rows["locked"][i] or run.rows["tells"][i] else "the heads can leave"
     words(pen, (48, 34), f"{list(m).index(name) + 1}  {STEPS[way_][name]}", 46, bold=True)
-    words(pen, (1000, 1020), f"ring open by {max(-turned, 0):.0f}°: {state}", 30)
-    words(pen, (1880, 1020), f"pull {pull(turned) if run.rows['locked'][i] else 0:.0f} N", 30, anchor="ra")
+    words(pen, (1000, 1016), state[0].upper() + state[1:], 30)
     words(pen, (48, 988), "The touch probe's plate at its holder. This tool needs no power, so that is not shown", 22, SOFT)
     words(pen, (48, 1020), "J6, the wrist, the tool under its plate, the holder's posts, the switch and the wires are left out", 22, SOFT)
     words(pen, (1880, 44), {1.0: "as fast as it goes"}.get(f["slower"], f"{f['slower']:.0f} times slower"), 30, SOFT, "ra")
@@ -797,44 +695,10 @@ def films():
     return 0
 
 
-def sums():
-    """With CAD/tool_mount.py's formulas and springs as they are meant."""
-    import ring as lock_ring
-    import tool_mount as T
-    base = np.array(mounts.on_flange(0, 0, FACE_UP))
-    heads = [np.array(mounts.on_flange(D.MOUNT_AT, a, FACE_UP)) - base for a in D.MOUNT_STUDS]
-    bend = float(np.mean(lock_ring.one((lock_ring.RIDGE, T.spring(T.RIDGE)))[1]))
-    spare = T.RIDGE + bend - D.SPRINGS * T.SPRING[2]
-    rise, beside = 0.0, 0.0                             # for each mm of a grain between a ball and one of its rollers, the other five contacts shut
-    for k in range(6):
-        moved = np.linalg.solve(T.ROWS, np.eye(6)[k])
-        at = lambda p: moved[:3] + np.cross(moved[3:], p)
-        rise, beside = max(rise, *(at(h)[0] for h in heads)), max(beside, float(np.linalg.norm(at(np.array([100.0, 0, 0]))[1:])))
-    most = spare / rise
-    print(f"A grain between a ball and a roller: each 0.1 mm of it moves the tool's end, 100 mm out, by {beside / 10:.2f} mm and lifts a head by {rise / 10:.2f}. "
-          f"Up to {most:.2f} mm thick the ring still shuts over it; the tool's end is then {most * beside:.1f} mm off. Thicker, the springs are flat and the ring does not pass its edge")
-    share = lambda angles: np.array([[1, math.cos(math.radians(a)), math.sin(math.radians(a))] for a in angles]).T
-    for name, pulls in [("all three stacks", (1, 1, 1)), ("one of them a third weaker", (2 / 3, 1, 1))] + [(f"the stack at {a:.0f} degrees pulls no more", tuple(float(b != a) for b in D.MOUNT_SPRINGS)) for a in D.MOUNT_SPRINGS]:
-        each = np.linalg.solve(share(D.MOUNT_STUDS), share(D.MOUNT_SPRINGS) @ (np.array(pulls) * T.spring(T.LOCKED)))        # the ring lies on three heads: what each of them gets
-
-        def on_contacts(moment, roll):
-            down = np.array([0.0, math.sin(math.radians(roll)), math.cos(math.radians(roll))])
-            load = np.concatenate([10 * moment * down, 1000 * moment * np.cross([1.0, 0, 0], down)])
-            return np.linalg.solve(T.ROWS.T, -load - sum(np.concatenate([[-n, 0, 0], np.cross(h, [-n, 0, 0])]) for n, h in zip(each, heads)))
-        rest = on_contacts(0.0, 0)
-        lifts = min(-rest[i] / d for a in T.ROUND for i, d in enumerate(on_contacts(1.0, a) - rest) if d < -1e-9)
-        print(f"{name}: the six contacts are pressed with {rest.min():.0f} to {rest.max():.0f} N. " + (f"One lifts at {lifts:.1f} N·m; the heaviest tool asks {T.HOLDS}" if rest.min() > 0 else "One is not pressed at all"))
-    return 0
-
-
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     what = sys.argv[1] if len(sys.argv) > 1 else ""
-    if what == "ring":
-        for turned in np.arange(1.0, -D.MOUNT_TURN - 0.1, -1.0):
-            print(f"{turned:5.0f} degrees: " + ("the head is free" if bears(turned) is None else f"the ring lies {lift(turned):+.2f} mm from where it is locked"))
-        raise SystemExit(0)
-    if what not in ("run", "scene", "frames", "pictures", "films", "sums"):
+    if what not in ("run", "scene", "frames", "pictures", "films"):
         print(__doc__)
         raise SystemExit(2)
     raise SystemExit(globals()[what]())

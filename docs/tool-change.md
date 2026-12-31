@@ -2,8 +2,6 @@
 
 What the lock does at a tool's holder, step by step, and what happens when something is not as it should be. How it is built and why is in [`mechanics.md`](mechanics.md#the-tool-mount), and so are [the figures of a change](mechanics.md#changing-tools). What each contact bears and how it wears is in [`lock-contacts.md`](lock-contacts.md).
 
-**The pictures on this page still show the lock before this one,** with springs under its ring and a small step in it. The holder, the tool and the arm's ways are the same. The ring, and the figures printed in the pictures, are not: there the words count. The pictures of the cases under "What if" come back with the new ones.
-
 **Nothing here has been built or measured.** The steps are those of the arm's own program in the simulator, changing the hotend. Forces come from sums, with a friction that is assumed.
 
 **To try it on the simulated arm:** `python Software/serve.py --open`, "Set the arm up", "Switch on", "Take the hotend". Press Stop in the middle, and "Lead the arm out".
