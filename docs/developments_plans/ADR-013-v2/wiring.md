@@ -188,4 +188,4 @@ Recommended in bold.
 
 **Open on the boards:** the gripper motor's own capacitors. Its converter starts 350 µF at most, and the motor's maker does not say what it has. The meter tells, once there is a motor.
 
-[Board by board and cable by cable](research/electronics-list.md): what is too small for this page.
+Board by board and cable by cable, as it is today: each board's own page under [`Hardware/boards/`](../../../Hardware/boards/), and [`arm/wiring.toml`](../../../arm/wiring.toml).
