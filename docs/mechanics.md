@@ -132,8 +132,8 @@ Nobody has done this on a real mount yet.
 - **A holder's place is measured once, with the touch probe,** when it is put up and again when it has been moved. An arm that has been measured finds it to about 0.3 mm ([`accuracy.md`](accuracy.md)), a third of what the holder forgives.
 - **The touch probe waits on the base plate,** at its rear corner on the open side, low, so that the arm always has it to find the other holders. The same plate stands there on two shorter posts, without a foot, open away from the arm.
   In the simulator the arm takes it from its resting pose in 25 s. Of the working poses it costs 0.1 % in front, 5.0 % at the sides and 6.8 % behind the arm.
-- **Nobody has to teach the arm where the probe is, but one new arm in twenty needs a hand.** This holder forgives 0.6 mm to any side; from 0.7 towards the front left the lock ring stops half way. An arm that is not measured yet comes 0.6 mm beside it as a rule and 1.2 at worst, and 19 of 20 took the probe
-  in the simulator. For the twentieth somebody puts it on by hand, once. A measured arm comes 0.3 mm beside it, 0.5 at worst ([tried](developments_plans/ADR-018-v3/measuring/README.md#5-built-and-tried)). At worst the first taking pushes the tool or the arm aside
+- **Nobody has to teach the arm where the probe is, but about one new arm in four needs a hand.** This holder forgives 0.6 mm to any side; from 0.7 towards the front left the lock ring stops half way. An arm that is not measured yet comes 1.0 mm beside it as a rule and 2.4 at worst: most of that is the air round the M8 in their Ø9 holes, under the base and under this holder. In the simulator 18 of 24 took the probe
+  ([by which sum](developments_plans/ADR-018-v3/tight-sizes/README.md#what-the-posts-need)). For the others somebody puts it on by hand, once: after that the arm has measured itself, and the air no longer counts. A measured arm comes 0.3 mm beside it, 0.5 at worst ([tried](developments_plans/ADR-018-v3/measuring/README.md#5-built-and-tried)). At worst the first taking pushes the tool or the arm aside
   by a millimetre, with 60 to 90 N. Then the probe touches its own holder, from the top and from every side, and from there on the arm knows that place as well as the others.
 - **Behind the base there is room for a box** for the computer and the control board: 160 mm along the arm, 200 across and 80 high, from 160 mm behind J1's axis on. Together with the probe's holder it costs the same in front and at the sides, and 10.7 % behind.
   80 mm longer costs hardly more, 40 mm higher twice as much. Its plugs belong on the side towards the arm or on the side away from the probe, which slides past the other.
@@ -277,7 +277,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
   Six screws would have saved that side; all eight are kept, as EYOU lists them. How each part is cut, and why: [`making.md`](making.md).
 - **The vice gets 3 mm or more of block below the part. A seat is cut last,** with the part lying on a face milled together with the faces the seat has to be true to.
 - **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
-- **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them. The six zero slots are as wide as the Ø4, or take a Ø3: the deepest, in the shoulder bracket's foot, is 11 mm, and a Ø3 reaches 12.
+- **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them. The six zero slots are as wide as the Ø4, or take a Ø3: the deepest, in the shoulder bracket's foot, is 9.2 mm, and a Ø3 reaches 12.
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
 - **Clampings, holes and tools cost the time, not chips.** Lightening holes save next to nothing.
 - **Weight is worth fighting from J5 outwards, and nowhere else.**
@@ -295,7 +295,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - A 0.3 mm lead-in at the mouth of each joint pocket; the 0.5 mm one of the shoulder bracket's rim is drawn. The corner at its floor: R0.3 at most, as the joints' ground rings start 0.4 to 0.5 mm behind their front face.
 - The hole in the middle of the upper arm, the forearm, both wrist brackets and the tool flange: +0.1 / 0. Both its mouths are bevelled as drawn and then rounded by hand with emery cloth, until a finger feels no edge: the wires pass there.
 - No burr where a hole comes out on a seat. On five of the six seats every hole does.
-- Each zero pin's slot: 4.00 to 4.03 wide, 5 long, its long side pointing at the joint's axis.
+- Each zero pin's slot: 4.00 to 4.10 wide, 5 long, its long side pointing at the joint's axis.
 - Which pin holes are pressed and which slide: the table in `accuracy.md`.
 - The base's four posts: one length, as a set, within 0.05 mm. Their two flats are milled before the end is faced for the last time.
 - Base top plate: the floors of its four grooves within 0.05 mm of each other, cut in one clamping with J1's seat. The posts stand on them.

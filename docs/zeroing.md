@@ -313,4 +313,4 @@ The tests are in [`todo.md`](todo.md), with the other bench tests.
 
 ## How exact it is
 
-The pin has 0.01 to 0.05 mm of room, in its slot and in the round hole together, and the sum takes 0.03 mm to either side. By that the six zeros together put the tool about 0.26 mm off its place (`python arm/tolerance.py`); what else adds to that, and how the finished arm is measured, is in [`accuracy.md`](accuracy.md). The boards that feel gravity are for gross faults only. The first zero comes from the pin alone, or from its mark; what the touch probe does to it is said [above](#the-touch-probe-sets-the-zeros-fine).
+The pin has up to 0.21 mm of room, in its slot and in the round hole together, so it may stand 0.11 mm to either side at the most, and some 0.02 as a rule. By that the six zeros together put the tool about 0.38 mm off its place (`python arm/tolerance.py`); what else adds to that, and how the finished arm is measured, is in [`accuracy.md`](accuracy.md). The boards that feel gravity are for gross faults only. The first zero comes from the pin alone, or from its mark; what the touch probe does to it is said [above](#the-touch-probe-sets-the-zeros-fine).

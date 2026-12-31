@@ -8,7 +8,7 @@ Two parts.
    Printed for every screwed joint between a part and a bought joint, against the general class and against what the
    drawing can ask.
 
-2. The tool. Many arms are "made", each with every seat a little off within its tolerance: where a joint's axis stands,
+2. The tool. Many arms are "made", each with every seat a little off within its tolerance: where a joint's axis stands, with the play of its fits,
    how it leans, how the part on its output leans, how far along its axis the output stands (the joint maker's own
    tolerance), and where its zero pin puts its zero. Each arm is then sent to the same poses, and three things are read:
    how far the tool is from where the controller thinks it is, how much of that is left over a 60 mm print and over the
@@ -30,7 +30,9 @@ sys.path.insert(0, str(REPO / "arm"))
 sys.path.insert(0, str(REPO / "sim"))
 sys.path.insert(0, str(REPO / "CAD"))
 
+import dims  # noqa: E402
 import kinematics  # noqa: E402
+import solids  # noqa: E402
 
 
 def general(mm):
@@ -69,8 +71,7 @@ def screws():
 # ---- 2. the tool -------------------------------------------------------------------------------------------------------------
 # for each joint: the seat's diameter (its ring), the output's diameter, how far its zero pin is from its axis, and the longest
 # drawn length that places its axis in the part before it. mm. From arm/joints.toml and CAD/dims.py
-SEATS = {"J1": (90.0, 70.0, 52.0, 90.0), "J2": (90.0, 70.0, 50.0, 191.0), "J3": (80.0, 60.0, 44.0, 300.0),
-         "J4": (70.0, 50.0, 30.5, 252.0), "J5": (70.0, 50.0, 30.5, 62.0), "J6": (70.0, 50.0, 30.0, 77.0)}
+SEATS = {n: (ring, out, dims.ZERO_AT[n][0], far) for n, ring, out, far in (("J1", 90.0, 70.0, 90.0), ("J2", 90.0, 70.0, 191.0), ("J3", 80.0, 60.0, 300.0), ("J4", 70.0, 50.0, 252.0), ("J5", 70.0, 50.0, 62.0), ("J6", 70.0, 50.0, 77.0))}
 MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.3, "J5": 0.3, "J6": 0.3}       # the output face along the axis, EYOU's drawings
 
 # what each class of drawing allows, for one joint, mm and rad:
@@ -78,15 +79,41 @@ MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.3, "J5": 0.3, "J6": 0.3}
 #    the part on its output leaning, as that face is not flat; along the axis; its zero)
 SQUARE, APART = 0.1, 0.1            # what the drawing asks between a part's two seats (docs/accuracy.md): mm over the seat, how square or parallel; mm either way, how far apart
 FLAT = 0.03         # mm: how flat the drawing asks each face under an output. EYOU asks 0.01, which milling does not give
+FIT = 0.1           # mm that each hole which centres something may be over its name: a joint's pocket, the rim on J1's output, the centring pin's hole, the zero pin's round hole and its slot
+RING = {"J1": 0.035, "J2": 0.035} | dict.fromkeys(("J3", "J4", "J5", "J6"), 0.030)     # how far under its name EYOU grinds a joint's ring (h7), and J1's output
+OUTPUT, BORE = 0.030, 0.1           # the bore: over its name, by EYOU's drawing of the PHU14; the two others name nothing and are taken alike
+UNDER = {n: joint["spec"]["bore_d"] - dims.PINS[n] for n, joint in solids.joints().items() if n in dims.PINS}       # the centring pin under its bore
+ZERO_UNDER = 0.008                  # a zero pin, a needle roller, under its name
+
+
+def room(*parts):
+    """The mean square of a room that is the sum of these, each anywhere from .. to, mm²."""
+    return sum((a + b) / 2 for a, b in parts) ** 2 + sum((b - a) ** 2 / 12 for a, b in parts)
+
+
+def play(name):
+    """How far a joint's axis lies aside, one way, by the fits: the joint in its pocket, and before it the part on the joint before. As a spread: each lies anywhere where its room lets it, mm."""
+    before = {b: a for a, b in zip(SEATS, list(SEATS)[1:])}.get(name)
+    fits = [room((0, FIT), (0, RING[name]))]
+    if before == "J1":
+        fits += [room((0, FIT), (0, OUTPUT))]
+    elif before:
+        fits += [room((0, wide), (UNDER[before],) * 2) for wide in (FIT, BORE)]
+    return math.sqrt(sum(fits) / 16)
+
+
+named = lambda s: next(n for n, its in SEATS.items() if its is s)
+placed = lambda mm, s: math.sqrt(mm ** 2 + 3 * play(named(s)) ** 2)     # with the play on top: what a spread like that comes to as "anywhere between plus and minus"
+ZERO = math.sqrt(2 * room((0, FIT), (0, ZERO_UNDER)) / 4)               # the zero pin in its round hole and in its slot, the same way. At the most it is (FIT + ZERO_UNDER), 0.11
 apart = lambda s: general(s[3]) if s is SEATS["J1"] else APART          # J1's seat is on the base, which hangs on no joint
 CLASSES = {
-    "nothing asked: the general class": lambda s: (general(s[3]), square(s[0]) / s[0], flat(s[1]) / s[1], 0.2, math.sqrt(2) * general(s[2]) / s[2]),
-    "the list, but the seats' distances left to it": lambda s: (general(s[3]), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
-    "the drawings' list asked": lambda s: (apart(s), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
-    "the list, but the seats' angle left to it": lambda s: (apart(s), square(s[0]) / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
+    "nothing asked: the general class": lambda s: (placed(general(s[3]), s), square(s[0]) / s[0], flat(s[1]) / s[1], 0.2, math.sqrt(2) * general(s[2]) / s[2]),
+    "the list, but the seats' distances left to it": lambda s: (placed(general(s[3]), s), SQUARE / s[0], FLAT / s[1], 0.1, ZERO / s[2]),
+    "the drawings' list asked": lambda s: (placed(apart(s), s), SQUARE / s[0], FLAT / s[1], 0.1, ZERO / s[2]),
+    "the list, but the seats' angle left to it": lambda s: (placed(apart(s), s), square(s[0]) / s[0], FLAT / s[1], 0.1, ZERO / s[2]),
 }
 ASKED = "the drawings' list asked"
-KINDS = ("where the axes stand", "how square each part's two seats are", "how flat the faces under the outputs are", "along the axes (ours and the joint maker's)", "the zeros")
+KINDS = ("where the axes stand, by seats and fits", "how square each part's two seats are", "how flat the faces under the outputs are", "along the axes (ours and the joint maker's)", "the zeros")
 
 
 def about(axis, point, angle):
