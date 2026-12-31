@@ -3,6 +3,7 @@
 - **Asked:** How does one find out what has to be made again after a part of the arm has changed?
 - **Came out:** `python behind.py "<part>"` names it in ten seconds, and `behind.py make` makes again what needs neither Fusion nor a look. The scripts note by themselves what they read and wrote, so nobody keeps a list. The figures on the pages came later: [ADR-020](../ADR-020-one_source_for_documents/README.md).
 - **When:** 2026-12-28
+- **Subject:** How we work
 
 **Status:** closed, 2026-12-28. Decided by the master coordinator: our own records, pictures with 256 colours, and each area makes its own things again. Before a push the master coordinator runs `python behind.py` with the whole check; git prints nothing by itself. Built and tried on three real changes: steps 1 to 4 below. Step 5 is left out, for the reason given there.
 **What closed it:** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.

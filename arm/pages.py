@@ -9,11 +9,12 @@ A figure says where it comes from by being a link with a title:
     [33 N·m](../arm/arm.toml "J2 torque_limit_back")        a value in the data: the title leads there, name by name. The figure is written in the unit that the data has
     [126 to 343 N](some/study.py "the most it gets")        what a script prints: each figure has to stand somewhere in what it said when it last ran. The title is for a person
 
-Not looked at: the pages under docs/developments_plans, which show what was known on their day. Each of those begins with three lines, and the index there is made from them:
+Not looked at: the pages under docs/developments_plans, which show what was known on their day. Each of those begins with these lines, and the index there is made from them:
 
     - **Asked:** the question, as somebody would look for it
     - **Came out:** the answer
     - **When:** 2026-12-31
+    - **Subject:** which table of the index it is in. A page without it is in that of the nearest README above it
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ PLANS, INDEX = "docs/developments_plans/", "docs/developments_plans/README.md"
 LINK = re.compile(r'(?<!!)\[([^\[\]]*\d[^\[\]]*)\]\(([^)\s#]+\.(?:toml|py))(?:#[^)\s]*)?\s+"([^"]+)"\)')
 FIGURE = re.compile(r"(?<![A-Za-wyz\d_.])[-−]?\d+(?:,\d{3})*(?:\.\d+)?")         # not the 2 of J2, but the 1.6 of x1.6
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
-HEAD = [re.compile(rf"^- \*\*{word}:\*\* (.+)$", re.M) for word in ("Asked", "Came out", "When")]
+HEAD = [re.compile(rf"^- \*\*{word}:\*\* (.+)$", re.M) for word in ("Asked", "Came out", "When", "Subject")]
 
 
 def read(name):
@@ -145,30 +146,40 @@ def run_again():
 
 # ---------------------------------------------------------------- the index
 
+def head(page):
+    """What its first lines say, in the order of HEAD: "" where they do not."""
+    return [m[1].strip() if (m := h.search(read(page).split("\n## ")[0])) else "" for h in HEAD] if (REPO / page).is_file() else [""] * len(HEAD)
+
+
 def index():
-    """Its text, and the pages that do not begin with the three lines."""
+    """Its text, and the pages that do not begin with those lines."""
     rows, lacking = [], []
     for page in sorted(f for f in noted.ours().values() if f.startswith(PLANS) and f.endswith(".md") and f != INDEX and (REPO / f).is_file()):
-        text, at = read(page), page.removeprefix(PLANS)
+        at = page.removeprefix(PLANS)
         folder, *rest = at.removesuffix(".md").split("/")
         name = ", ".join([folder[:7], *(r for r in rest if r != "README")])
-        asked, came, when = (m[1].strip() if (m := h.search(text.split("\n## ")[0])) else "" for h in HEAD)
-        if not (asked and came and re.fullmatch(r"\d{4}-\d\d-\d\d", when)):
-            lacking.append((at, text.split("\n")[0].lstrip("# ")))
+        asked, came, when, subject = head(page)
+        above = [f"{PLANS}{'/'.join([folder, *rest][:k])}/README.md" for k in range(len(rest), 0, -1)]
+        subject = subject or next(filter(None, (head(a)[-1] for a in above)), "")
+        if not (asked and came and re.fullmatch(r"\d{4}-\d\d-\d\d", when) and subject):
+            lacking.append((at, read(page).split("\n")[0].lstrip("# ")))
             continue
         own = lambda m: m[0] if ":" in m[1] else f"]({at}{m[1]}" if m[1][0] == "#" else f"]({posixpath.normpath(posixpath.join(posixpath.dirname(at), m[1]))}"      # its links, from here
-        rows.append((when, f"| [{name}]({at}) | " + " | ".join(re.sub(r"\]\(([^)\s]+)", own, t).replace("|", "\\|") for t in (asked, came)) + f" | {when} |"))
-    out = ["# Decisions and studies", "", "Newest first: what was asked, what came out, when. A page here shows what was known on its day; what holds today is on the pages that the [README](../../README.md) names.",
-           "", "Made by `python behind.py make pages` from the first lines of each page.", "", "| Page | Asked | Came out | When |", "|---|---|---|---|", *(r for _, r in sorted(rows, key=lambda r: r[0], reverse=True))]
+        rows.append((subject, when, f"| [{name}]({at}) | " + " | ".join(re.sub(r"\]\(([^)\s]+)", own, t).replace("|", "\\|") for t in (asked, came)) + f" | {when} |"))
+    subjects = sorted({s for s, _, _ in rows})
+    out = ["# Decisions and studies", "", " · ".join(f"[{s}](#{s.lower().replace(' ', '-')})" for s in subjects), "", "In each the newest first: what was asked, what came out, when. A page here shows what was known on its day; what holds today is on the pages that the [README](../../README.md) names.",
+           "", "Made by `python behind.py make pages` from the first lines of each page."]
+    for subject in subjects:
+        out += ["", f"## {subject}", "", "| Page | Asked | Came out | When |", "|---|---|---|---|", *(r for s, _, r in sorted(rows, key=lambda r: r[1], reverse=True) if s == subject)]
     if lacking:
-        out += ["", "## Not in the table", "", "These do not say at their head what was asked, what came out and when.", "", *(f"- [{title}]({at})" for at, title in lacking)]
+        out += ["", "## Not in the table", "", "These do not say at their head what was asked, what came out, when, or of which subject they are.", "", *(f"- [{title}]({at})" for at, title in lacking)]
     return "\n".join(out) + "\n", [at for at, _ in lacking]
 
 
 def index_behind():
     text, lacking = index()
     out = [] if (REPO / INDEX).is_file() and read(INDEX) == text else [f"{INDEX} is not what the pages say at their heads: python arm/pages.py"]
-    return out + ([f"{len(lacking)} pages do not say at their head what was asked, what came out and when. The index names them, below its table"] if lacking else [])
+    return out + ([f"{len(lacking)} pages do not say at their head what was asked, what came out, when, or of which subject they are. The index names them at its end"] if lacking else [])
 
 
 def main() -> int:

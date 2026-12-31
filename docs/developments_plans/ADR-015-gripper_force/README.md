@@ -3,6 +3,7 @@
 - **Asked:** Does the gripper need a force sensor, for grasping and for training models later?
 - **Came out:** Not settled: a bench test with a kitchen scale decides whether the gripper motor's own torque reading is fine enough. The six-axis cell that this page recommends was not taken. Published trials show that recorded force helps wherever something is pushed, turned or opened.
 - **When:** 2026-12-30
+- **Subject:** Tools and their lock
 
 **Status:** open. Studied on 2026-12-30 from papers, data sheets and sums. Nothing is drawn, bought or changed for it.
 

@@ -3,6 +3,7 @@
 - **Asked:** Can the tool changer be made simpler and cheaper to mill without a weak place in it, and is there one to buy that does the job?
 - **Came out:** Accepted: a wedge ring in the place of today's latch and springs. All of it can be ordered online, the tool lifts off at 8.2 N·m at the least where 4.1 are needed, and the arm's half costs some US$ 190 instead of 280. Nothing bought does the job for under US$ 1,000.
 - **When:** 2026-12-31
+- **Subject:** Tools and their lock
 
 **Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". The lock is drawn since the same day ([as it is drawn](#as-it-is-drawn)). The bought parts, the software and the prices are open.
 **Closed when** the wedge ring is drawn, each of its parts has a shop's price, and the arm changes its tools with it in the simulator.

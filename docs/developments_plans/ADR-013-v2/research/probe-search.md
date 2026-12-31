@@ -3,6 +3,7 @@
 - **Asked:** Which cheap touch probe from Taobao would do for the arm?
 - **Came out:** Makino's MT25-2-PLus with two wires, some ¥690: closed at rest, 4 mm of give downwards. Its foot on the tool has to change, and the stylus may be 12 mm long at most. Which probe it will be stays open ([ADR-013](../README.md)).
 - **When:** 2026-12-29
+- **Subject:** Tools and their lock
 
 By a researcher who took no part in the design, for the owner's wish in ADR-013, item 12. The master coordinator's own check of the first pick is at the end.
 

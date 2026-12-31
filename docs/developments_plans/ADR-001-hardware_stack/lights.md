@@ -3,6 +3,7 @@
 - **Asked:** Can lights on the arm show a camera which part is which, or make the whole arm glow?
 - **Came out:** Small lights in the skin stay, as marks: seen in a lit room, they tell a place to about 0.3 mm. Lights on the boards tint one side only. For a glow it takes 20 lights a link. v2 has [one light board a side](../ADR-013-v2/wiring.md).
 - **When:** 2026-12-26
+- **Subject:** Cameras and lights
 
 The owner's idea (2026-12-26): print the skin in a light colour, put lights on the boards that are there, perhaps with a deflector, and each part of the arm shows in a colour of its own, which helps a vision model to tell the parts apart. Weighed here against the [light pieces](../../../Hardware/boards/light-piece/README.md) seated in the skin.
 

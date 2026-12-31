@@ -3,6 +3,7 @@
 - **Asked:** Can a person take the arm at its tool and push it to a new pose, with the ordered joints and only software added?
 - **Came out:** Yes, in the simulator: 14 to 38 N at the tool in most directions, up to 70 straight out and in. Whether the real joints turn evenly enough, the first one on the bench shows.
 - **When:** 2026-12-31
+- **Subject:** Control and motion
 
 **Status:** open. Studied, built and tried in the simulator (2026-12-31). The master coordinator checked the figures it rests on against EYOU's manual. It changes nothing in the metal, which can be ordered without it.
 

@@ -3,6 +3,7 @@
 - **Asked:** How do the documents stay true when the design changes, and how is an old study found again?
 - **Came out:** Five rules, such as one home for each subject. A figure links to its source, and `python behind.py` names it once the two differ. Decisions and studies are not kept true; an index made from their heads finds them by their question.
 - **When:** 2026-12-31
+- **Subject:** How we work
 
 **Status:** decided, 2026-12-31, by the master coordinator for the owner, who reviews it. Built the same day: the comparison and the index ([`arm/pages.py`](../../../arm/pages.py)). The clean-up of the pages is left.
 **Closed when** `python behind.py` names a figure on a page that is not what its source says any more, the index of decisions and studies is made by a command, and the clean-up of the pages has gone by the five rules below.
@@ -79,7 +80,7 @@ squeezed with [126 to 343 N](developments_plans/ADR-018-v3/dfmea-review/pinned.p
 
 ## Finding a study again
 
-`docs/developments_plans/` has 60 pages, and 18 of them say at their head how they ended. In the clean-up each gets the same three lines at its head: what was asked, what came out, when ([such a head](../ADR-019-led_by_hand/README.md)). The [index](../README.md) is made from them, one row for each question, newest first, and `behind.py` says when it is old. Below its table it names the pages that have no such head. Nothing is moved, as many pages link there.
+`docs/developments_plans/` has 60 pages, and 18 of them say at their head how they ended. In the clean-up each gets the same three lines at its head: what was asked, what came out, when ([such a head](../ADR-019-led_by_hand/README.md)). A decision also names its subject, and its studies take it over or name their own. The [index](../README.md) is made from that, one table for each subject and one row for each question, newest first, and `behind.py` says when it is old. At its end it names the pages that have no such head. Nothing is moved, as many pages link there.
 
 ## The order of building
 

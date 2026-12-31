@@ -3,6 +3,7 @@
 - **Asked:** Do the arm's joints need slip rings, so that they can turn without end?
 - **Came out:** No ring at any joint. Only prints with something beside the part wind up the forearm's roll, J4; turning back costs 31 of 190 minutes in the hardest one. No listed ring carries what passes there, and each puts the camera's USB through sliding contacts.
 - **When:** 2026-12-25
+- **Subject:** Joints and stops
 
 **Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it: no ring at any joint. It changes nothing in the design. On 2026-12-28 the owner asked for the uses that had not been counted: section 9 has them, and they do not change the answer.
 **Closed** with that decision: no part changes, so nothing goes through DFM and DFA again. **Taken up again when** prints with something in the way become a regular job, the wrist's wires fail their 5,000 swings on the bench, or the owner has a job that needs a joint to turn without end. Then each part that section 4 names for the chosen line goes through DFM and DFA again. **Reviewed by the owner, 2026-12-30:** "We can pass the slip ring if there is no use case requesting for it, and if the cable strand is strong enough to withstand the repeated twist." Both hold as far as design can tell: no planned job asks for a ring, and the wires' twist is reckoned by `Hardware/cables/check.py` and is to be proved on the bench with 5,000 swings.

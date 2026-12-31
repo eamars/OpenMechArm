@@ -3,6 +3,7 @@
 - **Asked:** What does the arm's machined metal cost at JLC and at 嘉立创, what do tight tolerances add to it, and which shop asks for what?
 - **Came out:** JLC: US$1,870 for 19 of the 21 parts. 嘉立创: ¥7,221 or US$1,084 for 18, a third less for the same parts, before 13 % tax. Neither prices the shoulder bracket at once or makes the lock ring. Tight sizes cost much at both.
 - **When:** 2026-12-31
+- **Subject:** Metal and prices
 
 **All 21 machined parts at two shops, 31 December 2026,** as they are drawn on that day, uploaded to [JLC's quote page](https://jlccnc.com/cnc-machining-quote) and to that of [嘉立创](https://www.jlc-cnc.com/cncOrder/#/placeOrder), JLC's shop inside China, only to see the prices. Nothing was ordered or put into the cart, and nobody there was asked anything. PCBWay has not been asked yet.
 

@@ -3,6 +3,7 @@
 - **Asked:** How does the arm fetch its touch probe without a crash when a zero may be wrong?
 - **Came out:** Behind three guards: a halt 200 mm above the probe, which is clear in 226 simulated cases of wrong zeros; a camera's look at dots on the holder; and a slow way down that stops on a touch. Built without the dots ([zeroing](../../../zeroing.md)).
 - **When:** 2026-12-29
+- **Subject:** Zeros and accuracy
 
 By software, 2026-12-29, for the owner's wish: "I still want you to consider a robust solution to get the probe without crash", and for the film that closes v2. A proposal, not code. It builds on ADR-012. No new board, wire or metal; three dots on the probe holder's plate.
 

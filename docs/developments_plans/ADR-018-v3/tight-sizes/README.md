@@ -3,6 +3,7 @@
 - **Asked:** Which sizes on our milled and turned parts are asked finer than ±0.10 mm, what does each do for the arm, and which can be looser?
 - **Came out:** No part needs the dearest class. With looser fits, pins and seats a measured arm is 0.06 mm off over the printing plate, not 0.05. That saves US$386 at JLC, or ¥1,178 at 嘉立创. How flat the joints' seats are asked stays as it is, 0.03, as that does not count for the class.
 - **When:** 2026-12-31
+- **Subject:** Metal and prices
 
 **Taken by the master coordinator on 2026-12-31,** all as proposed, but the joints' seats stay asked [flat to 0.03](#the-one-to-think-about-the-face-on-a-joints-output). Mechanical design draws it together with the tool changer; until then the parts and drawings stand as before. Left out are:
 

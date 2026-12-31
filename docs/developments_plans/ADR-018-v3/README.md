@@ -3,6 +3,7 @@
 - **Asked:** What does the arm's third version, v3, change before its metal is ordered?
 - **Came out:** A simpler [tool lock](../ADR-021-simpler_tool_changer/README.md), [looser sizes](tight-sizes/README.md), [four places](edges/README.md) with more room, and a thread for a spring that may come later. A part's seats for two joints agree within 0.1 mm. The shoulder keeps its travel, -110° to +3°. Open until the metal can be ordered.
 - **When:** 2026-12-31
+- **Subject:** The whole arm
 
 **Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is drawn since 2026-12-31, and what the simpler tool lock and the worst tolerances change in it since 2027-01-01. The words for the shop are written since the same day, and stand on the drawings once these are made again. How far the shoulder has to turn is settled: from -110° to +3°, as drawn (owner, 2026-12-31). That came out of [what turning further would cost](shoulder-range/README.md) and of [what people do with such arms](uses/README.md), and with it the owner took ten [requirements](../../requirements.md). None of them asks for other metal.
 

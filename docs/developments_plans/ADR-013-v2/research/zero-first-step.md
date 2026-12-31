@@ -3,6 +3,7 @@
 - **Asked:** How does the arm get its first rough zero without pins, and know that a zero is still its own?
 - **Came out:** A joint proves its zero by its own data: its unique number, and its sensor's raw count less its position. For a joint that lost it, magnet marks at J1 to J3. By sum the wrist camera could find J1 to J5 too, to 0.25°.
 - **When:** 2026-12-29
+- **Subject:** Zeros and accuracy
 
 By software, 2026-12-29, in two notes to the master coordinator, for the owner's points 10 and 11 in ADR-013. Proposals and sums, not code on main. The master coordinator's reading is at the end.
 

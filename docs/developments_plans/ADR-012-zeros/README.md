@@ -3,6 +3,7 @@
 - **Asked:** How does the arm check that its zeros are right before it takes its first tool?
 - **Came out:** In two steps: first by gravity and magnet marks at the three large joints, J1 to J3, then fine by the touch probe, with the pins as the way back. No switches: by EYOU's papers the joints lose nothing without power. Drawn in v2: [ADR-013](../ADR-013-v2/README.md).
 - **When:** 2026-12-29
+- **Subject:** Zeros and accuracy
 
 **Status:** closed, 2026-12-29. The owner chose the zero in two steps for v2: first by gravity and by magnet marks at J1, J2 and J3, then set fine by the touch probe, with the pins as the way back ([ADR-013](../ADR-013-v2/README.md)). Studied on 2026-12-28 by an independent researcher, who changed nothing. The master coordinator read the report in full and ran its sums again.
 

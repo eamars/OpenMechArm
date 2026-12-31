@@ -3,6 +3,7 @@
 - **Asked:** Can a spring at the shoulder take load off its brake, and be taken off again?
 - **Came out:** Yes: a coil spring with a chain leaves the brake 24 N·m at most, not 50. The metal has one M8 thread for it, and nothing else is made ready. It is built only if the shoulder's brake turns out too weak.
 - **When:** 2026-12-31
+- **Subject:** Joints and stops
 
 **Verdict: it can be made to come off, and the metal needs one thread for it, which is drawn.** The chain's pin sits in a block that one M8 screw holds at the shoulder bracket's rear edge. The spring in its tube sits on the upper arm with three M3 screws, in threads that are there already. With both off, the arm is as it is today. The thread is an M8 in the place of an M3 that holds nothing and was to go anyway.
 

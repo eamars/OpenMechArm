@@ -3,6 +3,7 @@
 - **Asked:** Which parts wear out first, and can they be changed without taking the arm apart?
 - **Came out:** The tool lock's contacts go first, then the wires through the wrist. Most parts need one shell off, three or four screws; the joints J1 to J3 take 45 to 84. The wrist comes off whole. For v2's boards and wires: [its wiring](../ADR-013-v2/wiring.md).
 - **When:** 2026-12-28
+- **Subject:** The whole arm
 
 **Status:** closed, 2026-12-28. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist, the spares are on the parts list. No spare joint for now, says the owner.
 

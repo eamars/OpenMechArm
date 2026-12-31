@@ -3,6 +3,7 @@
 - **Asked:** What did software, making, electronics and mechanical each want in v2, right after v1 was cut?
 - **Came out:** Four lists, with no answer of their own: what each area had left open or needed changed, such as a Rapido that takes up to 143 W, and J6's 48 V plug that fits a 28 V socket. What was taken: [ADR-013](../README.md).
 - **When:** 2026-12-29
+- **Subject:** The whole arm
 
 ## Software
 

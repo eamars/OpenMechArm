@@ -3,6 +3,7 @@
 - **Asked:** How far does the shoulder, J2, have to turn?
 - **Came out:** From -110° to +3°, as drawn. No job leans further back than -98°, and what lies behind is reached by turning the base. More would help only with level fingers at work nearer than 375 mm and higher than 300 mm.
 - **When:** 2026-12-31
+- **Subject:** Joints and stops
 
 *Studied on 2026-12-31 for the owner's question: "What's the use case for J2 to turn over 113 deg? I guess you can also turn J1 to work on backwards, but what is the cost for doing so?" The master coordinator counted the table in front again with a script of their own (section 2) and put PAROL6's travel right by its maker's manual. The rest is as the study found it. The owner took the travel as drawn on the same day, with the arm's [requirements](../../../requirements.md).*
 

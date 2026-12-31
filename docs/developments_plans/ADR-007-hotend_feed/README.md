@@ -3,6 +3,7 @@
 - **Asked:** How is the hotend tool built and fed: with the extruder on the tool, or away from it?
 - **Came out:** One tool takes both: an Orbiter v3.5 with its extruder on the tool, or a Rapido with its extruder on the camera's mast. Both hang on one printed wedge and plate. The filament comes from the mast through some 1.2 m of tube.
 - **When:** 2026-12-28
+- **Subject:** Tools and their lock
 
 **Status:** the direction is the owner's, of 2026-12-26. The tool is drawn with v2, 2026-12-29, for both printheads, and the arm takes it, prints with it and puts it back in the simulator. Left is a print rehearsed with the filament's tube in it. **Closed** when the hotend tool is drawn as below, every bought unit held by all the fixing points it has, and a print has been rehearsed in the simulator with the filament's tube in it.
 

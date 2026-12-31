@@ -3,6 +3,7 @@
 - **Asked:** Where does the metal get spare threads, so that a printed fixture can bridge a mistake or an upgrade?
 - **Came out:** 33 new M3 threads, 38 mm apart: 25 on the base plate, 4 on the forearm, 2 on each wrist bracket. The upper arm has its own two rows already. They cost some 6 minutes of tapping and next to no strength.
 - **When:** 2026-12-26
+- **Subject:** Metal and prices
 
 **Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. Making and assembly has held each of the 40 places first proposed against the finished arm (owner, 2026-12-26): 33 stay and seven are left out, see "What the review left out". **They are drawn** (2026-12-26), in one pass over the metal with the skin's threads and the camera yoke. **Closed, 2026-12-28:** the parts have been through CAM with them. Making and assembly held each of the 33 places against the tool paths themselves: drill and tap go down at every one, 25 on the base plate, 4 on the forearm and 2 on each wrist bracket. The assembly manual shows them, face by face ([Spare threads](../../manual/spare-threads.md)). One figure of this page holds for the bare metal only: in front of wrist bracket 1 the room is 7.3 mm with the skin on, where 9 is given below; the manual's page says what fits there.
 

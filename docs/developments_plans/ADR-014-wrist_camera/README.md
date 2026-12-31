@@ -3,6 +3,7 @@
 - **Asked:** Is there a smaller camera for the wrist, so that it is not knocked off in the work?
 - **Came out:** Yes: a lens head of 9 x 9 mm on a flat cable, from ¥154. It stands out 79 mm in place of 108 and is in the way half as often. It has no trigger; its pictures are timed to about 2 ms.
 - **When:** 2026-12-30
+- **Subject:** Cameras and lights
 
 **Status:** closed, 2026-12-30. The small head stands in the arm's data on its printed mount, which is clear of the arm in every pose the joints allow: 2.8 mm left with J5 at its limit of 107° ([`places.md`](places.md)). Its wires are laid to the plug and the cables' check passes, its line is in the parts list, and the trigger's pair is gone from J4 to J6. Still the owner's, on the bench: one camera bought first, for its focus, its plug and its current (the parts list's line says what to ask for). Decided by the owner on 2026-12-30: "Yes, take it". The small head without a trigger, candidate 1, at place 1 of [`places.md`](places.md): today's lens place, aimed at the middle of the work. On the trigger the owner asked first: "If the stream of video is constant then I guess we should be able to synchronize the frame with relatively good confidence?" It is so, by section 4. Studied that day by electronics; the places counted by software. **What closes it:** the camera stands in its place in the arm's data, on a mount that nothing on the arm meets, with its wires and its line in the parts list, and the trigger's pair gone from J4 to J6.
 

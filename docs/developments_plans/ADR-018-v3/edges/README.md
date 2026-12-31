@@ -3,6 +3,7 @@
 - **Asked:** Does the arm still go together and turn freely when every part is as far off as its drawing allows, and all of them the worst way at once?
 - **Came out:** By sum nearly everywhere. Four places need more room, and each gets it without another clamping or a dearer class. The first is J4's body, which passes a corner of the forearm's fork with 0.06 mm. Of what else comes short at the worst, nothing does harm, and one sees or hears it before the first power-on.
 - **When:** 2027-01-01
+- **Subject:** Zeros and accuracy
 
 **All of this is a sum over the drawn parts,** `python CAD/edges.py`, some six minutes. Nothing is made or measured, and no wrong arm has been built from solids yet to try the sum. That comes next.
 

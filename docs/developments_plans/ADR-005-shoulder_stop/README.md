@@ -3,6 +3,7 @@
 - **Asked:** How does the shoulder's hard stop take a runaway arm without harming the joint's bearing?
 - **Came out:** Two rubber rings on opposite sides of the axis, met at the same moment. The bearing then gets half of what it may; the old stop gave it over 4,000 N, where 2,826 are allowed. The price is travel: -110° to +3°.
 - **When:** 2026-12-25
+- **Subject:** Joints and stops
 
 **Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it.
 **Closed,** 2026-12-25: shoulder bracket and upper arm are drawn, a second reader has passed the sum, and `python sim/dynamics.py stops` and `python CAD/loads.py` pass.

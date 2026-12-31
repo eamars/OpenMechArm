@@ -3,6 +3,7 @@
 - **Asked:** What could go into v2, by everything on record up to v1's cut?
 - **Came out:** One change already chosen: the tool's power, with no converter on the arm. v1's open findings in the metal come before it. It takes heat out of the arm, not wires: 121 cables become 127. The owner's answer came later: [ADR-013](../README.md) holds.
 - **When:** 2026-12-28
+- **Subject:** The whole arm
 
 Written 2026-12-28 for the master coordinator, by a researcher who took no part in the design. A study of the record: nothing was changed or run, no shop asked, no web. Each row names its source.
 
