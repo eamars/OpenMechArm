@@ -1,5 +1,9 @@
 # The optional shoulder spring: an independent review
 
+- **Asked:** Is the optional spring at the shoulder sound, and what should be made ready for it?
+- **Came out:** Sound as a machine part, but only its one M8 thread is worth preparing. Both PHU20 try their own brakes first; the spring comes up again if both slip below 65 N·m. One fault: it spoils the shoulder's rear stop.
+- **When:** 2026-12-31
+
 *Written on 2026-12-31, at the owner's wish, by a reviewer who had no part in the design. The master coordinator checked it: the fall after a power cut, with all six joints in the sum, comes to 110 to 190 mm from standstill ([`fall.py`](fall.py)); the review has the shoulder alone, and at its upper end a brake that slides 15 % weaker than it holds. At the rear stop, run again, the kit meets the base's rubber ring at -117° and its metal at -119. Read again at the source: the brakes of 61 and 90 N·m, the insurers' 1.3, and how ABB and Universal Robots try their brakes. Not read again: the brake of 82, the costs, and the other arms.*
 
 **Verdict: simplify it.** Keep the one M8 thread in the shoulder bracket and prepare nothing else of the spring now: no cut in the printed shell, no cover, no drawings, no software. When the two PHU20 joints arrive, let each test its own brake with its own motor, which costs nothing and takes about an hour.

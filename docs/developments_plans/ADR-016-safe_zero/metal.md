@@ -1,5 +1,9 @@
 # What the magnets would cost in metal
 
+- **Asked:** What would a row of magnets that tells where the base joint stands cost in metal?
+- **Came out:** In the base's top: one clamping more, and the base joint's limit falls from ±155° to about ±141°. As a printed ring between the shells it costs neither metal nor travel. [The study](README.md) found the magnets not needed.
+- **When:** 2026-12-30
+
 A look at the coded row of magnets at J1 ([`sensors.md`](sensors.md), sections 1 and 5), measured on the drawn arm. Nothing is drawn for it.
 
 **In short:** in metal it can be done, for one clamping more on the base's top and 13° of J1's travel each way. A printed ring between the two shells costs no metal and no travel, but not at the mark's circle: there is 1 mm of room there. So no metal has to wait for this study.

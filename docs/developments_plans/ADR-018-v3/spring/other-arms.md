@@ -1,5 +1,9 @@
 # How small robot arms take a sudden loss of power
 
+- **Asked:** What do other small robot arms do when their power fails?
+- **Came out:** Of 15 looked at, the open and hobby ones such as the AR4 have no brake: they fall, and are parked before they are switched off. Finished ones of this load, such as the igus ReBeL, have brakes. No spring was found in any.
+- **When:** 2026-12-31
+
 *Researched on the web on 2026-12-31 for the owner's question: "I wonder how the open source robot, like AR4, and other designs handles this failure mode. I want safe, but also don't want to overdesign." The master coordinator read again at the source: that the AR4's own driver names its upright pose as the one for powering off, how far its shoulder turns, and the same of PAROL6 with its word on having no brakes. The rest is as the researcher found it.*
 
 **Verdict.** Open and hobby arms, the AR4 first among them, have no brake: without power they fall, and their makers leave it to the user to park them first. Finished arms of about this arm's load, such as the igus ReBeL and the xArm 6, have brakes in the joints that shut by themselves. This arm is on the safe side of its class already; leave the shoulder spring undone and add only a parking pose.

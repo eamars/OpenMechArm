@@ -1,5 +1,9 @@
 # Fewer CAN lines by running them faster: a study
 
+- **Asked:** Can faster CAN lines save wires through the arm's joints?
+- **Came out:** Hardly, so the lines stay as they are. One CAN FD line for everything would save 4 of 25 wires at J1 and none in the wrist, and no board of the arm can speak it today.
+- **When:** 2026-12-28
+
 Study only, 2026-12-28. Nothing in the design was changed. It covers part 2 of "Fewer wires through the arm" in `docs/todo.md`.
 
 **How each claim is marked:** **[R file]** read in this repo. **[F n]** fetched from the web and read, source n at the end. **[S n]** seen only in a search result's summary, the page not opened. **[K]** my own general knowledge, not checked. **[Σ]** my own sum from the repo's figures (`load.py`, `load2.py` in the researcher's scratch folder `research-can`, which is not kept).

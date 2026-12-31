@@ -298,7 +298,6 @@ A link that slips a little on J1, J4, J5 or J6 is seen by nothing until the arm 
 
 - **A battery or a held-up supply for a count of turns:** there is no count to lose. And 48 V held up behind the emergency stop would drive the arm on after it.
 - **Looking for the stops at every start:** J4 and J6 have none, and the rubber on the others gives by about a degree.
-- **Cameras and marks:** not now. They are weighed with the other ways to set the zeros with less work, a study of its own ([`todo.md`](todo.md)).
 - **A metal stop at J4 and J6:** more metal on a forearm that has 0.1 kg to spare, against something that one step at assembly prevents. Nor could the free threads beside J4 take one: a stop 45 mm from the axis would get 1.0 to 1.4 kN, more than spare M3 threads hold and than the joint's bearing may bear.
 
 ## What only a joint on the bench can tell

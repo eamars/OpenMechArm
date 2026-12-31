@@ -1,5 +1,9 @@
 # ADR-017: one engine for every motion of the arm
 
+- **Asked:** Can one program make and try every motion of the arm, in place of one for each job?
+- **Came out:** Yes: `moves/engine.py` makes them, `moves/trial.py` tries each before it is run, and the older programs are deleted. Two slow turns in the search for the zeros cannot be tried first. The powder job takes up to 13 % longer; prints take as long as before.
+- **When:** 2026-12-30
+
 **Status:** closed, 2026-12-30. Decided by the owner that day, for v2; built by software.
 
 **What closed it:**

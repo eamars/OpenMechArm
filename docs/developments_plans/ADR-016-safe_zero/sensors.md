@@ -1,5 +1,9 @@
 # What a sensor can tell of the arm's place before a joint moves
 
+- **Asked:** Which sensor on the arm could tell where the base joint, J1, stands before anything moves?
+- **Came out:** Some 30 magnets in a coded row round the base's top, read by six small sensors: by sum to about 1°. Shoulder and elbow are known by gravity already. [The study](README.md) did not need it, as the arm goes upright first.
+- **When:** 2026-12-30
+
 Part of the study of a safe way to the zeros ([the study](README.md)). The arm should find its zeros with nobody there, and needs only a rough place for that: enough to know which way a joint may move. This page says which sensors on the arm itself give it, and ends with what each would change. Nothing here is drawn or built. Where a figure is assumed, it says so.
 
 ## In short

@@ -1,5 +1,9 @@
 # Where the tool's 24 V is made, and how much a tool may take
 
+- **Asked:** How much power may a tool take, and where is its 24 V made?
+- **Came out:** Recommended were 120 W while warming up and 100 W for good, from a 24 V supply of its own in the power box. The owner took another way for v2: [48 V at the tool mount](../README.md), and each tool makes what it needs.
+- **When:** 2026-12-28
+
 Research for the study "Fewer wires through the arm" (`docs/todo.md`), 2026-12-28. It folds in the converter study of the same day (`converter.md`, beside this file). Nothing in the repository was changed.
 
 **Marks.**

@@ -1,5 +1,9 @@
 # Room, bores and heat for the wiring of v2
 
+- **Asked:** Where do v2's boards, spare wire and magnet marks find room, and how warm does it get without the converter?
+- **Came out:** The boards and the marks at J1, J2 and J3 all find a place on v1's metal. With only the shoulder's fan and larger openings in the skin no board passes 66 °C, in a room of 25 °C; without any fan 86 °C.
+- **When:** 2026-12-29
+
 By mechanical, 2026-12-29. Measured on v1's metal and joints with skin, boards and printed carriers taken away, as those may change. Millimetres along the arm's axes, arm stretched out. Heat is a sum; nothing in it was measured. What has been drawn since says so.
 
 ## Heat without the converter

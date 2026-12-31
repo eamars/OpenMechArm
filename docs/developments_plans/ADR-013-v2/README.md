@@ -1,5 +1,9 @@
 # ADR-013: what v2 is
 
+- **Asked:** What does the arm's second version, v2, change?
+- **Came out:** The converter and the safety line leave the arm, and the tool mount gives 48 V. Wires end on both sides of each large joint, magnet marks give the first zero, three cameras replace six, and one engine makes every motion. Cut on 2026-12-31.
+- **When:** 2026-12-29
+
 **Status:** closed with v2's cut, 2026-12-31, the commit with the tag `v2`. v1 was cut at commit bae1334 on 2026-12-28. On 2026-12-29 the owner said what goes into v2. This page holds their words, what follows from them, the order of work and what closes it. Its first piece, the wiring, was agreed by the owner on 2026-12-29 as [`wiring.md`](wiring.md) recommends; the build goes by "The plan for the rest" below.
 
 **What closes it:** the film the owner asked for, in which the arm as v2 draws it takes its first zero and fetches the touch probe the new way; every motion of the arm comes out of one engine ([ADR-017](../ADR-017-one_motion_engine/README.md)); on that commit `python behind.py` names nothing and the whole check passes. That commit is v2's cut.

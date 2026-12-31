@@ -1,5 +1,9 @@
 # ADR-011: fewer wires through the arm
 
+- **Asked:** Can the arm do with fewer wires: without its safety line, with fewer CAN lines and a smaller converter?
+- **Came out:** The safety line goes, for a second stop contactor in the power box; the CAN lines stay. No converter on the arm: the tool mount hands out 48 V. Most wires serve lights and cameras, 64 and 52 of v1's 316. Drawn in v2: [ADR-013](../ADR-013-v2/README.md).
+- **When:** 2026-12-29
+
 **Status:** closed, 2026-12-29. The owner took all three lines under "The owner's to choose", and v2 is drawn with them ([ADR-013](../ADR-013-v2/README.md)). Studied on 2026-12-28 by four independent researchers, who changed nothing. The master coordinator read each report in full and ran its sums again; electronics, who drew the boards, gave its opinion.
 
 **What closes it:** the owner's yes or no to the three lines under "The owner's to choose", and a look at the lines decided for them. What is taken becomes a line in [`docs/todo.md`](../../todo.md). What only a joint on the bench can answer stands on the bench list there, each with the choice it decides, so this page does not stay open for the bench.

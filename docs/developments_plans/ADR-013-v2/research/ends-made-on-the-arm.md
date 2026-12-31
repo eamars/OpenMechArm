@@ -1,5 +1,9 @@
 # Ends made on the arm: room, spare length, and what v1 shows
 
+- **Asked:** How much room and spare wire does it take to make a wire's end again on the arm?
+- **Came out:** 60 mm of wire past its last tie, 100 mm below the base joint, and 30 to 50 mm to spare for two remakes. Recommended: spring terminals that unplug. For the 48 V [the wiring of v2](../wiring.md) took a soldered XT30 instead.
+- **When:** 2026-12-29
+
 By making and assembly, 2026-12-29, for the owner's points 15 and 17 in ADR-013: a wire goes through a bore without its connector, and its end is made on the arm, where it can be cut back and made again. Electronics has the same note. Nobody has made one yet: v1 is the manual's word. [r] is reckoned or searched on the drawn arm, [g] is making's guess.
 
 ## 1. What a hand and a tool need

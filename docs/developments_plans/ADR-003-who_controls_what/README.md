@@ -1,5 +1,9 @@
 # ADR-003: who controls what
 
+- **Asked:** What stops the arm when its control board is alive but wrong, and do the boards on the arm take part?
+- **Came out:** A second small processor on the control board. It can only stop, never lead. In 96 simulated faults the arm then stood within 0.35 s and touched nothing; without it 11 hit something. The boards on the arm sense and report, no more.
+- **When:** 2026-12-25
+
 **Status:** decided by the master coordinator for the owner, 2026-12-25: B. Built and closed the same day, in simulation; nothing has run on a chip yet. That a real-time control board leads the arm, with the Jetson above it, is decided ([ADR-002](../ADR-002-software_stack/)). This is about the processors on the arm: do they take part?
 **Closed when** a watch in real firmware passes the failures below in `check.py`. It does: `python sim/watch_check.py`.
 

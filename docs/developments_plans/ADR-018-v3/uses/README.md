@@ -1,5 +1,9 @@
 # What people do with six-joint arms, and what that asks of this one
 
+- **Asked:** What do people do with six-joint arms at home, and does this arm reach far enough for it?
+- **Came out:** Above all they move and sort small things on a table, and for that it reaches far enough, with the work within 500 mm. It reaches nothing in a dishwasher, and a third of a wall cupboard. Ten [requirements](../../../requirements.md) came out of it.
+- **When:** 2026-12-31
+
 *Researched on 2026-12-31 for the owner's question: "learn the common household/hobby 6 DOF arm requirement and their typical use case and limitations … and check if the reachable area will limit the capability from design perspective?" The master coordinator ran six of the spaces again, looked at the raw numbers of the two training sets, and read nine of the sources: all agree. The rest is as the researcher found it.*
 
 **How to read it.** **(C)** Counted. **(E)** Estimated. A link: a source says it. J2 is the shoulder joint: at 0° the upper arm lies level to the front, at -90° it stands upright. "Out" is how far the fingertips are from the middle of the base. "Reached" is the share of 1,600 random places in the space a use needs where this arm can hold its fingertips, by the project's simulator ([`area.py`](area.py), one command for one use), good to 2 points. No arm of this design is built, so nothing here is measured on it.

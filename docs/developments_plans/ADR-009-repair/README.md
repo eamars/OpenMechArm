@@ -1,5 +1,9 @@
 # ADR-009: taking a part out while the rest stays in place
 
+- **Asked:** Which parts wear out first, and can they be changed without taking the arm apart?
+- **Came out:** The tool lock's contacts go first, then the wires through the wrist. Most parts need one shell off, three or four screws; the joints J1 to J3 take 45 to 84. The wrist comes off whole. For v2's boards and wires: [its wiring](../ADR-013-v2/wiring.md).
+- **When:** 2026-12-28
+
 **Status:** closed, 2026-12-28. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist, the spares are on the parts list. No spare joint for now, says the owner.
 
 **What started it (owner, 2026-12-27):** "I want you to focus on parts where MTBF is less than others, for example, the pogo pin, the metal to metal contact joint. At the end of the day we may going to convert the design problem to serviceability problem, and make spare parts where necessary. Of course those parts needed to be designed serviceable and replaceable."

@@ -1,5 +1,9 @@
 # Does what the DFMEA says reach the design?
 
+- **Asked:** Does what the DFMEA says about the arm's risks reach its design?
+- **Came out:** Mostly. Of 183 points checked 159 were in order. Nine findings, all taken: among them a trapped hand that stays pressed, the brakes' trial missing from the order of assembly, and nothing in the DFMEA on the arm at work.
+- **When:** 2026-12-31
+
 An independent review, asked for by the owner with a checklist from another agent, which was to be taken as reference only. **What became of it is in the table; below it stands the review as it was handed in.** It was read on commit ba4f32fa, 2026-12-31: paths start at the root of the repository, and lines are those of that commit.
 
 | Finding | What became of it |

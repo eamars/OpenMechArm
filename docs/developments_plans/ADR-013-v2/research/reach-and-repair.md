@@ -1,5 +1,9 @@
 # Reach and repair: what v1 taught, as rules for v2's wiring
 
+- **Asked:** Which rules should the arm's wiring follow so that every plug is reached and every wire can be replaced?
+- **Came out:** Nine, from v1's faults: nothing soldered on the arm, 30 mm to spare at every end, no board over another module's screws, 25 mm free for fingers. How far v2 keeps them: [its wiring](../wiring.md), which solders the 48 V ends.
+- **When:** 2026-12-29
+
 By making and assembly, 2026-12-29, from the assembly manual and the order of assembly. Electronics has the same note for the wiring proposal. "order" is `arm/order.toml`, "cables" is `docs/manual/cables.md`, "009" is ADR-009; line numbers are those of the cut.
 
 1. **Nothing soldered on the arm.** v1: J5's and J6's power plugs pass no bore and are soldered on behind it (cables 826, 998); at the contact block nine joints of solder, seven of them the arm's wires, are undone before lock ring, J6 or J5 come out (`arm/cables.toml`; 009 still says eleven).

@@ -1,5 +1,9 @@
 # Electronics' opinion on the proposals of boards-as-a-set.md
 
+- **Asked:** Which of the proposals for simpler boards are worth it, in the eyes of those who designed them?
+- **Came out:** Yes to the T boards ordered as one panel. A house list of small parts brings little, as only one kind in ten could go. No to one strip of lights a link: rather one stiff board a side, with the next skin.
+- **When:** 2026-12-28
+
 Given 2026-12-28 by the electronics session, which designed the boards. For the decision record on fewer wires. Nothing was changed for it.
 
 ## Take now

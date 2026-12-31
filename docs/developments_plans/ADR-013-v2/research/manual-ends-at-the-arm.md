@@ -1,5 +1,9 @@
 # Ends made at the arm: what they need, and what nobody has tried
 
+- **Asked:** Which tools does the parts list lack for wire ends made at the arm, and what has nobody tried?
+- **Came out:** Eight things, among them a heavy holder for soldering, marked spare plug halves and a release tool for 3.0 mm contacts. Not tried: whether a new 48 V wire follows the old one through J3's bore. The page goes once the list has them.
+- **When:** 2026-12-29
+
 By making and assembly, 2026-12-29. The words for the builder are the page "Ends made at the arm" in [`arm/order.toml`](../../../../arm/order.toml), which the manual takes from there. Here is what belongs to that page and stands nowhere else. This file goes once the parts list has the things below.
 
 ## What it adds to the parts list

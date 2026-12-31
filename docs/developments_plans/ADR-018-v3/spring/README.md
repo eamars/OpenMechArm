@@ -1,5 +1,9 @@
 # A spring at the shoulder that carries a part of the arm's weight, and comes off again
 
+- **Asked:** Can a spring at the shoulder take load off its brake, and be taken off again?
+- **Came out:** Yes: a coil spring with a chain leaves the brake 24 N·m at most, not 50. The metal has one M8 thread for it, and nothing else is made ready. It is built only if the shoulder's brake turns out too weak.
+- **When:** 2026-12-31
+
 **Verdict: it can be made to come off, and the metal needs one thread for it, which is drawn.** The chain's pin sits in a block that one M8 screw holds at the shoulder bracket's rear edge. The spring in its tube sits on the upper arm with three M3 screws, in threads that are there already. With both off, the arm is as it is today. The thread is an M8 in the place of an M3 that holds nothing and was to go anyway.
 
 **What the spring does:** it leaves the brake 24 N·m at most in every pose, instead of 50. When the 48 V die, the stretched arm with 2 kg falls some 50 mm, not up to 190 ([`fall.py`](fall.py)). **What it costs:** a chain under 500 N in the open at the back of the shoulder, a pinch point, a tube along the upper arm's edge, and by estimate 900 to 2,300 CNY and 4 to 8 hours.

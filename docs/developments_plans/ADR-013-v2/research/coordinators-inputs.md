@@ -1,5 +1,9 @@
 # What each coordinator names for the v2 list (2026-12-28, after the cut)
 
+- **Asked:** What did software, making, electronics and mechanical each want in v2, right after v1 was cut?
+- **Came out:** Four lists, with no answer of their own: what each area had left open or needed changed, such as a Rapido that takes up to 143 W, and J6's 48 V plug that fits a 28 V socket. What was taken: [ADR-013](../README.md).
+- **When:** 2026-12-29
+
 ## Software
 
 1. **48 V at the mount (ADR-011, electronics' table):** the forearm board's program gets new guard values, start times and volt dividers, tries the second transistor too, and reads a 24 V tool's resistor as "no power".

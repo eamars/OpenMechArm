@@ -1,5 +1,9 @@
 # Milled parts: does an error between two clampings add up in the arm?
 
+- **Asked:** Does an error between two clampings of a milled part add up from part to part in the arm?
+- **Came out:** Only at the shoulder's two stops, and today's drawings keep that under 0.3 mm, where 0.5 are allowed. No part needs other metal; wrist bracket 2 and the forearm need other words for the shop. One tolerance on seven drawings may be twice as wide.
+- **When:** 2026-12-31
+
 **No part needs other metal. Two need other words, thirteen hold as they are.** One error does add up from part to part, at the shoulder's two stops, and today's drawings already keep it small enough. One tolerance on seven drawings can be twice as wide.
 
 All of this is by sum. Nothing has been cut or measured. The words are changed since 2026-12-31: on the drawings of nine parts, and in [`making.md`](../../../making.md#for-the-shop-drawings), where the pages for the shop take theirs from.

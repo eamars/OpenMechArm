@@ -1,5 +1,9 @@
 # The shoulder under load: is the PHU20 enough?
 
+- **Asked:** Can the PHU20 at the shoulder hold, start and creep with 2 kg on the stretched arm?
+- **Came out:** Yes, by sum and simulation. Held stretched out right after lifting, its motor may switch itself off within the hour; a step of 0.1° down cures that. Two settings were wrong: limits too low to lift the arm, and a gain that lets it swing.
+- **When:** 2026-12-31
+
 Can the PHU20 at the shoulder hold the stretched arm with 2 kg, start from there and move very slowly, or is the risk so high that a PHU25 has to take its place? Asked by the owner on 2026-12-31, after a reader of the project had pointed at the 90 % of its rated torque that it holds.
 
 **This page holds the facts. The risks are weighed, for both motors, in [`dfmea.md`](../../../dfmea.md#the-shoulders-motor-phu20-or-phu25), and the verdict there is to keep the PHU20.** All of it is reckoned or simulated; nothing is measured on an EYOU joint.

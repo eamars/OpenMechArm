@@ -1,5 +1,9 @@
 # The wiring of v2, read by someone who took no part in it
 
+- **Asked:** Does the first proposal for v2's wiring hold, read by somebody who took no part in it?
+- **Came out:** Yes, with twelve corrections. What did not hold: the way back for the safety line, how a loose CAN plug is found, a clamp stuck on, and one plug contact behind the 10 A fuse. How they were answered: [second look](reader-wiring-2.md).
+- **When:** 2026-12-29
+
 An independent reader's report on the proposal's first version, for the master coordinator. Since it was read, the owner has spoken on the power wires and on how a wire is replaced (ADR-013's README, items 14 to 17): findings 4 and 5 are overtaken by that, the others go into the proposal's next version.
 
 Read on 2026-12-29: `docs/developments_plans/ADR-013-v2/wiring.md` as committed in dd42769, with `looms.svg`. Nothing in the repository was changed. "Page" is that file; "list" is `research/electronics-list.md`; "mechanical" is `research/mechanical-room-and-heat.md`; line numbers are those of that commit.

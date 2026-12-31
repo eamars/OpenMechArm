@@ -1,5 +1,9 @@
 # Each clamping: where it takes its place, and what has to agree
 
+- **Asked:** From where does each clamping of each milled part take its place, and what has to agree with it?
+- **Came out:** A table for all fifteen parts. Most pairs of faces forgive 0.1 mm of shift and of lean, or are measured away. Three do not: the pocket and screws of wrist bracket 2, the forearm's end threads, and both sides of the shoulder's stops.
+- **When:** 2026-12-31
+
 Behind [the page](README.md). Clampings as in `CAD/clampings.toml`, holes as `CAD/cam.py` sorts them (`which.py`), sums from `sums.py` and `driven.py`, all in this folder.
 
 **H** harmless, **M** goes together and is measured away, **N** neither. "Raw" is sawn or supplied stock. A first clamping always takes its place from raw stock, which does no harm: nothing is there yet that it has to agree with.

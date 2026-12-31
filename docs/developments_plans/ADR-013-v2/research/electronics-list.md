@@ -1,5 +1,9 @@
 # Electronics' list for v2, as it stood before the owner said what v2 is
 
+- **Asked:** Which boards and cables have to change for v2, and which parts do they take?
+- **Came out:** Three boards are laid out, the forearm board and the control board anew and a small clamp board; the converter's board goes. It takes parts and heat out of the arm, not wires. Where they differ, [the wiring of v2](../wiring.md) holds.
+- **When:** 2026-12-28
+
 Written 2026-12-28 by the electronics session, brought back 2026-12-29 as research for [the wiring of v2](../wiring.md). No check reads a figure in it.
 
 **Where the two differ, the wiring page holds.** Decided since:

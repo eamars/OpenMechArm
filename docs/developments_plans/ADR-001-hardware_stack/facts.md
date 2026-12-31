@@ -1,5 +1,9 @@
 # Facts behind ADR-001
 
+- **Asked:** Which processor modules, CAN parts, supplies, sensors, cameras and Jetsons were compared for the arm's boards, and what are their figures?
+- **Came out:** A collection, no decision: makers' figures for the RP2350-Zero and two ESP32 modules, CAN parts that stand ±70 V, 5 V supplies up to 100 V, motion sensors, lights, cameras and four Jetsons. What was chosen from them: [ADR-001](README.md).
+- **When:** 2026-12-25
+
 Read on 2026-12-25 from the pages named. For whoever draws the boards. **Sum** = our own arithmetic. **Index** = from a parts index or a search result, not from the maker's sheet.
 
 ## The processor modules

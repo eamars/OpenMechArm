@@ -1,5 +1,9 @@
 # The wiring of v2, second version: a second look
 
+- **Asked:** Are the first reader's finds answered in the second version of v2's wiring, and can the owner decide on it?
+- **Came out:** Yes, on all three: the magnet marks, where the wires end, and how. One thing before anything is drawn: the clamp must not hang on the base joint's own board, which would carry up to 8.3 A. [It got a socket of its own](../README.md).
+- **When:** 2026-12-29
+
 Read on 2026-12-29: `docs/developments_plans/ADR-013-v2/wiring.md` as committed in fc0e76f, with `looms.svg`, the list, mechanical's page and making's note on ends as they stand there. Nothing in the repository was changed. "Page", "list" and "mechanical" as in the first report; line numbers are those of fc0e76f.
 
 The wires in all six bores and their percentages add up again, also with the cameras' screened cables.

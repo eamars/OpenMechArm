@@ -1,5 +1,9 @@
 # Facts behind ADR-004
 
+- **Asked:** Which slip rings does Moflon sell, how large are they and what can they carry?
+- **Came out:** Small ones carry 1 to 4 A a ring. With a USB 2.0 line they are 22 mm wide and up to 43.6 mm long, with 19 small rings. No price or weight is given. The sums for [ADR-004](README.md) are on this page.
+- **When:** 2026-12-25
+
 Read on 2026-12-25 from the pages and files named. **Sum** = our own arithmetic, shown. **Index** = from a search result, not from the maker's own page. A figure of this repo is named by its file and key, not by a line number, as the lines move.
 
 ## Moflon

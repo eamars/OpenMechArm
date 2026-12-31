@@ -1,5 +1,9 @@
 # A load cell for the grip, if the bench test asks for one
 
+- **Asked:** Which load cell could measure how hard the gripper grips, and would it fit?
+- **Came out:** A 10 kg beam cell, the kind in kitchen scales, behind each finger, about ¥50 for both jaws with their amplifier. By sum it feels 0.1 to 0.2 N, and it fits the drawn gripper. It is designed only if the motor proves too coarse.
+- **When:** 2026-12-30
+
 **Not designed now.** The owner decided on 2026-12-30 that the gripper motor's own feedback comes first, and that the test on a kitchen scale decides ([ADR-015](README.md)). This page says what to take if that test finds the motor too coarse. It is a study from sheets, sums and one trial in the drawn gripper: nothing is drawn, bought or changed for it.
 
 ## The short answer

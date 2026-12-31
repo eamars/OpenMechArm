@@ -1,5 +1,9 @@
 # v2's power box, read by somebody who did not draw it
 
+- **Asked:** Does the button still stop everything if one part or one wire of v2's power box fails?
+- **Came out:** The arm, yes: in every single fault tried the 48 V goes off. The hot tool, no: some single wire faults leave its 24 V on for a while. Weighed since, and left so: H1 and H2 in the [DFMEA](../../../dfmea.md).
+- **When:** 2026-12-29
+
 **Read:** `docs/electrics.md`, "The power box" and "What its terminals have to show" (lines 47 to 121); `docs/pictures/power-box.svg` as text, wire by wire; `docs/safety.md`; the box's lines in `BOM.csv`; `Hardware/boards/control/README.md`; `Hardware/boards/hotend-board/README.md`; `docs/developments_plans/ADR-013-v2/wiring.md`, lines 85 to 89. Commits 823b154 and 5699338, the pages as they stand at a32e0c0 (unchanged at 0b8c7b8). Line numbers are of that state.
 
 **Makers' sheets:** Omron's instruction sheet for the G9SE, fetched from Omron's own site (`assets.omron.eu/downloads/latest/manual/en/4022078_g9se-201_g9se-221-t_instruction_sheet_en.pdf`), its wiring figures looked at as pictures. Mean Well's NDR-240 and HDR-30 and Finder's 46 series: the author's copies of the makers' own files, in `out/electronics/v2/box/sheets/`. Littelfuse's site refused to be read; I have its fuse table only from a search result. Schneider's figures for direct current I did not find.

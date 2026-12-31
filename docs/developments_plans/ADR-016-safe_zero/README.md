@@ -1,5 +1,9 @@
 # ADR-016: a safe way to the zeros from any pose
 
+- **Asked:** How does the arm find its zeros from any pose, safely and with nobody there?
+- **Came out:** Up first: shoulder and elbow turn upright by motion sensors, then the base looks for its mark. In 99.6 to 100 of 100 hard starting poses that touches nothing. No new hardware on the arm. With a cup in the gripper it waits for somebody.
+- **When:** 2026-12-30
+
 **Status:** a study by software, 2026-12-30, taken into v2 the same day by the master coordinator for the owner: up first, and nothing changes on the arm for it. Built in the simulator ([`up_first.py`](../../../Software/up_first.py), `python sim/up_first_check.py`). Open until the owner has seen the list in section 5.
 
 **What closes it:** the owner has the list of hardware in section 5 and has chosen from it. What is taken becomes lines in [`docs/todo.md`](../../todo.md).

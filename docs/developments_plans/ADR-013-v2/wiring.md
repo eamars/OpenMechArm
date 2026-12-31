@@ -1,5 +1,9 @@
 # The wiring of v2
 
+- **Asked:** Where do v2's wires run and end, and how is a broken one replaced?
+- **Came out:** Every wire through J1, J2 or J3 ends on both sides of it, and the wrist is one module. The 48 V goes on one wire a pole to a soldered XT30. The safety line is out. J1 passes 13 wires in place of 25.
+- **When:** 2026-12-29
+
 **Agreed by the owner on 2026-12-29. The boards and cables of v2 are drawn from this page.** Figures are sums on v1's metal, the arm as cut; none is measured.
 
 ## In short

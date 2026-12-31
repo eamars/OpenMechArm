@@ -1,5 +1,9 @@
 # Mechanical's word on the tool's power for v2 (2026-12-28, 21:45)
 
+- **Asked:** Is there room on the arm for v2's tool power: a converter in the gripper, wires along the tube?
+- **Came out:** Yes, on the arm as drawn. A converter of 25 x 25 x 10 mm fits beside the gripper's motor. The forearm without its converter is 150 g lighter and, over a hot plate, 10 °C cooler. The clamp's resistor fits into the base.
+- **When:** 2026-12-28
+
 Kept outside git until v1 is released; for the study of what goes into v2. Nothing is drawn for it. All figures are from that day's model. Electronics' own list for v2 lies in `out/electronics/v2/v2-electronics.md`; its text is also in the history, commit 0d543ac.
 
 The owner's form fits the arm as drawn, and mechanical would take it.

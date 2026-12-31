@@ -1,5 +1,9 @@
 # Which uses need a joint that turns without end?
 
+- **Asked:** Which uses of a robot arm need a joint that turns without end?
+- **Came out:** None that is worth a slip ring in the forearm. Screws, lids and valves wind up the last joint, J6, and a tool with a motor of its own does them 20 to 50 times faster. For work round a part a turntable is better.
+- **When:** 2026-12-28
+
 Study for ADR-004, 2026-12-28. Nothing in the design was changed.
 
 **Marks.** **repo**: read in this repo, in the working folder as it stood. **fetched**: I opened the page. **index**: from a search result's summary; the page was not opened, or it refused me. **own**: my general knowledge, not checked. **sum**: my own arithmetic or a small script on `arm/kinematics.py`; joint limits only, no collisions, not a planned path.

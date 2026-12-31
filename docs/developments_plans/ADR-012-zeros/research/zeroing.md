@@ -1,5 +1,9 @@
 # Setting and checking the arm's zeros with less work: a study
 
+- **Asked:** How can the arm set and check its zeros with less work, and never crash at the probe's holder?
+- **Came out:** Recommended: the pins stay for rare use, and before its first tool the arm checks itself by gravity, by a slow and weak first fetch and by the wrist camera's picture of a mark. The owner chose [magnet marks and the touch probe](../README.md) for v2.
+- **When:** 2026-12-28
+
 Researcher's report, 2026-12-28. Nothing in the repo was changed. Each claim carries its source: **[repo: file]** read there; **[web n]** fetched from source n at the end; **[web n, summary]** only a search engine's summary of that page was seen; **[sum]** my own sum from the repo's figures and `arm/kinematics.py`; **[known]** my general knowledge, not checked.
 
 ## The question

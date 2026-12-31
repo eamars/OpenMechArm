@@ -1,5 +1,9 @@
 # Is the arm's 48 to 24 V converter larger than it has to be?
 
+- **Asked:** Is the 300 W converter from 48 to 24 V on the forearm larger than it has to be?
+- **Came out:** Yes, as no tool takes more than 143 W. But the 150, 200 and 300 W parts are the same box, so a smaller one saves 1.4 W of heat and 20 to 55 US dollars. v2 has [no converter on the arm](../README.md).
+- **When:** 2026-12-28
+
 Research for the third part of the study "Fewer wires through the arm" (`docs/todo.md`), 2026-12-28. Nothing in the design was changed.
 
 **Marks.** [repo] read in the repo. [sheet] read in a maker's datasheet I fetched. [search] from a search result's summary, page not opened. [sum] my own sum. [guess] an estimate with nothing behind it. [general] general knowledge, not checked.

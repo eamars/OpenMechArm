@@ -1,5 +1,9 @@
 # ADR-002: the software stack
 
+- **Asked:** Who speaks to the joints, in which language, and what runs on the arm's computer?
+- **Came out:** The control board speaks to them 500 times a second, in CANopen, as on every line; the Jetson plans and sends the path 0.2 s ahead, in plain Python without ROS. One HTTP interface serves people and agents; every job is recorded in one file.
+- **When:** 2026-12-25
+
 **Status:** decided, 2026-12-25; being built. The boards themselves are [ADR-001](../ADR-001-hardware_stack/).
 **Closed when** the whole chain moves the simulated arm: a job on the computer, the control board's firmware, simulated joints on simulated lines, with every rule of [`todo.md`](../../todo.md), section 5, shown to hold.
 

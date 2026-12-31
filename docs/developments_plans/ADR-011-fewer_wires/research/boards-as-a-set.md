@@ -1,5 +1,9 @@
 # The arm's boards as a set
 
+- **Asked:** Looked at together, what could be fewer or simpler on the arm's nine board designs?
+- **Came out:** Twelve proposals. First: one strip of lights a link in place of four boards, the converter's board built into the forearm board, and ten wires that can go without touching a board. The strip was not taken. What became of each: [ADR-011](../README.md), part 4.
+- **When:** 2026-12-28
+
 Independent study, 2026-12-28. Nothing in the design was changed.
 
 ## The question

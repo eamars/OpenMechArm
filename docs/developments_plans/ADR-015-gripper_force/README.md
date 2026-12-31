@@ -1,5 +1,9 @@
 # ADR-015: feeling force at the gripper
 
+- **Asked:** Does the gripper need a force sensor, for grasping and for training models later?
+- **Came out:** Not settled: a bench test with a kitchen scale decides whether the gripper motor's own torque reading is fine enough. The six-axis cell that this page recommends was not taken. Published trials show that recorded force helps wherever something is pushed, turned or opened.
+- **When:** 2026-12-30
+
 **Status:** open. Studied on 2026-12-30 from papers, data sheets and sums. Nothing is drawn, bought or changed for it.
 
 **The owner, on reading it (2026-12-30):** "I was thinking about the load cell just for the gripper, not 6axis. We may be able to read torque feedback from each joint motor but grip force is what matters." So the six-axis cell recommended below is not taken, and this page answered more than was asked. What stays of it: what force adds in published trials, what the arm feels today, and the options side by side. And then: "If the bldc used by gripper supports force feedback then no load cell I needed I guess?" The motor does report its torque and its place, so no cell is designed now: the bench test of the gripper's force on a kitchen scale against what the motor reports decides whether one is needed (`docs/todo.md`, section 4). What a cell for the grip would be, should that test ask for one, is in [`grip-cell.md`](grip-cell.md), by electronics.

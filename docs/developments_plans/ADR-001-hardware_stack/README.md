@@ -1,5 +1,9 @@
 # ADR-001: the hardware stack
 
+- **Asked:** Which boards, computer, cameras and sensors does the arm get, and where do its control side and its power side meet?
+- **Came out:** A Jetson Orin Nano Super and a control board made for the arm, the one place where control and power meet. Motion sensors on the arm's boards, six triggered cameras. Large models run on a workstation. v2 changed cameras, lights and the tool's power: [ADR-013](../ADR-013-v2/README.md).
+- **When:** 2026-12-25
+
 **Status:** all six decided by the master coordinator for the owner, 2026-12-25; the lights as marks (section 4), 2026-12-26. The software on it is [ADR-002](../ADR-002-software_stack/).
 **Closed when** what each board has to do is written in its folder under `Hardware/boards/`.
 
@@ -203,6 +207,6 @@ There is no earlier board of ours to copy from that runs at 48 V, stops a motor,
 
 ## In which order
 
-The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with the [converter's small board](../../../Hardware/boards/converter-board/README.md), contact block and pads, the gripper's board, the [light piece](../../../Hardware/boards/light-piece/README.md), the [hotend's board](../../../Hardware/boards/hotend-board/README.md).
+The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with the converter's small board, which v2 no longer has, contact block and pads, the gripper's board, the [light piece](../../../Hardware/boards/light-piece/README.md), the [hotend's board](../../../Hardware/boards/hotend-board/README.md).
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).

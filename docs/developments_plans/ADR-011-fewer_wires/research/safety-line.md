@@ -1,5 +1,9 @@
 # Can the safety line through the arm go?
 
+- **Asked:** Can the hard-wired safety line through the arm go, with software and watchdogs in its place?
+- **Came out:** It can go, but not for software: a second stop contactor in the power box takes its place, as the third way to stop. It saves 4 wires in five bores and 44 crimps. v2 took it without waiting for a bench: [ADR-013](../../ADR-013-v2/README.md).
+- **When:** 2026-12-28
+
 A study for the decision record, 2026-12-28. Nothing in the repo was changed.
 
 Marks: **[repo: file]** read here. **[tried]** a run of the repo's own script, or of a scratch copy. **[web n]** fetched, see Sources. **[search]** seen only in a search result's summary. **[own]** my general knowledge, not checked.

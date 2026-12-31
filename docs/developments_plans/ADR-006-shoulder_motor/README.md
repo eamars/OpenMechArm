@@ -1,5 +1,9 @@
 # ADR-006: the motor at the shoulder
 
+- **Asked:** Which motor does the shoulder get, EYOU's PHU20 or the larger PHU25?
+- **Came out:** The PHU20 for this run; it is ordered. It is enough for the jobs on record, but with a 2 kg part in the gripper and the arm stretched out it stands at its rated torque, 50 N·m. The PHU25 is hard to source.
+- **When:** 2026-12-27
+
 **Decided: the PHU20 for this run** (owner, 2026-12-27: "On the selection of motors, PHU-20 will become the top candidate as the PHU-25 is hard to source. We may going to switch to PHU-25 later but not in this run."). It is the motor that is drawn, and the one in
 the parts list and in `arm/arm.toml`: two of them, at base and shoulder. All six motors can be bought as listed. **Ordered (owner, 2026-12-30):** all six joints as the parts list names them, the two PHU20 among them.
 
