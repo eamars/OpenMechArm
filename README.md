@@ -37,7 +37,7 @@ The quick mount that every tool shares:
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | the arm takes its joints' own limits: its metal at least ×2.9 against yield, its screws and stops ×1.3. A tool's holder on the bench takes the arm's hardest push: metal ×1.8, its posts' screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
-| Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 12 mm of flat layers are down, over the whole plate from 25 mm up; a bent pipe up to nozzle level |
+| Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 13 mm of flat layers are down, over the whole plate from 25 mm up; a bent pipe up to nozzle level |
 | Structure | a skeleton of milled 6061 aluminium, made for a 3-axis mill, under a printed skin |
 | Power and data | 48 V for the joints; 48 V and up to 120 W for a tool, through its mount; 24 V for the hot tool, along its filament tube; CAN at 1 Mbit/s |
 
