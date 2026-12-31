@@ -55,7 +55,6 @@
 "Orbiter duct" = "drawn"
 "Rapido block" = "drawn"
 "hotend, Rapido block*" = "drawn"
-"* centring plug" = "drawn"
 "stop ring ?" = "drawn"             # the rubber rings of the joints' stops, in their real size
 # ---- the gripper: its shapes from CAD/gripper, as film/scene.py has them. The boxes of the same names in bought.toml are the simulator's
 "gripper, motor*" = "maker's"       # only with its maker's own model, which film/README.md says where to fetch

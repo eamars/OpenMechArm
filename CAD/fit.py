@@ -22,10 +22,11 @@ Run:  python CAD/fit.py          (well under a minute)
 
 from __future__ import annotations
 
+import re
 import sys
 import tomllib
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, product
 
 import numpy as np
 
@@ -45,8 +46,9 @@ TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) s
 SPRUNG = {"mark's sensor": .3}         # stands off the metal so far until its screw bends it down: so the sensor is pressed against the end of its hole
 STACK = 30.0                # how far out from the metal a thing may lie that such a screw still holds: a board on a spacer
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
-IN_STEEL = 1.0              # and into a steel strip
+IN_STEEL = 1.0              # and into steel: the strips under the bench, the posts of the holders there
 SPANNER, OPENS = (14.0, 58.0, 24.0, 200.0), 24.0     # the adjustable spanner on the parts list at its largest: how thick, its head's and its handle's width, how long; how far it opens
+OPEN_17 = (9.0, 40.0, 20.0, 200.0)       # the open one for 17 across, at its largest
 LOOSE = 4.0                 # degrees a part may turn before what it stands in stops it
 ZERO_PIN_LONG = 60.0
 ASIDE = {"J4": 30.0}         # degrees J5 is turned for J4's zero pin: with J5 at zero, J6's back is in the pin's way, from 40 on the wires behind J6 are
@@ -54,7 +56,8 @@ ASIDE = {"J4": 30.0}         # degrees J5 is turned for J4's zero pin: with J5 a
 HOLDS = {"J1": ("base top", "shoulder bracket"), "J2": ("shoulder bracket", "upper arm"), "J3": ("upper arm", "forearm"),
          "J4": ("forearm end wall", "wrist bracket 1"), "J5": ("wrist bracket 1", "wrist bracket 2"), "J6": ("wrist bracket 2", "tool flange")}
 GRIP = 2.0              # mm of a ground seat a part has to lie over
-# all but the shoulder bracket lie flat, without a rim: a plug in both bores centres them while they are screwed on (dims.PLUGS, docs/mechanics.md)
+PIN_GRIP = 1.5          # and of our own hole round the pin that centres a part: the pin itself stands straight in the joint's bore
+# all but the shoulder bracket lie flat, without a rim: a pin in both bores centres them while they are screwed on (dims.PINS, docs/mechanics.md)
 GAPS = [("J1", "shoulder bracket", "base top", 48, 62), ("J2", "upper arm", "shoulder bracket", 44, 60),
         ("J3", "forearm", "upper arm", 39, 48), ("J4", "wrist bracket 1", "forearm end wall", 27, 46),
         ("J5", "wrist bracket 2", "wrist bracket 1", 27, 40), ("J6", "tool flange", "wrist bracket 2", 27, 40)]
@@ -234,7 +237,7 @@ def threads(p, into, size, ours):
             if abs(2 * h["r"] - TAPPED[size]) < .05 and abs(abs(h["axis"] @ into) - 1) < 1e-3 and np.linalg.norm(np.cross(v, into)) < .05:
                 low, high = v @ into - h["height"] / 2, v @ into + h["height"] / 2
                 if high > 0:
-                    found.append((low, high, metal.metal(p + (high + .5) * into), IN_STEEL if name.startswith("bench strip") else IN_METAL, name))
+                    found.append((low, high, metal.metal(p + (high + .5) * into), IN_STEEL if name.startswith("bench strip") or re.match(r"holder of the (?!touch probe).*, post", name) else IN_METAL, name))
     return found
 
 
@@ -319,7 +322,7 @@ def flats(shape, p, into):
 
 def keeps_still(name, size, places, ours, there):
     """How each round part that these screws go into is kept from turning with them: ({part: by what}, what is wrong, in words). `there` = what a spanner has to get past."""
-    by, wrong, (thick, head, wide, long) = {}, set(), SPANNER
+    by, wrong = {}, set()
     for p, into in places:
         found = threads(p, into, size, ours)
         part = min(found)[4] if found else None
@@ -331,8 +334,8 @@ def keeps_still(name, size, places, ours, there):
             by[part] = " and ".join(sorted(stops[0] & stops[1])) or "what it stands in"
             continue
         reached = False
-        for across, out, low, high in flats(shape, p, into):
-            if across > OPENS + .01 or abs(across - round(across)) > .05:
+        for (across, out, low, high), (thick, head, wide, long) in product(flats(shape, p, into), (SPANNER, OPEN_17)):
+            if across > OPENS + .01 or abs(across - (17 if thick == OPEN_17[0] else round(across))) > .05:
                 continue
             for at in np.arange(low, high - thick + .01, 1.0):
                 for along in (np.cross(into, out), np.cross(out, into)):
@@ -383,10 +386,9 @@ def centred(name):
     ring = spec["ring_to_output"]
     if grip(holds, spec["ring_d"], ring, ring + spec["ring_long"]) < GRIP:
         wrong.append(f"{holds}: its pocket does not centre {name}'s ring")
-    if name in dims.PLUGS:
-        in_joint, in_bar = dims.PLUGS[name]
-        if in_joint != spec["bore_d"] or grip(carries, in_bar, -99, 99) < GRIP:
-            wrong.append(f"{carries}: the plug that centres it on {name} does not fit both bores")
+    if name in dims.PINS:
+        if not .02 < spec["bore_d"] - dims.PINS[name] < .05 or grip(carries, spec["bore_d"], -99, 99) < PIN_GRIP:
+            wrong.append(f"{carries}: the pin that centres it on {name} does not fit both bores")
     elif grip(carries, spec["seat_d"], spec["seat_from"], ring) < GRIP:
         wrong.append(f"{carries}: its rim does not reach {name}'s ground seat, {spec['seat_from']} mm behind the output's face")
     return wrong
@@ -631,7 +633,7 @@ def main() -> int:
         print("\nGap at each joint's edge, mm:", ", ".join(f"{n} {g:.1f}" for n, _, _, g in gaps))
         off = [w for ws in seats_ for w in ws]
         bad += off
-        print("Every part centred on its joints' ground seats:", "no" if off else f"yes, by {GRIP:.0f} mm or more; but the upper arm, the forearm and the wrist's parts have no seat on the output they sit on: only a plug centres them there, while they are screwed on")
+        print("Every part centred on its joints' ground seats:", "no" if off else f"yes, by {GRIP:.0f} mm or more; but the upper arm, the forearm and the wrist's parts have no seat on the output they sit on: only a pin centres them there, while they are screwed on")
         wrong = [w for ws in bolted for w in ws] + free.result()
         bad += wrong
         print(f"What stands on the metal: {sum(len(m[6]) for m in mounts.MOUNTS)} holes in {len(mounts.MOUNTS)} groups,", "with faults" if wrong else "all drawn, each under its thing and in reach of tap and key; nothing else stands loose")

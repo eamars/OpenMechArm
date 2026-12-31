@@ -8,7 +8,8 @@ post's end holds against that; before the screw bites, nothing does. Undoing it 
   the base's posts    stand with a flat end in a groove across each corner of the top plate, which holds them, tightening or undoing, at either end. The plate's
                       corner is bent on the drawn part, by finite elements: the post is rigid and lies in its groove with all its play to one side, touching pushes
                       but does not pull, and there is no friction
-  the others          have two flats for a spanner. No groove: their plate ends 10 mm from the post's middle, and its edge would give
+  the others          have two flats for a spanner. No groove: their plate ends 10 mm from the post's middle, and its edge would give. The bench holders' are bought,
+                      of steel, with shorter threads and flats; the touch probe's are of aluminium
 
 The glue's torque is the maker's for a nut (GLUE), taken along to our screws by the area of glued thread and how far out it lies: the highest of its three figures,
 and glue on the whole of the thread, although arm/order.toml asks for it on the screw's end only. It is for steel. The maker gives nothing for aluminium.
@@ -33,7 +34,8 @@ GLUE = {"M6": (3.0, 5.35, 5.2), "M10": (26.0, 9.03, 8.4), "M16": (44.0, 14.70, 1
 M8_MIDDLE, M8_PITCH = 7.19, 1.25
 SLIPS = (0.10, 0.20)        # friction between metals, from a little oil to dry: the thread's, and that under a post's end
 DENTS = 5.0                 # mm³ of metal that may be over its yield where the post's edge presses: a dent of a tenth of a millimetre, which holds nothing up
-JAWS = 8.0, fit.SPANNER[0]  # mm, the thinnest and the thickest jaws the parts list asks for
+JAWS = 8.0, fit.SPANNER[0]  # mm, the thinnest and the thickest jaws the parts list asks for, of the adjustable spanner
+STEEL = 235.0               # MPa, the least that plain steel yields at
 
 
 def undone(deep):
@@ -118,24 +120,28 @@ def main() -> int:
     long = {g[0]: g[2] for g in SCREWS} | {n: h[0] for n, h in HOLDERS.items()}
     below = D.BASE_PLATE[2] - D.POST_HEAD_SINK
     base = {"below": long["posts to base plate"] - below, "on top": long["top plate to posts"] - (D.BASE_SEAT + D.TOP_POCKET - D.POST_GROOVE[1])}
-    held = "tools' holders, plate and foot to the posts"
-    thin = {"below": long[held] - (D.HOLDER_FOOT[4] - D.POST_HEAD_SINK), "on top": long[held] - D.HOLDER_FLOOR - D.HOLDER_TAPE - D.HOLDER_WALL}
+    plate = D.HOLDER_FLOOR + D.HOLDER_TAPE + D.HOLDER_WALL
+    held = long["tools' holders, plate and foot to the posts"]
+    bought = {"below": held - (D.HOLDER_FOOT[4] - D.POST_HEAD_SINK), "on top": held - plate}
+    probe = {"below": long["probe's posts to base plate"] - below, "on top": long["touch probe's holder, plate to its posts"] - plate}
     print(f"An M8 drawn to {tight('top plate to posts'):g} N·m pulls with {pull / 1000:.1f} kN and turns its post with {least:.1f} to {most:.1f} N·m")
     for what, d in (("base post", D.POST_D), ("holder post, probe post", D.HOLDER_POST)):
         by = [2 / 3 * pull * f * ((d / 2) ** 3 - 4.5 ** 3) / ((d / 2) ** 2 - 4.5 ** 2) / 1000 for f in SLIPS]
         print(f"  {what}, Ø{d:g}: the friction under its end holds {by[0]:.1f} to {by[1]:.1f} N·m, and nothing before the screw bites")
-    print("Undone, glued along the whole of its thread:", "; ".join(f"{what} {', '.join(f'{end} {mm:g} mm in, {undone(mm):.0f} N·m' for end, mm in ends.items())}" for what, ends in (("base post", base), ("the others", thin))))
-    worst, slim, rows = undone(max(base.values())), undone(max(thin.values())), []
-    rows.append((f"the top plate's corner, a post turned in its groove by {worst:.0f} N·m", corner(worst)))
-    rows.append((f"a base post's flats under a spanner of {D.POST_FLATS[0]:g}, the same", spanner(D.POST_D, D.POST_FLATS[0], worst)))
-    rows.append((f"a holder's post's flats under a spanner of {D.HOLDER_POST_FLATS[0]:g}, {slim:.0f} N·m", spanner(D.HOLDER_POST, D.HOLDER_POST_FLATS[0], slim)))
+    print("Undone, glued along the whole of its thread:", "; ".join(f"{what} {', '.join(f'{end} {mm:g} mm in, {undone(mm):.0f} N·m' for end, mm in ends.items())}" for what, ends in (("base post", base), ("bench holder's post", bought), ("touch probe's post", probe))))
+    worst, rows = undone(max(base.values())), []
+    rows.append((f"the top plate's corner, a post turned in its groove by {worst:.0f} N·m", corner(worst), fea.YIELD))
+    rows.append((f"a base post's flats under a spanner of {D.POST_FLATS[0]:g}, the same", spanner(D.POST_D, D.POST_FLATS[0], worst), fea.YIELD))
+    for what, ends, (across, *_), yields in (("bench holder's", bought, D.HOLDER_POST_FLATS, STEEL), ("touch probe's", probe, D.PROBE_POST_FLATS, fea.YIELD)):
+        slim = undone(max(ends.values()))
+        rows.append((f"a {what} post's flats under a spanner of {across:g}, {slim:.0f} N·m", spanner(D.HOLDER_POST, across, slim), yields))
     bad = []
-    for what, stress in rows:
-        print(f"  {what:<78} {stress:5.0f} of {fea.YIELD:.0f} MPa  x{fea.YIELD / stress:.2f}")
-        bad += [what] if stress > fea.YIELD else []
-    for what, free in (("a base post under the top plate", D.POST_FLATS[1] - D.POST_GROOVE[1]), ("a holder's post", D.HOLDER_POST_FLATS[2])):
-        if free < JAWS[1] + 1:
-            bad.append(f"{what}: its flats are free over {free:g} mm, a spanner is up to {JAWS[1]:g} thick")
+    for what, stress, yields in rows:
+        print(f"  {what:<78} {stress:5.0f} of {yields:.0f} MPa  x{yields / stress:.2f}")
+        bad += [what] if stress > yields else []
+    for what, free, jaws in (("a base post under the top plate", D.POST_FLATS[1] - D.POST_GROOVE[1], JAWS[1]), ("a bench holder's post", D.HOLDER_POST_FLATS[2], fit.OPEN_17[0]), ("a touch probe's post", D.PROBE_POST_FLATS[2], JAWS[1])):
+        if free < jaws + 1:
+            bad.append(f"{what}: its flats are free over {free:g} mm, its spanner is up to {jaws:g} thick")
     print("Verdict:", f"FAIL: {'; '.join(bad)}" if bad else "pass, every post is held at both its screws, whichever way they turn")
     return 1 if bad else 0
 

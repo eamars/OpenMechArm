@@ -385,9 +385,10 @@ def hold(solid, joint, ring_angles, circle, seat, pocket, hole, bore_extra, head
 
 def carry(solid, joint, output_angles, circle, thickness, hole, head_bore, under_head, centre_hole):
     """Cut what bolting onto a joint's output needs into a plate `thickness` thick on it: the
-    screw holes on `circle` with their heads sunk, and the cable's hole at the bore."""
+    screw holes on `circle` with their heads sunk, and the cable's hole at the bore, its edge on the joint taken off."""
     c, a = joint["output_face"], joint["axis"]
     solid.cut_cyl(add(c, a, -1), add(c, a, thickness + 1), centre_hole)
+    bevel(solid, c, [-k for k in a], centre_hole, dims.WIRE_EDGE_IN)
     for angle in output_angles:
         at = around(c, a, circle / 2, angle)
         solid.cut_cyl(add(at, a, -1), add(at, a, thickness + 1), hole)

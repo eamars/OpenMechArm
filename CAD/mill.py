@@ -28,7 +28,7 @@ PLATES = [6, 8, 10, 12, 15, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 
 DRILLED = 13.6                      # holes up to this are drilled
 TAP = {2.05: "M2.5", 2.5: "M3", 3.3: "M4", 5.0: "M6"}
 PIN = {2.0, 3.0, 4.0, 6.0, 8.0}
-TURNED = ("base/base-post-1.step", "rack/holder-post.step", "rack/probe-post.step", "rack/thick-centring-plug.step", "rack/thin-centring-plug.step")
+TURNED = ("base/base-post-1.step", "rack/holder-post.step", "rack/probe-post.step")
 SAWN = ("rack/bench-strip.step",)            # off a flat bar, with two threads right through
 
 

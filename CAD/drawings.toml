@@ -678,48 +678,6 @@ frame = [{ on = "S", tip = [-7.50, 0.0], at = [16, 25], cells = ["square", "0.05
 table = [{ at = [11, 232], wide = 195 }]
 notes_at = { at = [222, 150], wide = 184 }
 
-[thick-centring-plug]
-name = "thick centring plug"
-accepted = { on = 2026-12-29, of = "24b37649d78e", after = "772f747fdce9" }
-bores = 3.0
-metal = "EN AW-6061-T6"
-cut_from = "round bar Ø16, 6061-T6"
-from = "Round bar Ø16, the same for both plugs"
-notes = ["For bores of Ø13.0, which the smaller end goes into, and Ø13.5.",
-         "Both diameters are cut in one clamping. Each is 0.02 to 0.05 under its bore, so that the plug slides in by hand and comes out again by an M3 in its end."]
-view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 13.465, is = "the axis of the outside", at = [172, 62], scale = 3, title_at = [172, 26] }]
-cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 40], scale = 3, title_at = [70, 16] }]
-hole = [{ view = "T", d = 2.5 }]
-size = [{ on = "S", along = "deep", of = [0.0, 51.0], at = 6.7325, off = 20 },
-        { on = "S", along = "deep", of = [0.0, 36.0], at = 6.7325, off = 9 },
-        { on = "S", along = "x", of = [-6.7325, 6.7325], at = 0.0, off = 9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" },
-        { on = "S", along = "x", of = [-6.4825, 6.4825], at = 51.0, off = -9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" }]
-word = [{ on = "S", tip = [-5.9825, 50.5], at = [36, 206], text = "{cone_deep} × 45°", of = { cones = 12.965 } }]
-edges = "At the step between the two diameters only the burr comes off. Every other edge broken 0.2 to 0.5."
-table = [{ at = [11, 232], wide = 195 }]
-notes_at = { at = [222, 150], wide = 184 }
-
-[thin-centring-plug]
-name = "thin centring plug"
-accepted = { on = 2026-12-29, of = "6a4358fe1ca0", after = "1192afd40bf8" }
-bores = 3.0
-metal = "EN AW-6061-T6"
-cut_from = "round bar Ø16, 6061-T6"
-from = "Round bar Ø16, the same for both plugs"
-notes = ["For bores of Ø10.8, which the smaller end goes into, and Ø11.0.",
-         "Both diameters are cut in one clamping. Each is 0.02 to 0.05 under its bore, so that the plug slides in by hand and comes out again by an M3 in its end."]
-view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 10.965, is = "the axis of the outside", at = [172, 62], scale = 3, title_at = [172, 26] }]
-cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 40], scale = 4, title_at = [70, 16] }]
-hole = [{ view = "T", d = 2.5 }]
-size = [{ on = "S", along = "deep", of = [0.0, 37.0], at = 5.4825, off = 20 },
-        { on = "S", along = "deep", of = [0.0, 22.0], at = 5.4825, off = 9 },
-        { on = "S", along = "x", of = [-5.4825, 5.4825], at = 0.0, off = 9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" },
-        { on = "S", along = "x", of = [-5.3825, 5.3825], at = 37.0, off = -9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" }]
-word = [{ on = "S", tip = [-4.8825, 36.5], at = [36, 206], text = "{cone_deep} × 45°", of = { cones = 10.765 } }]
-edges = "At the step between the two diameters only the burr comes off. Every other edge broken 0.2 to 0.5."
-table = [{ at = [11, 232], wide = 195 }]
-notes_at = { at = [222, 150], wide = 184 }
-
 [bench-strip]
 name = "bench strip"
 accepted = { on = 2026-12-28, of = "664c1e63389b", after = "ca679ae267ad" }

@@ -8,18 +8,15 @@ Frame, in mm: the bench is z = 0, the waiting tool's axis stands on x = y = 0, a
 the other way round.
 
   holder plate  the recess in which the tool plate lies, and in one piece with it the four studs that hold the lock ring's lever ends. All of it from above
-  holder post   two alike, turned, with two flats near the upper end for a spanner
+  holder post   two alike, round steel, bought, with two flats near the upper end for a spanner
   holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe. A third one carries the camera's mast
-  probe post    two alike: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
+  probe post    two alike, turned from aluminium: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
   bench strip   steel, under the bench top: the M8 that hold a holder, the camera's mast or one side of the arm's base plate end in it. Lies flat on z = 0
-  centring plug two, turned, no part of the arm: the thick one centres the upper arm, the thin one the forearm and the wrist's parts on their joints while they are
-                screwed on, then they come out. Two and not one with two ends: wrist bracket 1 can go back on with J6 before it, 40 mm in front of its hole
 
 Why it is like this: "Changing tools" in docs/mechanics.md.
 """
 
 import importlib
-import math
 import sys
 from pathlib import Path
 
@@ -32,7 +29,7 @@ importlib.reload(dims)
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench strip", "thick centring plug", "thin centring plug"]
+PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench strip"]
 
 
 def levels():
@@ -70,24 +67,24 @@ def holder_plate():
     return s
 
 
-def _post(at, low, high):
+def _post(at, low, high, flats, tap):
     s = pf.Solid()
     s.add_cyl([*at, low], [*at, high], HOLDER_POST)
-    wide, under, long = HOLDER_POST_FLATS
+    wide, under, long = flats
     for side in (-1, 1):                                # for a spanner that holds it while a screw is tightened, at either end
         x = at[0] + side * (wide / 2 + 5)
         s.cut_box([x - 5, at[1] - HOLDER_POST, high - under - long], [x + 5, at[1] + HOLDER_POST, high - under])
     for z, way in ((low, 1), (high, -1)):
-        s.cut_cyl([*at, z - way], [*at, z + way * POST_TAP_DEEP], M8_TAP)
+        s.cut_cyl([*at, z - way], [*at, z + way * tap], M8_TAP)
     return s
 
 
 def holder_post(at=HOLDER_POSTS[0]):
-    return _post(at, HOLDER_FOOT[4], levels()[0])
+    return _post(at, HOLDER_FOOT[4], levels()[0], HOLDER_POST_FLATS, HOLDER_POST_TAP)
 
 
 def probe_post(at=PROBE_POSTS[0]):
-    return _post(at, BASE_PLATE[2], levels()[0] - HOLDER_FACE + PROBE_HOLDER_FACE)
+    return _post(at, BASE_PLATE[2], levels()[0] - HOLDER_FACE + PROBE_HOLDER_FACE, PROBE_POST_FLATS, POST_TAP_DEEP)
 
 
 def holder_foot():
@@ -110,19 +107,4 @@ def bench_strip():
     return s
 
 
-def centring_plug(joint):
-    """Stands on the end that goes into the joint. The thread in the other is for any M3 screw, to pull it out by."""
-    s, z = pf.Solid(), 0.0
-    for d, high in zip(PLUGS[joint], (PLUG_IN, PLUG_LONG[joint])):
-        s.add_cyl([0, 0, z], [0, 0, z + high], d - PLUG_UNDER)
-        z += high
-    d, ring = PLUGS[joint][0], pf.Solid()               # a lead at the joint's end
-    ring.add_cyl([0, 0, -1], [0, 0, PLUG_LEAD], d + 2)
-    ring.cut_cone([0, 0, -1], d - PLUG_UNDER - 2 * PLUG_LEAD - 2, [0, 0, PLUG_LEAD], d - PLUG_UNDER)
-    s.cut_solid(ring)
-    s.cut_cyl([0, 0, z - PLUG_PULL], [0, 0, z + 1], M3_TAP)
-    return s
-
-
-MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post, "bench strip": bench_strip,
-        "thick centring plug": lambda: centring_plug("J2"), "thin centring plug": lambda: centring_plug("J3")}
+MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post, "bench strip": bench_strip}

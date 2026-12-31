@@ -120,7 +120,7 @@
 "mast's foot to the bench" = { nm = 12, held = "bench strip, mast*", glue = false }
 "mast's camera head to the mast" = { nm = 2, held = "hand", grip = 45, glue = false, why = "it presses on plastic, which gives, and which thread glue cracks" }
 "touch probe's holder, plate to its posts" = { nm = 12, held = "BLD-ADJUSTABLE", glue = true }
-"tools' holders, plate and foot to the posts*" = { nm = 12, held = "BLD-ADJUSTABLE", glue = true }
+"tools' holders, plate and foot to the posts*" = { nm = 12, held = "BLD-SPANNER-17", glue = true }
 "tools' holders to the bench" = { nm = 12, held = "bench strip, holder*", glue = false }
 "contact block, *" = { nm = 0.45, held = "hand", grip = 20, glue = true }      # on a bare board
 "forearm board, standoff *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
@@ -579,7 +579,7 @@ takes = ["upper arm"]
 do = "The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick centring plug, a turned pin, goes through the arm's hole into the joint's bore, its end with the thread outwards, and centres the arm until all screws are tight. Then it comes out; any M3 screw in that thread is a handle to pull it by. J2's magnet is glued into the arm's stop dog before that, and J3's sensor sits in the arm on its printed plug, one M3 x 10 through the plug's ear; its three wires, with their contacts on, are held by a strip of tape on the arm's outer face until the elbow's T board is there"
 cables = ["mark's sensor, J3"]
 adds = ["stop ring 2", "stop ring 3", "mark's magnet, J2", "mark's sensor, J3", "mark's sensor, J3, plug", "mark's sensor, J3, ear"]
-tools = ["MET-PLUG-THICK", "BLD-FILE", "BLD-CLEANER"]
+tools = ["PIN-12.97x50", "BLD-FILE", "BLD-CLEANER"]
 screws = ["upper arm to shoulder joint"]
 way = { "mark's magnet, J2" = [0, 80, 0], "stop ring*" = [0, 40, 0], "upper arm" = [0, 80, 0], "mark's sensor, J3*" = [0, 40, 0] }
 see = [0.75, 1, 0.55]
@@ -652,7 +652,7 @@ screws = ["forearm to elbow joint"]
 way = { "mark's magnet, J3" = [0, -80, 0], "stop ring 4" = [0, -40, 0], "forearm" = [0, -80, 0] }
 see = [0.75, -1, 0.55]
 near = ["forearm", "upper arm"]
-tools = ["MET-PLUG-THIN", "BLD-FILE", "BLD-CLEANER", "BLD-EPOXY"]
+tools = ["PIN-10.77x50", "BLD-FILE", "BLD-CLEANER", "BLD-EPOXY"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
 do = "On the forearm's bar, its long flat part between the elbow and the fork. With our own boards first two temperature sensors, glued to it with epoxy, one at each end. Then, close to the elbow, the printed wire clamp, two M3 x 10, without thread glue; before it goes on, two ties through its slots, open"
@@ -692,7 +692,7 @@ adds = ["wrist bracket 1"]
 screws = ["wrist bracket 1 to J4"]
 way = { "wrist bracket 1" = [80, 0, 0] }
 see = [0.75, -1, 0.55]
-tools = ["MET-PLUG-THIN"]
+tools = ["PIN-10.77x50"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
 apart = "wrist"
@@ -764,7 +764,7 @@ adds = ["wrist bracket 2"]
 screws = ["wrist bracket 2 to J5"]
 way = { "wrist bracket 2" = [0, 80, 0] }
 see = [0.75, 1, 0.55]
-tools = ["MET-PLUG-THIN"]
+tools = ["PIN-10.77x50"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
 apart = "wrist"
@@ -852,7 +852,7 @@ screws = ["tool flange to J6"]
 see = [0.75, -1, 0.55]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 adds = []
-tools = ["MET-PLUG-THIN", "BLD-TAPE"]
+tools = ["PIN-10.77x50", "BLD-TAPE"]
 way = { "mount" = [50, 0, 0] }
 label = { "lock ring" = "the lock ring, shut" }
 [[step]]
@@ -1421,14 +1421,14 @@ way = { "touch probe" = [60, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*"]
 
 [[step]]
-do = "A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: {holes: the holder of the gripper}. For the hotend's: {holes: the holder of the hotend}. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
+do = "A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: {holes: the holder of the gripper}. For the hotend's: {holes: the holder of the hotend}. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 16 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
 adds = []
 screws = ["tools' holders, plate and foot to the posts"]
 shows = { "holder of the hotend, foot" = [0, 0, 40], "holder of the gripper, foot" = [0, 0, 40], "holder of the hotend, post*" = [0, 0, 60], "holder of the gripper, post*" = [0, 0, 60], "holder of the hotend, plate" = [0, 0, 80], "holder of the gripper, plate" = [0, 0, 80] }
 way = { "screws, tools' holders, plate and foot to the posts, from above" = [0, 0, 125], "screws, tools' holders, plate and foot to the posts, from below" = [0, 0, -15] }
 near = ["holder of the gripper*", "screws, tools' holders, plate and foot*"]
 see = [-0.6, 1, 0.55]
-tools = ["BLD-DRILL", "BLD-ADJUSTABLE"]
+tools = ["BLD-DRILL", "BLD-SPANNER-17"]
 mind = ["Places on the bench"]
 [[step]]
 do = "Each holder over its two holes, open side towards the arm, a steel strip under the bench top, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Before the arm takes a tool from it, the touch probe has to have measured where the holder stands, and again whenever it has been moved: holes drilled by hand are not true enough for the 1 mm that the arm forgives"

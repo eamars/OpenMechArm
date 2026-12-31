@@ -23,8 +23,8 @@ MARK_MAGNET, MARK_MAGNET_IN = 5.2, {"J1": 3.2, "J2": 3.2, "J3": 1.5}       # its
 MARK_SENSOR, MARK_WEB = 6.5, 1.0        # the sensor's hole, from the back and flat at its end: so much metal stays before it, which sets the sensor's depth and keeps chips out
 MARK_DEEP = {"J1": 14.0, "J2": 16.0, "J3": 31.0}        # what that leaves of the hole, from the part's back
 MARK_BOSS = (12.0, 2.0)     # at J3 the sensor's hole ends in a boss that stands out of the face towards the magnet: Ø, how high. 1 of air is left to the magnet
-WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass; the other mouth lies on a joint, whose
-                            # own bore is narrower, so no wire touches it
+WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass
+WIRE_EDGE_IN = 0.3          # and on the other mouth, on the joint: our hole is no wider than the joint's bore and may stand 0.13 aside, so its edge would be in the wires' way
 
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
@@ -45,7 +45,7 @@ M3_HOLE = 3.4
 M3_HEAD_BORE = 6.5
 LAYER = 0.2                 # of the owner's printer
 M3_UNDER_HEAD = 6.0         # an M3 x 20 then has 5 mm in the thread
-CABLE_HOLE = 11.0           # over the joint's 10.8 mm bore: the plug that centres the forearm centres these parts too
+CABLE_HOLE = 10.8           # as wide as the joint's bore: one pin through both centres the part (PINS)
 EDGE = 0.5                  # bevel on the other edges that wires lie across
 BLUNT = 3.0                 # outside corners that a hand can meet are rounded or cut off by this much
 
@@ -198,9 +198,12 @@ HOLDER_STUDS = (54.2, 11.75, 62.0)      # beside each lever end, on both sides: 
                             # ring is at its end, so how much it is does not matter otherwise
 HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.1   # how thick; how high over the tool face: they cover 4.6 of the open ring's edge as a tool is let go. A tool
                             # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 3.6 of that edge
-HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
-HOLDER_POST = 20.0
-HOLDER_POST_FLATS = (17.0, 4.0, 15.0)   # two flats near the upper end, for a spanner: how far across, how far under the plate they begin, how long. The end itself stays
+HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # round steel posts, bought: Ø20, an M8 x 16 at both ends, from above through the plate, 8 deep in the post, from below out of the foot, 12.5 deep.
+                            # Round, as the arm measures itself by touching them from all sides (arm/measures.toml)
+HOLDER_POST = 20.0          # the touch probe's are as thick, and milled from aluminium, with M8 x 25
+HOLDER_POST_TAP = 18.0      # how deep the bought ones are drilled: 16 of thread
+PROBE_POST_FLATS = (17.0, 4.0, 15.0)    # the touch probe's
+HOLDER_POST_FLATS = (17.0, 4.0, 10.0)   # two flats near the upper end, for a spanner: how far across, how far under the plate they begin, how long. The end itself stays
                             # round, as a post may stand any way round. Lower down, cables and boards keep a spanner from the touch probe's (CAD/fit.py). No
                             # groove here: the plate ends 10 from the posts' middle (CAD/posts.py)
 HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and along y, and how thick
@@ -230,7 +233,7 @@ FORK_BED = [(20.0, 33.5), (28.0, 29.5), (None, 22.0)]    # steps that follow J4'
 FOREARM_FLOOR = 6.0         # left under the elbow screws' heads: M3 x 20, 4.5 mm in the thread
 FOREARM_BOARD = ((42.0, 76.0), (-20.0, 18.0))       # four M3 threads carry the board, 8 over the bar: along the arm from the elbow's axis, and from the middle line
 FOREARM_SPARE = 34.5        # two more beside the elbow's axis, for whatever comes there: so far from the middle line
-ELBOW_CABLE_HOLE = 11.0     # at the joint's 10.8 mm bore
+ELBOW_CABLE_HOLE = 10.8     # as wide as the joint's bore
 WALL_THICK = 12.0           # the end wall
 WALL_SCREW_DEEP = 10.5      # M3 x 20 on the wall's flat front, 8 mm in the forearm
 WALL_SCREWS = [(36.0, 41.0), (18.0, 41.0), (33.5, 31.5)]   # each on both sides: the offset from J4's axis, across and up
@@ -254,20 +257,15 @@ RIM_BORE_EXTRA = 8.0        # the same at the base joint, where the shoulder bra
 # Bolting onto a PHU20's output: sixteen holes on a Ø62 circle, each a Ø3.5 clearance 11.5 deep
 # with the M3 thread below it
 PHU20_UNDER_HEAD = 8.5      # an M3 x 25 screw then has 5 mm in the 6 mm deep thread (4.5 mm in the upper arm)
-PHU20_CABLE_HOLE = 13.5     # at the joint's 13 mm bore
+PHU20_CABLE_HOLE = 13.0     # as wide as the joint's bore
 # Centring on a PHU's output. Its ground diameter (h7, "locate here" on EYOU's drawings) starts only behind an end
 # cap 0.5 mm smaller: 4.4 mm behind the output face of a PHU20. Only the shoulder bracket has a rim that reaches it: on the
-# others a rim would cost a thicker plate and one more close fit, so a turned plug through both bores centres them (docs/mechanics.md)
+# others a rim would cost a thicker plate and one more close fit, so a plain pin through both bores centres them (docs/mechanics.md)
 RIM_PHU20 = 7.5
 RIM_WALL = 3.0
 RIM_LEAD = 0.5              # bevel at the rim's mouth: it finds the joint's ground step by itself
-PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plugs' two sizes: Ø in the joint's bore, Ø in our part's
-PLUG_UNDER = 0.035          # each Ø of the plug under its bore: 0.02 to 0.05, so that it slides in
-PLUG_IN = 15.0              # so far into the joint
-PLUG_PULL = 10.0            # an M3 so deep in the other end, 8 of it thread: a screw pulls the plug out
-PLUG_LONG = {"J2": 36.0, "J3": 22.0}     # then through our part: the upper arm is 33.5 thick there, the forearm 19.5 and the wrist's parts less. So it stands
-                            # out by 2.5 or more; longer, it would be in the way of a torque driver's handle
-PLUG_LEAD = 1.0             # bevel at the joint's end
+PINS = {"J2": 12.97} | dict.fromkeys(("J3", "J4", "J5", "J6"), 10.77)      # pin gauges, bought in steps of 0.01: Ø. Our holes and the PHU14's bore are +0.1 / 0
+PIN_LONG = 50.0             # as they are sold. Tape round its last 4 mm stops it and is what one pulls it out by. So it is 12 deep in J2 behind the upper arm, 33.5 thick there
 
 # The upper arm: one solid bar from the shoulder joint's output to the elbow joint's ring, narrow between two round ends. Alone it
 # is as stiff as a wide pocketed bar with a screwed lid (docs/mechanics.md). Wires, boards and clips lie on its outer face,

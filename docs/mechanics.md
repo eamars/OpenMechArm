@@ -112,6 +112,8 @@ Nobody has done this on a real mount yet.
 
 - **Each tool waits in a holder of its own,** a plate on two posts. On the bench they stand on a circle round the base, 170 mm high: the arm's motion is the same for all, only J1 differs. There is no common rack. A holder is found again
   after it has been moved, and one more tool is one more holder. All holders are the same three parts.
+- **The posts on the bench are bought,** round steel, Ø20 x 146, with an M8 x 16 at each end. Pieces of the mast's square profile would be cheaper and stiffer, but the arm measures itself by touching these posts from all sides, and takes each for a round bar ([`accuracy.md`](accuracy.md)).
+  Nobody promises that their ends are square. That does no harm here: the touch probe finds where a holder stands, and a tool forgives 0.8°.
 - **J6 opens the lock; there is no motor for it.** The arm slides the tool in from the side, 5.5 mm high, and goes down. The tool plate lies in a round recess, and each lever end of the lock ring stands between two studs.
   J6 turns by some 21° and the ring stands still, so it opens. J6's push may move the wrist 2.4 mm to a side meanwhile, at a holder 1 mm off its place. The flange's rests have 3.4 mm of air to the holder's studs for that. The tool turns along, drops the last millimetre into its recess and stays there as the arm goes up. Taking it is the same backwards.
 - **A holder may stand 1 mm off to any side, or 0.7 mm and be turned by 0.8°, and 0.7 mm too high or 0.5 too low;** the touch probe's only 0.6 mm to any side, see below. Three things take that up: the recess is a tight nest only for its lowest millimetre and widens at 45° above it, so it leads tool and arm to its middle on the way down; a lever end has 1.25 mm of air
@@ -216,7 +218,7 @@ The same two features repeat everywhere.
 - **On the output:** the part lies flat on the output's face, with its screw heads sunk where a cable has to pass over them.
 - **Centring on the output:** EYOU marks one ground diameter "locate here". It starts 3.5 mm (PHU14), 3.4 mm (PHU17) and 4.4 mm (PHU20) **behind** the face; in
   front of it is a cap 0.5 mm smaller. A short rim centres nothing. The shoulder bracket has a rim that reaches it.
-- **Nothing else has a rim: not the two bars, not the wrist.** A turned plug through the part's hole and the joint's bore centres each while its screws are tightened. There are two, a thick one for the upper arm and a thin one for all the rest. One plug with two ends did as well while the arm is built, but at 88 mm it does not go in past J6 when wrist bracket 1 comes back onto a new J4; the thin one, 37 long, does.
+- **Nothing else has a rim: not the two bars, not the wrist.** A plain pin through the part's hole and the joint's bore centres each while its screws are tightened. Both holes are the same size, so any straight pin does: two pin gauges are bought, 50 long, Ø12.97 for the upper arm and Ø10.77 for all the rest. A part then sits 0.13 mm aside at the most, a fixed error, which the measuring finds. Tape round the pin's last 4 mm stops it and is what one pulls it out by. **When wrist bracket 1 comes back onto a new J4, the pin goes in from behind,** through J4's bore, 38 mm deep from its front face: J6 leaves 47 mm in front of the bracket's hole at the best, with J5 at 30°. The wires are out of J4 then, and nothing else stands behind it. A strip of tape on the pin's rear end hangs out of the bore, to pull it back by.
   Friction holds it. After such a part has been off, zero and calibration are done again. A rim would save no clamping, as its seat is milled anyway. It would add
   one more close fit to each part, which cannot be put right at home, and a thicker plate.
 - **Every face a joint sits on is milled,** never left as the plate came.
@@ -261,8 +263,8 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 30° aside: anything from 18 to 37° keeps the pin clear of J6 and of the wires behind it.
   With the skin on, all but J1's go in as they are, through holes in it; at J1 the base's back cover comes off first, two pieces (`python CAD/fit.py` tries it;
   how the zeros are taken: [`zeroing.md`](zeroing.md)).
-  In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
-  to a few hundredths, and two round holes that far off each other would refuse the pin.
+  In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the pin that centres that part leaves it
+  up to 0.13 mm aside, and two round holes that far off each other would refuse the pin.
 
 ## Rules for machining
 
@@ -291,6 +293,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Every face a joint sits on: milled, flat to 0.03 mm.
 - Every edge broken 0.2 to 0.5 mm. Every corner where three faces meet blunted to R1 by hand.
 - A 0.3 mm lead-in at the mouth of each joint pocket; the 0.5 mm one of the shoulder bracket's rim is drawn. The corner at its floor: R0.3 at most, as the joints' ground rings start 0.4 to 0.5 mm behind their front face.
+- The hole in the middle of the upper arm, the forearm, both wrist brackets and the tool flange: +0.1 / 0. Both its mouths are bevelled as drawn and then rounded by hand with emery cloth, until a finger feels no edge: the wires pass there.
 - No burr where a hole comes out on a seat. On five of the six seats every hole does.
 - Each zero pin's slot: 4.00 to 4.03 wide, 5 long, its long side pointing at the joint's axis.
 - Which pin holes are pressed and which slide: the table in `accuracy.md`.

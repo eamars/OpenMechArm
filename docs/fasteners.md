@@ -114,7 +114,7 @@ A screw in a post's end also turns the post. Tightened to 12 N·m, 5 to 8 N·m o
 | Post | Held by | Why this way |
 |---|---|---|
 | The base's four, Ø34 | their upper ends, flat on two sides, 22 mm across, stand in a groove 22.4 wide and 3 deep, straight across each corner of the top plate's underside. So the posts go onto the top plate first. Of each flat 15 mm stay free below the plate, for a 22 mm spanner | no tool and no third hand. A groove along the plate's side leaves too thin a lip, as the plate's corner is as round as the post |
-| The tool holders' four and the touch probe's two, Ø20 | two flats near the upper end, 17 mm across and 15 long, for a spanner | their plate ends 10 mm from the post's middle: outside a groove there would be too little metal, however it is cut. Near the foot, boards and cables are in the spanner's way at the touch probe's posts |
+| The tool holders' four and the touch probe's two, Ø20 | two flats near the upper end, 17 mm across, for a spanner: 15 long on the touch probe's, 10 on the others, which are bought and need an open spanner with thin jaws | their plate ends 10 mm from the post's middle: outside a groove there would be too little metal, however it is cut. Near the foot, boards and cables are in the spanner's way at the touch probe's posts |
 
 ![The base's posts in their grooves, and a holder's post held by a spanner](pictures/round-posts.png)
 

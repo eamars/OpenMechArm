@@ -295,7 +295,7 @@ def driven(name):
     """The screws of the arm, or for a tool holder's post those of the holders: under its head and at its tip, in the frame the part is drawn in."""
     if name not in ("holder post", "probe post"):
         return of_the_arm()
-    out, long, at = [], HOLDERS["tools' holders, plate and foot to the posts"][0], room.tool_change.HOLDERS
+    out, long, at = [], HOLDERS["touch probe's holder, plate to its posts" if name == "probe post" else "tools' holders, plate and foot to the posts"][0], room.tool_change.HOLDERS
     for tool in [at["on_base"]] if name == "probe post" else at["at"]:
         pieces, posts, top = room.tool_change.holder_parts(tool)
         out += [(np.array([x, y, z]), np.array([x, y, z + way * long])) for x, y in posts for z, way in ((dims.POST_HEAD_SINK, 1), (top - pieces[1][2][2], -1))]

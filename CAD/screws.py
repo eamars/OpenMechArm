@@ -36,7 +36,7 @@ SCREWS = [
     ("tool flange to J6", "M3", 20, 5.5, 3.0, "tool flange", 3.4, 8, ("J6", 22.0), (-1, 0, 0)),
 ]
 # more M8, on parts that are not the arm's own metal: the tools' holders (CAD/rack/rack_fusion.py) and the fixed camera's mast: length, how many in each, whether one stands for every tool or once
-HOLDERS = {"tools' holders, plate and foot to the posts": (25, 4, True), "tools' holders to the bench": (50, 2, True), "touch probe's holder, plate to its posts": (25, 2, False),
+HOLDERS = {"tools' holders, plate and foot to the posts": (16, 4, True), "tools' holders to the bench": (50, 2, True), "touch probe's holder, plate to its posts": (25, 2, False),
            "mast's camera head to the mast": (25, 1, False), "mast to its foot": (25, 1, False), "mast's foot to the bench": (50, 2, False)}
 # what stands on wood or clamps plastic is tightened once more after the first weeks (arm/order.toml), so a key has to reach it on the finished arm too. By the names here, or of the
 # thing in mounts.py. True: the screw comes right out for it, to get its glue. AGAIN_BEFORE: not after weeks, but while the arm is put together, before this thing
