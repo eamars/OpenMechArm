@@ -1,6 +1,6 @@
 # How far does the shoulder (J2) have to turn?
 
-*Studied on 2026-12-31 for the owner's question: "What's the use case for J2 to turn over 113 deg? I guess you can also turn J1 to work on backwards, but what is the cost for doing so?" The master coordinator counted the table in front again with a script of their own (section 2) and put PAROL6's travel right by its maker's manual. The rest is as the study found it.*
+*Studied on 2026-12-31 for the owner's question: "What's the use case for J2 to turn over 113 deg? I guess you can also turn J1 to work on backwards, but what is the cost for doing so?" The master coordinator counted the table in front again with a script of their own (section 2) and put PAROL6's travel right by its maker's manual. The rest is as the study found it. The owner took the travel as drawn on the same day, with the arm's [requirements](../../../requirements.md).*
 
 **J2 turns from -110° to +3°, because its zero pin goes in at 0°, no job leans further back than -98°, and with the work 330 mm or more from the base's axis -110° is enough for what people do with such arms on a table. Leave it as it is. What lies behind, J1 reaches just as fast by turning round, but for 50° that hold the arm's own electronics.**
 

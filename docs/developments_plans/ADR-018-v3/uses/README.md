@@ -22,20 +22,9 @@ Owners complain more often about software and about play in the joints than abou
 
 ![Side view: where the fingertips get, and where some uses have their work](side-view.png)
 
-## 2. Requirements to adopt
+## 2. What it asks of this arm
 
-| | Requirement | Figure | For | Where it comes from | This arm |
-|---|---|---|---|---|---|
-| 1 | Work on a table, fingers within 30° of straight down, leaning away from the base | 200 to 500 mm out, 500 wide, up to 200 high | sorting, kitchen things, games, most training | half of 1,734 [recorded sets](https://huggingface.co/datasets/lerobot/community_dataset_v3) are this; in [BridgeData V2](https://arxiv.org/html/2308.12952v3) the hand is 213 to 403 mm out for nine tenths of the time (C) | **met,** 99 % (C) |
-| 2 | Into a machine from the front, fingers level | 400 to 700 mm out, 60 to 350 up | 3D printer, mill, coffee machine | (E), from the size of [two](https://www.ifixit.com/Device/Bambu_A1_Mini) [printers](https://3dpros.com/compares/bambu-lab-p1p-vs-bambu-lab-a1-mini) | **met,** 100 % (C) |
-| 3 | Load in the fingers, arm stretched out | 1 kg | bottles, a printer's plate with its print, blanks for the mill | (E); one AR4 owner wanted [2.7 kg](https://anninrobotics.com/community/general-discussion/can-the-current-ar4-handle-a-2-7-kg-work) | **met** by sums: 2 kg |
-| 4 | Comes back to the same place, also after a power cut | within 0.5 mm (E) | machines, soldering, plugging in | the most common complaint about the arms themselves, section 4 | **not known.** Sums: 0.12 mm as a rule, 0.3 at worst |
-| 5 | Gripper opens wide | more than 85 mm | cups, boxes, ready-made models | [UMI](https://umi-gripper.github.io), a public way to train, asks for it | **met,** just: 86 mm as drawn |
-| 6 | The base level with the work, or a little higher | up to 200 mm higher costs little (C) | nearly all uses | in BridgeData V2 the hand goes down to 10 mm above the base's foot (C, median of 500 demonstrations) | **met** |
-| 7 | A stand or box for furniture, beside the bench | base 100 to 300 mm above the worktop, movable. At 200 the cupboard goes from 35 to 84 %, and table work from 99 to 94 (C) | drawers, cupboards | DROID's arm stands on [a wheeled desk](https://arxiv.org/html/2403.12945v2); one team built [a lift](https://seeed.cc/post/2025-embodied-ai-hackathon-recap) | **not met,** none drawn. It can wait: the arm does not change |
-| 8 | A camera at the wrist, and one that looks from beside the shoulder | two at least | training | [BridgeData V2](https://arxiv.org/html/2308.12952v3), [DROID](https://arxiv.org/html/2403.12945v2) | wrist **met;** the bench's two look from the far left and from the front |
-| 9 | Keeps up with a person's hand | the pace of the recording | training | BridgeData V2 (C) | **partly:** 71 % of whole demonstrations at full pace, 95 % at half (C) |
-| 10 | A person can lead it while it records | a hand controller | training | [BridgeData V2](https://arxiv.org/html/2308.12952v3) and [DROID](https://arxiv.org/html/2403.12945v2) used one each; at home a [3D mouse](https://dfdxlabs.com/research/2026/robotics-setup/) | **not met.** Pushing it by hand is a first version in the simulator |
+Ten requirements came out of it. The owner took them on 2026-12-31. They stand in [`requirements.md`](../../../requirements.md), each with its figure, its reason, how it is verified and where it stands.
 
 ## 3. The uses
 
@@ -90,5 +79,5 @@ Voices that were met, not a survey.
 - The AR4 maker's site with its forum, and Hackster, refused automated reading, so they are known from search excerpts. The maker's gallery shows successes only. Reddit was closed. Of videos only the titles were seen.
 - "In use" is what owners say of themselves.
 - DROID's fingertips are taken 165 mm beyond that arm's flange (E). One picture a second was used, without the first three, as all start from one resting pose.
-- The pace rests on the joints' catalogue speeds.
+- The pace ([`pace.py`](pace.py)) rests on the speed limits in `arm/arm.toml`. They are our own, set by what the hard stops stand; the joints themselves are rated for 120° a second.
 - An "account" may be a person or a group. A set can count under two uses.
