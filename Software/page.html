@@ -125,7 +125,7 @@ function situation() {
   brake = off || what === "open brake" ? brake : "";
   if (brake) return byHand();
   if (what === "lead by hand") return {well: true, title: DOING[what], why: `${plain(arm.doing)}.`, note: "Not while it is led by hand.",
-    card: `<p>The tool in one hand, <b>the grip in the other.</b> Let go of the grip, and the arm stops.</p><button class="go" data-do="lead-by-hand" data-ends="1">Done: stay here</button>`};
+    card: `<p>The tool in one hand, <b>the grip in the other.</b> Let go of the grip, and the arm stops.</p><p class="line">A push from the side starts it most easily. Straight out and in it is heavy.</p><p class="line">It counts on the tool’s own weight: nothing else in it or on it.</p><button class="go" data-do="lead-by-hand" data-ends="1">Done: stay here</button>`};
   if (what && what !== "move") return {well: true, title: DOING[what] ?? `Taking the ${arm.asked_for.tool}`, why: `${plain(arm.doing)}.`, card: ""};
   if (!off && arm.arm !== "on") return {title: arm.arm === "gone" || arm.arm === "unknown" ? "No word from the arm" : big(arm.arm), why: plain(arm.why), card: ""};
   if (holder) return {title: off ? `Stopped in the ${holder}’s holder` : `In the ${holder}’s holder`, note: "Not while it stands in a holder.",

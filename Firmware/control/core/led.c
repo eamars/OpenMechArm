@@ -20,6 +20,7 @@ static struct {
     float rest[JOINTS];                         // N·m felt with nobody pushing
     float once[JOINTS], twice[JOINTS];          // what is felt, smoothed
     float left[JOINTS];                         // pulses of the way that no whole one has come of yet
+    float opened;                               // share of its answer that the arm gives: none while nobody pushes
     bool keeps;                                 // the tool keeps the direction it has: only the joints before the wrist give way
     direction_t points;
 } now;
@@ -74,13 +75,22 @@ static float beyond(float x, float most) {
 // N·m that a joint gives way to. A tool that keeps its direction goes as soon as the three joints together feel enough, though one of them alone would not: a push straight out hardly reaches the shoulder
 static float answers(int j) {
     if (!now.keeps) {
-        return beyond(now.twice[j], LED[j].dead);
+        return beyond(now.twice[j], LED[j].dead) * now.opened;
     }
     float all = 0.0f;
     for (int k = 0; k < CARRIES; k++) {
         all += now.twice[k] * now.twice[k] / (LED[k].dead * LED[k].dead);
     }
-    return all > 1.0f ? now.twice[j] * (1.0f - 1.0f / sqrtf(all)) : 0.0f;
+    return all > 1.0f ? now.twice[j] * (1.0f - 1.0f / sqrtf(all)) * now.opened : 0.0f;
+}
+
+// Whether somebody pushes, or a joint only feels what it may by itself
+static void opens(void) {
+    bool pushed = false;
+    for (int j = 0; j < (now.keeps ? CARRIES : JOINTS); j++) {
+        pushed = pushed || fabsf(now.twice[j]) > LED[j].own;
+    }
+    now.opened = fmaxf(0.0f, fminf(1.0f, now.opened + (pushed ? SECONDS / LED_OPENS : -SECONDS / LED_SHUTS)));
 }
 
 // How far each joint would go in this cycle, pulses, when so much is felt. A tool that keeps its direction goes equally fast wherever it is pushed. A wrist that holds the tool's direction gives way only where a push is more than its motor holds: it is not sent further ahead of where it is
@@ -149,17 +159,18 @@ void led_cycle(int32_t *target) {
     int32_t to[JOINTS];
     direction_t points;
     for (int j = 0; j < JOINTS; j++) {
-        felt[j] = feels(j) - within(beyond(now.rest[j], LED[j].dead * LED_STICKS), LED[j].dead * LED_LEANED);
+        felt[j] = feels(j) - within(beyond(now.rest[j], LED[j].own), LED[j].dead * LED_LEANED);
     }
     if (now.keeps) {
         for (int j = CARRIES; j < JOINTS; j++) {
-            felt[j] = beyond(felt[j], LED[j].dead);         // less than that is its friction, which would send the joints before it off with nobody pushing
+            felt[j] = beyond(felt[j], now.opened > 0.0f ? LED[j].dead : LED[j].own);        // less than that is its own, which would send the joints before it off with nobody pushing
         }
         wrist_shares(target, felt);
     }
     for (int j = 0; j < JOINTS; j++) {
         smooths(j, felt[j]);
     }
+    opens();
     give_way(felt, target, way);
     float part = 1.0f;
     for (int tries = 0; tries < TRIES; tries++) {

@@ -412,12 +412,23 @@ falls = ["J2", "J3"]        # the arm falls when one of these opens: only after 
 weights = 20                # ms between two sums of what each joint has to give to hold the arm, which the computer sends for as long as the arm is to be led
 silent = 100                # ms without one, and the arm stands where it is
 rests = 1000                # ms from its beginning in which nobody pushes: in the second half it finds out what it feels then. A tool that is heavier than thought shows there
-sticks = 0.5                # of `dead` that may be friction, which feels the other way round once the joint has moved. So only what was more than that is taken off
+#                             Only what is more than a joint's [led.own] is taken off
 leaned = 0.67               # of `dead` that this may come to. So when somebody leaned on it meanwhile it does not run off once they let go
+opens = 0.1                 # s in which the arm begins to answer, once a joint feels more than its [led.own]
+shuts = 0.3                 # s in which it stops answering, when none does any more
 drag = 50.0                 # N at the tool for each m/s that it goes, whichever way, when it keeps its direction
 least = 0.4                 # N·m for each rad/s that a joint takes besides: for the stretched arm, where no joint takes the tool further out
 fastest = 45                # degrees a second: no joint goes faster, also one that hardly moves the tool, as J6
-[led.by.PHU20H-90-101]      # dead = N·m felt that it does not answer; drag = N·m for each rad/s it goes when every joint gives way by itself; smooth = s, twice; direct = N·m for each rad/s that what the smoothing takes out moves it, 0 = not:
+[led.own]                   # N·m that a joint may feel with nobody pushing: its gear turns unevenly, 2.1 at J1 and J2, 2.0 at J3, 1.0 at the wrist, and friction behind the gear holds, 2.0, 1.2 and 0.7. At J2 and J3
+#                             also 0.3 kg that the tool weighs more than the arm knows. Until one feels more, the arm stands, or it would set off by itself. All of it assumed: the first joint on the bench shows it, turned slowly round
+#                             (docs/developments_plans/ADR-019-led_by_hand, "What the first joint has to show", 1)
+J1 = 4.1
+J2 = 5.0
+J3 = 3.8
+J4 = 1.7
+J5 = 1.7
+J6 = 1.7
+[led.by.PHU20H-90-101]      # dead = N·m felt that it does not answer once it goes; drag = N·m for each rad/s it goes when every joint gives way by itself; smooth = s, twice; direct = N·m for each rad/s that what the smoothing takes out moves it, 0 = not:
 dead = 3.0                  #        without it the stretched arm swings with 2 kg; spring = N·m/rad of the gear up to the first of `bends`, up to the second and beyond, N·m: Harmonic Drive's for this size,
 drag = 15.0                 #        less what EYOU's one figure is below their middle one
 smooth = 0.08

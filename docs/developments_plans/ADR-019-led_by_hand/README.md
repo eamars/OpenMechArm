@@ -1,7 +1,7 @@
 # ADR-019: the arm led by hand
 
 - **Asked:** Can a person take the arm at its tool and push it to a new pose, with the ordered joints and only software added?
-- **Came out:** Yes, in the simulator: 15 to 38 N at the tool in most directions, up to 70 straight out and in. Whether the real joints turn evenly enough, the first one on the bench shows.
+- **Came out:** Yes, in the simulator: 14 to 38 N at the tool in most directions, up to 70 straight out and in. Whether the real joints turn evenly enough, the first one on the bench shows.
 - **When:** 2026-12-31
 
 **Status:** open. Studied, built and tried in the simulator (2026-12-31). The master coordinator checked the figures it rests on against EYOU's manual. It changes nothing in the metal, which can be ordered without it.
@@ -14,7 +14,7 @@ The question: can a person take the arm at the tool and push it to a new pose, w
 
 **In short**
 
-- **Yes, and it is built, as software alone.** Led at 100 mm/s the arm takes 15 to 38 N at the tool sideways, up and down, the weight of 1.5 to 4 kg. That is right for showing the arm a pose now and then. It is not light.
+- **Yes, and it is built, as software alone.** Led at 100 mm/s the arm takes 14 to 38 N at the tool sideways, up and down, the weight of 1.5 to 4 kg. That is right for showing the arm a pose now and then. It is not light.
 - **Straight out and in, far from the base, is where it does badly:** up to 70 N ("What it does not do").
 - **Without such software the earlier word stands:** with only its weight carried, one joint takes 30 to 90 N.
 - **Nothing in the metal, no wire through a joint, no sensor.** The hold-to-run grip that is planned for first runs is enough for a first version.
@@ -59,9 +59,10 @@ The gear's friction sits on the motor's side, so the motor feels mostly friction
 
 It stays in the position mode that we use anyway. Every 2 ms the control board reckons:
 
-1. **Felt, for each joint:** the arm's weight by sum, less the torque in the gear, which is the encoders' difference times the gear's stiffness. In the first second nobody pushes, and what is felt then shows a tool that is heavier than thought. Only what is more than the joint's own friction is taken off for it: friction feels the other way round once the joint has moved, and would then count twice. Taken off whole, it sent the stretched arm off by 205 mm with nobody at it.
-2. **Speed:** what is felt above a small threshold, divided by a drag.
-3. **Target:** the last one, and this speed for 2 ms.
+1. **Felt, for each joint:** the arm's weight by sum, less the torque in the gear, which is the encoders' difference times the gear's stiffness. In the first second nobody pushes, and what is felt then shows a tool that is heavier than thought. Only what is more than a joint may feel by itself is taken off for it: that feels otherwise at the next place, and would then count twice. Taken off whole, it sent the stretched arm off by 205 mm with nobody at it.
+2. **Whether somebody pushes at all.** With nobody there each joint still feels something of its own: its gear turns unevenly, and friction behind the gear holds. Together that is up to 4.1 N·m at J1 and J2, 3.2 at J3 and 1.7 at the wrist, more than the threshold below, and it differs from place to place. So the arm stands until one joint feels more than that. For J2 and J3 the figure is 0.9 and 0.6 higher, for a tool that weighs 0.3 kg more than the arm knows. Within 0.1 s it then gives way, and 0.3 s after no joint feels so much any more it stands again.
+3. **Speed:** what is felt above a small threshold, divided by a drag.
+4. **Target:** the last one, and this speed for 2 ms.
 
 A person chooses one of two ways:
 
@@ -85,19 +86,20 @@ The control board's own program and its watch lead the simulated arm, all six jo
 
 | Fingers | Sideways | Up or down | Out or in | at the most |
 |---|---|---|---|---|
-| down, 200 mm out | 34 | 38 | 32 | 46 |
-| leaning by 20°, 270 out, the pose of the short check | 23 | 31 | 34 | 40 |
-| down, 350 out, base turned by 60° | 26 | 22 | 27 | 29 |
-| down, 500 out | 16 | 19 | 38 | 61 |
-| leaning by 30°, 450 out | 21 | 23 | 36 | 42 |
-| leaning by 34°, 310 out, forearm rolled by 40° | 35 | 30 | 37 | 45 |
-| level, 450 out | 29 | 32 | 24 | 28 |
-| level, 600 out, 300 up | 20 | 23 | 38 | 57 |
-| 45° down, wrist nearly straight, 480 out | 27 | 21 | 34 | 41 |
-| level, 700 out, with 2 kg | 17 | 22 | 40 | 69 |
+| down, 200 mm out | 36 | 38 | 31 | 46 |
+| leaning by 20°, 270 out, the pose of the short check | 26 | 30 | 38 | 45 |
+| down, 350 out, base turned by 60° | 30 | 30 | 32 | 35 |
+| down, 500 out | 16 | 24 | 39 | 59 |
+| leaning by 30°, 450 out | 21 | 24 | 39 | 52 |
+| leaning by 34°, 310 out, forearm rolled by 40° | 38 | 30 | 33 | 38 |
+| level, 450 out | 30 | 35 | 33 | 37 |
+| level, 600 out, 300 up | 18 | 17 | 40 | 57 |
+| 45° down, wrist nearly straight, 480 out | 24 | 18 | 39 | 51 |
+| level, 700 out, with 2 kg | 15 | 21 | 40 | 68 |
 
-- **Let go at rest it stands** within 6 mm, in each of these poses and ways, and also with friction a third lower or higher, or with 0.3 kg more in the gripper than it knows of. Left alone for a minute after 40 of these leads, it crept by 3 mm at the most.
-- **It is calm:** the tool swings by 5 mm at the most about its way. No drive stopped with a fault.
+- **To set it off** a push that grows slowly has to reach 18 N sideways, 16 up, 26 down, 29 out and 32 in, as the middle of the ten poses. The most: 36, 28, 50, 67 and 63, by the unevenness that a joint happens to stand at.
+- **Let go at rest it stands,** in each of these poses and ways, and also with friction a third lower or higher. It goes on by 8 mm at the most, and in 180 leads it never set off again by itself. Before it waited for a push that is more than its own, it did so in 16 of these 30 pairs of a pose and a friction, by up to 8 mm. With 0.3 kg more in the gripper than it knows of it crept on in 2 leads of 60, by 4 mm. Left alone for a minute after 40 of these leads, it crept by 0.1 mm at the most.
+- **It is calm:** the tool swings by 7 mm at the most about its way, stretched out with 2 kg; by 5 otherwise. No drive stopped with a fault.
 - **It is no faster than it may be:** 0.15 m/s for the elbow, the tool face and the fingers' ends, and 45° a second for each joint. That is what the joints are sent. The gears' unevenness shakes the arm besides: where the hand holds it, it reached 0.24 m/s for a hundredth of a second, and 0.155 over a tenth.
 - **When the computer falls silent the arm stands** after 0.1 s, with its drives on. If the control board led it faster than it may, or without having been told to, its watch would shut the drives' gates.
 
@@ -136,7 +138,7 @@ The control board's own program and its watch lead the simulated arm, all six jo
 
 ## What the first joint has to show
 
-1. **It turns evenly.** The bare joint goes slowly round once each way, and the two encoders' difference is written down. The middle of both ways stays within 12 steps up and down, as it comes or after taking off what repeats at every turn. At 6 the arm is led with 25 N at the most, at 12 with 28, at 24 with 35 and by jerks. **If it fails here, this is not built on the joints' own encoders.**
+1. **It turns evenly.** The bare joint goes slowly round once each way, and the two encoders' difference is written down. The middle of both ways stays within 12 steps up and down, as it comes or after taking off what repeats at every turn. At 6 the arm is led with 25 N at the most, at 12 with 28, at 24 with 35 and by jerks. **If it fails here, this is not built on the joints' own encoders.** The same turn sets right what each joint may feel by itself, which is assumed so far (`[led.own]` in `arm/buses.toml`): the largest difference from that middle, times the gear's stiffness, and half of what lies between the two ways, which is the friction behind the gear.
 2. **It feels a weight at rest.** 0.5 and 1 kg, hung on a lever of 0.5 m, on and off: 9 to 14 and 18 to 28 steps at a PHU20, and back within 4.
 3. **It is led.** The law, a lever and a luggage scale: it starts at 15 N or less, stands within 0.2 s of letting go, and stays there for a minute.
 

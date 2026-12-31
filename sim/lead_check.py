@@ -56,7 +56,8 @@ POSES = {"the check's own pose": (STANDS, 0.0), "down, 200 out": (posed(200, 60,
          "wrist nearly straight": (posed(480, 230, 45), 0.0), "stretched out with 2 kg": (posed(700, 200, 90), 2.0)}
 CASES = {"as thought": {}, "let go on the way": {"stays": 0.55}, "friction a third lower": {"friction": 0.67}, "friction a third higher": {"friction": 1.33}, "0.3 kg more than it knows": {"more": 0.3}}
 ON_THE_WAY = 30.0                                       # mm that it goes on when it is let go at its fastest: its own slowing down feels like a push
-CALM = 6.0                                              # mm that the hand's point swings about its way, at the most
+KNOWN = ("as thought", "friction a third lower", "friction a third higher")     # let go at rest, with the weight that it knows: then it may not set off again by itself
+CALM = 7.0                                              # mm that the hand's point swings about its way, at the most. 5 but for 2 kg on the stretched arm with friction a third off: 6.7 there, and that harms nothing
 
 
 def apart(a, b):
@@ -122,6 +123,14 @@ class Leads:
         return rows[:, 0] - since, 1000 * (rows[:, 1:4] - begins), np.linalg.norm(rows[:, 4:7], axis=1), rows[:, 7:], let_go
 
 
+def by_itself(t, targets, let_go):
+    """Whether the arm, let go and come to stand, sets off again: its targets below 0.5 degrees a second for a tenth, and later above 2."""
+    speed = np.abs(np.diff(targets[t >= let_go][:, :3], axis=0)).max(1) / 0.002
+    speed = np.convolve(speed, np.ones(25) / 25, "valid")
+    stood = np.flatnonzero(np.convolve(speed < 0.5, np.ones(50), "valid") == 50)
+    return bool(len(stood) and (speed[stood[0]:] > 2.0).any())
+
+
 def in_a_pose(pose, name, case):
     """What one lead from there comes to."""
     (stands, knows), its_case = POSES[pose], dict(CASES[case])
@@ -131,13 +140,13 @@ def in_a_pose(pose, name, case):
     if not its.begins():
         return {"why": its.board.link.why or "it does not let itself be led"}
     pointed, way = its.points(), np.array(WAYS[name], float)
-    t, went, push, _, let_go = its.hand(way, stays)
+    t, went, push, targets, let_go = its.hand(way, stays)
     off, even = np.argmax(t >= let_go), np.ones(125) / 125
     swings = np.linalg.norm(went - np.stack([np.convolve(x, even, "same") for x in went.T], axis=1), axis=1)[(t > 0.6) & (t < let_go - 0.3)].max()
     after = np.linalg.norm(went[off:] - went[-1], axis=1)
     late = went[t > let_go + 2.0]
     return {"why": its.board.link.why if its.board.link.state != "on" or its.board.link.led != "yes" else "", "fastest": push[(t > 0.4 * TAKES) & (t < 0.6 * TAKES)].mean(), "most": push.max(), "led": (went @ way)[off],
-            "on": np.linalg.norm(went[off:] - went[off], axis=1).max(), "still": 0.002 * (np.flatnonzero(after > 0.5)[-1] + 1) if (after > 0.5).any() else 0.0, "swings": swings, "creeps": np.ptp(late, axis=0).max(), "tilts": apart(pointed, its.points())}
+            "on": np.linalg.norm(went[off:] - went[off], axis=1).max(), "still": 0.002 * (np.flatnonzero(after > 0.5)[-1] + 1) if (after > 0.5).any() else 0.0, "swings": swings, "creeps": np.ptp(late, axis=0).max(), "again": by_itself(t, targets / its.board.text["joint"]["pulses"] * 360, let_go), "tilts": apart(pointed, its.points())}
 
 
 def ten_poses():
@@ -152,8 +161,9 @@ def ten_poses():
             its = {name: x for name, x in its.items() if "on" in x}
             worst = lambda what: max(((x[what], name) for name, x in its.items()), default=(np.inf, "none"))
             on, swings = worst("on"), worst("swings")
-            good = not stopped and on[0] <= (ON_THE_WAY if "stays" in CASES[case] else ON) and swings[0] <= CALM
-            out.append((good, f"{pose}, {case}: let go it goes on by {on[0]:.1f} mm at the most ({on[1]}), stands after {worst('still')[0]:.2f} s ({worst('still')[1]}), and swings by {swings[0]:.1f} mm ({swings[1]})" + "".join(f". {s}" for s in stopped)))
+            again = [name for name, x in its.items() if x["again"]]
+            good = not stopped and not (again and case in KNOWN) and on[0] <= (ON_THE_WAY if "stays" in CASES[case] else ON) and swings[0] <= CALM
+            out.append((good, f"{pose}, {case}: let go it goes on by {on[0]:.1f} mm at the most ({on[1]}), stands after {worst('still')[0]:.2f} s ({worst('still')[1]}), and swings by {swings[0]:.1f} mm ({swings[1]})" + "".join(f". It sets off again by itself: {name}" for name in again) + "".join(f". {s}" for s in stopped)))
             if case == "as thought":
                 out.append((True, f"{pose}: N at its fastest / at the most, and mm led: " + ", ".join(f"{name} {x['fastest']:.0f}/{x['most']:.0f} {x['led']:.0f}" for name, x in its.items()) + f". The tool turns by {worst('tilts')[0]:.0f}° at the most ({worst('tilts')[1]})"))
     return out

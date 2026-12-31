@@ -142,7 +142,7 @@ def described():
             out.append(f"#define {name(value)}_AT {at}")
             at += bits // 8
     led = text["led"]
-    for key, value in (("LED_SILENT_CYCLES", cycles(led["silent"])), ("LED_RESTS_CYCLES", cycles(led["rests"])), ("LED_STICKS", f"{led['sticks']}f"), ("LED_LEANED", f"{led['leaned']}f"), ("LED_DRAG", f"{led['drag'] / 1e6:.6e}f       // N·m for each rad/s, times mm²"), ("LED_LEAST", f"{led['least']}f"), ("LED_STEP", f"{turned(led['fastest'] * period / 1000)}       // pulses in one cycle, at most")):
+    for key, value in (("LED_SILENT_CYCLES", cycles(led["silent"])), ("LED_RESTS_CYCLES", cycles(led["rests"])), ("LED_LEANED", f"{led['leaned']}f"), ("LED_OPENS", f"{led['opens']}f"), ("LED_SHUTS", f"{led['shuts']}f"), ("LED_DRAG", f"{led['drag'] / 1e6:.6e}f       // N·m for each rad/s, times mm²"), ("LED_LEAST", f"{led['least']}f"), ("LED_STEP", f"{turned(led['fastest'] * period / 1000)}       // pulses in one cycle, at most")):
         out.append(f"#define {key} {value}")
     steps = [pdo_steps(j["node"], telegrams) + [(*s["at"], round(s["of_rated"] * 1e6), SHARE) if s["value"] is None else (*s["at"], s["value"], CHECK) for s in j["settings"]] for j in joints]
     out += [f"#define STEPS {len(steps[0])}", "", "// number, line, turning limits and the furthest way in one cycle, in pulses", "static const joint_about_t JOINT[JOINTS] = {"]
@@ -162,8 +162,8 @@ def described():
             f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};",
             f"static const bool FALLS[JOINTS] = {{{', '.join(str(j['name'] in text['by_hand']['falls']).lower() for j in joints)}}};         // the arm does, when this one's brake opens"]
     row = lambda v: "{" + ", ".join(f"{x + 0.0:.6f}f" for x in v) + "}"
-    out += ["", "// how each gives way to a hand: arm/buses.toml, [led]. N·m, N·m for each rad/s, s, N·m/rad", "static const struct {", "    float dead, drag, smooth, direct, spring[3], bends[2];", "} LED[JOINTS] = {",
-            *(f"    {{{', '.join(f'{by[k]:.6f}f' for k in ('dead', 'drag', 'smooth', 'direct'))}, {row(by['spring'])}, {row(by['bends'])}}},     // {j['name']}" for j in joints for by in [led["by"][j["model"]]]), "};"]
+    out += ["", "// how each gives way to a hand: arm/buses.toml, [led]. N·m, N·m for each rad/s, s, N·m/rad", "static const struct {", "    float own, dead, drag, smooth, direct, spring[3], bends[2];", "} LED[JOINTS] = {",
+            *(f"    {{{', '.join(f'{by[k]:.6f}f' for k in ('own', 'dead', 'drag', 'smooth', 'direct'))}, {row(by['spring'])}, {row(by['bends'])}}},     // {j['name']}" for j in joints for by in [{"own": led["own"][j["name"]], **led["by"][j["model"]]}]), "};"]
     out += ["", "// the boards on the two links that GRAVITY_JOINT joins, the one below it first, then those of GRAVITY_ALSO: which of our boards, and what their sensors' push is multiplied with to get its parts along",
             "// up and side. Each one's lean is atan2(side, up), and the joint's angle is the first one's less the second one's", "static const struct {", "    int board;", "    float up[3], side[3];",
             "} LEANS[4] = {" + ", ".join(f"{{{b['board']}, {row(b['up'])}, {row(b['side'])}}}" for b in (down["below"], down["above"], also["below"], also["above"])) + "};"]
