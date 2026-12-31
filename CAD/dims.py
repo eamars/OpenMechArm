@@ -12,9 +12,9 @@ ZERO_PIN = 4.0              # a pin through both sides of a joint finds its zero
 ZERO_LONG, ZERO_WIDE = 8.0, 4.5     # where the part is thicker, only so much of its hole fits the pin; before that it is wider. A long narrow hole that is not quite straight pinches it
 ZERO_SLOT = 5.0             # in the part on the joint's output its hole is a slot this long, pointing at the axis. Turning the joint lines the two
                             # holes up round the axis; nothing lines them up in distance from it, so two round holes would refuse the pin
-ZERO_AT = {"J1": (52.0, 209.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
+ZERO_AT = {"J1": (50.5, 209.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
            "J4": (30.5, 125.1), "J5": (30.5, 234.9), "J6": (30.0, 125.1)}        # half way between two of the ring's screws, where both parts keep 1.5 mm or more round it.
-                            # J1's stands 14 mm from the rim under the foot, so that a cutter's holder passes the rim when the slot is cut, and beside
+                            # J1's stands 12.5 mm from the rim under the foot, so that a cutter's holder passes the rim when the slot is cut, and beside
                             # the shoulder joint's body, where the pin goes in from above
 # The marks: at J1 to J3 a magnet in the turning part passes a sensor in the standing one, so the arm knows after a start where it is (ADR-013). For each: the joint's angle at which it
 # passes, how far out, and the angle of the magnet in the zero pose, from +x, the way the joint turns
