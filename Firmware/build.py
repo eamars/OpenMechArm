@@ -38,6 +38,7 @@ PROGRAMS = {        # sources, folders with headers, and the headers that are wr
 CHIP = {"control": "control board, first processor", "control-watch": "control board, watch", "t-board": "T board", "forearm-board": "forearm board", "gripper-board": "gripper's board"}        # the file, and whose pins it has, by their names in pins.toml
 OVER_THE_LINE = {"t-board": "t-board", "forearm-board": "forearm-board", "gripper-board": "tool"}          # each with its folder. The other two sit on the control board, where a USB cable reaches them
 MADE = OUT / "chip" / "made-from.txt"
+NOT_HERE = 3                    # what this ends with when the chip's tools are not there: check.py then says "not tried"
 FIRST, SECOND, SIZE = 0x002000, 0x102000, 0x100000      # the two places for programs in the flash, bytes. Before them the chip reads how it is divided; near its end lies what the control board keeps
 MEMORY = 520 * 1024                                                                                         # bytes the chip has. A program runs from there
 
@@ -121,10 +122,30 @@ def behind():
     return [] if MADE.read_text(encoding="utf-8") == _mark() else ["the sources have changed since they were built: python Firmware/build.py chip"]
 
 
+def _tools():
+    """The surroundings in which the programs are built for the chip, and what is missing in them. What is set or on the path is taken as it is. The rest is looked for where Raspberry Pi's
+    extension for VS Code puts it, the newest of each, and the pico-sdk beside what is built here as well."""
+    around, brought = dict(os.environ), Path.home() / ".pico-sdk"
+
+    def newest(what, inside=""):
+        there = [p for p in (brought / what).glob("*") if (p / inside).is_dir()]
+        return max(there, key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)]) / inside if there else None
+    beside = OUT.parent / "chip" / "pico-sdk"
+    for name, place in (("PICO_SDK_PATH", newest("sdk") or (beside if beside.is_dir() else None)), ("PICO_TOOLCHAIN_PATH", newest("toolchain")), ("picotool_DIR", newest("picotool", "picotool"))):
+        if not around.get(name) and place:
+            around[name] = place.as_posix()
+    for what, place in (("cmake", newest("cmake", "bin")), ("ninja", newest("ninja"))):
+        if not which(what) and place:
+            around["PATH"] = f"{place}{os.pathsep}{around['PATH']}"
+    return around, [name for name in ("PICO_SDK_PATH", "PICO_TOOLCHAIN_PATH") if not around.get(name)] + [what for what in ("cmake", "ninja", "git") if not which(what, path=around["PATH"])]
+
+
 def chip() -> list[Path]:
     """The files for the modules."""
-    if missing := [what for what in ("PICO_SDK_PATH", "PICO_TOOLCHAIN_PATH") if not os.environ.get(what)] + [what for what in ("cmake", "ninja", "git") if not which(what)]:
-        raise SystemExit(f"Not found: {', '.join(missing)}. What the firmware needs to be built for its chip is in Firmware/README.md")
+    around, missing = _tools()
+    if missing:
+        print(f"Not found: {', '.join(missing)}. What the firmware needs to be built for its chip is in Firmware/README.md")
+        raise SystemExit(NOT_HERE)
     out, mark = OUT / "chip", _mark()
     written = {f"{name}/{file}": text for name, processor in CHIP.items() for file, text in {**describe.headers(), "pins.h": pins.header(processor)}.items()} \
         | {f"{name}/sum.h": f"// Written by Firmware/build.py\n#pragma once\n#define PROGRAM_SUM 0x{_sum(name):08X}u\n" for name in OVER_THE_LINE} | {"places.json": _divided(), "places.h": _places()}
@@ -133,8 +154,9 @@ def chip() -> list[Path]:
         if not at.exists() or at.read_text(encoding="utf-8") != text:               # an unchanged one is left alone, so that nothing is compiled for it
             at.parent.mkdir(parents=True, exist_ok=True)
             at.write_text(text, encoding="utf-8")
-    for step in (["cmake", "-G", "Ninja", "-S", HERE, "-B", out / "build", f"-DWRITTEN={(out / 'written').as_posix()}"], ["cmake", "--build", out / "build"]):
-        done = subprocess.run([str(s) for s in step], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    cmake = which("cmake", path=around["PATH"])
+    for step in ([cmake, "-G", "Ninja", "-S", HERE, "-B", out / "build", f"-DWRITTEN={(out / 'written').as_posix()}"], [cmake, "--build", out / "build"]):
+        done = subprocess.run([str(s) for s in step], env=around, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if done.returncode:
             said = f"{done.stdout}\n{done.stderr}".splitlines()
             wrong = [line for line in said if re.search(r"error|undefined reference|overflowed", line, re.I) and " -c " not in line]

@@ -21,7 +21,7 @@ What is open is in [`docs/todo.md`](../docs/todo.md), "The chip's own layer of a
 - `cmake`, `ninja` and `git`, found by their names.
 - [`picotool`](https://github.com/raspberrypi/picotool), as new as the pico-sdk. The folder with its `picotoolConfig.cmake` in `picotool_DIR`. Without it the pico-sdk builds one, for which it needs a compiler for the PC.
 
-Raspberry Pi's extension for VS Code brings all of them. The CAN lines' program, [can2040](https://github.com/KevinOConnor/can2040), is fetched by itself.
+Raspberry Pi's extension for VS Code brings all of them, and what it brought is found without any of these variables. So is a pico-sdk in `out/software/chip/pico-sdk`. The CAN lines' program, [can2040](https://github.com/KevinOConnor/can2040), is fetched by itself.
 
 ## Time and memory
 
