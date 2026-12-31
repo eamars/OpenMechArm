@@ -35,7 +35,7 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
 | Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
 | Accuracy | may be relaxed: this is for learning, not production | owner, 2026-12-22 |
-| Judging the machining | here, from the guides JLCPCB and PCBWay publish. No quotes used as a probe | owner, 2026-12-22 |
+| Judging the machining | here, from the guides JLCPCB and PCBWay publish. JLC's own price and check are taken once, at the end of v3 | owner, 2026-12-22 and 2026-12-31 |
 
 ## The bench
 
