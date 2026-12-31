@@ -10,6 +10,8 @@
 
 #define RADIANS (6.283185307f / PULSES)
 #define SECONDS (PERIOD_MS / 1000.0f)
+#define TRIES 6
+#define AHEAD(j) (LAG[j] / 8)                   // pulses that a joint's target may be ahead of it. At LAG its drive gives up
 
 static struct {
     led_t says;
@@ -81,19 +83,32 @@ static float answers(int j) {
     return all > 1.0f ? now.twice[j] * (1.0f - 1.0f / sqrtf(all)) : 0.0f;
 }
 
-// How far the joint would go in this cycle, pulses, when so much is felt. A wrist that holds the tool's direction gives way only where a push is more than its motor holds: it is not sent further ahead of where it is
-static float gives_way(int j, float felt, int32_t target) {
-    if (now.keeps && j >= CARRIES) {
-        return within(beyond((float) (joints[j].angle - target), (float) LAG[j] / 8.0f), LED_STEP);
+// How far each joint would go in this cycle, pulses, when so much is felt. A tool that keeps its direction goes equally fast wherever it is pushed. A wrist that holds the tool's direction gives way only where a push is more than its motor holds: it is not sent further ahead of where it is
+static void give_way(const float *felt, const int32_t *target, float *way) {
+    float all[JOINTS], speed[JOINTS];
+    for (int j = 0; j < JOINTS; j++) {
+        all[j] = answers(j);
+        speed[j] = all[j] / LED[j].drag;
     }
-    float speed = answers(j) / LED[j].drag + (LED[j].direct > 0.0f ? (felt - now.once[j]) / LED[j].direct : 0.0f);
-    return within(speed * SECONDS / RADIANS, LED_STEP);
+    if (now.keeps) {
+        wrist_goes(target, all, speed);
+    }
+    for (int j = 0; j < JOINTS; j++) {
+        speed[j] += LED[j].direct > 0.0f ? (felt[j] - now.once[j]) / LED[j].direct : 0.0f;
+        way[j] = now.keeps && j >= CARRIES ? beyond((float) (joints[j].angle - target[j]), (float) AHEAD(j)) : speed[j] * SECONDS / RADIANS;
+    }
 }
 
-// At its limit it stops. One that was found past it may come back
-static int32_t in_its_travel(int j, int32_t from, int32_t to) {
-    int32_t low = from < JOINT[j].low ? from : JOINT[j].low, high = from > JOINT[j].high ? from : JOINT[j].high;
+static int32_t no_further(int32_t from, int32_t to, int32_t low, int32_t high) {
+    low = from < low ? from : low;
+    high = from > high ? from : high;
     return to < low ? low : to > high ? high : to;
+}
+
+// At its limit it stops, and it is not sent further ahead of where it is, as its motor may not be able to follow: with a weight on the stretched arm the elbow's cannot. One that was found past either may come back
+static int32_t in_its_travel(int j, int32_t from, int32_t to) {
+    to = no_further(from, to, joints[j].angle - AHEAD(j), joints[j].angle + AHEAD(j));
+    return no_further(from, to, JOINT[j].low, JOINT[j].high);
 }
 
 // Where all joints go when those that give way go this part of their way. The part that would be slow enough for all of them
@@ -101,7 +116,6 @@ static float step(const int32_t *from, const float *way, float part, int32_t *to
     for (int j = 0; j < (now.keeps ? CARRIES : JOINTS); j++) {
         to[j] = in_its_travel(j, from[j], from[j] + (int32_t) lroundf(now.left[j] + way[j] * part));
     }
-    float turns = 0.0f;
     if (now.keeps) {
         float yields[JOINTS];
         for (int j = CARRIES; j < JOINTS; j++) {
@@ -110,11 +124,11 @@ static float step(const int32_t *from, const float *way, float part, int32_t *to
         *points = now.points;
         wrist_yields(from, yields, points);
         wrist_follows(from, to, points);
-        for (int j = CARRIES; j < JOINTS; j++) {
-            turns = fmaxf(turns, fabsf((float) (to[j] - from[j])));
-        }
     }
-    float far = rule_goes(to);
+    float far = rule_goes(to), turns = 0.0f;
+    for (int j = 0; j < JOINTS; j++) {
+        turns = fmaxf(turns, fabsf((float) (to[j] - from[j])));
+    }
     return part * fminf(far > UNTESTED_STEP ? UNTESTED_STEP / far : 1.0f, turns > LED_STEP ? LED_STEP / turns : 1.0f);      // all of them slower together, so the tool goes where it is pushed
 }
 
@@ -143,12 +157,14 @@ void led_cycle(int32_t *target) {
     for (int j = 0; j < JOINTS; j++) {
         smooths(j, felt[j]);
     }
-    for (int j = 0; j < JOINTS; j++) {
-        way[j] = gives_way(j, felt[j], target[j]);
-    }
-    float part = step(target, way, 1.0f, to, &points);
-    if (part < 1.0f) {
-        step(target, way, part, to, &points);
+    give_way(felt, target, way);
+    float part = 1.0f;
+    for (int tries = 0; tries < TRIES; tries++) {
+        float fits = step(target, way, part, to, &points);
+        if (fits >= part) {
+            break;
+        }
+        part = fits * 0.98f;                                // a joint that is held back changes what the others make of it, so that is looked at again
     }
     if (!rule_allows(to, UNTESTED_STEP)) {
         return;

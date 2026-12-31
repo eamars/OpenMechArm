@@ -78,7 +78,8 @@ def shape():
     out = ["", "// each joint's axis and a point on it, all joints at 0, mm", "static const float AXIS[JOINTS][3] = {" + ", ".join(map(row, arm.axes)) + "};",
            "static const float ON_AXIS[JOINTS][3] = {" + ", ".join(map(row, arm.points)) + "};", "// the tool face then, and the elbow, which the first two joints move",
            "static const float FACE[3] = " + row(arm.home[:3, 3]) + ";", "static const float FACE_TURNED[3][3] = {" + ", ".join(map(row, arm.home[:3, :3])) + "};",
-           "static const float ELBOW[3] = " + row(arm.shoulder + np.array([arm.upper, 0.0, 0.0])) + ";", "#define ELBOW_MOVED_BY 2"]
+           "static const float ELBOW[3] = " + row(arm.shoulder + np.array([arm.upper, 0.0, 0.0])) + ";", "#define ELBOW_MOVED_BY 2",
+           "// where J4, J5 and J6 meet", "static const float WRIST[3] = " + row(arm.wrist) + ";"]
     return out
 
 
@@ -141,7 +142,7 @@ def described():
             out.append(f"#define {name(value)}_AT {at}")
             at += bits // 8
     led = text["led"]
-    for key, value in (("LED_SILENT_CYCLES", cycles(led["silent"])), ("LED_RESTS_CYCLES", cycles(led["rests"])), ("LED_LEANED", f"{led['leaned']}f"), ("LED_STEP", f"{turned(led['fastest'] * period / 1000)}       // pulses in one cycle, at most")):
+    for key, value in (("LED_SILENT_CYCLES", cycles(led["silent"])), ("LED_RESTS_CYCLES", cycles(led["rests"])), ("LED_LEANED", f"{led['leaned']}f"), ("LED_DRAG", f"{led['drag'] / 1e6:.6e}f       // N·m for each rad/s, times mm²"), ("LED_LEAST", f"{led['least']}f"), ("LED_STEP", f"{turned(led['fastest'] * period / 1000)}       // pulses in one cycle, at most")):
         out.append(f"#define {key} {value}")
     steps = [pdo_steps(j["node"], telegrams) + [(*s["at"], round(s["of_rated"] * 1e6), SHARE) if s["value"] is None else (*s["at"], s["value"], CHECK) for s in j["settings"]] for j in joints]
     out += [f"#define STEPS {len(steps[0])}", "", "// number, line, turning limits and the furthest way in one cycle, in pulses", "static const joint_about_t JOINT[JOINTS] = {"]

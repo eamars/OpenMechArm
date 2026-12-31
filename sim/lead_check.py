@@ -24,7 +24,7 @@ import dynamics  # noqa: E402
 import model as arm_model  # noqa: E402
 import traced  # noqa: E402
 from control_board import Board  # noqa: E402
-from soft_gears import SoftArm  # noqa: E402
+from soft_gears import HAND, SoftArm  # noqa: E402
 from workers import side_by_side  # noqa: E402
 
 STANDS = [0.0, -60.0, -100.0, 0.0, 70.0, 0.0]           # degrees: the tool some 450 mm out, pointing down
@@ -55,6 +55,7 @@ class Leads:
         self.arm.clock.run(1.0)
         if not (good and self.board.plan_for("gripper", TIP)):
             raise RuntimeError(self.board.link.why or "the arm is not ready to be led")
+        self.told = 0.0                                 # kg in the gripper that it knows of
         self.tells = True                               # the computer goes on saying how heavy the arm is
         self.arm.clock.every(self.board.text["led"]["weights"] / 1000, self._weighs)
         self.arm.clock.every(0.002, self._looks)
@@ -64,7 +65,9 @@ class Leads:
             m, d = self.heavy
             d.qpos[:6] = np.array(self.board.link.report["angle"]) / self.board.text["joint"]["pulses"] * 2 * np.pi
             mujoco.mj_forward(m, d)
-            self.board.link.weights(d.qfrc_bias[:6] - d.qfrc_passive[:6])
+            go = np.zeros((3, m.nv))
+            mujoco.mj_jac(m, d, go, None, d.site_xpos[self.arm.face] + d.site_xmat[self.arm.face].reshape(3, 3)[:, 2] * HAND / 1000, self.arm.body)
+            self.board.link.weights(d.qfrc_bias[:6] - d.qfrc_passive[:6] + go[2, :6] * 9.81 * self.told)
 
     def points(self):
         """Which way the tool points."""
@@ -114,10 +117,10 @@ def one_way(name):
     good = its.board.link.state == "on" and its.board.link.led == "yes"
     its.board.link.lead_ends()
     good = its.board._answered(1.0) and good and its.board.link.led == "no"
-    stood, begins = np.array(its.board.link.report["target"]) / its.board.text["joint"]["pulses"] * 360, its.arm.clock.now
+    stood, rested = np.array(its.board.link.report["target"]) / its.board.text["joint"]["pulses"] * 360, its.arm.angles()
     its.board.follow(lambda s: stood + np.array([0, 0, 0, 0, 3.0, 0]) * (1 - np.cos(np.pi * min(s, 1.0))) / 2, 1.0)
     its.arm.clock.run(2.0)
-    ends = its.arm.angles() - stood
+    ends = its.arm.angles() - [*rested[:4], stood[4], rested[5]]                # J1 may rest a little beside its target, for the same reason
     out.append((good and its.board.link.state == "on" and np.abs(ends - [0, 0, 0, 0, 3.0, 0]).max() < 0.05, f"{name}: then it is led no more, and goes along a path from there{'. NOT: ' + its.board.link.why if its.board.link.why else ''}"))
     return out
 

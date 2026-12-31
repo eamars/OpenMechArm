@@ -413,8 +413,10 @@ weights = 20                # ms between two sums of what each joint has to give
 silent = 100                # ms without one, and the arm stands where it is
 rests = 1000                # ms from its beginning in which nobody pushes: in the second half it finds out what it feels then. A tool that is heavier than thought shows there
 leaned = 0.67               # of `dead` that this may come to. So when somebody leaned on it meanwhile it does not run off once they let go
+drag = 50.0                 # N at the tool for each m/s that it goes, whichever way, when it keeps its direction
+least = 0.4                 # N·m for each rad/s that a joint takes besides: for the stretched arm, where no joint takes the tool further out
 fastest = 45                # degrees a second: no joint goes faster, also one that hardly moves the tool, as J6
-[led.by.PHU20H-90-101]      # dead = N·m felt that it does not answer; drag = N·m for each rad/s it goes; smooth = s, twice; direct = N·m for each rad/s that what the smoothing takes out moves it, 0 = not:
+[led.by.PHU20H-90-101]      # dead = N·m felt that it does not answer; drag = N·m for each rad/s it goes when every joint gives way by itself; smooth = s, twice; direct = N·m for each rad/s that what the smoothing takes out moves it, 0 = not:
 dead = 3.0                  #        without it the stretched arm swings with 2 kg; spring = N·m/rad of the gear up to the first of `bends`, up to the second and beyond, N·m: Harmonic Drive's for this size,
 drag = 15.0                 #        less what EYOU's one figure is below their middle one
 smooth = 0.08

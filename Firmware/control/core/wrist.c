@@ -41,9 +41,21 @@ static float dot(const float *a, const float *b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
+// x so that m times x is `by`. m is the same across its diagonal
+static void solved(float m[3][3], const float *by, float *x) {
+    float c[3][3];
+    cross(m[1], m[2], c[0]);
+    cross(m[2], m[0], c[1]);
+    cross(m[0], m[1], c[2]);
+    float all = dot(m[0], c[0]);
+    for (int i = 0; i < 3; i++) {
+        x[i] = (c[0][i] * by[0] + c[1][i] * by[1] + c[2][i] * by[2]) / all;
+    }
+}
+
 // x so that the wrist, turning its joints by dot(axis, x), turns the tool by `by`, but for what it leaves out: that is x times what this returns
 static float solves(float axis[JOINTS][3], const float *by, float *x) {
-    float normal[3], m[3][3], c[3][3];
+    float normal[3], m[3][3];
     cross(axis[CARRIES], axis[CARRIES + 1], normal);
     float near = dot(normal, axis[CARRIES + 2]) / STRAIGHT, left_out = near * near < 1.0f ? SOFTENS * (1.0f - near * near) : 0.0f;
     for (int i = 0; i < 3; i++) {
@@ -54,13 +66,7 @@ static float solves(float axis[JOINTS][3], const float *by, float *x) {
             }
         }
     }
-    cross(m[1], m[2], c[0]);
-    cross(m[2], m[0], c[1]);
-    cross(m[0], m[1], c[2]);
-    float all = dot(m[0], c[0]);
-    for (int i = 0; i < 3; i++) {
-        x[i] = (c[0][i] * by[0] + c[1][i] * by[1] + c[2][i] * by[2]) / all;
-    }
+    solved(m, by, x);
     return left_out;
 }
 
@@ -85,6 +91,29 @@ void wrist_shares(const int32_t *stands, float *felt) {
     for (int j = 0; j < CARRIES; j++) {
         felt[j] -= dot(axis[j], x);
     }
+}
+
+void wrist_goes(const int32_t *stands, const float *answers, float *speed) {
+    float axis[JOINTS][3], goes[CARRIES][3], m[3][3], past[3] = {0};             // goes: how the wrist's centre moves with each joint, mm for each rad. past: from the next joint's place to that centre, as the joints beyond turn it
+    axes(stands, axis);
+    for (int j = CARRIES - 1; j >= 0; j--) {
+        float from[3];
+        const float *next = j == CARRIES - 1 ? WRIST : ON_AXIS[j + 1];
+        for (int i = 0; i < 3; i++) {
+            from[i] = next[i] - ON_AXIS[j][i];
+        }
+        carried(from, j + 1, stands);
+        for (int i = 0; i < 3; i++) {
+            past[i] += from[i];
+        }
+        cross(axis[j], past, goes[j]);
+    }
+    for (int i = 0; i < CARRIES; i++) {
+        for (int k = 0; k < CARRIES; k++) {
+            m[i][k] = LED_DRAG * dot(goes[i], goes[k]) + (i == k ? LED_LEAST : 0.0f);
+        }
+    }
+    solved(m, answers, speed);
 }
 
 // Turns the arrows by a small turn x, times `by`
