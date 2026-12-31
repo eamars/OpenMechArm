@@ -15,7 +15,7 @@ With its printed skin and nothing on its tool flange. Behind the base are the ar
 All of this runs in the simulator, with 2 kg on the flange unless it says otherwise.
 
 - **Carries 2 kg at full reach,** and a tool of up to 3 kg close to the flange.
-- **Changes its own tools.** Every tool has the same back half. A ring on the arm, turned by 30°, locks it without a key, a plug or a cable, and spring contacts pass 48 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
+- **Changes its own tools.** Every tool has the same back half. A ring on the arm, turned a little, locks it without a key, a plug or a cable, and spring contacts pass 48 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
 - **Charges powder.** With its gripper it carries the OpenTrickler's cup from the scale to ten shells and pours each charge through a funnel, about 30 s a shell without the trickling. It first finds the shell block by touch. An overcharge goes back into the hopper.
 - **Prints in curved layers.** The slicer in this repo takes any STL or STEP part, lays curved layers and plans the arm's motion round everything in the way. Over a 250 × 250 mm plate the nozzle prints up to 200 mm high and leans up to 30°.
 - **Has a hard-wired emergency stop.** A safety relay cuts the joints in two steps, and each part of that circuit is broken in turn in the simulator. Rubber at the hard stops of base, shoulder and elbow takes a runaway joint.
@@ -86,7 +86,6 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
 | `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the gripper, the hot tool, the round posts and the lock switch in [`docs/`](docs/), drawn from the parts |
 | `CAD/skin/pictures.py` | the pictures of [`docs/skin.md`](docs/skin.md): how each section of the skin comes apart, and one shell of it from inside |
-| `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Hardware/boards/first_try.py` | the picture on each board's page that shows where the meter goes when the board is tried on the bench for the first time |
 | `Hardware/boards/plugs.py` | can a hand get to every plug, 48 V screw and USB socket of the boards with the arm together: what comes off first, and which tool. The table is in [`docs/electrics.md`](docs/electrics.md) |
@@ -149,7 +148,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, how tools are changed, the gripper, the touch probe, the skin, and the rules for machining |
 | [`docs/skin.md`](docs/skin.md) | how the printed skin is held, split, printed and cooled, and the threads it needs in the metal |
 | [`docs/tool-change.md`](docs/tool-change.md) | how a tool is locked in and out at its holder, step by step in pictures, and what happens when something is not as it should be |
-| [`docs/lock-contacts.md`](docs/lock-contacts.md) | the tool lock contact by contact: stress, wear, hard hits and materials, what could change, and the tests that settle it |
+| [`docs/lock-contacts.md`](docs/lock-contacts.md) | the tool lock contact by contact: what presses there, what gives first, wear, hard hits, and the tests that settle it |
 | [`docs/making.md`](docs/making.md) | how each milled part is held and cut, and what its shop drawing has to say |
 | [`docs/drawings/`](docs/drawings/README.md) | the shop drawings: a sheet for each metal part that a shop makes, with what it has to hit |
 | [`docs/making-sheets/`](docs/making-sheets/README.md) | a page for each part made or printed for the arm: the block and the clampings, or how it lies on the printer's bed, in pictures |
