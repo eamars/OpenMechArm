@@ -1,6 +1,6 @@
 """The sums behind README.md: what looser fits, looser pins and less flat seats do to the arm. Reads the repo, changes nothing.
-Run from the repo's root:  python docs/developments_plans/ADR-018-v3/tight-sizes/sums.py [arm|stops|change|pin|face] ...     all five: under a minute
-                           python docs/developments_plans/ADR-018-v3/tight-sizes/sums.py fetch all 100 101 102     these made arms take their touch probe, through the whole simulated chain
+Run from the repo's root:  python docs/developments_plans/ADR-018-v3/tight-sizes/sums.py [arm|stops|change|pin|face|posts] ...     all six: some two minutes
+                           python docs/developments_plans/ADR-018-v3/tight-sizes/sums.py fetch loose air 100 101     these made arms take their touch probe, through the whole simulated chain
 By sum, nothing measured. "At worst" is the worst arm in twenty, as in ../measuring/README.md. measuring/reach_more.py has to have run once."""
 import math
 import os
@@ -20,18 +20,19 @@ JOINTS = ("J1", "J2", "J3", "J4", "J5", "J6")
 RING = {"J1": .035, "J2": .035, "J3": .030, "J4": .030, "J5": .030, "J6": .030}            # mm, h7: how far under its name each joint's own ring may be (EYOU's drawings)
 PIN = (3.992, 4.000)                        # a needle roller, a hair under its name
 BORE = .1                                   # mm a joint's own bore may be over its name: on EYOU's drawing of the PHU14. None is given for the two others, taken alike
-# what each drawing asks, mm: how much wider than its name a hole may be; and of the plug how far under it is, at the least and at the most
-TODAY = dict(pocket={j: r for j, r in RING.items()} | {"J6": .074}, rim=.030, plug_hole=.027, plug=(.02, .05), slot=.03, round=.012, flat=.03)
-LOOSE = dict(pocket=dict.fromkeys(JOINTS, .1), rim=.1, plug_hole=.1, plug=(.02, .12), slot=.1, round=.1, flat=.05)
+AIR, GROOVE = .5, .2                        # mm to each side: an M8 in its hole; a base post in its groove under the top plate
+# what each drawing asks, mm: how much wider than its name a hole may be; how far the plug, or the plain pin in its place, is under it, at the least and at the most;
+# and how far J1 may lean, mm over 100, by the base's posts and the floors they stand on
+TODAY = dict(pocket={j: r for j, r in RING.items()} | {"J6": .074}, rim=.030, plug_hole=.027, plug=(.02, .05), slot=.03, round=.012, flat=.03, base=.1)
+LOOSE = dict(pocket=dict.fromkeys(JOINTS, .1), rim=.1, plug_hole=.1, plug=(.03, .03), slot=.1, round=.1, flat=.05, base=.1)
 SETS = {
     "as drawn today": TODAY,
     "pockets and rim +0.1 / 0": TODAY | {k: LOOSE[k] for k in ("pocket", "rim")},
-    "plugs and their holes looser": TODAY | {k: LOOSE[k] for k in ("plug_hole", "plug")},
+    "plain pins for plugs, their holes +0.1 / 0": TODAY | {k: LOOSE[k] for k in ("plug_hole", "plug")},
     "both pin holes 4.00 to 4.10": TODAY | {"slot": .1, "round": .1},
     "seats flat to 0.05": TODAY | {"flat": .05},
     "all of these": LOOSE,
-    "all of these, but the plugs to ±0.02": LOOSE | {"plug": (.02, .06)},
-    "all of these, but the plugs and their holes as today": LOOSE | {k: TODAY[k] for k in ("plug_hole", "plug")},
+    "all of these, and the base's posts within 0.1": LOOSE | {"base": .17},
     "all of these, but the round pin holes reamed, H7": LOOSE | {"round": .012},
 }
 MANY = 400_000
@@ -70,6 +71,7 @@ def sizes(s, usual):
         usual[8 * i + 2:8 * i + 4] = math.sqrt(.1 ** 2 / 3 + play)
         usual[8 * i + 4:8 * i + 6] = s["flat"] / out / math.sqrt(3)
         usual[8 * i + 7] = zero / pin_at
+    usual[:2] *= s["base"] / .1
     return usual
 
 
@@ -87,11 +89,11 @@ def one_set(job):
     usual = sizes(SETS[label], o.seats())
     plan = o.Plan(table.ways, o.chosen(table.ways, table.POSTS, 100, usual, table.ask))
     before, after = (np.array(o.tried(plan, table.work, usual, arms, measured, seed=5)) for measured in (False, True))
-    return label, before, after, at_the_probe(usual, arms)
+    return label, before, after, np.linalg.norm(at_the_probe(usual, arms), axis=1)
 
 
 def at_the_probe(usual, arms):
-    """mm that an arm which was never measured comes beside its touch probe's holder."""
+    """mm that an arm which was never measured comes beside its touch probe's holder, three ways, one row for each arm."""
     import tool_change
     q = np.asarray(tool_change.solve(tool_change.waiting(tool_change.TOOLS.index("touch probe"))))[None]
     sag = o.ms.sags(q, o.shape.tip(np.zeros(o.ARM), q, 0.0, (0, 0, 0)))
@@ -100,7 +102,7 @@ def at_the_probe(usual, arms):
         x, unknown = o.ms.made(o.shape_of(usual), chance, o.ENCODER)
         y = np.append(x[:76], 0.0)
         y[48:51] = 0
-        out.append(np.linalg.norm(o.shape.tip(y, q, sag, (0, 0, 0), unknown=unknown) - drawn))
+        out.append((o.shape.tip(y, q, sag, (0, 0, 0), unknown=unknown) - drawn)[0])
     return np.array(out)
 
 
@@ -116,7 +118,7 @@ def arm(arms=300):
 # ---- the shoulder's two stops
 def stops():
     print("\nThe shoulder's two rubber rings: by how much one is met before the other, mm. 0.5 is allowed")
-    for label in ("as drawn today", "pockets and rim +0.1 / 0", "plugs and their holes looser", "all of these, but the plugs to ±0.02", "all of these"):
+    for label in ("as drawn today", "pockets and rim +0.1 / 0", "plain pins for plugs, their holes +0.1 / 0", "all of these"):
         s, chance = SETS[label], np.random.default_rng(2)
         threads = sum(.05 * np.sqrt(chance.uniform(0, 1, MANY)) * np.cos(chance.uniform(0, 2 * np.pi, MANY)) for _ in range(2))
         keys = sum(chance.uniform(-.05, .05, MANY) for _ in range(2))
@@ -134,7 +136,7 @@ def change(many=200_000):
     import tool_change as tc
     print(f"\nAnother joint in the old one's place, its zero by its pin: how far the tool face then comes over the probe's holder, whose mouths catch {m.CATCHES} mm")
     held = tc.solve(tc.waiting(tc.TOOLS.index("touch probe")))
-    for label in ("as drawn today", "pockets and rim +0.1 / 0", "both pin holes 4.00 to 4.10", "plugs and their holes looser", "all of these, but the plugs to ±0.02", "all of these, but the plugs and their holes as today", "all of these"):
+    for label in ("as drawn today", "pockets and rim +0.1 / 0", "both pin holes 4.00 to 4.10", "plain pins for plugs, their holes +0.1 / 0", "all of these"):
         s, line = SETS[label], []
         for i, j in enumerate(("J1", "J2", "J3")):
             chance = np.random.default_rng(4)
@@ -187,12 +189,72 @@ def face():
         print(f"  {kind:<18}" + "   ".join(f"flat to {flat}: {205e3 / 1.3 * (flat / (screws / 2) ** 2) * thick / 2:3.0f}" for flat in (.01, .03, .05)))
 
 
+# ---- the posts
+def in_their_holes(chance, many, at, middle, groove=None):
+    """How a plate on these screws may lie: its middle beside its place, two ways, and turned, rad. It lies anywhere where every screw still has air. groove: no more than that towards the middle and away from it."""
+    at, out = np.array(at, float) - middle, np.empty((0, 3))
+    wide = 3 * AIR / np.linalg.norm(at - at.mean(0), axis=1).max()
+    while len(out) < many:
+        x = chance.uniform(-1, 1, (4 * many, 3)) * [AIR + wide * np.linalg.norm(at.mean(0)), AIR + wide * np.linalg.norm(at.mean(0)), wide]
+        there = x[:, None, :2] + x[:, None, 2:] * np.stack([-at[:, 1], at[:, 0]], 1)
+        fits = (np.linalg.norm(there, axis=2) < AIR).all(1)
+        if groove:
+            fits &= (np.abs((there * at).sum(2)) / np.linalg.norm(at, axis=1) < groove).all(1)
+        out = np.concatenate([out, x[fits]])
+    return out[:many]
+
+
+def stands(chance, many):
+    """The arm against the touch probe's holder, by the air at both ends of the base's four posts and of the holder's two: a shift, two ways, and a turn about J1, rad."""
+    import tool_change
+    from dims import POST_AT, PROBE_POSTS
+    holder = tool_change.holder_at("touch probe")
+    its = [(holder @ [x, y, 0, 1])[:2] for x, y in PROBE_POSTS]
+    base = [(x * POST_AT, y * POST_AT) for x in (-1, 1) for y in (-1, 1)]
+    zero = np.zeros(2)
+    return (in_their_holes(chance, many, base, zero, GROOVE) + in_their_holes(chance, many, base, zero)
+            - in_their_holes(chance, many, its, zero) - in_their_holes(chance, many, its, zero)), holder[:2, 3]
+
+
+def posts(many=4000):
+    """What the ends of the touch probe's two posts and of the base's four need."""
+    begin()
+    chance = np.random.default_rng(6)
+    aside = lambda room, k=1: np.pad(beside(chance, np.full(many, room / math.sqrt(k))), ((0, 0), (0, 1)))           # k posts lean each its own way and share it
+    print("\nThe touch probe's holder and a new arm, mm beside each other: the usual one, the worst in twenty, and how many are over 1.2 mm")
+    for label in ("as drawn today", "all of these"):
+        off = at_the_probe(sizes(SETS[label], o.seats()), many // 4)
+        move, there = stands(chance, many)
+        loose = off + np.pad(move[:, :2] + move[:, 2:] * [-there[1], there[0]], ((0, 0), (0, 1)))
+        for what, at in (("counted as until now", off), ("and the air at all posts' ends", loose), *((f"  the same, the posts' ends square within {s}", loose + aside(2 * s / 20 * 84, 2) + aside(2 * s / 34 * 98.5, 4)) for s in (.05, .1, .2))):
+            far = np.linalg.norm(at, axis=1)
+            print(f"  {label:<16} {what:<48} {np.median(far):.2f}, {np.percentile(far, 95):.2f}, {(far > 1.2).mean():.0%}")
+    pull, e, d, long = 12 / (.2 * .008), 69e3, 34.0, 98.5                    # N, an M8 at 12 N·m; MPa; a base post, mm
+    post, plate = long / (4 * e * math.pi * d ** 4 / 64), lambda thick, out: (math.log(out / (d / 2)) - .4) / (4 * math.pi * e * thick ** 3 / 10.92)
+    gives = post + plate(12, 60)                                             # rad for each N·mm: the post held at its far end, and the plate round its foot (roughly)
+    print(f"  A base post whose end slants: its screw draws it flat all over up to {pull * d / 8 * gives * d:.3f} mm over the end, and at {pull * d / 2 * gives * d:.2f} it stands on one edge. Roughly")
+    for short in (.05, .1):
+        print(f"  One base post {short} shorter than the three others: J1's seat twists by {short / 4 / 45 ** 2 * 42 ** 2:.3f} mm, and J1 leans by {short / 90 * 100:.2f} mm over 100 at the most, with two of them so")
+
+
 # ---- through the chain: does an arm made so get its touch probe, never having been measured?
 def fetch(job):
-    label, seed = job
+    label, seed, air = job
     import measure_check as mc
     was = mc.touched.seats
     mc.touched.seats = lambda shape: sizes(SETS[label], was(shape))
+    if air:
+        import mujoco
+        crooked, (x, y, turn) = mc.crooked, stands(np.random.default_rng(1000 + seed), 1)[0][0]
+
+        def stands_aside(model, numbers):                   # the whole arm beside the holder and turned against it
+            crooked(model, numbers)
+            first, by, quat = model.body("link1").id, np.array([math.cos(turn / 2), 0, 0, math.sin(turn / 2)]), np.zeros(4)
+            c, s = math.cos(turn), math.sin(turn)
+            model.body_pos[first] = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ model.body_pos[first] + [x / 1000, y / 1000, 0]
+            mujoco.mju_mulQuat(quat, by, model.body_quat[first].copy())
+            model.body_quat[first] = quat
+        mc.crooked = stands_aside
     with tempfile.TemporaryDirectory() as folder:
         b = mc.Bench(seed, folder)
         no, began = b.asks("switch on") or b.hand.do("set zeros fine"), b.arm.clock.now
@@ -205,10 +267,10 @@ def fetch(job):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["fetch"]:
-        label = {"all": "all of these", "today": "as drawn today"}[sys.argv[2]]
+        label, air = {"loose": "all of these", "today": "as drawn today"}[sys.argv[2]], sys.argv[3] == "air"
         with side_by_side(8) as pool:
-            for _, seed, no in pool.map(fetch, [(label, int(n)) for n in sys.argv[3:]]):
-                print(f"  {label}, arm {seed}: {no or 'has its probe'}", flush=True)
+            for _, seed, no in pool.map(fetch, [(label, int(n), air) for n in sys.argv[3 + air:]]):
+                print(f"  {label}{', with the air of the M8' if air else ''}, arm {seed}: {no or 'has its probe'}", flush=True)
     else:
-        for name in sys.argv[1:] or ("pin", "stops", "change", "face", "arm"):
+        for name in sys.argv[1:] or ("pin", "stops", "change", "face", "posts", "arm"):
             globals()[name]()

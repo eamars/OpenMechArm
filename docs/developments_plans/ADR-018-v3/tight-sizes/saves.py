@@ -3,7 +3,7 @@ From the prices as the two pages took them apart on 31 December 2026 (../shop-pr
 FACTOR = {"ISO": 1.0, "0.10": 1.1, "0.05": 1.3, "0.02": 2.5}
 YUAN = 6.6621                       # for a US dollar, the European Central Bank's rate of 30 December 2026
 # part: pieces, class now, class proposed, whether that hangs on the output's face being 0.05 flat; all its pieces at JLC in US$: price, of it cutting; at 嘉立创 in yuan the same.
-# The cutting of the four holder's posts at 嘉立创 is reckoned: their material taken to grow with the pieces as it does at JLC
+# The cutting of the two posts is reckoned: their material taken to grow with the pieces as the tool plate's does at JLC
 PARTS = {
     "Base plate": (1, "0.02", "0.10", False, (75.77, 45.31), (359.30, 180.00)),
     "Base top": (1, "0.02", "0.05", False, (65.39, 51.80), (286.74, 205.76)),
@@ -13,9 +13,7 @@ PARTS = {
     "Forearm's end wall": (1, "0.02", "0.05", False, (94.92, 78.56), (411.04, 314.81)),
     "Wrist bracket 1": (1, "0.02", "0.05", True, (197.50, 161.08), (881.76, 667.38)),
     "Wrist bracket 2": (1, "0.02", "0.05", True, (164.36, 133.67), (734.45, 553.85)),
-    "Tool holder, post": (4, "0.05", "0.10", False, (98.36, 83.00), (499.84, 409.20)),
-    "Centring plug, thick": (1, "0.02", "0.05", False, (34.96, 30.34), (134.31, 107.16)),
-    "Centring plug, thin": (1, "0.02", "0.05", False, (33.30, 29.06), (127.60, 102.60)),
+    "Touch probe's post": (2, "0.05", "0.10", False, (60.12, 48.35), (268.70, 199.50)),
 }
 total = {}
 for part, (pieces, now, then, hangs, *shops) in PARTS.items():
