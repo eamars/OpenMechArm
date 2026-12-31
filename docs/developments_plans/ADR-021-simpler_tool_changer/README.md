@@ -9,7 +9,7 @@
 
 **What started it (owner, 2026-12-31):** "how to optimize and simplify the design so it will reach the target strength without adding fragile path. And if any part if prone to fail, then we should design the part easily replaceable and low cost to make."
 
-The study with its pictures, sums and sources: [the wedge ring](research/README.md), [what stands behind it](research/more.md), and [the market as it was looked at on 24 December](research/market-2026-12-24.md).
+The study with its pictures, sums and sources: [the wedge ring](research/README.md), [what stands behind it](research/more.md), [the market as it was looked at on 24 December](research/market-2026-12-24.md), and [what can be bought ready-made](research/off-the-shelf.md).
 
 ## The proposal
 
@@ -82,6 +82,16 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 **What stays glued:** the six rollers in the flange's front and the three balls in each tool plate, as today. They place the tool, and their pockets are wide enough for the cutter.
 
+## What can be bought ready-made
+
+**What started it (owner, 2026-12-31):** "how many parts can be bought off the shelf? Or closed to the off the shelf part so we can adjust our design to accommodate?"
+
+[The study](research/off-the-shelf.md) went through 13 kinds of parts: those of the tool changer, and the posts, strips and plugs of the same sort elsewhere.
+
+- **Nothing of the lock.** A dozen ready-made ones were looked at. Each needs a milled plate of ours on both sides all the same, so none saves money. One, ATI's hand-worked MC-6, holds its tools just as the wedge ring does and is rated at 13.6 N·m. It adds a flat at the end of each ramp and a catch, so that it cannot shake loose. The wedge ring hangs on friction, and what watches over that stands [below](#what-nobody-knows-yet).
+- **Four kinds are bought, for US$ 26 in the place of 194:** the tool holders' posts as pieces of the mast's profile, the steel strips under the bench, and both centring plugs as plain pin gauges.
+- **Two kinds of posts stay milled for now,** the base's and the touch probe's. A new arm has to find its probe before anything on it has been measured, so their ends have to be square, and the shop promises only their length. If a person there does promise it, another 92 dollars go.
+
 ## What nobody knows yet
 
 **The friction between the greased pads and the ring's hard coat.** It is taken as 0.08 to 0.15, and no measured figure was found for the two. Dry POM has [0.35 at the most](https://www.mcmaster.com/product/2638T971/) by a dealer's list: the tool then lifts off at 5.3 N·m at the least, and J6 opens the lock with half the torque it has. So both ways of being wrong are mild, and both are noticed:
@@ -99,7 +109,7 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ## What it asks of whom
 
-- **Mechanical:** the flange with its three pockets, the pads and their screws, the ring and the washers drawn anew. The holder's recess wider by the slip tape and its studs 0.3 mm further apart. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
+- **Mechanical:** the flange with its three pockets, the pads and their screws, the ring and the washers drawn anew. The holder's recess wider by the slip tape and its studs 0.3 mm further apart. The holders' posts as profile, with their holes in plate and foot 5 mm further in. The centring plug's hole in five parts as wide as the joint's own, its edges rounded. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
 - **Software:** "shut" is no longer a place but a torque that J6 reaches within a range of angles. The arm remembers that angle for each tool. The reading of the switch's setting goes.
 - **Making:** drawings, tool paths, pages and pictures of these parts, and their prices at the shops, the pads' among them.
 - **Electronics:** nothing.
