@@ -204,21 +204,21 @@ J1, J2 and J3 each get a small magnet in the part that turns and a sensor in the
 | **What it is worth** | a first zero, good enough to fetch the touch probe. The arm switches on and moves with it, but runs no job until the probe has set it fine. The arm's computer remembers that with the power off. The first fetch goes down onto the probe slowly, feeling for it: a mark that is a little off ends in a stop |
 | **How it goes** | up first, from however the arm lies: "The way up", below. At its mark the joint turns past the magnet, back and forth. The middle between the two edges of the field is the mark. Then it turns to its true 0, stands on its brake there and takes its zero |
 | **The shoulder** | cannot go straight to its 0: the folded arm would meet its base. The elbow swings over first, and the base turns to 0 |
-| **How exact** | the same joint that has lost its zero comes to within 0.08° in the simulator, with 0.05 mm of creep since. **Another** joint sits a little beside the old one in its pocket, the link a little beside its old place on the joint, up to 0.13 mm together at J1 and 0.23 at J2 and J3, and its motor bends the field its own way. The table below says what that comes to |
+| **How exact** | the same joint that has lost its zero comes to within 0.08° in the simulator, with 0.05 mm of creep since. **Another** joint sits a little beside the old one in its pocket, the link a little beside its old place on the joint, up to 0.27 mm together at J1 and 0.4 at J2 and J3, and its motor bends the field its own way. The table below says what that comes to |
 | **When it does not work** | the magnet is lost or weak, the sensor's wire is off, or the two passes do not agree: the page says which, and the pin is left. When J4, J5 or J6 is in doubt as well, their pins come first |
 
 **After a joint was changed,** how far the tool face comes from its old place over the touch probe's holder, whose mouths catch 1.75 mm. By sum over 400,000 changes, nothing measured (`python sim/marks_check.py how_often`):
 
 | Another | Its zero from | Within 1 mm | Within 1.75 mm | All at its worst together |
 |---|---|---|---|---|
-| J1 | mark | all | all | 1.2 mm |
-| J1 | pin | all | all | 0.9 mm |
-| J2 | mark | 96 of 100 | all | 2.1 mm |
-| J2 | pin | 98 of 100 | all | 1.5 mm |
-| J3 | mark | 84 of 100 | 998 of 1000 | 2.7 mm |
-| J3 | pin | 84 of 100 | 998 of 1000 | 2.4 mm |
+| J1 | mark | all | all | 1.9 mm |
+| J1 | pin | all | all | 2.2 mm |
+| J2 | mark | 998 of 1000 | all | 3.0 mm |
+| J2 | pin | 999 of 1000 | all | 3.1 mm |
+| J3 | mark | 98 of 100 | all but 1 in 10,000 | 4.1 mm |
+| J3 | pin | 96 of 100 | all but 3 in 10,000 | 5.1 mm |
 
-So the pin is no truer than the mark then: each holds the link at one point some 50 mm from the axis. But the two are held at different points and miss at different times: where the mark misses, the pin as a rule does not.
+So the pin is no truer than the mark then: each holds the link at one point some 50 mm from the axis. An arm that misses the probe feels that and stops, and somebody puts the probe on by hand.
 
 **What the marks do not see:** they were learnt from the zeros that the pins showed. A pin that was not in all the way is wrong in the mark too; more than 1.5° beside the drawing, and the arm does not learn it.
 

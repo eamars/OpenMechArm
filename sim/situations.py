@@ -18,11 +18,11 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
 
 import dims  # noqa: E402
+import tolerance  # noqa: E402
 from link import own_mark  # noqa: E402
 from magnet_marks import MAGNET, MARKED, TEXT  # noqa: E402
 
 SHOULDER = 1
-HOLE, SLOT, PIN = 4.006, 4.015, 3.996       # mm, a zero pin and what it goes through, each in the middle of what it may be: H7, 4.00 to 4.03, a needle roller a hair under size (docs/accuracy.md)
 
 
 def bench(probe_on=False, **how):
@@ -94,8 +94,8 @@ def taking(says="shutting the hotend's lock", after=2.05):
 
 
 def goes_in(joint):
-    """Degrees beside its zero at which this joint's pin still goes in."""
-    return math.degrees((HOLE + SLOT - 2 * PIN) / 2 / dims.ZERO_AT[joint][0])
+    """Degrees beside its zero at which this joint's pin still goes in: its hole, its slot and the pin each in the middle of what it may be."""
+    return math.degrees((tolerance.FIT + tolerance.ZERO_UNDER) / 2 / dims.ZERO_AT[joint][0])
 
 
 def with_a_new_control_board():

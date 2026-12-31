@@ -31,9 +31,12 @@ NEEDED = {name: about[2] for name, about in magnets._sum().JOINTS.items()}      
 ALL = magnets._sum().JOINTS
 MARK = by_hand.MARKED
 CATCHES = 1.75              # mm that the mouths of the probe's holder catch to each side (ADR-013's README, "The first step has to be good only to take the probe")
-BACK_ON = {"J1": (0.07, 0.06), "J2": (0.07, 0.16), "J3": (0.06, 0.16)}      # mm that another joint may sit beside the old one in its pocket, and the link beside its old place on the joint: by the
-#                             fits, at the most (docs/developments_plans/ADR-013-v2/research/mechanical-room-and-heat.md, "Places for the marks")
-PIN = 0.03                  # mm the pin may stand beside the middle of its hole and slot (arm/tolerance.py)
+FIT, UNDER = tolerance.FIT, tolerance.UNDER
+SEATS = {name: (((FIT, tolerance.RING[name], 0.0),), ((FIT, tolerance.OUTPUT, 0.0),) if name == "J1" else ((FIT, 0.0, UNDER[name]), (0.0, tolerance.BORE, UNDER[name]))) for name in ALL}
+#                             the seats of a joint in its pocket, and of the link on the joint: at J1 on a rim, at the others on a plug in two holes. The room in each, mm: up to so much by what stays when the
+#                             joint is changed, up to so much by what comes new, and what is always there
+BACK_ON = {name: tuple(sum(map(sum, seats)) for seats in SEATS[name]) for name in ALL}      # mm that another joint may sit beside the old one, and the link beside its old place on the joint, at the most
+PIN = FIT + tolerance.ZERO_UNDER        # mm the pin may stand beside the middle of its hole and slot together, at the most; tolerance.ZERO as a rule
 said = []
 
 
@@ -105,7 +108,7 @@ def finds(name, count, beside, spare, known):
     shift = moved(name, spare)
     good = not no and ("another joint" if spare else "feel that it stands elsewhere") in plain and beyond < (shift + 2 * bent(name) + 0.02 if spare else NEEDED[name]) and limits.standing(arm) and not board.link.doubts and not asks("switch on")
     say(good, f"{'another' if spare else 'the same'} {name} that says {count:+g} degrees more than where it stands, {abs(beside):g} from its mark: it finds its zero in {took:.0f} s without a pin, up first, {beyond:.2f} degrees beside the true one, of "
-              f"which {shift:.2f} are the metal's. To take the probe it needs {NEEDED[name]}{'; ' + no if no else ''}")
+              f"which {shift:.2f} are the metal's{', every fit at its worst' if spare else ''}. The probe is caught up to {NEEDED[name]}{'; ' + no if no else ''}")
 
 
 def after_a_change(name, many=400_000):
@@ -120,13 +123,21 @@ def after_a_change(name, many=400_000):
     reach = (after @ tool_change.ARM.home)[:3, 3] - tool_change.ARM.points[j]
     reach = reach - axis * (axis @ reach)
 
-    def beside(mm):
-        far, way = mm * np.sqrt(chance.uniform(0, 1, many)), chance.uniform(0, 2 * np.pi, many)
+    def lies(room):
+        far, way = room / 2 * np.sqrt(chance.uniform(0, 1, many)), chance.uniform(0, 2 * np.pi, many)
         return np.outer(far * np.cos(way), u) + np.outer(far * np.sin(way), v)
+
+    def beside(seats):
+        """From where it lay to where it lies now: each time anywhere where the room lets it."""
+        out = np.zeros((many, 3))
+        for stays, comes, always in seats:
+            room = always + chance.uniform(0, stays, many)
+            out += lies(room + chance.uniform(0, comes, many)) - lies(room + chance.uniform(0, comes, many))
+        return out
     turned = lambda radians: tolerance.about(axis, np.zeros(3), radians)[:3, :3]
-    pocket, link = beside(BACK_ON[name][0]), beside(BACK_ON[name][1])           # the one stays with the part before the joint, the other goes round with the link
+    pocket, link = map(beside, SEATS[name])           # the one stays with the part before the joint, the other goes round with the link
     share = lambda: chance.uniform(0, 1, many) * np.cos(chance.uniform(0, 2 * np.pi, many))
-    field, pin = (lambda: np.radians(bent(name)) * (share() + share()) / 2), (lambda: chance.uniform(-PIN, PIN, many))
+    field, pin = (lambda: np.radians(bent(name)) * (share() + share()) / 2), (lambda: chance.uniform(-tolerance.ZERO, tolerance.ZERO, many))
     out = {}
     for by, (far, round_it), at, more, most in (("mark", (radius, dims.MARKS[name][2]), MARK[name]["stands"], field() - field(), 2 * np.radians(bent(name))),
                                                 ("pin", dims.ZERO_AT[name], 0.0, (pin() - pin()) / dims.ZERO_AT[name][0], 2 * PIN / dims.ZERO_AT[name][0])):
