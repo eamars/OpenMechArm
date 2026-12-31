@@ -181,7 +181,7 @@ def holding(used):
         picture, where = seen(items, turn - 125, -32, 520, there(3.5, -30, 88))
         (o, s, _), (x, y) = D.HOLDER_STUDS, D.HOLDER_POSTS[0]
         return picture, [((30, 10), "four studs hold the lock ring's lever ends", where(there(o + 4, -s - 4, D.HOLDER_FACE + D.HOLDER_STUD_TOP))),
-                         ((500, 10), "the tool plate lies in this recess", where(there(-39.5, -6, D.HOLDER_FACE - D.TOOL_PLATE + 1.5))), ((600, 480), "two posts, turned", where(there(x, y + 10, 70))),
+                         ((500, 10), "the tool plate lies in this recess", where(there(-39.5, -6, D.HOLDER_FACE - D.TOOL_PLATE + 1.5))), ((600, 480), "two posts, round steel", where(there(x, y + 10, 70))),
                          ((300, 660), "foot, two bolts through the bench", where(there(10, -107, 6)))], None
     model, data = tool_change.scene()
     for g in range(model.ngeom):

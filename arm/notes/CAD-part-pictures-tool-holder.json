@@ -1,7 +1,7 @@
 {
  "run": "CAD/part_pictures.py tool-holder",
  "wrote": {
-  "docs/pictures/tool-holder.png": "6959c84ca60b"
+  "docs/pictures/tool-holder.png": "0d280039a6b7"
  },
  "read": {
   "CAD/base/base-plate.step": "e323e66c838d",
@@ -47,7 +47,7 @@
   "CAD/meshes.py": "7a5b3e5c85e4",
   "CAD/mounts.py": "0c4d9c42bb9c",
   "CAD/order.py": "9f78bebd60b0",
-  "CAD/part_pictures.py": "396cbd14474c",
+  "CAD/part_pictures.py": "95daa9de7fbb",
   "CAD/probe/probe-foot.step": "0ecb95a0d8a7",
   "CAD/probe/probes.py": "cf9f113a629a",
   "CAD/probe/probes.toml": "560f13b3cad8",
@@ -115,7 +115,7 @@
   "Hardware/boards/pad-board/place.toml": "67f1967b955a",
   "Hardware/boards/t-board/place.toml": "961ee079a28e",
   "Hardware/boards/t-board/t-board.step": "45da58cd1ef1",
-  "Hardware/cables/open.json": "bcf178b50132",
+  "Hardware/cables/open.json": "77f6dc5196e7",
   "Hardware/vendor/models/PHU-14H-70-XX-XX-E&C-A04-20260203.STEP": "97b39b2c0d7e",
   "Hardware/vendor/models/PHU-17H-80-XX-XX-E&C-A04-20260227.STEP": "dc1a67f1c99c",
   "Hardware/vendor/models/PHU-20H-90-XX-XX-E&C-A04-20260203.stp": "f680e6d6307e",
