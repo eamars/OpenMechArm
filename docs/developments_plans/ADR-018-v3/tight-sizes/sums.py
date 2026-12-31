@@ -24,6 +24,7 @@ AIR, GROOVE = .5, .2                        # mm to each side: an M8 in its hole
 # what each drawing asks, mm: how much wider than its name a hole may be; how far the plug, or the plain pin in its place, is under it, at the least and at the most;
 # and how far J1 may lean, mm over 100, by the base's posts and the floors they stand on
 TODAY = dict(pocket={j: r for j, r in RING.items()} | {"J6": .074}, rim=.030, plug_hole=.027, plug=(.02, .05), slot=.03, round=.012, flat=.03, base=.1)
+# the seats stay asked flat to 0.03; 0.05 is to be on the safe side
 LOOSE = dict(pocket=dict.fromkeys(JOINTS, .1), rim=.1, plug_hole=.1, plug=(.03, .03), slot=.1, round=.1, flat=.05, base=.1)
 SETS = {
     "as drawn today": TODAY,

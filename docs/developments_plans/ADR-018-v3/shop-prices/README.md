@@ -83,7 +83,6 @@ The shoulder bracket would be the ninth. The switch's bridge and the two plugs a
 | Place | Asked | Where |
 |---|---|---|
 | The pocket or rim that centres a joint | H7, 0.030 to 0.035 wide; H9 for J6's | base top, shoulder bracket, upper arm, end wall, both wrist brackets |
-| The face a joint sits on | flat to 0.03 | all of the eight but the base plate, and the shoulder bracket |
 | The hole for the centring plug | H8, 0.027 wide | upper arm, forearm, both wrist brackets, tool flange |
 | The zero pin's slot, and its round hole in the part before it | 4.00 to 4.03; Ø4 H7, 0.012 wide | one or both in all of the eight, and in the shoulder bracket |
 | Only that: the base plate's two reference holes, for the same pin | Ø4 H7 | base plate. Without them it is in the class ±0.10, at 50.40 |
@@ -91,7 +90,11 @@ The shoulder bracket would be the ninth. The switch's bridge and the two plugs a
 
 All other sizes on these parts are asked to ±0.05 or wider.
 
+**How flat, square or parallel a face is does not count for the class.** It stands on the drawing for itself. No shop's page that we read counts it; that was our own rule until 2026-12-31. No price changes by that, as each of these parts has a tight size as well. Our 0.03 under a joint is within reach at both: JLC names [0.02 to 0.05 with careful finishing passes](https://jlccnc.com/blog/gdt-flatness), 嘉立创's figure stands below.
+
 **And ±0.02 does not promise them.** It is the finest that either page offers: at both, anything tighter is made as ±0.02, which may use 0.04 mm. H7, H8, both of the zero pin's holes and the plugs' ±0.015 are all narrower than that. So these have to be asked about before an order, or loosened. That belongs to the round in which every tight size is gone through again.
+
+**JLC also names a price for single tight holes:** [US$6 a product on top of ±0.05](https://jlccnc.com/help/article/cnc-machining-quotation-guide). A part whose only tight places are holes might so stay out of the dearest class. The order form has no field for it that we saw, so it is not tried.
 
 **嘉立创 says it can do better, on request.** Under [its page on standards](https://www.jlc-cnc.com/serviceGuidance/detail?id=36114&orderType=cnc) its staff write in July 2026 that it now has a group for precise parts, which goes down to ±0.01. The order form has no such class, so it would have to be asked for. ±0.01 would do for the pockets, the slot, the plug's holes and the plugs. For the Ø4 H7 of the zero pin even that is too wide: 0.02 against 0.012. [Its table for precise parts](https://www.jlc-cnc.com/serviceGuidance/detail?id=61278&orderType=cnc), thin ones left out, names 0.02 mm for how flat, parallel or square a face can be up to 100 mm, and 0.03 up to 200. So our 0.03 under a joint is within its reach.
 
@@ -187,7 +190,7 @@ Read on their own pages on 31 December 2026.
 
 1. The STEP files go into the page's first file field, one after the other, some 8 seconds each. The page's sizes are held against ours. A new part may say "Manual Quote" for a while before its price comes.
 2. "Edit Specifications" on a part. Material, then surface finish "No".
-3. The class, by the tightest size of the drawing. For a size half of its whole width counts, so +0 / -0.1 is ±0.05, and so does half of a place's Ø. How flat or square a face is does not count; the drawing asks for it ([decided afterwards](../tight-sizes/README.md#the-one-to-think-about-the-face-on-a-joints-output), the prices above still count it whole). Then the pieces. The price at the bottom follows after some seconds, and "Detail" takes it apart.
+3. The class, by the tightest size of the drawing. For a size half of its whole width counts, so +0 / -0.1 is ±0.05, and so does half of a place's Ø. Shapes, such as how flat a face is, do not count. The class holds [only for the places marked on the drawing](https://jlccnc.com/help/article/cnc-machining-ordering-guidelines). Then the pieces. The price at the bottom follows after some seconds, and "Detail" takes it apart.
 4. Threads "Yes" where the part has any: a box opens, and the PDF drawing goes in there. Without a drawing the page goes back to "No". The price stayed the same on all four parts where it was tried. So **only the drawings of the tool flange, tool plate, holder's plate and holder's post were uploaded;** the other prices were read with threads at "No". For an order each drawing has to go in, or nothing tells the shop of the threads.
 5. The window is closed with "Discard". "Save" wants a description for the customs, which is for whoever orders, so nothing was saved. The page therefore showed other delivery times only for its own settings: the flange at 55.73 in 6 days would be 75.90 in 3 days and 49.68 in 11.
 6. The map of thin walls: a click on the part's picture opens it in a new window, which the app's browser blocks when a program clicks. Its address stands as `previewUrl` in the page's answer `pollAnalysisFileResult`. Opened in a tab of its own, "Analysis Results" can be clicked about half a minute later; before that the click does nothing. Look at both sides of the part and from below.
