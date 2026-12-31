@@ -1,10 +1,10 @@
 # ADR-021: a simpler tool changer
 
 - **Asked:** Can the tool changer be made simpler and cheaper to mill without a weak place in it, and is there one to buy that does the job?
-- **Came out:** Accepted: a wedge ring in the place of today's latch and springs. All of it can be ordered online, the tool lifts off at 8.3 N·m at the least where 4.1 are needed, and the arm's half costs some US$ 190 instead of 280. Nothing bought does the job for under US$ 1,000.
+- **Came out:** Accepted: a wedge ring in the place of today's latch and springs. All of it can be ordered online, the tool lifts off at 8.2 N·m at the least where 4.1 are needed, and the arm's half costs some US$ 190 instead of 280. Nothing bought does the job for under US$ 1,000.
 - **When:** 2026-12-31
 
-**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". It is being drawn.
+**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". The lock is drawn since the same day ([as it is drawn](#as-it-is-drawn)). The bought parts, the software and the prices are open.
 **Closed when** the wedge ring is drawn, each of its parts has a shop's price, and the arm changes its tools with it in the simulator.
 
 **What started it (owner, 2026-12-31):** "how to optimize and simplify the design so it will reach the target strength without adding fragile path. And if any part if prone to fail, then we should design the part easily replaceable and low cost to make."
@@ -72,8 +72,8 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ![The pad cut through, and its pocket seen from the ring](research/pad-of-pom.png)
 
-- **Each pad is screwed on** (owner, 2026-12-31: "so the part is not just relying on the friction and no chance of being knocked out"). An M2 x 4 goes through the pad into the flange's wall, its head 0.4 mm under the pad's face. It carries no load. Its steel head also gives the magnet of the open ring something to pull on, as the study's rollers did.
-- **What the pads cost:** two kinds of part more, and plastic gives way slowly under a load. While a tool stays on, the pull sinks by 5 to 19 %, over years and up to 80 °C. The tool then lifts off at 6.7 N·m at the least, not at 8.3, where 4.1 are needed. The next change brings it back.
+- **Each pad is screwed on** (owner, 2026-12-31: "so the part is not just relying on the friction and no chance of being knocked out"). An M2 x 3 goes through the pad into the flange's wall, its head 0.4 mm under the pad's face. It carries no load. Its steel head also gives the magnet of the open ring something to pull on, as the study's rollers did.
+- **What the pads cost:** two kinds of part more, and plastic gives way slowly under a load. While a tool stays on, the pull sinks by 5 to 19 %, over years and up to 80 °C. The tool then lifts off at 6.6 N·m at the least, not at 8.2, where 4.1 are needed. The next change brings it back.
 - **The tolerance was never the trouble.** 0.1 mm at all three places moves J6's stop by 2.4°, and 0.1 mm at one place alone shifts 72 N of some 235 there. Both are allowed for.
 - **The ring itself is not made of POM.** It is the lock's spring. POM is 27 times softer than the aluminium, so the ring would be 15 mm thick in the place of 5, and it would lose half its pull within six weeks.
 - **If POM disappoints,** the same pocket takes a pad of another material, bronze for one. The flange stays.
@@ -81,6 +81,18 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 ![The glued roller and the milled bump, cut through; the roller's slot; the size that counts](research/roller-or-bump.png)
 
 **What stays glued:** the six rollers in the flange's front and the three balls in each tool plate, as today. They place the tool, and their pockets are wide enough for the cutter.
+
+## As it is drawn
+
+Drawn on 2026-12-31 ([`mechanics.md`](../../mechanics.md#the-tool-mount)), and it passes its sums (`python CAD/tool_mount.py`). Three things came out otherwise than in the study:
+
+| | Study | Drawn | Why |
+|---|---|---|---|
+| The flange's wall | 5.6 mm, x1.9 in the hardest knock | 5.2 mm, x1.4, where 1.3 is asked. The ring keeps x1.4 too | The ring needs room to turn between the wall and the screws' heads. A second washer under each head gives more, but then the heads pass J6's own screws with 0.7 mm of air in the place of 1.5 |
+| The pads | 7 x 10, the screw in the middle | 7 x 9, the screw 0.6 mm beside the middle | A pad is slanted, so it may go on one way round only |
+| The nozzle may lean | from 12 mm of flat layers on | from 13 mm on | The thicker ring stands 1 mm nearer to the printing plate |
+
+The closest margin is a pad's: in the hardest knock, at 80 °C and with only 4 parts in 10 of its face bearing, it is just at its limit. It is the cheap part, and a key changes it.
 
 ## What can be bought ready-made
 
@@ -94,7 +106,7 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ## What nobody knows yet
 
-**The friction between the greased pads and the ring's hard coat.** It is taken as 0.08 to 0.15, and no measured figure was found for the two. Dry POM has [0.35 at the most](https://www.mcmaster.com/product/2638T971/) by a dealer's list: the tool then lifts off at 5.3 N·m at the least, and J6 opens the lock with half the torque it has. So both ways of being wrong are mild, and both are noticed:
+**The friction between the greased pads and the ring's hard coat.** It is taken as 0.08 to 0.15, and no measured figure was found for the two. Dry POM has [0.35 at the most](https://www.mcmaster.com/product/2638T971/) by a dealer's list: the tool then lifts off at 5.2 N·m at the least, and J6 opens the lock with half the torque it has. So both ways of being wrong are mild, and both are noticed:
 
 | | What happens | S | O | What shows it | D | |
 |---|---|---|---|---|---|---|
@@ -109,8 +121,8 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ## What it asks of whom
 
-- **Mechanical:** the flange with its three pockets, the pads and their screws, the ring and the washers drawn anew. The holder's recess wider by the slip tape and its studs 0.3 mm further apart. The holders' posts as profile, with their holes in plate and foot 5 mm further in. The centring plug's hole in five parts as wide as the joint's own, its edges rounded. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
-- **Software:** "shut" is no longer a place but a torque that J6 reaches within a range of angles. The arm remembers that angle for each tool. The reading of the switch's setting goes.
+- **Mechanical:** the lock is drawn, and the holder's recess and studs with it. Left are the holders' posts as profile, with their holes in plate and foot 5 mm further in. The centring plug's hole in five parts as wide as the joint's own, its edges rounded. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
+- **Software:** "shut" is no longer a place but a torque, 7.5 N·m, that J6 reaches between 12 and 29.5° from open. The arm remembers that angle for each tool. The reading of the switch's setting goes.
 - **Making:** drawings, tool paths, pages and pictures of these parts, and their prices at the shops, the pads' among them.
 - **Electronics:** nothing.
 - **The DFMEA:** line W9 is weighed again. Of the six guards that wait for this, two go with the latch and the set switch (88, 93).
