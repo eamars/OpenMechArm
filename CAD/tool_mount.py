@@ -275,6 +275,23 @@ def hardest(j6=None):
     return sizing.STRONG_GEAR * (j6 or _j6())["lock_torque"]
 
 
+def before_j6():
+    """The joint before J6 that gives way first as J6 opens the lock at a holder: N·m at the ring then, its name, whose holder. What is pushed back holds what its motor gives before the gear, or
+    more: what the gear loses is on its side then. The arm's weight is left out: at the wrist it asks 0.7 N·m at the most in these poses."""
+    root = HERE.parent
+    sys.path[:0] = [p for p in (str(root / "sim" / "apps"), str(root / "sim")) if p not in sys.path]
+    import tolerance
+    import tool_change
+    joints, found = sizing.load(root / "arm" / "arm.toml", root / "arm" / "joints.toml")[1], []
+    for k, name in list(enumerate(tool_change.TOOLS))[1:]:
+        q, after, ways = tool_change.solve(tool_change.waiting(k)), np.eye(4), []
+        for i, axis in enumerate(tool_change.ARM.axes):
+            ways.append(after[:3, :3] @ axis)
+            after = after @ tolerance.about(axis, tool_change.ARM.points[i], q[i])
+        found += [(sizing.STRONG_GEAR / sizing.BEST_GEAR * j["torque_limit"] / max(abs(w @ ways[5]), 1e-6), j["name"], name) for j, w in zip(joints[:5], ways)]
+    return min(found)
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     arm, _, _ = sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")
@@ -333,6 +350,7 @@ def main() -> int:
     worst = lambda k: max(r[k] for r in rows)
     pad = D.PAD[0] * D.PAD[1] - (4 - math.pi) * D.PAD[2] ** 2 - math.pi / 4 * D.PAD_HEAD[0] ** 2
     neck = 1000 * hardest(j6) / D.RING_LEVER[0] * (D.RING_LEVER[0] - D.RING_D / 2) / (D.RING * D.RING_LEVER[1] ** 2 / 6)
+    first_way, first_joint, first_at = before_j6()
     held = 1000 * hardest(j6) / D.REST_END * (D.FLANGE_WALL - (D.RING_STOP[1] + D.FLANGE_WALL) / 2) / ((D.REST_END - D.RING_STOP[0]) * D.RING_STOP[2] ** 2 / 6)
     out = [("a ball lifting: the heaviest tool, held level as the arm speeds up; the least pull", quick * HOLDS, HOLDS * until_lift(even(low), **heavy), "N·m", 1.3),
            ("the same after five years shut, up to 80 degrees warm", quick * HOLDS, HOLDS * until_lift(even((1 - CREEPS) * low), **heavy), "N·m", 1.3),
@@ -340,6 +358,7 @@ def main() -> int:
            ("a ball lifting: J6 twisting at its drive's limit, its gear losing only 10 %, no tool's weight; the least pull", sizing.STRONG_GEAR * j6["torque_limit"], until_lift(even(low), twist=1.0), "N·m", 1.0),
            ("the shut ring creeping open: the ramps' slope against what friction holds, least friction", math.tan(math.radians(D.RAMP_SLOPE)), 2 * RUB[0], "", 2.0),
            (f"opening it by J6, its gear losing {100 * LOSES:.0f} %: shut the hardest, and friction has grown to {RUB[1]} since", float(opens(high, RUB[1], RUB[1])), least * j6["lock_torque"], "N·m", 1.3),
+           (f"the same, and {first_joint} giving way under it at the {first_at}'s holder, the first of the other joints", float(opens(high, RUB[1], RUB[1])), first_way, "N·m", 1.3),
            ("the ring at rest, shut the hardest", worst("ring"), RING_YIELD, "MPa", 1.5),
            (f"the ring in the knock, a head pulling {worst('head'):.0f} N", worst("ring_knock"), RING_YIELD, "MPa", 1.3),
            ("the flange's wall at rest", worst("wall"), WALL_YIELD, "MPa", 2.0),
