@@ -4,6 +4,8 @@
     python arm/noted.py                                         has every picture on the pages its maker noted, and is it the one that was made then?
     python behind.py                                            what is behind by now, here as everywhere
 
+What a script prints is kept as well, once a page has a figure from it (arm/pages.py).
+
 The notes lie in arm/notes, one file for each run, and git keeps them: what was run, each file that it wrote and each that it read, with a mark by which a change is seen. A comment or a line end
 changes no mark. A picture gets 256 colours: it looks the same and weighs a third; those in ALL_COLOURS keep theirs. One that came out the same to the eye as the old one is left as it was. One that did not lies beside its old one in
 out/noted, for a look: no script can tell whether it is still a good picture.
@@ -183,12 +185,22 @@ def put(file, data):
     return file.write_bytes(data)
 
 
+def changed(note):
+    """What that run has read and is another file by now."""
+    return [f for f, was in note["read"].items() if mark(f) != was]
+
+
 def run(command):
     """Runs a script and notes it. Returns its exit code."""
-    was = {f: (REPO / f).read_bytes() for f in pictures()}
+    import pages
+    was, said = {f: (REPO / f).read_bytes() for f in pictures()}, []
     with tempfile.TemporaryDirectory() as folder:
-        code = subprocess.run([sys.executable, *command], cwd=REPO, env=starts({**os.environ, "NOTED": folder})).returncode
-        if code:
+        env = starts({**os.environ, "NOTED": folder, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+        with subprocess.Popen([sys.executable, *command], cwd=REPO, env=env, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace") as program:
+            for line in program.stdout:
+                print(line, end="", flush=True)
+                said.append(line.rstrip())
+        if code := program.returncode:
             print(f"It ended with exit code {code}, so nothing is noted")
             return code
         ours.cache_clear()
@@ -204,11 +216,16 @@ def run(command):
         steps |= {f: [content(REPO / f), of, [*first, " ".join([script, *command[1:]])]] for f in between[1]}
         STEPS.parent.mkdir(parents=True, exist_ok=True)
         STEPS.write_text(json.dumps(steps), encoding="utf-8")
+    said = said if script in {source for _, _, _, source, _ in pages.links()} else []
+    if said and not wrote:
+        unsure = []                                             # what cannot be told is only from what a file in out/ was made
     for u in unsure[:4]:
         print(f"Cannot be told: {u}" + (f", and {len(unsure) - 4} more" if u == unsure[3:4] else ""))
-    if not wrote:
+    if not wrote and not said:
         print(f"{len(between[1])} files in out/ noted for the next step" if between[1] and not unsure else "It wrote nothing that can be noted")
         return 0
+    if said:
+        print("What it said is noted, as a page has a figure from it")
     for name in sorted(wrote):
         file = REPO / name
         if name.endswith(".png"):
@@ -226,11 +243,11 @@ def run(command):
         print("So nothing is noted. Every step before this one has to be run by arm/noted.py as well")
         return 1
     mark.cache_clear()
-    note = {"run": " ".join([script, *command[1:]]), **({"first": first} if first else {}), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": dict(sorted(of.items()))}
+    note = {"run": " ".join([script, *command[1:]]), **({"first": first} if first else {}), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": dict(sorted(of.items())), **({"said": said} if said else {})}
     (NOTES / f"{re.sub(r'[^A-Za-z0-9]+', '-', note['run'].replace('.py', '')).strip('-')}.json").write_text(json.dumps(note, indent=1) + "\n", encoding="utf-8", newline="\n")
-    changed = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames"], cwd=REPO, capture_output=True).stdout.decode("utf-8").split("\0")
-    if open_ := sorted({c[3:] for c in changed} & set(note["read"])):
-        print(f"Made from files that are not committed yet: {', '.join(open_[:4])}{f' and {len(open_) - 4} more' if len(open_) > 4 else ''}. In git this picture belongs beside them, not before them")
+    open_now = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames"], cwd=REPO, capture_output=True).stdout.decode("utf-8").split("\0")
+    if open_ := sorted({c[3:] for c in open_now} & set(note["read"])):
+        print(f"Made from files that are not committed yet: {', '.join(open_[:4])}{f' and {len(open_) - 4} more' if len(open_) > 4 else ''}. In git what was made from them belongs beside them, not before them")
     return 0
 
 
@@ -241,10 +258,9 @@ def behind(area, fusion=False):
         script = note["run"].split()[0]
         if AREAS.get(script.split("/")[0], "mechanical design") != area or (FUSION in note.get("first", ())) != fusion:
             continue
-        changed = [f for f, was in note["read"].items() if mark(f) != was]
-        if changed:
+        if (new := changed(note)) and note["wrote"]:
             some = lambda names, most: ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
-            out.append(f"{some(list(note['wrote']), 6)}: made before the last change of {some(changed, 3)}: {again(note)}")
+            out.append(f"{some(list(note['wrote']), 6)}: made before the last change of {some(new, 3)}: {again(note)}")
     return out
 
 

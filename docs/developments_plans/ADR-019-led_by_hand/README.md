@@ -1,5 +1,9 @@
 # ADR-019: the arm led by hand
 
+- **Asked:** Can a person take the arm at its tool and push it to a new pose, with the ordered joints and only software added?
+- **Came out:** Yes, in the simulator: 15 to 38 N at the tool in most directions, up to 70 straight out and in. Whether the real joints turn evenly enough, the first one on the bench shows.
+- **When:** 2026-12-31
+
 **Status:** open. Studied, built and tried in the simulator (2026-12-31). The master coordinator checked the figures it rests on against EYOU's manual. It changes nothing in the metal, which can be ordered without it.
 
 **What closes it:** the first joint on the bench shows whether it turns evenly enough ("What the first joint has to show"). If it does, what is built goes onto the arm; if not, it is dropped.

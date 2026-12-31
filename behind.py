@@ -2,11 +2,11 @@
 
 Run:  python behind.py
       python behind.py "wrist bracket 2"        before a part, a board or a cable is changed: all that is made from it, each with its command (arm/follows.py)
-      python behind.py make mechanical          after it: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look. Then it says what is left
+      python behind.py make mechanical          after it: makes again what is behind of one area's things, of the `pages`' figures, or of `all`, as far as that needs neither Fusion nor a look. Then it says what is left
 
 `make` commits nothing. A picture that looks the same stays as it is; one that does not is laid beside its old one in out/noted, for a look.
 
-One line for each thing that is made from the arm, by area, and under it what has not followed and the command that makes it follow. It checks nothing by itself:
+One line for each thing that is made from the arm, by area, and for what the pages say of it (arm/pages.py), and under it what has not followed and the command that makes it follow. It checks nothing by itself:
 each answer is that area's own check, asked only whether it is out of date. That something is up to date does not say that it is right: that is check.py's question.
 "Cannot tell" counts as behind: an answer that broke off. It takes some seconds; the first time after a part has changed some answers take two to four minutes, and come last.
 """
@@ -91,6 +91,16 @@ def shapes():
     return shapes_check.behind()
 
 
+def figures():
+    import pages
+    return pages.figures_behind()
+
+
+def index():
+    import pages
+    return pages.index_behind()
+
+
 def touches():
     import plate_touches
     return plate_touches.behind()
@@ -120,7 +130,9 @@ ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", draw
         ("software", "where it touches the bench to measure the arm", measures, ("sim/apps/measure_touches.py",)),
         ("software", "the programs for our boards' own chip", chips, ("Firmware/build.py",)),
         ("software", "the pages' pictures that a script draws", partial(pictures, "software"), ("arm/noted.py",)),
-        ("software", "the pictures of the tool change, simulated and drawn in Fusion", partial(pictures, "software", True), "some minutes, once before a push")]
+        ("software", "the pictures of the tool change, simulated and drawn in Fusion", partial(pictures, "software", True), "some minutes, once before a push"),
+        ("pages", "the figures that are links to where they come from, a script's as it last ran", figures, ("arm/pages.py",)),
+        ("pages", "the index of the decisions and studies", index, ("arm/pages.py",))]
 ORDER = drawn, laid, shapes, sheets             # what comes first; pictures last, as they show the rest
 
 SOON = 15.0             # s: what is answered by then is shown at once
@@ -171,6 +183,8 @@ def commands(k):
     if question is sheets:
         names = alone(named)
         return [["CAD/sheet.py", *names]] if names else []
+    if question is figures:                     # always: which scripts have to run again is not named above
+        return [["arm/pages.py"]]
     _, lines = alone(asked, k)
     found = [m[1].split() for line in lines if (m := re.search(r"(?:python|run) ((?:arm|CAD|Hardware|Firmware|sim)/\S+\.py.*)$", line))]
     return [list(c) for c in dict.fromkeys(map(tuple, found)) if c[0] in may]
@@ -189,7 +203,7 @@ def ran(words):
 def make(whose) -> int:
     areas = [a for a in dict.fromkeys(of for of, *_ in ROWS) if whose == "all" or whose and a.startswith(whose)]
     if not areas:
-        print("Whose things? python behind.py make mechanical, making, electronics or software, or all")
+        print("Whose things? python behind.py make mechanical, making, electronics, software or pages, or all")
         return 2
     bad, look, open_ = 0, [], []
     rows = sorted((k for k, (of, _, _, may) in enumerate(ROWS) if of in areas and not isinstance(may, str)), key=lambda k: ORDER.index(q) if (q := ROWS[k][2]) in ORDER else len(ORDER))
@@ -208,7 +222,7 @@ def make(whose) -> int:
             if ROWS[k][2] is not drawn:
                 break
     if look:
-        print("\nThese look different now. Whether each is still a good picture, only a look tells:\n  " + "\n  ".join(look))
+        print("\nThese are different now. Whether each is still good, only a look tells:\n  " + "\n  ".join(look))
     if open_:
         print(f"\nMade from files that are not committed yet: {'; '.join(dict.fromkeys(open_))}. What was made belongs into the same commit, or into one after it")
     print("\nWhat is left:")

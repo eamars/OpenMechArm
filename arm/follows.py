@@ -201,13 +201,15 @@ def against(there, laid):
 def seen(t):
     """The pictures on the pages, by the notes of the scripts that drew them; and the pages that name it."""
     import noted
+    from pages import links
     out, parts = [], [f for f in noted.ours().values() if f.endswith(".step") and f.startswith(("CAD/", "Hardware/boards/"))]
     file = t.file.relative_to(REPO).as_posix() if t.file else WAYS
+    named = lambda note: dict.fromkeys(page for page, _, _, source, _ in links() if source == note["run"].split()[0])
     for note in noted.notes().values():
         if file in note["read"]:
             whole = not t.file or sum(f in note["read"] for f in parts) > len(parts) / 2
             area = noted.AREAS.get(note["run"].split("/")[0], MECHANICAL)
-            out.append(Follows("all" if whole else "command", area, some([f.removeprefix("docs/pictures/") for f in note["wrote"]], 3), noted.again(note)))
+            out.append(Follows("all" if whole else "command", area, some([f.removeprefix("docs/pictures/") for f in note["wrote"]] or [f"figures on {p}" for p in named(note)], 3), noted.again(note)))
     out.append(Follows("all", SOFTWARE, "every film, in Fusion", "film/README.md"))
     for o in noted.others():
         if o["how"] == "without a script in the repo" or o["how"] == "drawn by hand" and t.kind != "part":

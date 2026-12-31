@@ -1,6 +1,10 @@
 # Where the wrist's camera takes least and sees most
 
-Software's scan of places for [the smaller camera at the wrist](README.md), of 2026-12-30. More than 100 places were tried for room and view on the simulated arm, and 13 of them were counted through all the jobs. Nothing in the design is changed by this page.
+- **Asked:** Where at the wrist does a camera stand least in the arm's way and still see the work?
+- **Came out:** The small head at today's lens place, aimed at the middle of the work. It is in the way half as often as the large camera and sees as much.
+- **When:** 2026-12-30
+
+Software's scan of places for [the smaller camera at the wrist](README.md). More than 100 places were tried for room and view on the simulated arm, and 13 of them were counted through all the jobs. Nothing in the design is changed by this page.
 
 ## The short answer
 

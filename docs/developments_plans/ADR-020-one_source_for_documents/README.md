@@ -1,6 +1,6 @@
 # ADR-020: one source of truth for the documents
 
-**Status:** decided, 2026-12-31, by the master coordinator for the owner, who reviews it. Not built yet.
+**Status:** decided, 2026-12-31, by the master coordinator for the owner, who reviews it. Built the same day: the comparison and the index ([`arm/pages.py`](../../../arm/pages.py)). The clean-up of the pages is left.
 **Closed when** `python behind.py` names a figure on a page that is not what its source says any more, the index of decisions and studies is made by a command, and the clean-up of the pages has gone by the five rules below.
 
 **What started it (owner, 2026-12-31):** "consider how to make the single source of truth for documents too, similar to your dependency tree, and our previous design for single sourced arm model, and single sourced motion generator/slicer."
@@ -56,7 +56,7 @@ squeezed with [126 to 343 N](developments_plans/ADR-018-v3/dfmea-review/pinned.p
 ```
 
 - **From the arm's data:** the title's words lead to the value. `behind.py` says "33 N·m is 35 now", and `behind.py make` can put it in.
-- **From a script:** the figure has to stand in what the script prints. The live pages name 63 scripts, and 37 of them run in `check.py` anyway. The others run once, before a cut. A person sees only what came out different.
+- **From a script:** the figure has to stand in what the script prints. What it printed is kept from its last run, in `arm/notes/`, so the comparison takes no time. **So a change that only a script would feel is not seen until that script has run again.** `python behind.py make pages`, once before a cut, runs each one again that has read something else since. A person sees only what came out different, and puts it in. The live pages name 63 scripts, and 37 of them run in `check.py` as well; those run twice then.
 - **When a value is taken out of the design,** every page that still names it says so. That is how a promise with nothing behind it is found next time.
 - **Not every figure gets one.** A size in a sentence that explains, or a figure from a paper with its link, stays as it is.
 
@@ -69,15 +69,17 @@ squeezed with [126 to 343 N](developments_plans/ADR-018-v3/dfmea-review/pinned.p
 | the program for the pinned hand prints 290 in place of 343 | that one figure |
 | the stop at 70 °C is taken out of `arm/buses.toml` | "has no such value any more", at the sentence that still promises it |
 
+**Tried again as built,** in a clean copy, on the same eight figures: each of the three changes was named, and nothing else was. For the script's, `make pages` had to run first.
+
 **What it does not find:** a figure whose old number still stands somewhere else in what the script prints. And a sentence that is wrong without a figure in it. For claims without a check a search was tried too: on that morning's safety page it found two of the three false ones, and named some twenty true ones with them. So rule 4 is for whoever writes, and for the one reader of the clean-up, not for a program.
 
 ## Finding a study again
 
-`docs/developments_plans/` has 60 pages, and 18 of them say at their head how they ended. In the clean-up each gets the same three lines at its head: what was asked, what came out, when. The index is made from them, one row for each question, newest first, and `behind.py` says when it is old. Nothing is moved, as many pages link there.
+`docs/developments_plans/` has 60 pages, and 18 of them say at their head how they ended. In the clean-up each gets the same three lines at its head: what was asked, what came out, when ([such a head](../ADR-019-led_by_hand/README.md)). The [index](../README.md) is made from them, one row for each question, newest first, and `behind.py` says when it is old. Below its table it names the pages that have no such head. Nothing is moved, as many pages link there.
 
 ## The order of building
 
-1. The comparison goes into `behind.py`, and the index gets its command (software, some hours at the most).
+1. The comparison goes into `behind.py`, and the index gets its command. Done.
 2. The tool changer is settled, as it rewrites two or three of the pages.
 3. The clean-up goes through all pages once, by the five rules ([`todo.md`](../../todo.md), section 7).
 

@@ -1,5 +1,9 @@
 # Does measuring the arm once take away what a turned-over part does?
 
+- **Asked:** Can the arm measure itself once with its touch probe, so that errors between two clampings of its milled parts no longer matter?
+- **Came out:** Yes, with nothing made for it: some 100 touches on the base plate and the holders' posts. The nozzle then ends 0.06 mm off over the printing plate, 0.11 in the worst arm of twenty, as long as each part's two seats are within 0.1 mm.
+- **When:** 2026-12-31
+
 **Yes, with nothing made for it.** With each link's two seats off by 0.1 mm and leaning by 0.1 mm over 100, the nozzle ends 0.06 mm off over the printing plate, 0.11 in the worst arm of twenty. The seats' errors do not add up: together they cost 0.01 mm. It is built, and runs in the simulator through the arm's own programs: [what came of it](#5-built-and-tried).
 
 - **v2's 18 places are not enough:** 0.17 mm, 0.31 at worst.
