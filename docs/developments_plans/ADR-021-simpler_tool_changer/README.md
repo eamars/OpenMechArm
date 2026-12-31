@@ -5,7 +5,7 @@
 - **When:** 2026-12-31
 - **Subject:** Tools and their lock
 
-**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". The lock is drawn since the same day ([as it is drawn](#as-it-is-drawn)). The bought parts, the software and the prices are open.
+**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". It is drawn with its bought parts ([as it is drawn](#as-it-is-drawn)), and in the simulator the arm changes all three tools with it (`python sim/change_check.py`). The prices are open.
 **Closed when** the wedge ring is drawn, each of its parts has a shop's price, and the arm changes its tools with it in the simulator.
 
 **What started it (owner, 2026-12-31):** "how to optimize and simplify the design so it will reach the target strength without adding fragile path. And if any part if prone to fail, then we should design the part easily replaceable and low cost to make."
@@ -85,12 +85,13 @@ Today's lock got its latch because its ramps are steep: friction only just holds
 
 ## As it is drawn
 
-Drawn on 2026-12-31 ([`mechanics.md`](../../mechanics.md#the-tool-mount)), and it passes its sums (`python CAD/tool_mount.py`). Three things came out otherwise than in the study:
+Drawn on 2026-12-31 and 2027-01-01 ([`mechanics.md`](../../mechanics.md#the-tool-mount)), and it passes its sums (`python CAD/tool_mount.py`). Four things came out otherwise than in the study:
 
 | | Study | Drawn | Why |
 |---|---|---|---|
 | The flange's wall | 5.6 mm, x1.9 in the hardest knock | 5.2 mm, x1.4, where 1.3 is asked. The ring keeps x1.4 too | The ring needs room to turn between the wall and the screws' heads. A second washer under each head gives more, but then the heads pass J6's own screws with 0.7 mm of air in the place of 1.5 |
-| The pads | 7 x 10, the screw in the middle | 7 x 9, the screw 0.6 mm beside the middle | A pad is slanted, so it may go on one way round only |
+| The pads | 7 x 10, the screw in the middle | 8 x 8, the screw 0.6 mm beside the middle | A flat cutter leaves a small ridge along both sides of a groove in the ring, and a longer pad would ride on it. A pad is slanted, so it may go on one way round only |
+| The ring | cut from both sides | cut from the front alone, out of 6 mm plate, its back as the plate comes | One clamping less. The back may be 0.1 mm out of flat, which changes the pull by little |
 | The nozzle may lean | from 12 mm of flat layers on | from 13 mm on | The thicker ring stands 1 mm nearer to the printing plate |
 
 The closest margin is a pad's: in the hardest knock, at 80 °C and with only 4 parts in 10 of its face bearing, it is just at its limit. It is the cheap part, and a key changes it.
@@ -122,8 +123,8 @@ The closest margin is a pad's: in the hardest knock, at 80 °C and with only 4 p
 
 ## What it asks of whom
 
-- **Mechanical:** the lock is drawn, and the holder's recess and studs with it. Left are the holders' posts as bought round ones. The centring plug's hole in five parts as wide as the joint's own, its edges rounded. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
-- **Software:** "shut" is no longer a place but a torque, 7.5 N·m, that J6 reaches between 12 and 29.5° from open. The arm remembers that angle for each tool. The reading of the switch's setting goes.
+- **Mechanical:** done. The holders' posts and the centring plugs are the bought round ones.
+- **Software:** done. "Shut" is no longer a place but a torque, 7.5 N·m, that J6 reaches between 12 and 29.5° from open. The arm remembers that angle for each tool. The reading of the switch's setting is gone.
 - **Making:** drawings, tool paths, pages and pictures of these parts, and their prices at the shops, the pads' among them.
-- **Electronics:** nothing.
-- **The DFMEA:** line W9 is weighed again, 28 in the place of 56. Of the six guards that waited for this, two went with the latch and the set switch (88, 93), three are how the lock works (40, 41, 92), and one weighs too little ([77](../../dfmea.md#what-comes-out)).
+- **Electronics:** the cables laid once more, as the flange has changed. No board does.
+- **The DFMEA:** line W9 is weighed again, 28 in the place of 56. New is W11: somebody leans on a lever end of the ring and opens it by mistake, as the new lock has no edge to press over. Of the six guards that waited for this, two went with the latch and the set switch (88, 93), and four stay (40, 41, 77, 92).
