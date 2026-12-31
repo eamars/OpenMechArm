@@ -80,6 +80,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/probe/try_probes.py` | each touch probe of [`probes.toml`](CAD/probe/probes.toml) on a foot of the same family: whether the arm fetches it, levels with it and puts it back, and what it reaches on the base plate. `write <its name>` makes its foot's STEP file, with `printed` the one for the printer |
+| `CAD/lock_what_if.py` | what the tool lock does with a pad worn or missing, a chip on a ramp or a grain under a ball: whether the arm notices, and how firmly the tool sits |
 | `CAD/carriers/try_heads.py` | the hot tool with each of its two printheads, an extruder and hotend in one piece and a hotend fed through a tube: the arm takes it, prints with it and puts it back |
 | `film/arm_picture.py` | the picture of the arm at the top of this page, drawn in Fusion |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
