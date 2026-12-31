@@ -91,6 +91,7 @@ Through the whole chain in the simulator: our boards' own firmware, the arm's ow
 | Time it took, minutes | 18 | 18 | 19 |
 
 - **It comes out as the sum says.** By sum 93 of 100 arms end under the 0.1 mm over the printing plate.
+- **Tried once more on other arms** (master coordinator, 2026-12-31): of 300 drawn anew 91 of 100 end under 0.1 mm, the usual one at 0.06, the very worst at 0.16. Three of them went through the whole chain: the usual one ended at 0.06, two bad ones at 0.15. One of those two had been only 0.12 off before, as errors may cancel out over the plate by luck; leaning by 30° it went from 0.43 to 0.15. So one arm in ten needs its printing plate touched before a print.
 - **The nozzle on its line** also lags behind as the arm moves, and no measuring takes that away: the arm that is exactly as drawn is 0.08 to 0.09 mm beside it too. Before it was measured the usual arm was 0.15, 0.32 and 0.61 mm beside.
 - **Nothing but the probe's ball touches anything,** in 22 places. Each way was tried with 4 mm of air to all that stands on the bench. The measuring asks nothing of the metal, the base plate or the posts.
 - **A new arm may not get its probe by itself.** It comes 0.6 mm beside the probe's holder, 1.2 at worst. Of twenty such arms 19 took the probe. For the other one somebody puts it on by hand, once: the page says so, and the measuring begins with that. Once measured, an arm comes 0.3 mm beside it, 0.5 at worst.
