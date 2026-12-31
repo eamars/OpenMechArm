@@ -101,7 +101,7 @@ The closest margin is a pad's: in the hardest knock, at 80 °C and with only 4 p
 [The study](research/off-the-shelf.md) went through 13 kinds of parts: those of the tool changer, and the posts, strips and plugs of the same sort elsewhere.
 
 - **Nothing of the lock.** A dozen ready-made ones were looked at. Each needs a milled plate of ours on both sides all the same, so none saves money. One, ATI's hand-worked MC-6, holds its tools just as the wedge ring does and is rated at 13.6 N·m. It adds a flat at the end of each ramp and a catch, so that it cannot shake loose. The wedge ring hangs on friction, and what watches over that stands [below](#what-nobody-knows-yet).
-- **Four kinds are bought, for US$ 26 in the place of 194:** the tool holders' posts as pieces of the mast's profile, the steel strips under the bench, and both centring plugs as plain pin gauges.
+- **Four kinds are bought, for some US$ 33 in the place of 194:** the tool holders' posts as round steel posts with flats for a spanner, the steel strips under the bench, and both centring plugs as plain pin gauges.
 - **Two kinds of posts stay milled for now,** the base's and the touch probe's. A new arm has to find its probe before anything on it has been measured, so their ends have to be square, and the shop promises only their length. If a person there does promise it, another 92 dollars go.
 
 ## What nobody knows yet
@@ -121,7 +121,7 @@ The closest margin is a pad's: in the hardest knock, at 80 °C and with only 4 p
 
 ## What it asks of whom
 
-- **Mechanical:** the lock is drawn, and the holder's recess and studs with it. Left are the holders' posts as profile, with their holes in plate and foot 5 mm further in. The centring plug's hole in five parts as wide as the joint's own, its edges rounded. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
+- **Mechanical:** the lock is drawn, and the holder's recess and studs with it. Left are the holders' posts as bought round ones. The centring plug's hole in five parts as wide as the joint's own, its edges rounded. The flange's seat on J6 is looked at on the same drawing: its three sizes to ±0.02 alone keep the flange in JLC's dearest class, some US$ 40.
 - **Software:** "shut" is no longer a place but a torque, 7.5 N·m, that J6 reaches between 12 and 29.5° from open. The arm remembers that angle for each tool. The reading of the switch's setting goes.
 - **Making:** drawings, tool paths, pages and pictures of these parts, and their prices at the shops, the pads' among them.
 - **Electronics:** nothing.

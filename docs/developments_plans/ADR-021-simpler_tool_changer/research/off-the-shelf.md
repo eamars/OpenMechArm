@@ -1,14 +1,14 @@
 # What of the tool changer and its bench can be bought ready-made
 
 - **Asked:** Which of the tool changer's parts, and of the posts, strips and plugs beside it, can be bought ready-made, and what does that save?
-- **Came out:** None of the lock itself. Of 13 kinds of parts four are better bought: the tool holders' posts, the steel strips and both centring plugs. They cost US$26 in the place of 194 at 嘉立创, the cheaper shop. No ready-made lock fits.
+- **Came out:** None of the lock itself. Of 13 kinds of parts four are better bought: the tool holders' posts, the steel strips and both centring plugs. They cost some US$33 in the place of 194 at 嘉立创, the cheaper shop. No ready-made lock fits.
 - **When:** 2026-12-31
 
 How figures are marked: one with a link was read there on 31 December 2026. A link with * was seen only in a search engine's summary, as that page keeps programs out. (w) is worked out, (a) is assumed. One US dollar is ¥6.6621, as in [the study of the shops' prices](../../ADR-018-v3/shop-prices/README.md). Yuan prices at 嘉立创FA (jlcfa.com), 嘉立创's shop for machine parts, are with China's 13 % tax; those on Taobao are as shown. Freight to us is in none of them.
 
 ## The count
 
-- **To be bought, 4 of 13 kinds, 11 of 32 pieces:** the steel strips as they are drawn, and the holders' posts and both centring plugs with a change in our drawing. **That saves US$169 (w):** 26 in the place of 194 at 嘉立创, with the 13 % tax that most likely comes on top there. Without that tax it saves 146 (w), against JLC's price 229 (w).
+- **To be bought, 4 of 13 kinds, 11 of 32 pieces:** the steel strips as they are drawn, and the holders' posts and both centring plugs with a change in our drawing. **That saves some US$162 (w):** 33 in the place of 194 at 嘉立创, with the 13 % tax that most likely comes on top there. Without that tax it saves 139 (w), against JLC's price 222 (w).
 - **Could be bought, 2 of 13:** the base posts and the touch probe's posts, for another 92 (w). They stay milled for now. The base's ends have to be square within 0.05 mm over the end and the touch probe's within 0.1 ([what each needs](../../ADR-018-v3/tight-sizes/README.md)), and the shop promises only their length.
 - **Stay milled, 6 of 13:** tool flange, lock ring, pads, tool plate, holder's plate, holder's foot. The first five are the lock and what it touches.
 - **Printed at home, 1 of 13:** the switch's bridge, as already proposed.
@@ -28,7 +28,7 @@ How figures are marked: one with a link was read there on 31 December 2026. A li
 | Tool plate, 2 | 57 / 76 | none: a blank flange would still need every cut of ours | - | - | stays milled |
 | **On the bench** | | | | | |
 | Holder's plate, 3 | 117 / 150 | an 8 mm plate with four bought studs, some 40 less for all three (a) | 12 studs with 12 screws stand in the lock's way, and each can work loose | - | stays milled: cheaper, but worse |
-| Holder's post, 4 | 85 / 98 | the mast's [30 x 30 profile](https://www.jlcfa.com/serial/1874267829433.html), ends milled and tapped M8: ¥15.81 each, US$9.49 for four | two holes in the plate and two in the foot 5 mm further in; a vice or a spanner holds the profile itself. Threads 25 deep, which has to be said: 20 is usual | **75** | bought, drawing changes |
+| Holder's post, 4 | 85 / 98 | [round steel post](https://www.jlcfa.com/serial/1559729080013.html) Ø20 x 146, nickel-plated, with flats 17 across for a spanner: ¥25 to 30 each (a), some US$16 for four. One of 84 long costs ¥21.72 | M8 x 16 at both ends, as its threads are 16 deep. Its flats are 10 long in the place of 15 | **69** (a) | bought, drawing changes |
 | Touch probe's post, 2 | 46 / 60 | [round steel post](https://www.jlcfa.com/serial/1559729080013.html) Ø20 x 84: ¥21.72 each, US$6.52 for two | its thread is only 16 deep: M8 x 16 at both ends, not M8 x 25 | (39) | stays milled for now: square ends are not promised |
 | Holder's foot, 3 | 36 / 45 | the same profile, 30 x 60, 170 long, with five sunk holes: ¥17.16 each, US$7.73 for three | 30 high in the place of 12, so posts, mast, screws and the holes in the bench change with it | (28) | stays as drawn: too much changes for 28 dollars. The seller of the strips may be asked for it at the order, out of flat bar |
 | **Elsewhere** | | | | | |
@@ -41,7 +41,7 @@ How figures are marked: one with a link was read there on 31 December 2026. A li
 
 ## Before a drawing is changed
 
-- **Pieces of the mast's profile do for the holders' posts, and do it better.** By the formulas of `CAD/loads.py` such a post's end lifts at 44 N·m, today's at 19, and 13.6 come (w). It is 3.5 times as stiff and weighs the same (w). Measured on the drawn parts, the hotend keeps 5.7 mm to it and the gripper 17, both waiting in the holder and turned from 0 to 30° (w).
+- **Pieces of the mast's profile do not do for the holders' posts.** They were the first choice here: ¥15.81 each, 3.5 times as stiff, and such an end lifts at 44 N·m where today's lifts at 19 and 13.6 come (w). But the arm measures itself by touching these four posts from eight sides, and takes each for a round bar ([`arm/measures.toml`](../../../../arm/measures.toml)). The profile has a slot in the middle of each side. Mechanical found that before it was drawn, so the posts stay round.
 - **At the touch probe they do not fit.** The camera's plugs and their plate stand 1.5 mm from the round post there, wires 2.6, and a square one would cut into them (w). So that place keeps a round post.
 - **The base posts, looked at a second time.** The grooves in the base top hold the milled ones, so that no post turns with its screw; with bought ones a spanner has to. Of the shop's sizes only Ø35 is as good as ours: its end lifts at 1.62 times the load of the joint's peak, today's at 1.57, one of Ø30 at 1.39 and one of Ø25 at 1.15 (w). It leaves 1.4 mm of air to the base joint, today it is 1.9 (w).
 - **Why square ends matter there.** A slanting end leans its post. The arm stands on the four, its touch probe on the other two, and a new arm has to find its probe before anything on it has been measured. The shop also takes a drawing with the order. Whether it then holds 0.05 for the base's posts and 0.1 for the probe's is a question to a person there.
@@ -70,7 +70,7 @@ Looked at and left after one figure: a [hub for racing wheels](https://us.maxgam
 ## What could not be found out
 
 - **The seller's price for cutting, drilling and tapping the strips.** It is given only on request, and nobody was asked. The ¥60 are assumed.
-- **How square the ends of bought posts are.** The shops name only the length: 0.05 for the round posts, 0.1 for profile with milled ends. For the holders' posts that does: their place is found with the probe, and a tool forgives 0.8°.
+- **How square the ends of bought posts are.** The shop names only the length: ±0.2 for the round posts as a rule, ±0.05 for more money. For the holders' posts that does: their place is found with the probe, and a tool forgives 0.8°.
 - **The pads' price,** as nothing was uploaded.
 - **Whether a pin of 50 mm, the usual length (a), goes in past J6** when a new J4 is fitted. Today's plug of 37 does, one of 88 did not.
 - **The way of the tools in and out past square posts,** and a holder that stands 1 mm off. Only tools at rest were measured. The project's checks run once the parts are drawn.
