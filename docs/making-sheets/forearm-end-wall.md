@@ -52,6 +52,6 @@ Nothing. The front (2) only sets the thickness.
 
 ## What else the shop should know
 
-J4's seat, the tongue and all holes come from one clamping (1), which is what keeps them true to each other. They are not split over two.
+J4's seat, the tongue and all holes come from one clamping (1), which is what keeps them true to each other. They are not split over two. Turned over (2), the wall lies on its milled back.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

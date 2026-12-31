@@ -51,6 +51,6 @@ Nothing. The underside (2) is only cut flat.
 
 ## What else the shop should know
 
-Recess, studs and holes come from one clamping (1). The two arms are not pressed together while the underside is cut (2).
+Recess, studs and holes come from one clamping (1). Turned over (2), the plate lies on its milled upper side, and the two arms are not pressed together while the underside is cut.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 28 December 2026.</sub>

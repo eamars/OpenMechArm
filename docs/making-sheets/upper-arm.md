@@ -66,10 +66,10 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 
 ## Cut last, and what it has to be true to
 
-The pad on the shoulder joint (2): parallel to the elbow joint's seat (1). Both come from the outer face: it is milled together with that seat, and then the part lies on it. So it is clean for the second clamping.
+The pad on the shoulder joint (2): parallel to the elbow joint's seat (1). Both come from the outer face: it is milled together with that seat, and then the part lies on it, wiped clean.
 
 ## What else the shop should know
 
-The two keys' four stop faces (2) are measured from the hole for the centring plug, and the zero pin's slot (2) points at that hole's middle. Bored in the first clamping, it is found again after turning over. Both zero pins' holes are drilled before the walls are finished (1). "Drill point allowed" in the 9 mm hole in the arm's middle.
+Turned over (2), it takes its place from the centring plug's hole (1), open once the face is roughed, its direction from the bar's two straight sides. The keys' four stop faces are measured from that hole, the zero pin's slot points at it. Both zero pins' holes are drilled before the walls are finished (1). "Drill point allowed" in the 9 mm hole in the arm's middle.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

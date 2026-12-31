@@ -36,27 +36,27 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 | 1 | mill flat | end mill 20 | 1.5 |
 |  | rough out | end mill 20 | 7.3 |
 |  | finish the floors | end mill 10 | 1.2 |
-|  | centre 4 holes | centre drill 6 | 0.1 |
+|  | centre 5 holes | centre drill 6 | 0.1 |
 |  | sink 1 hole | drill 3.4 | 0.1 |
 |  | drill 1 hole | drill 2.5 | 0.1 |
 |  | drill 12 holes | drill 3.4 | 0.2 |
 |  | drill 1 hole | drill 3.8 | 0.1 |
-|  | drill 2 holes | drill 6.8 | 0.1 |
+|  | drill 3 holes | drill 6.8 | 0.1 |
 |  | floor of 12 holes | end mill 4 | 1.0 |
 |  | ream 1 hole | reamer 4 | 0.1 |
 |  | tap 1 hole | tap M3 | 0.1 |
-|  | tap 2 holes | tap M8 | 0.1 |
+|  | tap 3 holes | tap M8 | 0.1 |
 |  | finish the walls | end mill 20 | 3.9 |
 |  | finish the walls | end mill 10 | 0.2 |
 |  | bevel | bevel cutter 8 | 0.1 |
 | 2 | rough out | end mill 20 | 12.6 |
 |  | finish the floors | end mill 20 | 1.2 |
-|  | centre 12 holes | centre drill 6 | 0.2 |
+|  | centre 11 holes | centre drill 6 | 0.2 |
 |  | sink 2 holes | flat drill 9 | 0.1 |
-|  | drill 11 holes | drill 2.5 | 0.4 |
+|  | drill 10 holes | drill 2.5 | 0.4 |
 |  | drill 1 hole | drill 6.5 | 0.1 |
 |  | floor of 1 hole | flat drill 6.5 | 0.1 |
-|  | tap 11 holes | tap M3 | 0.1 |
+|  | tap 10 holes | tap M3 | 0.1 |
 |  | finish the walls | end mill 20 | 3.8 |
 | 3 | rough out | end mill 20 | 2.4 |
 |  | rough out | end mill 6 | 3.7 |
@@ -74,10 +74,10 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 
 ## Cut last, and what it has to be true to
 
-The shoulder joint's pocket (2) and the seat on the base joint (3): square to each other. Both are cut from the upright's front (1): first the part lies on it, then it stands against the fixed jaw. So that face is clean each time.
+The shoulder joint's pocket (2) and the seat on the base joint (3): square to each other. Both are cut from the upright's front (1), wiped clean each time: first the part lies on it, then it stands against the fixed jaw.
 
 ## What else the shop should know
 
-The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): its middle is found from the front's own bore or threads, not from the vice. It is finished after the sensor's hole, 1.75 mm beside it (2). "Drill point allowed" in the two 9 mm holes behind the threads. The magnet's hole stands in the middle of the stop, at least 0.8 mm of metal on both sides, only its burr taken off (3). The foot stands on blocks that keep clear of its inner radius (3). The two M3 for the wires' clamp are cut from below (3) and are full up to the foot's upper face, where their screws go in: so the tap runs right through.
+All three M8 are cut from the front (1). Two are for the stops and are measured from the pocket behind (2): its middle is taken from the front's Ø72 bore, right under it, not from the vice. The pocket is finished after the sensor's hole, 1.75 mm beside it. From below (3) the place across is taken from the upright's two sides, the seat's height from the top of its round. "Drill point allowed" in the 9 mm holes behind the stops' threads. The magnet's hole has at least 0.8 mm of metal on both sides, only its burr taken off (3). The foot stands on blocks clear of its inner radius (3). The two M3 for the wires' clamp are tapped right through from below (3), as their screws go in from above.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 31 December 2026.</sub>

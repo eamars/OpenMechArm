@@ -69,6 +69,6 @@ J5's pocket (2) and the seat on J4 (3): square to each other. Both are cut from 
 
 ## What else the shop should know
 
-Never clamped across the pocket for J5. The zero pin's slot in the seat (3) points at the middle of the Ø11 bore (1), which is found again.
+From below (2) the place across is taken from the straight sides of the plate for J5, the pocket's depth from that plate's inner face, all cut before (1). From behind (3) the zero pin's slot takes its middle from the Ø11 bore (1) and its direction from the same two sides. Never clamped across the pocket for J5.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

@@ -211,7 +211,7 @@
    "3",
    "23 min"
   ],
-  "of": "032ff41a798898da8ae4da27d0d19ac6"
+  "of": "3d5448fa1ff2d181121a9430a1ce75e1"
  },
  "forearm-end-wall": {
   "name": "forearm end wall",
@@ -223,7 +223,7 @@
    "2",
    "11 min"
   ],
-  "of": "d6105dbb0bde0e9ee6155a08e94a328e"
+  "of": "40967b469a3a64f9c7baa2c4b855d8a0"
  },
  "gripper-body": {
   "name": "gripper body",
@@ -283,7 +283,7 @@
    "2",
    "18 min"
   ],
-  "of": "1aca514d6e23e9e8c72c133d80d70458"
+  "of": "c51e02fb0deb0b1deb0ca018828b9dfd"
  },
  "holder-post": {
   "name": "holder post",
@@ -378,7 +378,7 @@
    "2",
    "4 min"
   ],
-  "of": "d472d2bd3f7eb9882623965ef07bebc1"
+  "of": "7b6e6a125091031c2ff27c3c7fb87884"
  },
  "probe-post": {
   "name": "probe post",
@@ -401,7 +401,7 @@
    "3",
    "57 min"
   ],
-  "of": "1ce86562aa28cca04fe12a46a5840ac3"
+  "of": "ac0c31cc31ff37b183885318b91eb6ba"
  },
  "skin-base-back": {
   "name": "skin, base, back",
@@ -711,7 +711,7 @@
    "2",
    "69 min"
   ],
-  "of": "e1f0a139dc90ab032ae56c3e024b656c"
+  "of": "f8f41ba583999edd7c2aa73698b70a0b"
  },
  "tool-plate": {
   "name": "tool plate",
@@ -735,7 +735,7 @@
    "2",
    "45 min"
   ],
-  "of": "6b71e833efd3c555a1eeff0f29277847"
+  "of": "f1ad357cdb1342b99e854d17d8f35c84"
  },
  "wire-clamp-base": {
   "name": "wire clamp base",
@@ -891,7 +891,7 @@
    "3",
    "34 min"
   ],
-  "of": "d4f8727f67b8b1af299d4b005744f0ed"
+  "of": "a0de16b840947b75b0c6c2480073bd42"
  },
  "wrist-bracket-2": {
   "name": "wrist bracket 2",
@@ -903,6 +903,6 @@
    "4",
    "25 min"
   ],
-  "of": "e6ac0211e41ff49ca1eb99d2b5a3a5da"
+  "of": "230ddad2d326e5f491915ffe61732e8f"
  }
 }

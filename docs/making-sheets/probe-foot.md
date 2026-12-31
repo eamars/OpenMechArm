@@ -52,6 +52,6 @@ Nothing. Both faces stay as supplied.
 
 ## What else the shop should know
 
-No close fit anywhere: the arm finds the probe's tip by touch. The two threads from the side (2) end in the bore (1): it is freed of their burrs last, or the probe's shank does not go in.
+No close fit anywhere: the arm finds the probe's tip by touch. The two threads from the side (2) take their place from the outline, and end in the bore (1): it is freed of their burrs last, or the probe's shank does not go in.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

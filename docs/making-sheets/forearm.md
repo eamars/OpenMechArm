@@ -62,6 +62,6 @@ The seat on the elbow joint (2): parallel to the bar's milled inner face, square
 
 ## What else the shop should know
 
-The zero pin's slot (2) points at the middle of the Ø11 bore (1), so that bore is found again after turning over. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). No marks on the finished seat: it stands against an angle plate while the end is drilled (3).
+Turned over (2), the arm takes its place from the Ø11 bore (1), open once the face is cut, and its direction from the bar's two sides; the zero pin's slot points at that bore's middle. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). On end (3), its finished seat stands against an angle plate, so no marks on it. Across, the place of the six threads is felt at the fork's two sides, up where they are cut and not at the foot: the bar stands 213 mm tall, and what it leans counts there.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>
