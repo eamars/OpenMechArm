@@ -90,7 +90,7 @@ The worst of its kind. "Takes" is the most it takes from the air at any near pla
 
 All parts that have such a hole are ordered in the class ±0.05 anyway. So since 2027-01-01 the holes are asked within 0.05 of their place, which costs nothing. Then it is **0.96 and 1.60 at the most,** and a zero may be 0.24° off at J1 and 0.40° at J6. A mill that cuts seat and holes in one clamping holds some 0.03 mm, by the same assumption as in [`clampings`](../clampings/README.md#what-it-rests-on). Measuring takes it away, but for J6, which the lock ring's stop tells.
 
-**A new arm still gets its touch probe, three times out of four.** With the holes off by all of that it comes 1.2 mm beside the holder as a rule and 2.5 at worst, against 1.1 and 2.4 with the holes in their places. With the 0.1 of before it was 1.4 and 2.6. Most of it is the air round the M8 at the posts ([`tight-sizes`](../tight-sizes/README.md#what-the-posts-need)). Where it misses, somebody puts the probe on by hand, once.
+**A new arm still gets its touch probe, five times out of six** ([tried](../../../mechanics.md#changing-tools)). With the holes off by all of that it comes 1.2 mm beside the holder as a rule and 2.5 in the worst of twenty, against 1.1 and 2.4 with the holes in their places. With the 0.1 of before it was 1.4 and 2.6. Most of it is the air round the M8 at the posts ([`tight-sizes`](../tight-sizes/README.md#what-the-posts-need)). Where it misses, somebody puts the probe on by hand, once.
 
 ## What it rests on
 

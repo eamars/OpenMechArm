@@ -239,10 +239,13 @@ def posts(many=4000):
 
 
 # ---- through the chain: does an arm made so get its touch probe, never having been measured?
+FIRST = {}          # the check as it is: a worker takes several arms, and each begins from there, not from the arm before it
+
+
 def fetch(job):
     label, seed, air = job
     import measure_check as mc
-    was = mc.touched.seats
+    was, mc.crooked = FIRST.setdefault("its", (mc.touched.seats, mc.crooked))
     mc.touched.seats = lambda shape: sizes(SETS[label], was(shape))
     if air:
         import mujoco
