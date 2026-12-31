@@ -38,11 +38,11 @@ from workers import side_by_side            # arm/workers.py: solids knows the w
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
-            "forearm": ["-y"], "holder foot": ["+z", "-z"], "tool plate": ["+x"], "probe foot": ["+z", "-z"]}
+            "forearm": ["-y"], "lock ring": ["-x"], "holder foot": ["+z", "-z"], "tool plate": ["+x"], "probe foot": ["+z", "-z"]}
 # the sides each is cut from, in this order
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
           "forearm end wall": ["-x", "+x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
-          "lock ring": ["+x", "-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"],
+          "lock ring": ["+x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"],
           "probe foot": ["+z", "-y"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
@@ -59,7 +59,6 @@ REASONS = {
     "holder plate": "all of its shape from above. The underside, second: what the vice held is cut off flat. It has no holes near its two "
                     "front arms to screw it down by while its outline is cut",
     "tool flange": "its back, second: the seat on J6's output, cut flat, and round the hub the room for the lock ring, with its stop and the three pads' pockets",
-    "lock ring": "the ramps, the magnets' holes and all else from the front. The back, second: what the vice held is cut off flat, and the heads bear there",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",
     "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: two of J6's eight screw holes, which lie "

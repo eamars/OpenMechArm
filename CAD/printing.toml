@@ -52,6 +52,10 @@ up = "+y"
 name = "wire strap wrist"
 up = "+x"
 
+[switch-bridge]
+name = "switch bridge"
+up = "+x"
+
 [wire-clamp-bench-trunk]
 name = "wire clamp bench trunk"
 up = "+z"

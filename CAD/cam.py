@@ -46,7 +46,7 @@ V = mill.G                          # mm, the grid the block is kept on between 
 BELOW = 0.5                         # how far below the part's lower edge its outline is cut
 BOARD = 4.0                         # how deep a drill or cutter may go into a board that lies under the part
 CHANGE = 8.0                        # s, a tool change (assumed)
-KC = {"6061": 0.8, "steel": 2.5}     # J to cut 1 mm3; the steel is 42CrMo4 at about 30 HRC (assumed)
+KC = {"6061": 0.8, "7075": 0.9}     # J to cut 1 mm3 (assumed)
 VC = 100.0                          # m/min, drills
 RAPID = 24.0                        # m/min (assumed)
 
@@ -55,7 +55,6 @@ RAPID = 24.0                        # m/min (assumed)
 MILLS = {20: dict(reach=95, flute=45, rpm=8000, feed=2400, wide=4.0, deep=16.0), 10: dict(reach=45, flute=25, rpm=10000, feed=1800, wide=2.0, deep=15.0),
          6: dict(reach=25, flute=16, rpm=10000, feed=1200, wide=1.0, deep=9.0), 4: dict(reach=15, flute=11, rpm=10000, feed=800, wide=.6, deep=6.0),
          3: dict(reach=12, flute=8, rpm=10000, feed=600, wide=.4, deep=3.0)}
-STEEL = dict(vc=90.0, tooth=.004, wide=.1)        # 42CrMo4 at about 30 HRC with coated end mills: m/min, feed per tooth and width of a roughing pass as shares of the diameter (assumed)
 THREAD = {"M2": .4, "M2.5": .45, "M3": .5, "M4": .7, "M6": 1.0, "M8": 1.25}
 TAP = mill.TAP | {1.6: "M2", 6.8: "M8"}
 TAPERED = 3                         # so many first turns of a tap cut no full thread: right through, it runs on by them, so that the thread is full at the far face
@@ -90,21 +89,13 @@ def holder(d):
     return [(3.0, d - 4.0, d), (CHUCK[d] - 3.0, d, d), (30.0, 63.0, 63.0)]
 
 
-def milling(metal):
-    """The end mills as they run in this metal."""
-    if metal == "6061":
-        return MILLS
-    turn = {d: round(min(mill.RPM, STEEL["vc"] * 1000 / math.pi / d)) for d in MILLS}
-    return {d: m | dict(rpm=turn[d], feed=round(3 * turn[d] * STEEL["tooth"] * d), wide=round(STEEL["wide"] * d, 2), deep=min(m["deep"], float(d))) for d, m in MILLS.items()}
-
-
-def tool(name, metal="6061"):
+def tool(name):
     """Everything about a tool by its name, `mill 20`, `drill 2.5`, `tap M3`: sizes in mm, rpm, mm/min. `mill 3 out 14` stands further out than JLC's table."""
     kind, size = name.rsplit(" ", 1) if name.startswith("flat") else name.split(" ", 1)
     if kind == "mill":
         d, _, out = size.partition(" out ")
         d = int(d)
-        return dict(name=name, kind="flat end mill", d=d, tip=0, flutes=3, holder=50 if d > 10 else 28 if d > 4 else 19, **{k: milling(metal)[d][k] for k in ("reach", "flute", "rpm", "feed")} | ({"reach": int(out)} if out else {}))
+        return dict(name=name, kind="flat end mill", d=d, tip=0, flutes=3, holder=50 if d > 10 else 28 if d > 4 else 19, **{k: MILLS[d][k] for k in ("reach", "flute", "rpm", "feed")} | ({"reach": int(out)} if out else {}))
     d = {"tap": lambda: float(size.split()[0].strip("M"))}.get(kind, lambda: float(size))()
     rpm = min(mill.RPM, VC * 1000 / math.pi / d)
     if kind in ("drill", "flat drill"):
@@ -179,7 +170,7 @@ def hole_steps(holes):
     for (d, through), hs in groups(plain, lambda h: (round(before(h), 2), h["through"])):
         deep = max(h["height"] for h in hs) > 3 * d
         add(f"drill Ø{d:g}", f"drill {d:g}", hs, cycleType="'deep-drilling'" if deep else "'drilling'",
-            **(dict(drillTipThroughBottom="true", bottomHeight_offset="-0.3mm") if through else {}))
+            **(dict(drillTipThroughBottom="true", bottomHeight_offset=f"-{TAPERED * THREAD[TAP[d]] + .3 if d in TAP else .3:g}mm") if through else {}))      # as deep as its tap: the block may go on behind
     add(f"drill Ø{SENSOR:g}", f"drill {SENSOR:g}", sensors, cycleType="'deep-drilling'", bottomHeight_offset="0.2mm")      # its point stops short of the floor, which the flat drill then cuts
     add(f"floor Ø{SENSOR:g}", f"flat drill {SENSOR:g}", sensors, cycleType="'drilling'")
     add(f"floor Ø{MAGNET:g}", "mill 4", magnets, strategy="bore", plungeAngle="4deg", topHeight_mode="'from hole top'", topHeight_offset="1mm")
@@ -188,7 +179,7 @@ def hole_steps(holes):
         m = max((k for k in MILLS if k <= d - 1.0 and MILLS[k]["reach"] >= long), default=0) or max(k for k in MILLS if k <= d - .4 and MILLS[k]["reach"] >= long)
         add(f"floor Ø{d:g}", f"mill {m}", hs, strategy="bore", plungeAngle="4deg", **(dict(topHeight_mode="'from hole bottom'", topHeight_offset="2.5mm") if max(h["height"] for h in hs) > .6 * d else dict(topHeight_mode="'from hole top'", topHeight_offset="1mm")))
     for d, hs in groups([h for h in plain if kind(h) == "bore"], size):
-        m = max(k for k in MILLS if k <= .75 * d and MILLS[k]["reach"] >= max(h["height"] for h in hs))
+        m = max(k for k in MILLS if k <= .8 * d and MILLS[k]["reach"] >= max(h["height"] for h in hs))
         add(f"bore Ø{d:g}", f"mill {m}", hs, strategy="bore", plungeAngle="3deg", **(dict(bottomHeight_offset="-0.3mm") if hs[0]["through"] else {}))
     for d, hs in groups([h for h in plain if kind(h) == "ream"], size):
         add(f"ream Ø{d:g}", f"ream {d:g}", hs, cycleType="'reaming'", bottomHeight_offset="-0.3mm" if hs[0]["through"] else "0.5mm")
@@ -202,8 +193,6 @@ def plan(name):
     how, shape = tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8"))[slug(name)], solids.step(step_file(name))
     metal = how.get("metal", "6061")
     drills = [any(cut == "holes" or "holes" in cut and isinstance(cut, dict) for cut in c["cut"]) for c in how["clamping"]]
-    if metal != "6061" and any(drills):
-        raise ValueError(f"{name}: no speeds for drills in {metal}")
     corners = mill.triangles(shape).reshape(-1, 3)
     drilled = holes_by_side(shape, [c["up"] for c in how["clamping"]], drills) if any(drills) else [[] for _ in drills]
     coned = [np.array(a) for c in how["clamping"] for cut in c["cut"] if isinstance(cut, dict) and "cone" in cut for a in cut["at"]]
@@ -220,7 +209,7 @@ def plan(name):
             d, already = int(cut[what]), len(steps)
             level = float(np.array(cut["at"]) @ up) if "at" in cut and what not in ("cone", "bore") else None
             to = cut["to"] * float(up.sum()) if "to" in cut else None
-            m = milling(metal).get(d)
+            m = MILLS.get(d)
             avoid = dict(useShaftAndHolder="true", holderClearance="1mm", shaftClearance="0mm")
             if what == "holes":
                 steps += hole_steps(holes)
@@ -282,7 +271,7 @@ def plan(name):
                     step["inside"] = [dict(at=a[:3], d=a[3]) for a in cut["inside"]]
                     step["expr"] |= dict(boundaryMode="'selection'", boundaryContainment="'inside'", boundaryOffset="0mm")
         out["clampings"].append(dict(name=f"{name} {number}, from {c['up']}", up=c["up"], right=c["right"], side=c["from"], held=c["held"], jaw=c.get("jaw", []), rest=c.get("rest", []), board=c.get("board", []), stays=c.get("stays", False), steps=steps) | {k: c[k] for k in ("screw", "bored") if k in c})
-    out["tools"] = {t: tool(t, metal) | dict(chuck=holder(tool(t)["holder"])) for c in out["clampings"] for t in [s["tool"] for s in c["steps"]]}
+    out["tools"] = {t: tool(t) | dict(chuck=holder(tool(t)["holder"])) for c in out["clampings"] for t in [s["tool"] for s in c["steps"]]}
     out["leaves"] = how.get("leaves", [])
     cuts = {k: v for k, v in out.items() if k not in ("step", "leaves")} | dict(clampings=[{k: v for k, v in c.items() if k not in ("side", "held")} for c in out["clampings"]])
     out["mark"] = hashlib.md5(json.dumps(cuts, sort_keys=True).encode()).hexdigest()        # tool paths belong to it. Other words for the same cuts leave it as it is
@@ -654,7 +643,7 @@ def check(name):
             for what, words in (("jaw", "tool or holder in a jaw"), ("holder", "holder in the metal"), ("plunge", "end mill straight down into metal")):
                 if f[what]:
                     bad.append(f"{c['name']}, {step['name']}: {words}, {f[what]} small moves, the first with the tip at {(f['at'][what] @ axes).round(1).tolist()}")
-            m = milling(job.get("metal", "6061")).get(t["d"]) if t["kind"] == "flat end mill" else None
+            m = MILLS.get(t["d"]) if t["kind"] == "flat end mill" else None
             if step["strategy"] == "adaptive":
                 planned, thin = m["wide"] * min(m["deep"], f["deep"]), t["d"] * t["d"] / 4          # a thin cut may take the tool's whole width
                 if f["width"] > 1.6 * planned or f["peak"] > 3 * planned:

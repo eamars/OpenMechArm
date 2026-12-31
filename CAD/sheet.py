@@ -47,7 +47,7 @@ import bom
 SHEETS = cam.OUT / "sheets"
 DOCS = solids.REPO / "docs" / "making-sheets"
 MADE = DOCS / "made.json"                               # of each page: the part, its row on the first page, and what it was made from
-DENSITY = {"6061": 2.70, "steel": 7.85}                 # g/cm3
+DENSITY = {"6061": 2.70, "7075": 2.81, "steel": 7.85}                 # g/cm3
 ABS, FILL = 1.05, .8                                    # g/cm3, and what is left of a solid print at the owner's walls and infill (assumed)
 NUMBER = ["one", "two", "three", "four"]
 SHORT = 20.0                                            # mm, the widest gap a print bridges without a closer look (the checker's own limit)
