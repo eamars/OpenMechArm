@@ -8,11 +8,11 @@ The one list, by stage gate: each item stands under the release in which it is d
 | [v4](#v4-the-electronics) | the electronics | every board, wire and camera is ready to be ordered |
 | [v5](#v5-the-metal-again) | the metal again, round v4's electronics, with the skin and the tools | everything that is made or bought is ready to be ordered |
 | [v6](#v6-the-printed-parts-and-the-software) | the printed parts and the software, while the parts are on their way | every printed part has been gone through for printing, and every job runs in the simulator with the programs the real arm gets |
-| [v7](#v7-the-motor-test) | the motors are here and the metal is not: the joints on the bench and on printed parts, then the first boards and the power box | each has answered what is asked of it here |
+| [v7](#v7-the-motor-test) | the motors are here: each by itself on a table, then the first boards and the power box | each has answered what is asked of it here |
 | [v8](#v8-the-arm) | the whole arm, put together | it passes its ten requirements |
 | [v9](#v9-training) | the arm records and learns | set when it is near |
 
-v3, v4 and the metal after it are the owner's words, and so are the motor test on printed parts and a look at all printed parts before v8. The rest is the master coordinator's. A new item gets its gate as it is written down, and one that turns out to belong elsewhere is moved.
+v3, v4 and the metal after it are the owner's words, and so is a look at all printed parts before v8. The rest is the master coordinator's. A new item gets its gate as it is written down, and one that turns out to belong elsewhere is moved.
 
 **In each gate** stand first the things to do. Then its **polish**, one small item a turn, begun only once the master coordinator releases it (owner, 2026-12-29: core first, and polish can be stopped at any moment). Then what is **decided already**.
 
@@ -65,6 +65,7 @@ The electronics stand then, and the metal, the skin and the tools are gone throu
 - [ ] **The clip for an arm without our own boards** is an outline so far: drawn and given its page, or dropped (mechanical).
 - [ ] **How the arm is lifted and moved** (mechanical). Nobody has looked at it yet.
 - [ ] **A stand for the arm beside its bench** (mechanical; R7 of [`requirements.md`](requirements.md)), for work at furniture: its foot 100 to 300 mm above the worktop, movable, and it does not tip with the arm stretched out and 2 kg in its fingers. The arm itself does not change. Closed when it is drawn.
+- [ ] **A real joint of each size measured before the metal is ordered, if they are here by then** (mechanical says what, the owner's hands). All metal is drawn round EYOU's files. If a screw circle or a seat of the joint that arrives is another, every part that meets it is made again, where a motor too weak costs two. So: seats, screw circles, the depth of the threads, the bore and the plugs with a caliper against `arm/joints.toml`, and for each screw circle a thin printed plate laid onto the joint. If they are still on their way when this gate closes, the owner says whether the order waits for them. Closed when all three sizes agree with the files, or the metal follows the joints.
 - [ ] **What the printed parts ask of the metal** (mechanical): every thread and seat in the metal that holds a printed part is settled here. The metal can be ordered after this gate, and the printed parts themselves are gone through only in v6.
 
 **Polish** (mechanical): more margin for the shoulder's board with the fan running; the pictures that two runs both note (before a push); the reach round each cable tie as a check beside `CAD/fit.py`; when the part is next drawn: the shoulder bracket's thread at x -48, z 172 left out, which the T board now stands before; a stop for the M3 x 20 in the gripper's jaw, the hotend duct's edges and its plate's four corners, a small flat ceiling over a window in the Rapido's block; once the skin has landed, the simulator's jobs with the skin on. The upper arm's band made to pass the elbow's T board, so that it comes off without that board; today it goes on before the board, and the board comes off first to free it. From the master coordinator: whether a count over poses with several joints turned at once joins the checks. `CAD/travel.py` turns one joint at a time with the others at zero; software's count for the wrist's camera, which turns all, found a part that meets the forearm within the joints' limits (2026-12-30).
@@ -86,8 +87,7 @@ Both while the parts are on their way, side by side.
 ### The printed parts
 
 - [ ] **Every printed part gone through for printing** (mechanical, with making; owner, 2027-01-01: "before v8, I want the design for 3D printing review, as I noticed the 3d printed parts are not optimized and no stage will review that"). There are 56, about 1.2 kg together. Fusion's checker finds none that does not print, but on 53 it left notes that nobody has answered: on 47 the edge on the bed has no bevel, 43 have sharp upright edges, and on 20 a face lies between two layers ("What the checker says" on [each part's page](making-sheets/README.md)). By the skill `design-for-3dp`, the largest first: which way up, how much support, walls and weight, one piece or two, and what holds it. The owner prints samples. Closed when each part has its verdict, every note is mended or has its reason, and what changes is drawn again.
-- [ ] **The print set for the motor test** (mechanical draws it, making gives each piece its page): the arm's metal parts as they are printed, to carry the real joints until the metal is here. They come from the metal's own files, with what plastic asks for: the upper arm in two halves, as it is longer than the printer; inserts or nuts in place of threads; ABS, as PLA goes soft beside a warm joint. A sum comes first and says which poses, speeds and torques such an arm stands. By a rough one the arm's own weight hardly loads the printed bodies. The weak place is the screws, as plastic gives way under their heads with time and a joint is held by their pull; and a joint's full torque could break a part.
-- [ ] **The assembly manual, once** (making), when the metal and the printed parts stand. Its pages that were drawn anew since v2, the shoulder, the skin and the cameras, are read by somebody who knows nothing of the arm. The motor test is its first trial by hand.
+- [ ] **The assembly manual, once** (making), when the metal and the printed parts stand. Its pages that were drawn anew since v2, the shoulder, the skin and the cameras, are read by somebody who knows nothing of the arm. Its step in which each joint tries its brake gets [the hour of pushing](developments_plans/ADR-006-shoulder_motor/under-load/README.md#an-hour-of-pushing-how-warm-the-motor-gets).
 
 ### The software
 
@@ -120,12 +120,13 @@ What stands drives the simulated arm. The hardware comes first, and safety is de
 
 ## v7: the motor test
 
-The motors arrive before the metal. EYOU is not asked; the joint is. The arm is not put together before one runs, and no board is ordered before one has talked with it. What EYOU's papers already answer is in [`joints.md`](joints.md).
+EYOU is not asked; the joint is. Each is tried by itself on a table: no stand, no bar and no weight, and no printed arm is built for it. The metal does not wait for it, as it is unlikely to change more than two parts ([why](developments_plans/ADR-006-shoulder_motor/under-load/README.md#an-hour-of-pushing-how-warm-the-motor-gets)). The arm is not put together before one runs, and no board is ordered before one has talked with it. What EYOU's papers already answer is in [`joints.md`](joints.md).
 
 ### The first joint
 
 | Not known | How it is found | What hangs on it |
 |---|---|---|
+| How warm does the shoulder's motor get in a long hold, and does its drive cut it back because it stands still? | a PHU20 by itself pushes against its own shut brake for an hour; before that 0x2072 is read ([how, and what to expect](developments_plans/ADR-006-shoulder_motor/under-load/README.md#an-hour-of-pushing-how-warm-the-motor-gets)) | whether the PHU20 is enough for the shoulder. It is too weak if it switches itself off within 7 minutes; the sum says 18. And how long the arm may stand stretched out |
 | Does a joint run rougher with our part screwed onto its output? | turned slowly and evenly, alone and then with the part on, the axis upright so that the part's weight does not count: how it sounds, and what current it takes | whether the milled face came out flat enough. We ask 0.03 mm, EYOU 0.01. If not, that face is ground or the part made again |
 | Does it hold still with the position loop on the output encoder? | 0x221A = 2, with a gain of 20 a second (0x2229 and 0x222A at 20000) and the speed feed forward on (0x222B at 10000): turn, hold. **On the arm, with a load:** a bare joint holds still in any case, and at the gain as shipped, 48, the loaded one swings by itself, by sum ([why](developments_plans/ADR-006-shoulder_motor/under-load/README.md#creeping)) | printing. That gain and the feed forward are in the set-up (`arm/buses.toml`) |
 | Does it run smoothly with a command every 2 ms? What does it do when one is missed, or when they stop coming? | on the bus | the controller |
@@ -155,16 +156,12 @@ The motors arrive before the metal. EYOU is not asked; the joint is. The arm is 
 | How true the bore runs to the ground Ø50 and Ø70 | dial gauge | how well the plug centres the forearm and the wrist's parts |
 | Lost motion, gear stiffness, the encoders' error | dial gauge and lever | printing accuracy |
 | Tilt stiffness and wander of the output bearing | a known weight on a lever, dial gauge | whether the spare RU124 bearing is ever needed |
-| Power while it only waits, and when enabled and still, of a large joint and of a small one; warmth after an hour at a known torque | meter, thermometer | heat |
+| Power while it only waits, and when enabled and still, of a large joint and of a small one | meter | heat |
 | How far braking lifts the line, and how far running into a stop does | brake a flywheel; then a padded stop, slowly at first; a scope on the line | whether a second braking switch is needed. Our boards stand 100 V, their CAN parts 70 |
 | Does its CAN part stand the 48 V, should the 48 V return break in the arm? | joint off, 48 V through 10 kΩ on a CAN wire against the minus of its power plug: hardly any current flows, and CAN works afterwards. Not against pin 3 of the CAN socket: that is only its shell, and nothing would flow in any case | whether a broken return costs the joints behind it |
 | Can an RP2350 speak to it with can2040? | a bare module, a bought isolated CAN part, this joint: an hour at 500 commands a second, no frame lost | the control board. No board is ordered before |
 | Does the gap between its two encoders show a push early? | push it, read 0x2776 | noticing a crash |
 | Do the search for the zeros' three assumptions hold? | the trials in [ADR-016, section 6](developments_plans/ADR-016-safe_zero/README.md): the scale stays under 65 N as the joint lifts and as it goes down; a new limit every 20 ms while it moves; two T boards feel upright alike | whether the grip may leave the hand while the arm searches, A1 and A2 in [`dfmea.md`](dfmea.md) |
-
-### The joints on printed parts
-
-- [ ] **The arm put together from the print set, with the real joints** (owner, 2027-01-01: "I'd 3d print the metal parts for motor test"), after the bare joint has answered what the table asks of it alone. First the building, by the manual: do the parts go together in the order as written, do keys and screws reach, do the cables pass the bores, does each joint meet its zero pin. Then one joint at a time, slowly, with nothing in the hand and nobody under the arm. Before a joint moves in plastic, its torque limit (0x2408) is set to what the plastic stands; the screws are tried again before each session. It does not tell how true or how stiff the arm is, nor whether a milled face is flat enough: that waits for the metal. Closed when every joint has gone through its travel on the printed arm.
 
 ### Everything else, each by itself
 
