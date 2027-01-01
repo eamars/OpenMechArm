@@ -13,6 +13,8 @@ Read from the drawn parts with their new springs, and from the makers' sheets. N
 | **Jaw** | **mend** | Its finger passes too closely over the other jaw |
 | **Pinion** | **keep** | Prints flat, without support. Its teeth are as strong as the racks' |
 
+Each of the three stays as it lies on the printer's bed, and the jaw stays one piece, by [what counts for printed parts](../../../making-sheets/README.md#printed).
+
 ## What to mend in the drawings
 
 ![The body from above and the closed gripper, the places marked in red](places.png)

@@ -10,8 +10,10 @@ Read from the drawn parts, the maker's 3D model of the Orbiter v3.0 and [a maker
 | Part | Verdict | Why |
 |---|---|---|
 | **Wedge** | **keep** | Prints without support, every screw is reached, enough plastic round each hole. Two things belong in the steps of assembly |
-| **Plate** | **mend** | The motor touches a post, one screw hole nearly comes out at the back, and the wires have no holds |
+| **Plate** | **mend** | The motor touches a post, one screw hole nearly comes out at the back, the fan's post is weak at its foot, and the wires have no holds |
 | **Duct** | **mend** | Made for a fan 19.5 mm thick; ours is sold as 20 |
+
+Each of the three stays as it lies on the printer's bed, by [what counts for printed parts](../../../making-sheets/README.md#printed).
 
 ## What to mend in the drawings
 
@@ -26,6 +28,7 @@ Read from the drawn parts, the maker's 3D model of the Orbiter v3.0 and [a maker
 | 7 | Plate | The fan's lower screw hole stops 0.2 mm before the back of its post | So thin a skin does not print: a ragged hole | Hole 9.5 deep, not 10.4. The screw goes in by 8.5, and 1.1 mm stay, two lines |
 | 8 | Plate | 8 sharp upright edges outside | Corners lift from the bed and bulge | Rounded by 1 mm, as it is drawn again anyway |
 | 9 | Plate | Nothing holds the wires of heater, sensor and both fans, or the CAN wires. The [board's page](../../../../Hardware/boards/hotend-board/README.md) asks for it at the sensor | A wire that catches pulls at its plug, or the sensor out of the heater | The holds below |
+| 10 | Plate | The fan's post is the weakest of the three. A hand that pulls at its top with 30 N puts 9 MPa across its layers at the lower hole, where 5 are allowed; the board's post has 4 | It breaks when somebody takes the tool by its fan | 14 mm deep along the slope instead of 9, at the foot only: about 5, by a sum |
 
 **Before the duct is drawn for good the fan is bought and measured.** The parts list says so already. Rows 1 and 2 make it fit without that for any fan within its maker's ±0.5.
 
@@ -73,7 +76,6 @@ So the whole printhead comes off the wedge again with four screws, one plug and 
 
 ## Only refines
 
-- **The fan's post is the weakest of the three:** a hand that pulls at its top with 30 N puts 9 MPa across its layers at the lower hole, where the tube's hold is allowed 5. The board's post has 4. If it breaks one sees it, and the plate is 42 g of plastic. Since the plate is drawn again: 14 mm deep along the slope instead of 9, at the foot only, brings it to about 5, by a sum.
 - **The tube's hold** has 1.5 mm beside its slots; 1.9 would be four whole lines.
 
 ## For electronics

@@ -285,6 +285,17 @@ def without():
     return out
 
 
+PRINTED = """**How a printed part is weighed between easy to print and strong.** A judgement, in this order, and not a law:
+
+1. **Strength first.** The layers run along the main load: across them a part bears half as much, 5 MPa against 10.
+2. **What has to be true never lies on support:** teeth, seats, a face on which a joint, a rail or a sensor lies. It lies on the bed, stands upright or is printed last, on top.
+3. **Few parts and few screws.** No part is cut in two or made weaker only to save support.
+4. **Support of HIPS is fine** where it grows from the bed and a hand gets it out.
+5. **A part that lies well and is weak in one place** gets a little more plastic there, before the whole part is turned.
+
+The gripper's jaw shows it. It is one piece and stands on its lug, teeth up, all the rest on HIPS. So finger and plate bend along the layers, and the faces on the carriage and on what is gripped stand upright. Only the rack's teeth bend across the layers: 3.6 MPa at 50 N. What lies on support touches nothing: the rack's back, the plate's outer side and one side of the finger."""
+
+
 def first_page():
     """README.md of the pages: every made part, in the order of the files that say how."""
     pages = made()
@@ -299,7 +310,7 @@ def first_page():
            "The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn parts, so nothing is changed here by hand. `python CAD/sheet.py current` tells which page is older than its part."]
     for kind, rows in groups.items():
         title, names = head[kind]
-        out += [f"## {title}"] + ["Still being worked on, so a piece may change: each page is of the piece as drawn on the day it names."] * (kind == "skin") + [beside(names, *rows)] if rows else []
+        out += [f"## {title}"] + ["Still being worked on, so a piece may change: each page is of the piece as drawn on the day it names."] * (kind == "skin") + [PRINTED] * (kind == "printing") + [beside(names, *rows)] if rows else []
     if left := without():
         reasons = {}
         for part, why in left:
