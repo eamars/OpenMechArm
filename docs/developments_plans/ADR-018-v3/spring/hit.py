@@ -13,7 +13,6 @@ pulls on them than they hold, and so a hit at one joint is softened at the next.
 """
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import mujoco
@@ -23,6 +22,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE)]
 import fall  # noqa: E402  (finds the simulator and the CAD too)
+from workers import side_by_side  # noqa: E402
 
 Y, STEP = fall.dynamics, 2e-5
 WRISTS = ((0, 0), (90, 0), (90, 90))                            # J4 and J5, degrees
@@ -137,7 +137,7 @@ if __name__ == "__main__":
         rings = {"J2": (float(sys.argv[1]), float(sys.argv[2]), sys.argv[3])}
         names, each = zip(*((name, {**case, "rings": rings}) for name, case in zip(names, each) if case["stop"] == 1))
     worst = {}
-    with ProcessPoolExecutor(10) as pool:
+    with side_by_side(10) as pool:
         for name, got in zip(names, pool.map(follow, each, chunksize=2)):
             if got is not None:
                 worst[name] = tuple(np.maximum(a, b) for a, b in zip(worst.get(name, got), got))

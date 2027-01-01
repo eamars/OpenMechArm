@@ -12,7 +12,6 @@ fingers. Each answer comes from the study that gives it elsewhere; nothing is me
 """
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache, partial
 from pathlib import Path
 
@@ -27,6 +26,7 @@ import heat  # noqa: E402
 import hit  # noqa: E402
 import kinematics  # noqa: E402
 import reach  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 Y, poses, ARM = fall.dynamics, fall.poses, kinematics.load()
 KG, OUT, HARD, OFF = 2.0, poses.grip_out(), 5e6, 86.0          # kg; mm from the tool face to the middle between the fingers; N/m; °C at which a motor switches itself off
@@ -123,7 +123,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     places = [(w, x, z) for w, (_, step) in enumerate(WAYS) for x in range(0, 801, step) for z in range(0, 961 if w else 401, step)]
     weights = np.arange(30.0, 56.0, 2.5)
-    with ProcessPoolExecutor(12) as pool:
+    with side_by_side(12) as pool:
         got = pool.map(answers, places, chunksize=8)
         curve = np.array(list(pool.map(partial(minutes, heat.looks()), weights)))
         got = list(got)

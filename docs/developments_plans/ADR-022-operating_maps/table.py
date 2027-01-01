@@ -9,11 +9,11 @@ import itertools
 import math
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
 
 import maps
 import mujoco
 import numpy as np
+from workers import side_by_side
 
 LIMITS = maps.ARM.limits[1:5]                       # rad, J2 to J5
 
@@ -54,7 +54,7 @@ def main():
     right = worked_out(tries)
     slow = (time.perf_counter() - start) / len(tries) / 2
     print(f"Worked out: {1e6 * slow:.0f} µs for a pose")
-    with ProcessPoolExecutor(10) as pool:
+    with side_by_side(10) as pool:
         for step in (20, 10):
             ways = [np.linspace(*limits, math.ceil(np.degrees(limits[1] - limits[0]) / step) + 1) for limits in LIMITS]
             poses = np.stack(np.meshgrid(*ways, indexing="ij"), -1).reshape(-1, 4)
