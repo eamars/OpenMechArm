@@ -110,6 +110,7 @@ Decided with it (owner, 2026-12-25):
 - **A processor on every board that does something,** as a module on a base board that carries the CAN transceiver. The RP2350 first; the footprint keeps an ESP32 open.
 - **Control and power are isolated from each other wherever they meet,** above all at a motor.
 - **Boards are ordered assembled.** A module the board house cannot fit is soldered on by hand.
+- [ ] **The introduction film, Part 1** (film director; owner, 2027-01-01). The [script](video/part-1/script.md) waits for the owner's reading. Then: every line spoken, in the owner's own voice or a made one, as they say; the arm's pictures drawn again in Fusion, only those that are used, as the reloading and the printing film are older than today's metal and lock; the other scenes' pictures; the cut; Mandarin after that. `AGENTS.md` has no line yet for who owns `docs/video/`, and the README gets one when the film is out. Closed when the owner has published it.
 
 ## 1. Before the metal is ordered
 
