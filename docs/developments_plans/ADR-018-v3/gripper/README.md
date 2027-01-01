@@ -1,33 +1,33 @@
 # The gripper, read as the one who prints it and puts it together
 
 - **Asked:** Can the gripper's three printed parts be printed and put together as they are drawn, also with the errors of printing and of the bought parts, and how much has to come off to change what wears?
-- **Came out:** The pinion stays. Body and jaw are mended once, in small things: the rails' screws may miss their holes, the finger may rub on the other jaw, and a new cable tie does not find its way. A spring is changed with one screw, a jaw with five.
-- **When:** 2027-01-01
+- **Came out:** Yes, since body and jaw were mended once, in small things: the rails' screws could miss their holes, the finger could rub on the other jaw, and a new cable tie did not find its way. The pinion stayed as it was. A spring is changed with one screw, a jaw with five.
+- **When:** 2027-01-02
 - **Subject:** Tools and their lock
 
-Read from the drawn parts with their new springs, and from the makers' sheets. Nothing is printed or bought yet.
+Read from the drawn parts with their new springs, and from the makers' sheets, on 2027-01-01; the mended parts were measured again a day later, and nothing is left to mend. Nothing is printed or bought yet.
 
 | Part | Verdict | Why |
 |---|---|---|
-| **Body** | **mend** | Two holes for the rails' screws come out too near to each other, and the holes for cable ties cannot be used again |
-| **Jaw** | **mend** | Its finger passes too closely over the other jaw |
+| **Body** | **mended** | Two holes for the rails' screws came out too near to each other, and the holes for cable ties could not be used again |
+| **Jaw** | **mended** | Its finger passed too closely over the other jaw |
 | **Pinion** | **keep** | Prints flat, without support. Its teeth are as strong as the racks' |
 
 Each of the three stays as it lies on the printer's bed, and the jaw stays one piece, by [what counts for printed parts](../../../making-sheets/README.md#printed).
 
-## What to mend in the drawings
+## What was mended in the drawings
 
 ![The body from above and the closed gripper, the places marked in red](places.png)
 
-| | Part | What is wrong | What it would cause | Proposed |
+| | Part | What was wrong | What it would have caused | Now |
 |---|---|---|---|---|
-| 1 | Body | The threaded inserts for a rail's two screws are 80.0 mm apart. ABS shrinks by about 0.5 % as it cools, which is 0.4 mm here, and our printer's settings do not make up for it. The rail's holes forgive 0.5 in all | At about one rail in four the second screw does not find its insert | Draw them 80.4 apart: ±40.2 instead of ±40 |
-| 2 | Body | The holes for the inserts and for the two stops have no bevel where they start on the bed | Plastic that the hot insert pushes up, and the first layer's burr, stand out of the face on which the rails lie | A bevel of 0.5 at these six mouths |
-| 3 | Jaw | The finger passes 0.4 mm over the other jaw's plate. At 50 N it bends down by 0.2, and each print is off by 0.1 or so | About one finger in seven rubs when it grips hard, and part of the force is lost unseen | 0.8 mm of air |
-| 4 | Body | Behind each hole for a cable tie are 2 mm to the motor. A tie pushed up from the tongue's end runs straight past the hole | The first ties can go in before the motor is there, and the steps now say so. But one is cut each time a board comes off, and the new one has to be fished out | The hole 4 high instead of 2.4, and on its far side a slope of 45° from the motor's side out to the hole, which leads the tie's end outwards. If the slope also begins at 45°, it prints without support |
-| 5 | Both | 45 sharp upright edges on the body, most on its tongues, and 22 on the jaw | Corners bulge, and a hand pulls the jaws open there | Rounded by 0.8, as both are drawn again anyway |
+| 1 | Body | The threaded inserts for a rail's two screws were 80.0 mm apart. ABS shrinks by about 0.5 % as it cools, which is 0.4 mm here, and our printer's settings do not make up for it. The rail's holes forgive 0.5 in all | At about one rail in four the second screw does not find its insert | Drawn 80.4 apart. Both screws find their holes on 99 rails of 100, whether the print shrinks by 0.3 % or by 0.7 |
+| 2 | Body | The holes for the inserts and for the two stops had no bevel where they start on the bed | Plastic that the hot insert pushes up, and the first layer's burr, stand out of the face on which the rails lie | A bevel of 0.5 at all six |
+| 3 | Jaw | The finger passed 0.4 mm over the other jaw's plate. At 50 N it bends down by 0.2, and each print is off by 0.1 or so | About one finger in seven rubs when it grips hard, and part of the force is lost unseen | 0.8 mm of air: none rubs |
+| 4 | Body | Behind each hole for a cable tie are 2 mm to the motor. A tie pushed up from the tongue's end ran straight past the hole | The first ties can go in before the motor is there, and the steps now say so. But one is cut each time a board comes off, and the new one has to be fished out | The hole is 4 high, and on its far side a slope of 45° leads the tie's end outwards. It prints without support |
+| 5 | Both | 45 sharp upright edges on the body, most on its tongues, and 22 on the jaw | Corners bulge, and a hand pulls the jaws open there | Rounded by 0.8. The sharp ones that are left lie under the two boards or inside |
 
-**The jaw also needs a brim,** 5 mm wide. It now stands on its lug alone, 2.5 cm², where it used to lie on 15, and the rest rests on support: 13 cm² of rack and plate, 13 mm up, and the finger's 3 cm², 29 mm up. That belongs in its note on the parts list when it is drawn again.
+**The jaw also gets a brim,** 5 mm wide, as the parts list says. It stands on its lug alone, 2.5 cm², where it used to lie on 15, and the rest rests on support: 13 cm² of rack and plate, 13 mm up, and the finger's 3 cm², 29 mm up.
 
 ## With the errors put in
 
@@ -36,8 +36,8 @@ What the makers allow, each screw anywhere in its hole, and a print off by 0.1 t
 | What | As drawn | With the errors | |
 |---|---|---|---|
 | **The gear's play** | 0.25 mm along the rack | A rack stands up to 0.56 mm nearer or further, in 19 of 20 cases. Left as it comes, one rack in nine binds | **keep**, set once with a strip of paper while the rails' screws are loose. The steps say how |
-| **The rails' screws in the body** | 80.0 mm apart | see 1 above | **mend** |
-| **The finger over the other jaw** | 0.4 mm | see 3 above | **mend** |
+| **The rails' screws in the body** | 80.4 mm apart | see 1 above | keep |
+| **The finger over the other jaw** | 0.8 mm | see 3 above | keep |
 | **Between the two carriages** | 1.0 mm | 0.5 in 19 of 20 grippers, 0.1 at worst | keep |
 | **The rack between body and post** | 0.8 mm on either side | 0.3 | keep |
 | **Pinion under the body's roof** | 0.4 mm | 0.2 | keep |
@@ -45,7 +45,7 @@ What the makers allow, each screw anywhere in its hole, and a print off by 0.1 t
 | **Screws in the motor's front and output**, 5 deep | 4.6 mm in | 4.5 to 4.7 | keep, the same |
 | **The spring on the powder cup's handle** | 11.5 N | 9.7 at the least; 8.5 are needed | keep |
 | **The spring fully open** | 26 mm long | 25.5 when the carriage meets its stop; 25.1 is allowed | keep |
-| **The rod in the jaw's lug** | 0.5 mm all round | Every second rod touches, lightly: it gives way, and by a rough sum that costs well under 1 N | keep |
+| **The rod in the jaw's lug** | 0.7 mm all round | Every fourth rod touches, lightly: it gives way, and by a rough sum that costs well under 1 N | keep |
 
 **Where the print's layers are pulled apart,** 5 MPa allowed:
 
@@ -92,7 +92,6 @@ The four M3 x 6 hold the motor on the metal plate and get thread glue. All other
 
 ## Only refines
 
-- The lug's hole 9.4 wide, not 9.0: then every fourth rod touches, not every second.
-- The wall between two screw heads and the slope on the jaw's plate is 0.6 mm, one line. The slope 1 mm further out gives two.
+- Two of the jaw's four screws have only 0.75 mm of plastic beside them, one line, towards the other jaw. More would take the air between the two.
 - Three levels lie between two layers, by 0.06 mm at the most: one in the jaw's lug, two at the holes for the ties.
 - Between the pinion's screw heads and the gaps of its teeth is one line of plastic, 0.6 mm. The teeth do not need it.
