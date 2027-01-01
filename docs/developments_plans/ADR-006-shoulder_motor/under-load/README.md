@@ -138,12 +138,45 @@ Before there is an arm: on the bench, with nothing on the joint's output. The mo
 
 **Both PHU20 are tried, and the one with the stronger brake goes to the shoulder.** The base's carries no weight.
 
+### An hour of pushing: how warm the motor gets
+
+A reader of the project would hang a load on one joint and watch its warmth for an hour before any metal is cut. **That needs no bar, no weight and no stand.** A motor that stands and pushes turns all that it takes into heat, whether it holds up an arm or pushes against its own brake. So the hour follows on the brake's trial, with the same joint and the same program. Reckoned by [`hour.py`](hour.py) on 2027-01-01; nobody has tried it.
+
+1. One number is read first: 0x2072, the current above which the drive cuts back a motor that stands still, after 0.6 s, or after 0.1 s once the drive is warmer than 73 °C. So we read 0x206F to 0x2074 in EYOU's communication manual, which leaves the value itself open [5]. It has to be above 0.85 times the rated current (0x6075), or the arm cannot stand stretched out after it was lifted there.
+2. The joint turns slowly both ways: its friction. Told to creep at 0.1° a second it sets off when its target is some 0.06° ahead, by [the simulation](#creeping). The base of the reader's robot needed 7.
+3. It stands cold on a wooden table, on its output's face, with nothing screwed to it. The brake is shut. The push goes up to the 50 N·m of the stretched arm with 2 kg in the gripper, and the friction on top: 848 thousandths with 23 N·m. If the brake slips before that, it pushes with a little less than the brake holds, and the figures below are made again for that.
+4. Every five minutes these are written down: the motor's warmth (0x2779), the drive's (0x277A), the push (0x6077) and the amperes at 48 V. It ends after an hour, or when the joint switches itself off.
+
+| The winding makes, at the motor's rating | Amperes at 48 V | The motor after 5, 10 and 20 minutes | It switches itself off after |
+|---|---|---|---|
+| 24 W, like a published motor of this size | 0.4 | 42, 50, 60 °C | 82 minutes |
+| **47 W, as we take it** | **0.8** | **58, 72 °C, off** | **18 minutes** |
+| 67 W, the worst we reckon with | 1.1 | 71 °C, off | 9 minutes |
+
+| On the table it switches itself off | So the PHU20 at the shoulder |
+|---|---|
+| within 7 minutes | is too weak: the hardest job alone may bring it to its limit. It takes a PHU25, and the shoulder bracket and the upper arm are made again |
+| later than that | is enough for every job on record, and holds the stretched arm for good after [the small step down](#with-the-brake-open) |
+| after much more than an hour, or never | holds it for good without that step too |
+
+**Twenty minutes on a table are no bad sign.** In the arm the metal takes heat off the joint: the hold that ends after 18 minutes here lasts 36 there.
+
+**The metal does not wait for it** (master coordinator, 2027-01-01). The owner had asked whether the set-up is worth what it tells: "if the value to evaluate the motor is low then we might just straight to the CNC". It is low:
+
+- **It is unlikely to fail.** The winding would have to make 97 W at the motor's rating, twice what we take and three to four times what a published motor of this size makes.
+- **A failure costs two milled parts,** some US$330 to 480 together. Most of that is a guess, as the shoulder bracket has no price yet ([prices](../../ADR-018-v3/shop-prices/README.md)). The PHU25 has to be bought then in any case, tested or not.
+
+If a joint is here before the metal is ordered, it is tried first, as it costs nothing but the hour.
+
+**What it does not tell:** how much heat the metal takes, whether the joint swings with a load on it, and how the brake lasts. The arm shows that, stretched out over foam with 2 kg.
+
 ## Where the figures are from
 
 | Script | What it prints |
 |---|---|
 | [`poses.py`](poses.py) | the weight by pose, what each limit lifts, the friction table; draws `lifting.png` |
 | [`warm.py`](warm.py) | the warmth with friction, by the sum in `sim/heat.py`, which has the friction too since 2026-12-31; the metal as a heatsink; friction that falls with warmth; how long either motor holds with the brake open |
+| [`hour.py`](hour.py) | the hour of pushing on a table, and what the same motor does in the arm |
 | [`balance.py`](balance.py) | what a balance spring at the shoulder would take off motor and brake |
 | [`creep.py`](creep.py) with [`joint.c`](joint.c) | the drive's loops, creeping, standstill, the small step down, the brake opening; draws `creeping.png` |
 
