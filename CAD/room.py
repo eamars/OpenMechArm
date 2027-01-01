@@ -65,7 +65,7 @@ TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hote
             *((f"hotend, power board, room for its plugs, {side}", f"hotend, wires, {n}") for side, n in (("top", "24 V from the tube"), ("right", "to the Rapido's heater"), ("left", "to the Rapido's sensor"), ("left", "to the Rapido's fan"),
                                                                                                   ("left", "to the extruder on the mast"))),
             ("hotend, heatsink fan, Rapido's", "hotend, wires, to the Rapido's fan"),
-            *((f"hotend, tube's cable tie {i}", n) for i in (1, 2) for n in ("filament path, tube at the extruder", "hotend, plate, tube's hold")), ("filament path, tube at the extruder, bare", "hotend, Rapido, tube's coupling"),
+            *((f"hotend, tube's cable tie {i}", n) for i in (1, 2) for n in ("filament path, tube at the extruder", "hotend, plate, tube's hold")), ("filament path, tube at the extruder, bare", "hotend, Rapido, tube's coupling"), ("filament path, spool holder, hold of the tube's end", "filament path, spool holder, tube's end"),
             *(("hotend, power board" + room, f"hotend, wires, {n}") for n, room in (("from the tool plate", ", room for its plugs, right"), ("to the heater", ", room for its plugs, right"),
               *((n, ", room for its plugs, left") for n in ("to the sensor", "to the motor", "to the heatsink fan", "to the cooling fan")))),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),

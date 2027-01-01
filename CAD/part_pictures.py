@@ -309,6 +309,7 @@ def hot_tool(head):
     up = lambda x, y, z: where((x, -y, -z))
     words = [((30, 30), "the tube and the tool's 24 V\ncome in here, tied to the plate", up(0, 0, -92))]
     words += [((40, 600), "a printed block carries\nthe Rapido on the same plate", up(-15, 10, -50))] if head == "Rapido" else [((40, 600), "extruder and hotend\nin one piece", up(-14, 6, -45))]
+    words += [((10, 465), "a springy finger: with it\nthe tube cannot turn\nthe waiting tool", up(45.0, -61.0, -68.0))]
     return picture, words, None
 
 

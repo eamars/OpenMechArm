@@ -209,6 +209,21 @@ MAST_HOLE = (3.5, -78.0)    # the same foot also carries the fixed camera's mast
 # The touch probe's holder stands on the base plate, at the back where nobody works, so that the probe is always there to find the others. The same plate on
 # shorter posts, closer together, without a foot; and it is open away from the arm, as its posts have to stand on the base plate
 HOTEND_FOOT, HOTEND_FOOT_CORNER = (26.0, 25.0), 11.0        # the hotend's wedge: half its length and width; its corners keep inside the circle of 64 that goes through a holder's mouth
+# A springy finger on that wedge's foot. The filament's tube turns the waiting tool a little; the finger's nose then meets the side of the holder's mouth, and the arm finds the tool where it
+# looks for it. It has to give, as J6 turns a tool some 2 degrees past its place while it lets go. It lies on the printer's bed, so that it bends along its layers
+HOTEND_FINGER = dict(way=60.0, out=31.0, nose=(54.0, 32.65, 2.5), thick=(3.7, 1.9), root=3.0, high=12.0)       # in the wedge's frame: the way that side of the mouth runs as the tool waits; how far
+                            # out from the tool's axis its outer face lies; its nose: along that way, out to there, its radius. The mouth's side is at 32.5, and the tool may lie 0.3 further from it in its recess: so the nose touches from the start; how thick it is at its root and at
+                            # its nose, so that it bends evenly; the curve it grows out of the wedge with; how high it stands on the tool plate
+
+
+def _finger_root(f, half, r):
+    """Where along its way it begins and how far out the middle of its root's curve lies, and the same of the middle of the wedge's round corner from which it grows."""
+    a, x, y = math.radians(f["way"]), r - half[0], half[1] - r
+    along, out, n = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a), f["out"] - f["thick"][0] - f["root"]
+    return along + math.sqrt((r + f["root"]) ** 2 - (n - out) ** 2), n, along, out
+
+
+HOTEND_FINGER_ROOT = _finger_root(HOTEND_FINGER, HOTEND_FOOT, HOTEND_FOOT_CORNER)
 PROBE_HOLDER = (-125.0, 208.0)          # degrees round J1 and how far out: the waiting probe's axis. There it is clear of the arm's skin and of the control board
 PROBE_HOLDER_FACE = 108.0               # its tool face over the bench
 PROBE_POSTS = [(-40.0, -78.0), (40.0, -78.0)]   # in the holder's frame, y towards the open side

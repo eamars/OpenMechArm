@@ -43,6 +43,7 @@ import tool_mount  # noqa: E402
 YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
+ABS_E = 1800.0       # MPa, printed ABS along its layers (assumed; the moulded one has 2200)
 PRESSES = 380.0      # N, straight down: how hard the arm presses a waiting tool into its recess as it comes down on it, or the ring as it turns. From the simulator, as a mean over 20 ms: 320 at the
 #                      touch probe's holder, 1 mm off its place and turned by 0.8 degrees; 375 with 1.5 mm. sim/change_check.py holds every change against it
 STUDS = 1130.0       # N on a holder's studs, both together, for 2 ms as J6 brings the lock ring to the end of its way. From the simulator, where ring and stud do not give: 1122 at the touch probe's
@@ -132,6 +133,17 @@ def at_a_stop(joint, hits):
         for case, (uneven, missing) in HARD_CASES.items():
             stands, at = ring_holds(n, r, grip, hits, uneven, missing)
             yield (f"{joint} moving under its {n} {side} screws{case or f' (the first slips at x{first:.2f})'}", hits[at][0], stands * hits[at][0])
+
+
+def finger():
+    """The springy finger on the hotend's wedge, as a beam from the wedge's round corner to its nose: N for each mm its nose is pushed in, and how much its plastic is stretched by that, as a share."""
+    f, (root, middle, corner, _) = D.HOTEND_FINGER, D.HOTEND_FINGER_ROOT
+    (nose, _, r), (thick, thin), curve = f["nose"], f["thick"], f["root"]
+    u = np.linspace(root - curve * 0.95, nose, 4001)                # from where the curve at its root has made it three times as thick
+    deep = np.where(u > root, thick + (thin - thick) * (u - root) / (nose - root), f["out"] - middle - np.sqrt(np.maximum(curve ** 2 - (u - root) ** 2, 0.0)))
+    arm, stiff = nose - u, ABS_E * f["high"] * deep ** 3 / 12
+    gives = 1.0 / np.trapezoid(arm ** 2 / stiff, u)
+    return float(gives), float((gives * arm * deep / 2 / stiff).max())
 
 
 def main() -> int:

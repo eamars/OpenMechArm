@@ -38,6 +38,11 @@
 "wire saddle*" = "drawn"
 "wire cradle*" = "drawn"
 "elbow bridge*" = "drawn"
+"mast bracket" = "drawn"
+"mast strap" = "drawn"
+"filament path, spool holder" = "drawn"     # the two, as the simulator has them: their outlines
+"filament path, spool holder, [!pt]*" = "drawn"
+"filament path, spool holder, pin*" = "drawn"
 "plug plate*" = "drawn"
 "Jetson tray*" = "drawn"
 "camera post *" = "drawn"
@@ -97,7 +102,10 @@
 "hotend, cooling fan" = "stand-in"
 "extruder*" = "stand-in"
 "nozzle" = "stand-in"
-"filament path*" = "stand-in"      # the spool's place, and how the tube hangs, are not settled (ADR-007)
+"filament path, tube*" = "stand-in"      # how the tube hangs is worked out, but not drawn
+"filament path, spool" = "stand-in"
+"filament path, spool holder, plug pair" = "stand-in"
+"filament path, spool holder, tube's end" = "stand-in"
 "*wires*" = "a way only"            # plain rods for the checks and the simulator. The cables as they lie are in Hardware/cables: those are shown in their place
 "front camera*" = "stand-in"        # all three cameras are plain boxes. What a camera sees is ready: that needs only its place
 "camera, wired*" = "stand-in"

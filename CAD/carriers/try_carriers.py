@@ -25,10 +25,11 @@ import outside  # noqa: E402  (first: it stands in for Fusion)
 import bought  # noqa: E402
 import carriers_fusion as cf  # noqa: E402
 import fea  # noqa: E402
+import loads  # noqa: E402
 import mounts  # noqa: E402
 import solids  # noqa: E402
+from loads import ABS_E  # noqa: E402
 
-ABS_E = 1800.0          # MPa, printed ABS (assumed; the moulded one has 2200)
 HANGS = 0.030           # kg: a T board, its plugs and lugs (arm/bought.toml); their wires hang elsewhere
 HOTEND = dict(kg=0.036, size=(46.0, 44.0, 14.0), middle=(0.0, 0.0, 3.0), sensor=(13.6, 18.0, 0.0))    # the hotend's board, plugs and wires' ends (assumed), as a plate; its motion sensor, on the board
 SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that the carrier may add (ADR-001, "How it is held"). It means 230 a second or more by itself
@@ -55,6 +56,9 @@ SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_TOOL_PLATE, WALLS = "hotend wedge", 1.9      # four walls of a print
 ON_WEDGE = "Orbiter plate"
 ON_BLOWER = "Orbiter duct"
+FINGER_GIVES, FINGER_IN, STRETCHED = (2.6, 4.2), 3.3, 0.8       # the springy finger on the wedge: N/mm, between what holds the tube's twist and what J6 does not feel as a stop; how far its nose is pushed in as the
+                        # arm puts the tool down, mm (sim/change_check.py); and % that printed ABS may be stretched along its layers for a moment, a third of where it yields
+ON_MAST, STRAP = "mast bracket", "mast strap"
 RAPIDO, M25_THREAD = "Rapido block", 3.5      # how deep the four threads in the hotend's top are, by its maker's model
 TUBE_PULLS, ACROSS = 30.0, 5.0         # N at the tube's hold: three times what the tube pulled there at the most in simulation, for a hand or a knot; MPa a print may see across its layers
 M3_HEAD, M3_TURN, ORBITER_THREAD = (5.5, 3.0), 0.5, 4.6     # a screw's head, Ø and height; its thread's pitch; how deep the threads in the Orbiter's back are, by its maker's model
@@ -387,6 +391,50 @@ def thin_round(shape, holes):
     return wrong
 
 
+def without_its_finger(shape):
+    """The wedge without the springy finger, which goes through the mouth outside that circle: sim/change_check.py takes it there and puts it down with it."""
+    way, far = math.radians(cf.pf.dims.HOTEND_FINGER["way"]), np.array([0.0, 0.0, 1.0])
+    along = np.array([math.cos(way), math.sin(way), 0.0])
+    return solids.cut(shape, solids.block(along * 48.0 + np.cross(far, along) * 27.0, np.column_stack([along, np.cross(far, along), far]), np.array([80.0, 14.0, 60.0])))
+
+
+def the_finger():
+    """Whether it gives as much as it has to, and its plastic stands that."""
+    gives, stretched = loads.finger()
+    most, (least, hardest) = 100 * stretched * FINGER_IN, FINGER_GIVES
+    return [] if least <= gives <= hardest and most <= STRETCHED else [f"its finger gives with {gives:.1f} N/mm and is stretched by {most:.2f} %: {least:g} to {hardest:g} and {STRETCHED:g} at most"], gives, most
+
+
+def on_the_mast(shape, strap):
+    """The mast's bracket and its strap, in their own frame: a way for the four screws through both, long enough for the lock nuts; the nuts beside the cheeks; the tube and its sleeve free in their grooves and
+    a way for every tie. And MPa where a hold grows out of the bracket, across its layers, pulled there with TUBE_PULLS in the worse direction."""
+    b, m, wrong = cf.MAST_BRACKET, cf.MAST_STRAP, []
+    empty = lambda s, what: solids.common(s, what) < 0.01
+    foot = -m["gap"] - m["flange"]
+    for x in (b["screws"][0], -b["screws"][0]):
+        for y in (b["screws"][1], -b["screws"][1]):
+            rod, nut = solids.cylinder(np.array([x, y, b["thick"] + 1]), np.array([x, y, b["thick"] - 20.0]), 3.2), solids.cylinder(np.array([x, y, foot]), np.array([x, y, foot - 5.0]), 5.4)
+            if not (empty(shape, rod) and empty(strap, rod) and empty(strap, nut)):
+                wrong.append(f"no way for the screw at {x:g}, {y:g} or its nut")
+    if 20.0 - b["thick"] + foot < 4.0 + 0.5:
+        wrong.append("an M3 x 20 does not come through its lock nut")
+    if solids.common(shape, strap) > 0.01 or not empty(strap, solids.block(np.array([0.0, 0.0, -15.0]), np.eye(3), np.array([30.0, 52.0, 30.0]))):
+        wrong.append("the strap meets the bracket, or has no room for the mast")
+    worst = 0.0
+    for ((x, y), lean, r, (long, across), ties), wide in ((b["sleeve"], 9.0), (b["tube"], 4.0)):
+        way = np.array([lean, 1.0, 0.0]) / math.hypot(1.0, lean)
+        beside, at = np.array([way[1], -way[0], 0.0]), np.array([x, y, b["axis"]])
+        if not empty(shape, solids.cylinder(at - way * 20, at + way * 20, wide - 0.02)):
+            wrong.append(f"the thing {wide:g} thick does not lie in its groove")
+        under = math.floor((b["axis"] - r * math.sqrt(2) - 5.0) / cf.LAYER) * cf.LAYER + 1.0
+        if any(not empty(shape, solids.block(np.array([x, y, under]) + way * u, np.column_stack([beside, way, [0.0, 0.0, 1.0]]), np.array([30.0, 2.6, 1.2]))) for u in ties):
+            wrong.append(f"no way for a tie under the thing {wide:g} thick")
+        worst = max(worst, TUBE_PULLS * (b["axis"] - b["thick"]) * 6 / (long * across * min(long, across)))
+    if worst > ACROSS:
+        wrong.append(f"a hold breaks with {worst:.1f} MPa: {ACROSS:g} at most")
+    return wrong, worst
+
+
 def through_a_mouth(shape):
     """What of a tool's part, where it lies on the arm, stands outside the circle that goes through a holder's mouth, and too near the tool plate."""
     (o, r), foot = bought.all_frames()["tool face"], cf.pf.dims.TOOL_PLATE
@@ -486,7 +534,9 @@ def main() -> int:
             if (v := solids.common(shape, solids.parts()["base plate"])) > 0.01:
                 wrong.append(f"the base plate cuts into it by {v:.1f} mm³")
         elif name == ON_TOOL_PLATE:
-            wrong += outline(name, shape, there) + on_the_tool_plate(shape) + through_a_mouth(on_arm(shape, there["hotend, wedge"][0]))
+            bad_finger, gives, most = the_finger()
+            wrong += outline(name, shape, there) + on_the_tool_plate(shape) + bad_finger + through_a_mouth(on_arm(without_its_finger(shape), there["hotend, wedge"][0]))
+            line += f"; its finger gives with {gives:.1f} N/mm, and {FINGER_IN:g} mm stretch it by {most:.2f} %"
         elif name == ON_WEDGE:
             board, (_, o, r) = there["hotend, power board"][0], there["hotend, plate"][0]["board"]
             _, o1, r1 = board["board"]
@@ -500,6 +550,12 @@ def main() -> int:
                 wrong.append(f"the tube's hold breaks: {ACROSS:g} MPa at most")
             if soft_adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name in (ON_MAST, STRAP):
+            wrong += outline(name, shape, there)
+            if name == ON_MAST:
+                found, worst = on_the_mast(shape, solids.step(HERE / f"{STRAP.replace(' ', '-')}.step"))
+                wrong += found
+                line += f"; {TUBE_PULLS:.0f} N at a hold put {worst:.1f} MPa across its layers"
         elif name == ON_BLOWER:
             wrong += outline(name, shape, there)
         elif name == RAPIDO:

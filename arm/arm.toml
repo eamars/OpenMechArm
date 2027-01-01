@@ -278,6 +278,14 @@ name = "camera head mast"
 material = "ABS"
 step = "carriers/camera-head-mast"
 [[tool_part]]
+name = "mast bracket"
+material = "ABS"
+step = "carriers/mast-bracket"
+[[tool_part]]
+name = "mast strap"
+material = "ABS"
+step = "carriers/mast-strap"
+[[tool_part]]
 name = "camera post front"
 material = "ABS"
 step = "carriers/camera-post-front"
