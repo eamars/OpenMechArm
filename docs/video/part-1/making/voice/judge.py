@@ -2,7 +2,7 @@
 Runs in the venv that has faster-whisper, candidates/gpt-sovits/.venv of the voice service. "LOOK": no take is really good.
 (The liveliest alone was wrong: a voice that cracks moves most.)"""
 import json, sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import ear
-import numpy as np, soundfile as sf, lines; from where import VOICES, WORK
+import numpy as np, soundfile as sf, lines; from where import VOICES, WORK, ZH
 def tone(x, r):
     """Share of voiced steps where the pitch jumps, how clean the tone is, how far the pitch moves, the longest silence inside."""
     n, h = int(.04 * r), int(.01 * r); P, C, top = [], [], np.abs(x).max(); E = []
@@ -18,7 +18,7 @@ for l in all_:
     F = sorted(T.glob(f"{l['key']}-*.wav")); c = []
     if l["key"] in K: continue
     for f in F:
-        x, r = sf.read(f); x = x if x.ndim == 1 else x.mean(1); s, _ = m.transcribe(str(f), language="en", word_timestamps=True, initial_prompt="OpenMechArm."); w = [(q.word.strip(), q.start, q.end, q.probability) for p in s for q in p.words]; ok = ear.right(l["text"], " ".join(q[0] for q in w)); j, t, live, still = tone(x, r); sure = float(np.mean([q[3] for q in w])) if w else 0
+        x, r = sf.read(f); x = x if x.ndim == 1 else x.mean(1); s, _ = m.transcribe(str(f), language="zh" if ZH else "en", word_timestamps=True, initial_prompt="以下是普通话的句子。" if ZH else "OpenMechArm."); w = [(q.word.strip(), q.start, q.end, q.probability) for p in s for q in p.words]; ok = ear.right(l["text"], (" " if not ZH else "").join(q[0] for q in w)); j, t, live, still = tone(x, r); sure = float(np.mean([q[3] for q in w])) if w else 0
         c.append((2 * (ok > .95) + ok + sure + min(live, 9) / 9 - 12 * max(0, j - .01) + 2 * min(t, .8) - max(0, still - .7), ok, 100 * j, t, live, sure, f, [[q[0], round(float(q[1]), 3), round(float(q[2]), 3)] for q in w]))
     if not c: print("NO TAKE", l["text"]); continue
     b = max(c, key=lambda q: q[0]); x, r = sf.read(b[6], dtype="int16"); sf.write(VOICES / f"{l['key']}.flac", x, r, subtype="PCM_16"); K[l["key"]] = dict(who=l["who"], text=l["text"], words=b[7])

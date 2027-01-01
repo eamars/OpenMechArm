@@ -7,7 +7,7 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 | Part | About | State |
 |---|---|---|
 | [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, thirteen and a half minutes | the film is made |
-| [1, in Mandarin](part-1/script.zh.md) | the same scenes, told anew for Chinese viewers | the script is written |
+| [1, in Mandarin](part-1/script.zh.md) | the same scenes, told anew for Chinese viewers | the script is written, its first scene is made |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
@@ -54,7 +54,7 @@ They sit in this order, from left to right, and keep their seats through both pa
 - **The script is the one source.** Voices, bubbles and subtitles are made from its lines. What is to be said otherwise is changed there.
 - **Each figure is looked at again before its line is recorded.** The design moves on, the recording does not.
 - **English first, then Mandarin,** with voices made for it. In a first trial the English voices said four Chinese words wrong.
-- **The Mandarin version is written anew and not translated** (owner, 2027-01-01): [its script](part-1/script.zh.md) shares with the English one what each scene has to make clear, the demonstrations and the figures. How people talk, joke and object is that of a Chinese engineering office, with the words of the trade there. A reader who has not seen the English goes through it before a voice is recorded. Its five agents are played by the girls that Chinese readers know AI models as (owner, 2027-01-01): who plays whom, which of their habits come in, and whom the credits have to name stands in that script. They are fan designs for non-commercial use, so that version earns nothing, and their portraits are not in this repository.
+- **The Mandarin version is written anew and not translated** (owner, 2027-01-01): [its script](part-1/script.zh.md) shares with the English one what each scene has to make clear, the demonstrations and the figures. How people talk, joke and object is that of a Chinese engineering office, with the words of the trade there. A reader who has not seen the English goes through it before a voice is recorded. Its five agents are played by the girls that Chinese readers know AI models as (owner, 2027-01-01): who plays whom, which of their habits come in, and whom the credits have to name stands in that script. Each also sounds as her viewers know her from Bilibili (owner, 2027-01-01): Gemini high and lively, Claude calm and steady. The voices are designed from a description, as the best known ones there are, and nobody's is copied. They are fan designs for non-commercial use, so that version earns nothing, and their portraits are not in this repository.
 - **What does not fit a country is left out there, not disguised.** In the Mandarin version the arm's first job is portioning ground coffee (owner, 2027-01-01) and not loading shells. AI-made voices and faces are named as such in the picture, as Chinese rules have asked since September 2025.
 
 ## Before it goes out
@@ -73,6 +73,8 @@ They sit in this order, from left to right, and keep their seats through both pa
 Everything runs on the owner's own computer. In git are the script, the portraits in [`cast/`](cast/) and the programs in [`part-1/making/`](part-1/making/). What these make goes to `out/video/part-1/`, which is not kept in git: the chosen voices, each scene, the film `openmecharm-part-1.mp4` and its `thumbnail.png`.
 
 **`python docs/video/part-1/making/make.py` makes the whole film,** with the repo's `.venv`; `make.py s05 s10` makes these scenes again and joins the film anew. It needs the simulated jobs and the lock's pictures that [`film/`](../../film/README.md) writes, and a voice for every line, and says at once what is missing.
+
+**With `FILM=zh` in the environment the same programs make the Mandarin version,** from its own script, in `out/video/part-1/zh`. So far that is scene 1: `lines.py`, `voice/record.py`, `voice/judge.py` and `s01.py`.
 
 - **Voices:** IndexTTS 2.5, in the voice service's folder `text_to_voice` beside this repo. It takes who speaks and how it is said as two things, which the service itself does not do well.
   1. `voice/six_voices.py` has the description of each of the six and lets the service design those it does not have yet. Nobody's voice was copied; the owner's is a made one too, and stays one (owner, 2027-01-01).

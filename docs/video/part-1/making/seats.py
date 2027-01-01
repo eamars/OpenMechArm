@@ -1,15 +1,19 @@
 """Who sits at the table: names, colours, portraits cut out of their white, the name on a speech box, and how words fall into rows."""
+import re
 from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
-from where import CAST, REPO
+from where import REPO, ZH, portrait
 
-FONT = str(next((REPO / "tools/fonts").glob("*.ttf")))
+FONT = "C:/Windows/Fonts/NotoSansSC-VF.ttf" if ZH else str(next((REPO / "tools/fonts").glob("*.ttf")))
 PAPER, INK = (252, 252, 252), (30, 30, 34)
 SEATS = ["master", "mechanical", "making", "software", "electronics", "owner"]
 NAME = {"master": "Master coordinator", "mechanical": "Mechanical", "making": "Making & assembly", "software": "Software", "electronics": "Electronics", "owner": "Owner"}
 COLOUR = {"master": (236, 122, 20), "mechanical": (36, 96, 168), "making": (222, 168, 0), "software": (124, 82, 188), "electronics": (34, 140, 62), "owner": (200, 48, 44)}
 MOUTH = {"master": (490, 426), "master-2": (532, 421), "mechanical": (486, 500), "mechanical-2": (499, 466), "making": (494, 410), "electronics": (506, 512), "electronics-2": (498, 473), "software": (550, 420)}
+if ZH:
+    NAME = {"master": "总协调", "mechanical": "机械", "making": "工艺", "software": "软件", "electronics": "硬件", "owner": "负责人"}
+    MOUTH = {}                                       # people have no speaker that lights up
 CROP = (100, 30, 900, 830)
 
 
@@ -34,7 +38,7 @@ def font(size, weight=700):
 @lru_cache(None)
 def figure(face):
     """The character cut out of its white background."""
-    im = Image.open(CAST / f"{face}.webp").convert("RGB").resize((1024, 1024))
+    im = Image.open(portrait(face)).convert("RGB").resize((1024, 1024))
     work = im.copy()
     for xy in ((2, 2), (1021, 2), (2, 1021), (1021, 1021), (512, 2), (2, 512), (1021, 512)):
         if min(work.getpixel(xy)) > 235:
@@ -68,13 +72,21 @@ def glow(who):
     return im.filter(ImageFilter.GaussianBlur(20))
 
 
+SPACE = "" if ZH else " "
+
+
+def pieces(text):
+    """What a line breaks between and appears by: words, and in Chinese single characters with the marks that follow them."""
+    return re.findall(r"…*[“]?.[，。！？…、：；”]*", text) if ZH else text.split()
+
+
 @lru_cache(None)
 def shape(text, size, widest):
     f, rows = font(size), [""]
-    for w in text.split():
-        if f.getlength((rows[-1] + " " + w).strip()) > widest:
+    for w in pieces(text):
+        if f.getlength((rows[-1] + SPACE + w).strip()) > widest:
             rows.append("")
-        rows[-1] = (rows[-1] + " " + w).strip()
+        rows[-1] = (rows[-1] + SPACE + w).strip()
     return rows, max(f.getlength(r) for r in rows)
 
 

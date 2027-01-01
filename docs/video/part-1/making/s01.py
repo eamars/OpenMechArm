@@ -5,13 +5,23 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 from seats import *                                  # noqa: F403
-from where import JOBS, OUT, PARTS, WORK
+from where import JOBS, OUT, PARTS, WORK, ZH
 
 PICS, S = JOBS / "lock/scene/pictures", WORK / "opening"
 W, H, FPS, RATE = 1920, 1080, 25, 24000
 # gap before each line in seconds, less than nothing where it cuts in; the face; louder or softer in dB
 PLAY = [(0.9, "master", 0), (0.12, "electronics", 0), (-0.45, "mechanical-2", 2), (0.05, "master-2", 0), (-0.12, "mechanical", 0), (0.3, "software", -1),
         (0.3, "owner-2", 0), (0.12, "electronics-2", 0), (0.02, "owner-2", 1), (-0.1, "electronics-2", 1), (0.45, "making", 0)]
+FAST = [1.14] * 4 + [1.24, 1.1] + [1.14] * 5          # how much quicker than it was recorded
+HUSH = [None] * 4 + [.3] + [None] * 6                                   # the longest silence inside a line, where it is not the usual one
+SAYS = ("switch says “shut”", "starts to pull", "tight", "Simulation, slowed down. Re-enacted conversation")
+COUNTS = (("15", "fifteen"), ("19", "nineteen"), ("there", "they"))          # Software's words on which the ring stands at 15, at 19 and tight
+if ZH:
+    PLAY = [(0.9, "master", 0), (0.12, "electronics", 0), (-0.35, "mechanical-2", 2), (0.05, "master-2", 0), (-0.12, "mechanical-2", 1), (0.3, "mechanical", 0), (0.3, "software", 0),
+            (0.3, "owner-2", 0), (0.15, "electronics", 0), (0.5, "electronics-2", 0), (0.1, "owner-2", 1), (0.43, "electronics-2", 1), (0.45, "making", 0)]
+    FAST, HUSH = [1, 1.15, 1.15, 1, 1.05, 1, .93, 1.1, 1.15, 1, 1, 1.05, 1], [None] * 13
+    SAYS = ("到位信号", "开始收紧", "锁紧", "仿真画面，慢放 · 对话为情景再现 · 配音和人物形象由 AI 生成")
+    COUNTS = (("15", "十五"), ("19", "十九"), ("吃", "上劲", "上进"))
 
 
 def sound():
@@ -19,7 +29,7 @@ def sound():
         with wave.open(str(f)) as w: return np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).astype(float) / 32768, w.getframerate()
     at, told = 0.0, []
     for i, (l, (gap, face, db)) in enumerate(zip(lines.scene(1), PLAY, strict=True), 1):
-        fast, file = (1.24 if i == 5 else 1.1 if i == 6 else 1.14), S / f"{i}.wav"
+        fast, file = FAST[i - 1], S / f"{i}.wav"
         import imageio_ffmpeg
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-i", lines.take(l)["file"], "-af", f"atempo={fast}", "-c:a", "pcm_s16le", str(file)], check=True)
         x, r = read(file)
@@ -30,7 +40,7 @@ def sound():
         x = x[a:b]
         words = [[w, q / fast - a / RATE, v / fast - a / RATE] for w, q, v in lines.take(l)["words"]]
         quiet = np.convolve(np.abs(x), np.ones(720) / 720, "same") < 0.008
-        keep, run, most = np.ones(len(x), bool), 0, int((0.3 if i == 5 else 0.5 if "..." in l["text"] else 0.16) * RATE)
+        keep, run, most = np.ones(len(x), bool), 0, int((HUSH[i - 1] or (0.5 if "..." in l["text"] or "……" in l["text"] else 0.16)) * RATE)
         for n, q in enumerate(quiet):
             run = run + 1 if q else 0
             keep[n] = run <= most
@@ -75,10 +85,10 @@ def sound():
 
 def picture_at(t, told):
     """Which of the simulator's pictures: held while they argue, turned on while Software counts the degrees, so that each number falls on its angle."""
-    c = told[5]
+    c, late = next(l for l in told if l["who"] == "software"), told[-2]
     word = lambda *names: next((s for w, s, _ in c["words"] if any(n in w.lower() for n in names)), None)
-    f15, f19, tight = word("15", "fifteen") or c["start"] + 1.4, word("19", "nineteen") or c["start"] + 2.4, word("there", "they") or c["start"] + 3.8
-    marks = [(0, 740), (c["start"] + 0.5, 740), (f15 + 0.2, 813), (f19 + 0.2, 851), (tight + 0.1, 900), (told[9]["start"], 955), (told[9]["end"] + 0.3, 988), (999, 988)]
+    f15, f19, tight = word(*COUNTS[0]) or c["start"] + 1.4, word(*COUNTS[1]) or c["start"] + 2.4, word(*COUNTS[2]) or c["start"] + 3.8
+    marks = [(0, 740), (c["start"] + 0.5, 740), (f15 + 0.2, 813), (f19 + 0.2, 851), (tight + 0.1, 900), (late["start"], 955), (late["end"] + 0.3, 988), (999, 988)]
     return int(np.interp(t, *zip(*marks)))
 
 
@@ -120,12 +130,12 @@ def frame(i):
     X = lambda g: x0 + (x1 - x0) * g / 22
     d.rounded_rectangle((x0, y - 7, x1, y + 7), 7, fill=(226, 226, 228))
     d.rounded_rectangle((x0, y - 7, X(a), y + 7), 7, fill=(34, 140, 62) if a >= 21 else (236, 122, 20))
-    for g, text, anchor in ((7.6, "switch says “shut”", "ma"), (19, "starts to pull", "ra"), (21, "tight", "la")):
+    for g, text, anchor in ((7.6, SAYS[0], "ma"), (19, SAYS[1], "ra"), (21, SAYS[2], "la")):
         d.line((X(g), y - 20, X(g), y + 20), fill=INK if a >= g else (150, 150, 155), width=3)
         d.text((X(g) + {"ma": 0, "ra": 6, "la": -8}[anchor], y + 26), text, font=font(26), fill=INK if a >= g else (150, 150, 155), anchor=anchor)
     d.ellipse((X(a) - 14, y - 14, X(a) + 14, y + 14), fill=INK)
     d.text((X(a), y - 62), f"{min(a, 21):.0f}°", font=font(38, 800), fill=INK, anchor="ma")
-    d.text((1880, 22), "Simulation, slowed down. Re-enacted conversation", font=font(22, 500), fill=(140, 140, 146), anchor="ra")
+    d.text((1880, 22), SAYS[3], font=font(22, 500), fill=(140, 140, 146), anchor="ra")
     # who is how large
     now = [l for l in told if l["start"] - 0.12 <= t <= l["end"] + 0.3]
     size, face = {}, {}
@@ -165,12 +175,12 @@ def frame(i):
         d.polygon([(tx - 20, bottom - 5), (tx + 20, bottom - 5), (x, bottom + 26)], fill=(255, 255, 255))
         d.line([(tx - 20, bottom - 3), (x, bottom + 26), (tx + 20, bottom - 3)], fill=COLOUR[l["who"]], width=5, joint="curve")
         tag(d, left + 28, bottom - bh, l["who"], 28)
-        words = l["text"].split()
+        words = pieces(l["text"])
         heard = [w[1] for w in l["words"]]
         said = sum(1 for n in range(len(words)) if t >= np.interp(n / len(words) * len(heard), range(len(heard)), heard) - 0.06)
         for n, row in enumerate(rows):
-            part = row.split()
-            d.text((left + 32, bottom - bh + 42 + 48 * n), " ".join(part[:max(said, 0)]), font=font(38), fill=INK)
+            part = pieces(row)
+            d.text((left + 32, bottom - bh + 42 + 48 * n), SPACE.join(part[:max(said, 0)]), font=font(38), fill=INK)
             said -= len(part)
         im.paste(Image.blend(before, im, g * smooth((l["end"] + 0.3 - t) / 0.18)))
     im.save(S / "frames" / f"{i:04d}.jpg", quality=93)

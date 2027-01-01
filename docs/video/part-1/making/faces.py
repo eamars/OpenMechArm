@@ -2,7 +2,7 @@
 python faces.py software            a portrait          python faces.py owner-2 20 21 22     a second face, by editing the first; the numbers are seeds
 python faces.py mandarin            the five of the Mandarin version"""
 import json, os, pathlib, sys, time, urllib.request, uuid
-from where import CAST, WORK
+from where import CAST, GIRLS, WORK
 SERVICE = os.environ.get("IMAGE_SERVICE", "http://127.0.0.1:8191")
 STYLE = "Character portrait for a technical film, head and shoulders, centred, facing the viewer, slightly turned. Clean flat vector-like illustration with crisp dark outlines and simple two-tone cel shading, like a shaded CAD model with drawn edges. Warm off-white metal body panels with small screws and panel seams. Plain pure white background, no text, no letters, no logo, no shadow on the background. "
 FIRST = {
@@ -42,6 +42,12 @@ MANDARIN = {
    ("Her jacket is closed with the zip pulled up to the collar. Her mouth and face stay the same." + SAME, 5),
    ("The small green circuit board in her hand stays." + ROOM + LIKE, 51)),
 }
+# second faces of theirs, by editing the first
+MOODS = {
+ "master-2": ("Change only the face and the head: she is baffled now. Her head is tilted a little to the side, her eyebrows are raised, her eyes are wide open and her mouth is a small open oval." + LIKE, 62),
+ "mechanical-2": ("Change only the face: she is alarmed now and calls out a warning. Her eyes are wide open, her eyebrows are raised, and her mouth is open as she shouts." + LIKE, 62),
+ "electronics-2": ("Change only the face and the ears: she is offended now. Her cat ears are turned down to the sides, her eyebrows are drawn together, she looks away to the side, and her mouth is a small pout with puffed cheeks." + LIKE, 62),
+}
 def call(path, body=None, kind="application/json"):
     return urllib.request.urlopen(urllib.request.Request(SERVICE + path if path.startswith("/") else path, data=body, headers={"Content-Type": kind}), timeout=60).read()
 def sent(picture):
@@ -56,7 +62,9 @@ def wait(url, f):
         time.sleep(1)
     sys.exit(f"{f.name}: not ready after three minutes")
 def mandarin(name):
-    (flow, word, text, seed), *edits = MANDARIN[name]; f = WORK / f"zh-{name}.png"; wait(job(f"{flow}-girl-anima-turbo", prompt=ASK[0].format(word) + text + ASK[1], seed=seed, width=1024, height=1024), f)
+    f = WORK / f"zh-{name}.png"
+    if name in MOODS: return wait(job("qwen-image-2.1-edit", prompt=MOODS[name][0], input_image=sent(GIRLS / f"{name[:-2]}.webp"), seed=MOODS[name][1]), f)
+    (flow, word, text, seed), *edits = MANDARIN[name]; wait(job(f"{flow}-girl-anima-turbo", prompt=ASK[0].format(word) + text + ASK[1], seed=seed, width=1024, height=1024), f)
     for text, seed in edits: wait(job("qwen-image-2.1-edit", prompt=text, input_image=sent(f), seed=seed), f)
     return f
 def ask(name, seed):
@@ -64,5 +72,5 @@ def ask(name, seed):
     return job("qwen-image-2.1-t2i", seed=seed, width=1024, height=1024, prompt=BEHIND if name == "making-behind" else STYLE + FIRST[name])
 if __name__ == "__main__":
     name, *seeds = sys.argv[1:]
-    if name == "mandarin": [print(mandarin(n)) for n in seeds or MANDARIN]
+    if name == "mandarin": [print(mandarin(n)) for n in seeds or [*MANDARIN, *MOODS]]
     else: [print(wait(u, WORK / f"{name}-{s}.png")) for s, u in [(s, ask(name, int(s))) for s in seeds or ["12" if name == "making-behind" else "41"]]]
