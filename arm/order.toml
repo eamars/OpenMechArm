@@ -36,7 +36,8 @@
 #   bag     screws that came in an earlier step's bag and go in here, by what CAD/fasteners.py says they are for
 #   quotes  a section of another page of this repo that the step needs, "docs/electrics.md#its-heading": the manual takes it over as it stands there
 #   open    what the step rests on and is not there yet. It stands at the step and at the manual's start
-#   later   true: not for the first arm. Its parts stand in the model, and no page asks for them
+#   later   true: not for the first arm. Its parts are on its own page's lists, and nothing counts them into what to buy now
+#   kit     the screws of such a step: [size, length, how many, what for]. `tight` has each by what it is for. Only the manual counts them: CAD/fasteners.py, and so what to buy, does not
 #   tools   what else is needed, by its line in BOM.csv. Hex keys, torque tools and thread glue follow from the screws
 #   mind    which of the rules under `always` this step needs most
 #   always  what holds at every step, each rule under its name
@@ -147,6 +148,11 @@
 "the wrist camera's board*" = { why = "they cut their own thread into the plastic: only until board and head lie firm", glue = false }
 "camera bracket, foot" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "the gripper's *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
+"the hot tool's earth lug onto its tool plate, with two wide washers" = { nm = 0.45, held = "hand", grip = 35, glue = true }
+"the hot tool's *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
+"the printhead*" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
+"the cooling fan and its duct onto their post" = { why = "it cuts its own thread into the plastic: only until the fan no longer moves", glue = false }
+"the mast's bracket and its strap round the mast" = { until = "the bracket no longer slides", why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 
 # The drawn wires of arm/bought.toml that are one cable's alone, where arm/wiring.toml does not say so
 [runs]
@@ -219,7 +225,7 @@
 
 [not_laid]
 "they are tools for tests on the bench" = ["bench lead*", "bench supply's lead", "service lead"]
-"these tools have no steps of their own yet" = ["hotend*", "hot tool's 24 V*", "hot tool's CAN", "extruder's motor", "heatsink's fan", "cooling fan"]
+"the hot tool's steps name them in words, as they are not drawn yet as they will lie" = ["hotend*", "hot tool's 24 V*", "hot tool's CAN", "extruder's motor", "heatsink's fan", "cooling fan"]
 
 # What there is to say of making a cable that its ends, pins and lengths in arm/cables.toml do not tell. The page on cables puts it before the rest
 [made]
@@ -243,7 +249,7 @@
 "PWR-*" = "the power box is built from its circuit, not from this manual"
 "PRT-T-CLIP" = "only for an arm built before our own T boards are there"
 "PLG-LEVER" = "the same"
-"PLG-MR30" = "it comes with the hot tool, which has no steps of its own yet"
+"PLG-MR30" = "only for the hot tool, whose steps are not for the first arm"
 "BRD-SOCKET" = "the board house solders them in with the other parts of the T boards and the forearm board; if one comes without, they go in from above and are soldered from below before its first test"
 "CTL-PROBE" = "for whoever writes the boards' programs"
 "WIR-CLIP-BENCH" = "it holds the arm's wires under the bench: its step comes when the cables are drawn as they lie"
@@ -1325,7 +1331,7 @@ apart = "tool"
 do = "The rubber onto the fingers: a piece of 21 x 43 mm on the flat side of each with which it grips, wiped clean first, 5 mm away from the jaw's plate and in the middle between the finger's edges. Now the jaws, one after the other, each from the front, as its rack lies partly under its own carriage. First that carriage goes to the end of its rail where no M3 x 20 stands, until its plastic cap stands 1 mm out, and not 5: then its balls are free. The jaw is held far out, the front end of its rack 12 mm past the post beside it, and goes straight down, the rack between the body and that post, and into the pinion, which turns by hand until the teeth let it in. Then the carriage is drawn along under it until it meets its M3 x 20, and four M3 x 10 hold the jaw on it, 2.6 mm in the carriage. This jaw stays at its stop while the other one goes on the same way. If that one's holes are 6 mm off when its carriage is at its stop, it sits a tooth wrong: up, and down again. **Last the gear's play,** as the rails' screws are still loose: for each jaw a strip of printer paper, 8 mm wide, is drawn in between its rack and the pinion as the jaw moves. Press the jaw towards the pinion and tighten its rail's screw at the end that is free, with the jaws closed the one, 40 mm apart the other. The paper comes out, and both jaws have to run their whole way without a tight spot. If there is one, the rack is bent by some tenths, as it was printed on support, and stands nearest to the pinion there: loosen that rail's two screws and do it again with the paper at that place. Pushed together, the two fingers meet; pulled open, both carriages reach their stops at the same moment"
 uses = { "TOL-RUBBER" = 1 }
 tools = ["BLD-CLEANER", "BLD-KNIFE"]
-adds = ["gripper, finger +", "gripper, finger +, lower half", "gripper, finger +, root*", "gripper, finger +, carrier*", "gripper, finger +, side*", "gripper, finger +, rack", "gripper, finger -", "gripper, finger -, lower half", "gripper, finger -, root*", "gripper, finger -, carrier*", "gripper, finger -, side*", "gripper, finger -, rack"]
+adds = ["gripper, finger +", "gripper, finger +, lower half", "gripper, finger +, root*", "gripper, finger +, carrier*", "gripper, finger +, side*", "gripper, finger +, rack", "gripper, finger +, spring's lug", "gripper, finger -", "gripper, finger -, lower half", "gripper, finger -, root*", "gripper, finger -, carrier*", "gripper, finger -, side*", "gripper, finger -, rack", "gripper, finger -, spring's lug"]
 aside = ["gripper, pinion"]           # it turns along with their racks
 way = { "gripper, finger +*" = [[0, -24.5, -42.4], [90, 0, 0]], "gripper, finger -*" = [[0, 24.5, 42.4], [90, 0, 0]] }
 see = [0.75, -1, 0.55]
@@ -1444,11 +1450,109 @@ do = "The first tool, taken by the arm. First the gripper comes off by hand, the
 adds = []
 open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe"
 [[step]]
-do = "Nothing to do on the first arm. The hotend, the tool that prints, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder stands on the bench since {step: A holder for each tool} and stays empty until then. How the tool is put together is written once its printhead is bought: the parts that carry it are drawn, the printhead and its fans only as blocks that keep their room"
+apart = "hot tool"
 later = true
-adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder*", "hotend, tube's*", "hotend, Rapido*", "filament path, spool holder*", "filament path, spool"]
-way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder*" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
-aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder*", "touch probe*", "cable tie, touch probe*"]
+do = "Not for the first arm: this is the tool that prints, and it is bought and built once the arm works. Its tool plate is made up as in {step: A tool plate, made up once}, with its balls and its shoulder screws; lug and pad board wait for the next step. Then the printed wedge. Four threaded inserts with a soldering iron into the outer four places of its slope, level with it; the four inner ones stay empty, for another printhead. An M3 lock nut down each of its four deep shafts, the plastic ring up. The wedge onto the plate's front. Its screws let it go on in four ways; right is the one in which the end of its thin springy finger lies straight out from the plate's slot. Four M3 x 10 from the plate's back into the nuts. Each nut is held down meanwhile with the long arm of a 4 mm hex key, until the thread has caught, or the screw only pushes it up"
+adds = ["hotend, wedge*"]
+shows = { "tool plate*" = [0, 0, 0] }
+way = { "hotend, wedge*" = [60, 0, 0] }
+kit = [["M3", 10, 4, "the hot tool's wedge onto its tool plate"]]
+uses = { "TOL-INSERT" = 4, "NUT-M3-LOCK" = 4, "BAL-8" = 3 }
+see = [0.9, 1, 0.3]
+page = "The hot tool"
+tools = ["BLD-CLEANER", "BLD-EPOXY", "BLD-GLUE", "BLD-KEYS", "BLD-TORQUE-DRIVER", "BLD-IRON"]
+
+[[step]]
+apart = "hot tool"
+later = true
+do = "The next day those four screws are tightened once more, as the 2 mm of plastic under each nut have settled: the pad board hides them for good. It is made ready like any other. **On this one both bridges stay open:** that is the hot tool's sign, and so the arm never gives it 48 V. Three thin wires of 250 mm go in from the tool's side: {CAN, 1} into H, {CAN, 2} into L, {tool's zero for its CAN} into Z. Their plug comes on in {step: The printhead's plate onto the wedge}. Then the short earth wire with its ring lug, into E, and one cable tie round all four. The meter as the table below says; its last row reads 47 kΩ. The board is glued onto its ledge, its wires out through the slot. The lug goes onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
+adds = []
+shows = { "tool plate*" = [0, 0, 0], "pad board" = [-60, 0, 0] }
+kit = [["M3", 10, 1, "the hot tool's earth lug onto its tool plate, with two wide washers"]]
+uses = { "BRD-TIE" = 1, "WAS-M3-WIDE" = 2 }
+see = [-1, -0.75, 0.55]
+tools = ["BLD-KEYS", "BLD-TORQUE-DRIVER", "BLD-GLUE", "BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER", "BLD-CLEANER"]
+quotes = ["Hardware/boards/pad-board/README.md#putting-it-together"]
+mind = ["The pad board's glue"]
+
+[[step]]
+apart = "printhead"
+later = true
+do = "The printhead, an Orbiter v3.5 in one piece, onto its printed plate. First the meter, on the cold head: between the heater's two wires a few ohms, between the sensor's two some 100 kΩ, and from none of the four to the metal or to the other pair. Then measure how deep the four threads in its flat back are: the screws go in by 4.0 mm, so 4.5 at least. One M3 x 10 is dropped, point first, into the plate's own screw hole beside the nozzle on the side of the wide post, and stays there: with the head on, nobody gets it in. Now the head onto the raised face, its motor towards the wide post, the filament's inlet towards the post with the groove. Four M3 x 10 from behind, without thread glue: later the wedge stands behind their heads, so that none can work itself out"
+adds = ["hotend, plate*", "extruder", "extruder, *", "hotend, heat*", "nozzle", "hotend, Rapido*"]
+way = { "extruder*" = [54.4, 0, -25.4], "hotend, heat*" = [54.4, 0, -25.4], "nozzle" = [54.4, 0, -25.4], "screws, the printhead's plate onto the wedge, the one*" = [22, 0, -10] }
+kit = [["M3", 10, 4, "the printhead onto its plate"], ["M3", 10, 1, "the printhead's plate onto the wedge, the one that lies in it already"]]
+see = [0.9, 1, 0.3]
+tools = ["BLD-METER", "BLD-CALLIPER", "BLD-KEYS"]
+
+[[step]]
+apart = "printhead"
+later = true
+do = "The cooling fan in its duct. First the fan is measured, before the duct is even printed: 19.5 to 20.5 mm thick, its three holes 35 mm apart. In the hand its outlet goes into the duct's wide mouth, between the duct's lip and its plate. Together they go onto the slim post, the duct's plate towards the post and the fan's round inlet outwards, the duct's narrow end before the nozzle. Two M3 x 30 through the fan into the post, the lower one through the duct as well. They cut their own thread: only until the fan sits firm"
+adds = ["hotend, cooling fan", "hotend, duct*"]
+way = { "hotend, duct*" = [0, 60, 0], "hotend, cooling fan" = [[-5, 0, -11], [0, 60, 0]] }
+kit = [["M3", 30, 2, "the cooling fan and its duct onto their post"]]
+see = [0.9, 1, 0.3]
+tools = ["BLD-CALLIPER", "BLD-KEYS"]
+
+[[step]]
+apart = "printhead"
+later = true
+do = "The tool's own board: first by itself on the bench, as the list below says, its supply before its module. Then onto the wide post behind the motor: a printed spacer of 4 mm at each hole, the coil on its back towards the recess in the post, its big 24 V plug towards the post with the groove. Two M3 x 20 through board and spacers into the post. They cut their own thread: only until the board lies firm"
+adds = ["hotend, power board*"]
+way = { "hotend, power board, standoff*" = [0, -30, 0], "hotend, power board" = [0, -60, 0] }
+kit = [["M3", 20, 2, "the hot tool's board onto its post"]]
+see = [0.5, -1, 0.5]
+tools = ["BLD-SUPPLY", "BLD-METER", "BLD-IRON", "BLD-SOLDER", "BLD-KEYS"]
+quotes = ["Hardware/boards/hotend-board/README.md#putting-it-together"]
+
+[[step]]
+apart = "printhead"
+later = true
+do = "The printhead's wires, each tied before its plug, at the places 3, 4 and 5 of [this picture](../developments_plans/ADR-018-v3/hot-tool/holds.png). Which wire goes to which pin: [the board's page](../../Hardware/boards/hotend-board/README.md#plugs). The heater's two run along the front edge of the arm that leads to the board's post, a tie through the slot in that edge (3), and into the plug with two pins. The motor's four go straight into theirs, with four pins; they are too short to need a tie. Both fans' wires cross over the printhead, a tie through the top of the fan's post (4), and over to the top of the board's post. There the sensor's two join them, which come over the motor, never round the outside of the board, and a second tie holds all six (5). Then they go into the plug with nine pins. A pull at each tie must not move its plug, and a pull at the sensor's must not reach the heater's block"
+adds = ["hotend, wires, to the*"]
+uses = { "BRD-TIE" = 3 }
+see = [0.9, 1, 0.5]
+near = ["hotend, power board", "hotend, wires, to the heater", "hotend, wires, to the sensor", "hotend, wires, to the cooling fan", "hotend, wires, to the heatsink fan"]
+tools = ["BLD-STRIPPER", "BLD-CRIMP-SMALL", "BLD-CRIMP-GH", "BLD-METER"]
+
+[[step]]
+apart = "hot tool"
+later = true
+takes = ["printhead"]
+do = "The printhead's plate onto the wedge, the post with the groove at the wedge's low end. Four M3 x 10 from the front into the inserts; one of them lies in its hole already. For this one the key's ball end: a thin metal clip at the nozzle crosses the straight way, and a key that leans by 4 degrees passes it. Then the three thin wires from the pad board: round the wedge's low end, a cable tie through the back of the groove's post just above the wedge (2 in [the picture](../developments_plans/ADR-018-v3/hot-tool/holds.png)), on under the board and up to its plug with three pins. There they are cut, with 30 mm to spare, and get their plug: {CAN, 1} 1, {CAN, 2} 2, {tool's zero for its CAN} 3. So the whole printhead comes off again by four screws, this plug and this tie"
+note = "These four screws are tightened once more after the first hours of printing, when the plastic has been warm"
+adds = ["hotend, wires, from the tool plate"]
+way = { "printhead" = [54.4, 0, -25.4] }
+kit = [["M3", 10, 3, "the printhead's plate onto the wedge"]]
+uses = { "BRD-TIE" = 1 }
+see = [0.9, -1, 0.3]
+tools = ["BLD-KEYS", "BLD-STRIPPER", "BLD-CRIMP-GH"]
+
+[[step]]
+later = true
+do = "At the camera's mast: the place where the tool's filament and its 24 V come from. The printed bracket lies against the mast's side that looks away from the arm, its long end with the spool's pin downwards, the pin away from the mast, and the strap goes round the other three sides, its middle 680 mm over the bench top. Four M3 x 20 through the bracket into lock nuts, which lie against the strap's cheeks and cannot turn: crosswise, until the bracket no longer slides. The two wires for the 24 V, {tool's power, 1} for plus and {tool's power, 2} for minus, 2.1 m, leave the power box by a gland of their own, its mains lead out of the box, as in {step: The power box under the bench's front edge}. In their woven sleeve they go along under the bench top, a clip every 350 mm, and up the mast. Their end gets the half of the big plug whose contacts are closed sockets, as it is the live side. Two ties on the bracket hold wires and plug. Then the meter in that open plug, as the list in {step: The tool's own board} says, before anything is plugged into it. The spool is hung over the pin's lip"
+adds = ["filament path, spool holder", "filament path, spool holder, spine", "filament path, spool holder, arm*", "filament path, spool holder, foot of its pin", "filament path, spool holder, rest", "filament path, spool holder, pin*", "filament path, spool holder, hold of*", "filament path, spool holder, strap*", "filament path, spool holder, plug pair", "filament path, spool"]
+way = { "filament path, spool holder, strap*" = [-60, 0, 0], "filament path, spool holder*" = [80, 0, 0], "filament path, spool" = [[0, 0, 6], [180, 0, 0]] }
+kit = [["M3", 20, 4, "the mast's bracket and its strap round the mast"]]
+uses = { "NUT-M3-LOCK" = 4, "BRD-TIE" = 2, "PLG-MR30" = 2 }
+near = ["filament path, spool holder*", "filament path, spool"]
+only = ["fixed camera*"]
+links = []
+see = [1, 1, 0.4]
+tools = ["BLD-KEYS", "BLD-SPANNER", "BLD-STRIPPER", "BLD-IRON", "BLD-SOLDER", "BLD-METER"]
+mind = ["Places on the bench"]
+
+[[step]]
+later = true
+takes = ["hot tool"]
+do = "The hot tool into its holder on the bench, by hand, as the touch probe into its own: laid into the round recess, the nozzle down through the opening, the springy finger against the opening's side. The 24 V are off. The filament's tube and two wires of 1.4 m, with their plugs, share one braided sleeve. Tube and sleeve are first held beside the arm with the tool on it, before they are cut: 1.15 to 1.18 m from the mast's hold to the tool's. At the tool two ties round the sleeve in the groove of its post, the tube's end on into the printhead's inlet, and the plug into the board. At the mast two ties round the sleeve in the bracket's slanting hold, and the tube's other end tied into the small one over the spool. The plug at the mast comes last. Now every pull of the arm goes into the two holds, and none into a plug. The tool is taken off, and its plug pulled, only when the nozzle is below 50 °C, as its fan stops with the 24 V"
+adds = ["hotend, tube's*", "hotend, wires, 24 V from the tube", "filament path, tube at the extruder*", "filament path, spool holder, tube's end"]
+open = "The board on the hot tool has no program yet, and the printhead's own sizes have been taken from the model before it, the v3.0"
+way = { "hot tool" = [60, 0, 0], "hotend, tube's*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder, tube's end" = [60, 0, 0] }
+uses = { "BRD-TIE" = 5 }
+aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "touch probe*", "cable tie, touch probe*", "hotend*", "extruder", "filament path, tube*", "filament path, spool holder*"]      # the last four: tube and ties are soft, and come last
+tools = ["BLD-KNIFE"]
 
 [[beside]]      # a page that is no part of the building: `page` its title, `about` its line on the manual's front page, `text` in Markdown. {step: Beginning of a step} is a link here, {picture: Beginning of a step} that step's picture. `side` = a face of the metal whose spare threads (CAD/mounts.py) are drawn and counted there: its part and what is drawn `with` it
 page = "Mending the wrist"

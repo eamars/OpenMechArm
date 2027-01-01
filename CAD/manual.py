@@ -102,6 +102,9 @@ def screws():
     for name, holds, long, group in probe_screws():
         rods = [r for at, into in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
         out[name] = dict(name=name, part=holds, holds=holds, rods=rods, size="M3", long=long, into=group[0][1])
+    for name, (holds, long, group) in hot_tool()[1].items():
+        rods = [r for at, into in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
+        out[name] = dict(name=name, part=holds, holds=None, rods=rods, size="M3", long=long, into=group[0][1])
     for name, places in room.holder_screws().items():
         ways = {tuple(np.round(into)): [at for at, w in places if w @ into > .9] for _, into in places}
         for into, group in ways.items():                                    # those from above and those from below are drawn apart each on their own side
@@ -203,6 +206,32 @@ def gripper():
     return {f"gripper, {n}": x for n, x in out.items()}, {n: (f"gripper, {holds}", put(rows)) for n, (holds, rows) in groups.items()}
 
 
+@lru_cache
+def hot_tool():
+    """The printhead and the cooling fan as they look (CAD/bought), in place of the boxes arm/bought.toml has of them, and the hot tool's screws by what arm/order.toml calls them in a step's `kit`:
+    name -> (what their heads sit on, length, [(under the head, the way in)]). Not its earth lug's: that one goes in on the side its step's picture does not show."""
+    sys.path.insert(0, str(solids.CAD / "trials"))
+    import outside                          # first: with it the drawing scripts run without Fusion
+    import blower
+    from bought import all_frames
+    c, frames = outside.cf, {n: np.column_stack([turn, at]) for n, (at, turn) in all_frames().items()}
+    of = tomllib.loads((solids.CAD / "bought" / "models.toml").read_text(encoding="utf-8"))["hotend, printhead"]
+    head = solids.pieces(solids.placed(solids.step(solids.REPO / of["file"]), frames[of["frame"]] @ np.vstack([of["place"], [0, 0, 0, 1]])))
+    drawn = {"extruder": [s for s in head if np.ptp(boxed([s]).reshape(2, 3), axis=0).max() < 80.0],          # without the rod that stands for the filament
+             "hotend, cooling fan": [s for _, piece in blower.in_place() for s in solids.pieces(solids.placed(piece, frames["nozzle"]))]}
+    put = lambda frame, rows: [(frames[frame] @ np.array([*at, 1.0]), frames[frame][:, :3] @ np.array(into, float)) for at, into in rows]
+    up, plate = (0, 0, 1), [[x, i * y, c.ORBITER_SHELF] for x, y in (c.WEDGE_HIGH, c.WEDGE_LOW) for i in (-1, 1)]         # the first is the one at the nozzle, on the board's side
+    mast = c.MAST_BRACKET
+    return drawn, {
+        "the hot tool's wedge onto its tool plate": ("tool plate", 10, put("wedge", [([x, y, z - 2.8], up) for x, y, z in c.wedge_nuts()])),
+        "the printhead onto its plate": ("hotend, plate", 10, put("Orbiter plate", [([x, y, c.ORBITER_HEADS], up) for x in c.ORBITER_HOLES[0] for y in c.ORBITER_HOLES[1]])),
+        "the printhead's plate onto the wedge, the one that lies in it already": ("hotend, plate", 10, put("Orbiter plate", [(plate[0], (0, 0, -1))])),
+        "the printhead's plate onto the wedge": ("hotend, plate", 10, put("Orbiter plate", [(at, (0, 0, -1)) for at in plate[1:]])),
+        "the cooling fan and its duct onto their post": ("hotend, cooling fan", 30, put("Orbiter plate", [([c.WING["screw"], c.BLOWER_POST["y"][0] + 32.1, z], (0, -1, 0)) for z in c.BLOWER_POST["holes"]])),
+        "the hot tool's board onto its post": ("hotend, power board", 20, put("Orbiter plate", [([c.WING["screw"], c.BOARD_POST["y"][0] - 24.6, z], (0, 1, 0)) for z in c.BOARD_POST["holes"]])),
+        "the mast's bracket and its strap round the mast": ("filament path, spool holder", 20, put("mast bracket", [([i * mast["screws"][0], j * mast["screws"][1], mast["thick"]], (0, 0, -1)) for i in (-1, 1) for j in (-1, 1)]))}
+
+
 def joint_model(j):
     """The maker's own model of a joint where it stands on the arm; the plain cylinders if his file is not here."""
     s, file = j["spec"], solids.REPO / "Hardware" / "vendor" / "models" / j["spec"].get("vendor_file", "none")
@@ -287,7 +316,7 @@ def every_thing():
             continue
         out[s["name"]] = tuple(s["board"]) if "board" in s else plugs().get(s["name"], pieces)
     out = {n: s for n, s in out.items() if len(s)}
-    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "touch probe, foot, ", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]], "touch probe, foot": [solids.placed(solids.tool_parts()["probe foot"], tool_face())]}
+    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "touch probe, foot, ", "gripper, body", "gripper, finger", "gripper, spring", "extruder, ", "hotend, heat", "nozzle"))} | gripper()[0] | hot_tool()[0] | {"tool plate": [solids.tool_parts()["tool plate"]], "touch probe, foot": [solids.placed(solids.tool_parts()["probe foot"], tool_face())]}
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
     (x, y), d = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["bench"]["hole"]                      # the arm's wires come up there: the piece of the top round it
     wide = solids.cut(solids.box([x - 35, y - 45, -BENCH_TOP], [-165, y + 45, 0]), solids.cylinder(np.array([x, y, -BENCH_TOP - 1.0]), np.array([x, y, 1.0]), d))
@@ -317,7 +346,7 @@ def records():
         now = order._names(step, known)
         new |= {n: way.get(order.like(n, way), np.zeros(3)) for n in now if n in draw}
         fixed += [n for n in now if not ("apart" in step and n in order.skin())]
-        held = [n for n, g in every_screw().items() if n.removesuffix(", from above").removesuffix(", from below") in step.get("screws", []) or g["holds"] in fixed and g["holds"] is not None]
+        held = [n for n, g in every_screw().items() if n.removesuffix(", from above").removesuffix(", from below") in (*step.get("screws", []), *(what for *_, what in step.get("kit", []))) or g["holds"] in fixed and g["holds"] is not None]
         for n in held:                                                      # outside whatever comes from the same side
             g, back = every_screw()[n], -every_screw()[n]["into"]
             if k := order.like(f"screws, {n}", way):
@@ -1743,7 +1772,7 @@ def texts():
     out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its picture is of the model {mark([whole])} -->", "",
                         f"![The base with its joint]({whole['name']}.png)", "",
                         *(f"{q}\n" for q in FRONT),
-                        *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
+                        *table(["Page", "Steps"], [(f"[{t}]({file(t)})" + (", not for the first arm" if all(p["step"].get("later") for p in each[t]) else ""), f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
                         "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", *(f"- [{b['page']}]({file(b['page'])}): {b['about']}" for b in order._order()["beside"]), "",
                         *(["## Not there yet", "", "These steps rest on something that does not exist yet. The rest of the manual does not wait for it.", "", *(f"- **[Step {n}]({file(t)}#step-{n}):** {what}." for n, t, what in still_open()), ""] if still_open() else [])]
     link = lambda t: re.sub(r"(?<![\[(/\w])((?:Hardware|docs|sim|arm)/[\w./-]+\.(?:md|toml))", r"[\1](../../\1)", t)       # what stands elsewhere in the repo is one click away
@@ -1767,7 +1796,8 @@ def unlisted(said):
     """What BOM.csv has on the arm and the pages' lists have not, or too few of. Screws are counted by their bags, wire by its length."""
     import bom
     has, arm, reasons = Counter(), Counter(), order._order()["not_in_a_step"]
-    for page_ in said.values():
+    first = {f"{anchor(p['page'])}.md" for p in records() if not p["step"].get("later")} | {"cables.md"}
+    for page_ in (t for n, t in said.items() if n in first):
         for part in re.split(r"\n##+ ", page_):
             if part.startswith(("What to print", "Parts", "Hardware")):
                 has.update({what: float(n) for what, n in re.findall(r"^\| (.+?) \| ([\d.]+)", part, re.M)})      # one page has a name once
@@ -1829,7 +1859,7 @@ def chapter(title, steps):
     drawn, there = (tomllib.loads((solids.REPO / "arm" / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "bought"))
     files = {q["name"]: q["step"] for q in drawn["part"] + drawn["tool_part"]} | {n: f.relative_to(solids.CAD).with_suffix("").as_posix() for n, f in order.skin().items()}
     files |= {s["name"]: files[s["printed"]] for s in there["shape"] if s.get("printed") in files}      # arm/bought.toml says itself which drawn part a shape is
-    fresh = [n for p in steps if not p["step"].get("later") for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
+    fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
     named, uses, tools, hard = {}, Counter(), [], Counter()
     for n in dict.fromkeys(n for n in fresh if not n.startswith(("screws", "wires", *THERE))):
         key = files.get(n)
@@ -1841,6 +1871,8 @@ def chapter(title, steps):
             raise SystemExit(f"{n}: no line of BOM.csv has it")
         named.setdefault(sku, []).append(n)
     parts = {sku: min(int(list_[sku]["on the arm"]) or int(list_[sku]["to buy"]), sum(not any(n.startswith(m + ",") for m in names) for n in names)) for sku, names in named.items()}      # "fixed camera, lens" is a piece of the "fixed camera"
+    if all(p["step"].get("later") for p in steps):                          # BOM.csv counts none of these yet: two of a thing have a number each, "standoff 2"; what has names of its own is one thing in pieces
+        parts |= {sku: max(Counter(re.sub(r" \d+$", "", n) for n in names).values()) for sku, names in named.items() if not parts[sku]}
     for p in steps:
         uses.update(p["step"].get("uses", {}))
         tools += p["step"].get("tools", []) + [t for r in p["step"].get("mind", []) for t in all_["rule_tools"].get(r, [])]
@@ -1936,7 +1968,7 @@ def quoted(at):
 
 def still_open():
     """What a step rests on and is not there yet: [(step, page, what)]. Each stands at its step and at the manual's start."""
-    out = [(p["number"], p["page"], order.words(p["step"]["open"])) for p in records() if "open" in p["step"]]
+    out = [(p["number"], p["page"], order.words(p["step"]["open"])) for p in records() if "open" in p["step"] and not p["step"].get("later")]
     out += [(n, p["page"], f"{how['of']}: how tight is not settled, {how['open']}") for p in records() for n in [p["number"]] for *_, how in bags().get(n, []) if "open" in how]
     return sorted(out)
 
@@ -1957,6 +1989,8 @@ def bags():
                 if t is None:
                     raise SystemExit(f"arm/order.toml says under [tight] nothing for: {of}")
                 out.setdefault(p["number"], []).append((size, long, grade, count, what.replace("(first value)", "(its length is not settled yet)"), t | dict(of=of)))
+        for size, long, count, what in p["step"].get("kit", []):
+            out.setdefault(p["number"], []).append((size, long, "any", count, what, order._order()["tight"][order.like(what, order._order()["tight"])] | dict(of=what)))
     return out
 
 

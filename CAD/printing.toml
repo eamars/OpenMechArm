@@ -104,6 +104,14 @@ up = "-y"
 name = "camera head mast"
 up = "+x"
 
+[mast-bracket]
+name = "mast bracket"
+up = "+z"
+
+[mast-strap]
+name = "mast strap"
+up = "+y"
+
 [camera-post-front]
 name = "camera post front"
 up = "+z"
