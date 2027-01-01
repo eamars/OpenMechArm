@@ -231,6 +231,7 @@ EYOU is not asked; the joint is. Each is tried by itself on a table: no stand, n
 Taken up only when the owner says so, one at a time. The gate says where it would come in.
 
 - **A track that the whole arm rides on,** a seventh axis (owner, 2027-01-01). No design now: only its holes go into the base plate, in v5. Nobody has looked yet at its motor and brake, a seventh joint for the control board, the cables' chain, or the tool holders, which stay on the bench while the arm moves away from them.
+- **Tools that hammer,** such as an impact driver or a hammer drill (owner, 2027-01-01: not any time soon). The risk is on record as W19 in the [DFMEA](dfmea.md#the-arm-at-work): a twist that swings may walk the tool lock open. The lock's first bench test, in v8, swings it on purpose ([`lock-contacts.md`](lock-contacts.md#the-tests-that-settle-it)), and no such tool goes on before.
 - **Who on the network may move the arm** (v8; owner, 2026-12-26: software security is not this stage's). Its interface answers only on the arm's own computer. Any other device, a phone at the bench or an agent on another machine, needs it opened, and then the question is whether being on the home network is enough or a key is wanted.
 
 Older pages name this list's sections by their numbers. Section 0 is v4 and v5 now, 3 is v7, 4 is v7 and v8, 5 is v6 to v8, and 7 is v5.
