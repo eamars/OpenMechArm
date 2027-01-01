@@ -5,7 +5,7 @@ What it needs besides: the simulated jobs and the lock's pictures as film/ write
 import subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import lines, old_parts
-from where import HERE, JOBS, OUT
+from where import HERE, JOBS, OUT, ZH
 NEEDS = {"film/job/charge shell 8/path.npz": "film/job.py", "film/job/with-skin/charge shell 8/scene.json": "film/job.py", "film/job/with-skin/take gripper/scene.json": "film/job.py", "film/print/3 take the hot tool/scene.json": "film/print_job.py", "film/print/4 put the hot tool back/scene.json": "film/print_job.py", "film/print/4 the pipe grows/scene.json": "film/print_job.py",
          "lock/scene/scene.json": "film/lock.py", "lock/scene/pictures/one-head-close/0740.png": "film/lock.py and Fusion", "lock/scene/pictures/cut-open/0740.png": "film/lock.py and Fusion"}
 def run(*a): print("·", *a, flush=True); subprocess.run([sys.executable, "-W", "ignore", *a], cwd=HERE, check=True)
@@ -18,4 +18,5 @@ if __name__ == "__main__":
     run("borrowed.py")
     for s in S:
         if s != "s01": run("kit.py", s, "film")
-    run("join.py"); run("thumbnail.py")
+    run("join.py")
+    if not ZH: run("thumbnail.py")

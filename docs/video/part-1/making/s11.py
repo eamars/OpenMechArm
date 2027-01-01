@@ -1,16 +1,18 @@
 """Scene 11: one last question. The drawing scene 10 ends on, with the seven slips of the film on their ring; the DFMEA with five of its real lines (docs/dfmea.md: W9 before and after, W12, M5, W8, W10); the tool holder and the soldering iron, drawn first; the dark, and the card."""
-import math, numpy as np; from functools import lru_cache; from PIL import Image, ImageDraw; import kit as K, jobs; from kit import go, smooth, said
+import math, numpy as np; from functools import lru_cache; from PIL import Image, ImageDraw; import kit as K, jobs; from kit import go, smooth, said, Z, ZH
 N, LEFT, TAIL = 11, {"mechanical", "making", "owner", "electronics"}, 6.4
-GAP = {0: 2.3, 1: .35, 2: .5, 3: .9, 4: .4, 5: 1., 6: .5, 7: .8, 8: .8, 9: .9, 10: .7, 11: 2.4, 12: .55, 13: 1.9, 14: .9, 15: 2.3, 16: 2.5, 17: -.06}; SPEED = {11: 1.05}; FACE = {1: "mechanical-2", 2: "owner-2"}
+MORE = {2: "1a"}                                            # a line that only the Mandarin script has: the capacitors were one too
+GAP = {"1a": .12, 0: 2.3, 1: .35, 2: .5, 3: .9, 4: .4, 5: 1., 6: .5, 7: .8, 8: .8, 9: .9, 10: .7, 11: 2.4, 12: .55, 13: 1.9, 14: .9, 15: 2.3, 16: 2.5, 17: -.06}; SPEED = {11: 1.05}; FACE = {1: "mechanical-2", 2: "owner-2"}
 GRN, RED = (34, 140, 62), (200, 48, 44); HOME = (-20, -60, -75, 0, 40, 0)
 CARDS = (("master", 6, (300, 210, 1440, 932)), ("making", 0, (250, 60, 1370, 771)), ("mechanical", 1, (700, 170, 1700, 803)), ("mechanical", 2, (620, 50, 1640, 696)), ("electronics", 3, (30, 50, 1150, 759)), ("owner", 4, (812, 90, 1917, 790)), ("software", 5, (520, 20, 1404, 580)))      # whose, which picture, which part of it
 PLACE = [(262, 640), (262, 388), (508, 160), (960, 128), (1412, 160), (1658, 388), (1658, 640)]
+CREDITS = ("AI 娘形象为同人二创，友情客串，与各家公司无关，也不代表本项目实际用了哪家模型。", "形象设计：ZipZipPipe；DeepSeek 鲸鱼娘原角色“溟月”：上善无形；Gemini 娘：上善无形、ZipZipPipe", "绘图模型：aiseaK、HermitST、Aetherlyn、Ptilopsism、Nopsil　　非商用")
 def times(L):
-    w = lambda i, *x, **k: said(L, i, *x, **k); e = L[15]["end"]; return dict(cards=L[0]["start"] - .1, caught=w(2, "caught") - .1, pen=L[3]["start"] - .5, ran=w(4, "ran") - .2, list=w(6, "one", "1") - .55, name=w(6, "dfmea", "fmea") - .05, lock=L[7]["start"] - .45, S=w(7, "sever") - .05, O=w(7, "occur") - .05, D=w(7, "detect") - .05, times=w(7, "multip") - .05, rpn=w(7, "rpn") - .05, old=w(8, "56", "fifty") - .05, change=w(8, "changed") - .1, again=w(8, "again") - .1, less=w(8, "28", "twenty") - .05, line=w(9, "brought") - .1, out=w(9, "leave") - .05, miss=w(9, "nobody") - .05, more=w(9, "80", "eighty") - .05, count=w(10, "count") - .05, see=w(10, "changes") - .7, there=w(10, "changes") - .15, back=w(10, "and") - .05,
+    w = lambda i, *x, **k: said(L, i, *x, **k); e = L[15]["end"]; return dict(cards=L[0]["start"] - .1, caught=w(2, "caught", "换个人") - .1, pen=L[3]["start"] - .5, ran=w(4, "ran", "我就管") - .2, list=w(6, "one", "1", "都列") - .55, name=w(6, "dfmea", "fmea", "DFMEA") - .05, lock=L[7]["start"] - .45, S=w(7, "sever", "严重") - .05, O=w(7, "occur", "频度") - .05, D=w(7, "detect", "探测") - .05, times=w(7, "multip", "一乘") - .05, rpn=w(7, "rpn", "RPN") - .05, old=w(8, "56", "fifty", "五十六") - .05, change=w(8, "changed", "换了") - .1, again=w(8, "again", "重新") - .1, less=w(8, "28", "twenty", "二十八") - .05, line=w(9, "brought", "带出来") - .1, out=w(9, "leave", "漏装") - .05, miss=w(9, "nobody", "照样") - .05, more=w(9, "80", "eighty", "八十") - .05, count=w(10, "count", "垫子数") - .05, see=w(10, "changes", "逼着") - .7, there=w(10, "changes", "逼着") - .15, back=w(10, "and", "图一改") - .05,
                 blank=L[11]["start"] - .7, hold=L[12]["start"] + .1, iron=L[14]["start"] + .3, grow=L[15]["start"] - .1, dark=e + 1.2, click=e + 1.75, card=L[17]["end"] + .04)
 def HARD(t, L): return t > times(L)["dark"] - .5         # the dark, the click, the card
 def sounds(L, put):
-    T = times(L); w = lambda i, *x, **k: said(L, i, *x, **k); n = len(CARDS); [put(T["cards"] + .33 * k + .12, "knock", .45) for k in range(n)]; [put(L[1]["start"] + .05 + .25 * k, "tick", 2.3) for k in (0, 1)]; put(w(2, "me"), "tick", 2.3); [put(T["caught"] + .07 * k, "tick", 1.8) for k in range(n)]; put(T["ran"], "paper", .8); put(T["list"] + .1, "paper", 1.1); [put(T["list"] + .5 + .09 * k, "tick", 1.) for k in range(4)]
+    T = times(L); w = lambda i, *x, **k: said(L, i, *x, **k); n = len(CARDS); [put(T["cards"] + .33 * k + .12, "knock", .45) for k in range(n)]; [put(L[1]["start"] + .05 + .25 * k, "tick", 2.3) for k in (0, 1)]; put(w(2, "me", "算"), "tick", 2.3); [put(T["caught"] + .07 * k, "tick", 1.8) for k in range(n)]; put(T["ran"], "paper", .8); put(T["list"] + .1, "paper", 1.1); [put(T["list"] + .5 + .09 * k, "tick", 1.) for k in range(4)]
     [put(T[k], "tick", 2.) for k in ("name", "S", "O", "D", "times", "there", "back")]; [put(T[k], "stamp", .55) for k in ("rpn", "more")]; put(T["less"], "tick", 2.3); put(T["change"], "paper", .8); put(T["line"], "paper", .8); put(T["out"], "click", 1.2); [put(T["count"] + .1 + .24 * k, "tick", 2.) for k in range(3)]; put(T["blank"], "paper", 1.2); [put(a + .16 * k, "paper", .28) for a, m in ((T["hold"], 9), (T["iron"], 9)) for k in range(m)]; put(T["grow"] + .1, "paper", .8); put(T["click"], "click", 2.6); put(T["card"], "stamp", 1.1)
 def ell(cx, cy, rx, ry, a=0, b=360, n=40): return [(cx + rx * math.cos(math.radians(q)), cy + ry * math.sin(math.radians(q))) for q in np.linspace(a, b, n)]
 def drum(cx, top, bot, r, e=.22): return [ell(cx, top, r, r * e), [(cx - r, top), (cx - r, bot)], ell(cx, bot, r, r * e, 180, 0), [(cx + r, bot), (cx + r, top)]], [*ell(cx, top, r, r * e, 180, 360), *ell(cx, bot, r, r * e, 0, 180)]
@@ -38,9 +40,9 @@ class Scene:
     def __init__(self):
         import draw as d, arm3d as A; self.d, self.A = d, A; self.s = d.Stage(K.W_, K.H_); self.arm = A.Arm(); self.rack = jobs.Job("film/print/3 take the hot tool", ["world", "hotend", "touch probe"]); self.grip = jobs.Job("film/job/with-skin/take gripper", ["gripper", "gripper, finger +, itself", "gripper, finger -, itself"]); self.back = jobs.Job("film/print/4 put the hot tool back", []); z = np.load(jobs.S / "film/print/4 put the hot tool back/path.npz"); self.n = len(z["t_s"]); self.q0 = np.array([z[f"J{j}_deg"][self.n - 2] for j in range(1, 7)]); self.pic = []
         for who, k, box in CARDS:
-            im = Image.open(d.PARTS / (f"card-{k}.png" if k else "cutter-hits.png")).convert("RGB")
+            im = Image.open(K.SHOTS / (f"card-{k}.png" if k else "cutter-hits.png")).convert("RGB")
             self.pic.append(im.crop(box).resize((312, 198), Image.LANCZOS))
-        self.lock = {n: Image.open(d.PARTS / f"lock-{n}.png").convert("RGB").crop(b) for n, b in (("old", (620, 320, 1300, 900)), ("new", (70, 190, 850, 830)), ("pad", (70, 190, 850, 830)))}
+        self.lock = {n: Image.open(K.SHOTS / f"lock-{n}.png").convert("RGB").crop(b) for n, b in (("old", (620, 320, 1300, 900)), ("new", (70, 190, 850, 830)), ("pad", (70, 190, 850, 830)))}
         self.real = self.sheet_arm(0.); self.end = self.sheet_arm(1.)
     def pose(self, q, ink, others, line=2., alpha=1.):
         s, A = self.s, self.A; s.flat = ink; mix = lambda b, n, c: tuple(np.array(c) * (1 - ink) + np.ones(3) * ink); at = A.links(q)
@@ -59,7 +61,7 @@ class Scene:
         if t >= T["dark"]: return self.dark(t, L, T)
         im = self.sheet(t, L, T) if t >= T["blank"] + .5 else self.table(t, L, T)
         if T["blank"] <= t < T["blank"] + .5: im = Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (255, 255, 255)), smooth((t - T["blank"]) / .45)).convert("RGBA")
-        K.note(ImageDraw.Draw(im)); K.people(im, t, L[:16], LEFT); v = go(t, T["dark"] - .35, T["dark"]); return Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (12, 12, 14)), v) if v > 0 else im
+        K.note(ImageDraw.Draw(im)); K.people(im, t, L[:16] + L[18:], LEFT); v = go(t, T["dark"] - .35, T["dark"]); return Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (12, 12, 14)), v) if v > 0 else im
     def table(self, t, L, T):
         s = self.s; w = lambda i, *x, **k: said(L, i, *x, **k); u = smooth(t / 2.1); q = self.q0 * (1 - u) + np.array(HOME) * u; real = go(t, T["pen"], T["pen"] + .7); aside = go(t, T["list"] - .1, T["list"] + .5); gone = go(t, T["lock"], T["lock"] + .35) * (1 - go(t, T["see"], T["see"] + .4))
         if gone < 1:
@@ -73,10 +75,10 @@ class Scene:
             for j, ((who, _, _), (x, y)) in enumerate(zip(CARDS, PLACE)):
                 a = T["cards"] + .33 * j; k = smooth((t - a) / .25)
                 if k <= 0: continue
-                hot = (who == "mechanical" and L[1]["start"] + .25 * (j - 2) < t < L[2]["start"] - .1) or (who == "owner" and w(2, "me") - .05 < t < w(2, "normal")); z = (1.5 - .5 * k) * (1.16 if hot else 1.); c = self.slip(j, t > T["caught"] + .07 * j, hot); c = c.resize((int(c.width * z), int(c.height * z)), Image.LANCZOS) if abs(z - 1) > .01 else c; im.alpha_composite(self.fade(c, k * show * (1 - .8 * dim)), (int(x - c.width / 2), max(0, int(y - c.height / 2))))
+                hot = (who == "mechanical" and L[1]["start"] + .25 * (j - 2) < t < L[2]["start"] - .1) or (who == "owner" and w(2, "me", "算") - .05 < t < w(2, "normal", "怎么说")); z = (1.5 - .5 * k) * (1.16 if hot else 1.); c = self.slip(j, t > T["caught"] + .07 * j, hot); c = c.resize((int(c.width * z), int(c.height * z)), Image.LANCZOS) if abs(z - 1) > .01 else c; im.alpha_composite(self.fade(c, k * show * (1 - .8 * dim)), (int(x - c.width / 2), max(0, int(y - c.height / 2))))
             g = ImageDraw.Draw(im)
         if T["pen"] + .2 < t < T["list"]:                       # what the owner drew of it, and what they did
-            k = go(t, T["pen"] + .2, T["pen"] + .6) * show; o = Image.new("RGBA", im.size, (0, 0, 0, 0)); h = ImageDraw.Draw(o); h.rounded_rectangle((1310, 250, 1830, 480), 20, fill=(255, 255, 255), outline=K.COLOUR["owner"], width=7); h.text((1350, 305), "drawn by the owner", font=K.F(36, 600), fill=K.GREY, anchor="lm"); h.text((1350, 400), "0 lines", font=K.F(104, 800), fill=K.INK, anchor="lm"); pencil(h, (1712, 458), (206, 208, 214), .6)
+            k = go(t, T["pen"] + .2, T["pen"] + .6) * show; o = Image.new("RGBA", im.size, (0, 0, 0, 0)); h = ImageDraw.Draw(o); h.rounded_rectangle((1310, 250, 1830, 480), 20, fill=(255, 255, 255), outline=K.COLOUR["owner"], width=7); h.text((1350, 305), Z("drawn by the owner", "负责人画的"), font=K.F(36, 600), fill=K.GREY, anchor="lm"); h.text((1350, 400), Z("0 lines", "0 根线"), font=K.F(104, 800), fill=K.INK, anchor="lm"); pencil(h, (1712, 458), (206, 208, 214), .6)
             r = go(t, T["ran"], T["ran"] + .9)
             if r > 0:
                 x0, x1, y0 = 1310, 1830, 590; h.rounded_rectangle((1310, 520, 1830, 800), 20, fill=(255, 255, 255), outline=K.COLOUR["owner"], width=7)
@@ -96,7 +98,7 @@ class Scene:
         """What is being scored: the old lock, the new one, the new one with a pad left out, and its pads counted."""
         new, out, full = go(t, T["change"], T["change"] + .4), go(t, T["out"], T["out"] + .3), go(t, T["count"] - .1, T["count"] + .15); gap = out * (1 - full); o = Image.new("RGBA", (720, 800), (255, 255, 255, 255)); at = lambda p: (15 + p[0] * .885, 170 + p[1] * .885)
         flange = Image.blend(self.lock["new"], self.lock["pad"], gap) if gap > 0 else self.lock["new"]; c = Image.new("RGB", (720, 800), (255, 255, 255)); c.paste(flange.resize((690, 566), Image.LANCZOS), (15, 170)); b = Image.new("RGB", (720, 800), (255, 255, 255)); b.paste(self.lock["old"].resize((680, 580), Image.LANCZOS), (20, 150)); o = Image.blend(b, c, new).convert("RGBA"); g = ImageDraw.Draw(o)
-        name, tone = ("one pad left out", RED) if gap > .5 else ("the new lock", GRN) if new > .5 else ("the old lock", K.GREY); g.text((360, 66), name, font=K.F(50), fill=tone, anchor="mm")
+        name, tone = (Z("one pad left out", "少装了一块垫子"), RED) if gap > .5 else (Z("the new lock", "新锁"), GRN) if new > .5 else (Z("the old lock", "老锁"), K.GREY); g.text((360, 66), name, font=K.F(50), fill=tone, anchor="mm")
         for j, p in enumerate(((139, 238), (648, 196), (441, 548))):
             v = smooth((t - T["count"] - .1 - .24 * j) / .15)
             if v > 0: x, y = at(p); r = 36 * (1.5 - .5 * v); g.ellipse((x - r, y - r, x + r, y + r), fill=GRN, outline=(255, 255, 255), width=5); g.text((x, y), str(j + 1), font=K.F(44, 800), fill=(255, 255, 255), anchor="mm")
@@ -104,10 +106,10 @@ class Scene:
     def dfmea(self, im, t, T):
         """The sheet as an engineer knows it. The figures come as they are named; what is spoken of is lit."""
         k = go(t, T["list"], T["list"] + .45); dx = int(1230 * (1 - k)); g = ImageDraw.Draw(im); C = {"S": 1372 + dx, "O": 1512 + dx, "D": 1656 + dx, "RPN": 1800 + dx}; x0, x1 = 730 + dx, 1892 + dx; soft = (186, 186, 194)
-        g.rectangle((x0 + 12, 68, x1 + 12, 842), fill=(214, 214, 218)); g.rectangle((x0, 56, x1, 830), fill=(255, 255, 255), outline=K.INK, width=6); g.text((x0 + 34, 104), "DFMEA", font=K.F(62, 800), fill=K.INK if t > T["name"] else soft, anchor="lm"); g.text((x0 + 34, 166), "failure mode", font=K.F(30, 600), fill=K.GREY, anchor="lm"); g.line((x0 + 20, 200, x1 - 20, 200), fill=(206, 206, 212), width=3)
-        for n, word, q in (("S", "severity", "S"), ("O", "occurrence", "O"), ("D", "detection", "D"), ("RPN", "risk priority\nnumber", "rpn")): on = t > T[q]; g.text((C[n], 96), n, font=K.F(58, 800), fill=K.INK if on else soft, anchor="mm"); g.multiline_text((C[n], 160), word, font=K.F(25, 600), fill=K.INK if on else soft, anchor="mm", align="center", spacing=1)
+        g.rectangle((x0 + 12, 68, x1 + 12, 842), fill=(214, 214, 218)); g.rectangle((x0, 56, x1, 830), fill=(255, 255, 255), outline=K.INK, width=6); g.text((x0 + 34, 104), "DFMEA", font=K.F(62, 800), fill=K.INK if t > T["name"] else soft, anchor="lm"); g.text((x0 + 34, 166), Z("failure mode", "失效模式"), font=K.F(30, 600), fill=K.GREY, anchor="lm"); g.line((x0 + 20, 200, x1 - 20, 200), fill=(206, 206, 212), width=3)
+        for n, word, q in (("S", Z("severity", "严重度"), "S"), ("O", Z("occurrence", "频度"), "O"), ("D", Z("detection", "探测度"), "D"), ("RPN", Z("risk priority\nnumber", "风险顺序数"), "rpn")): on = t > T[q]; g.text((C[n], 96), n, font=K.F(58, 800), fill=K.INK if on else soft, anchor="mm"); g.multiline_text((C[n], 160), word, font=K.F(25, 600), fill=K.INK if on else soft, anchor="mm", align="center", spacing=1)
         big = lambda q: 1 + .45 * max(0., 1 - (t - q) / .22); new, act, less, line, more, count, done = (go(t, T[q], T[q] + .3) for q in ("again", "change", "less", "line", "more", "count", "see")); num = lambda x, y, v, size, c, q=-9., w=800: g.text((x, y), str(v), font=K.F(int(size * big(q)), w), fill=c, anchor="mm") if t > q else None
-        ROW = (("W9", "Tool falls: lock not quite shut"), ("W12", "One pad left out of the new lock"), ("", "Tool hits something hard, at speed", 7, 3, 3), ("", "Power out longer than the battery lasts", 5, 2, 5), ("", "A plug works loose inside the arm", 4, 2, 1)); y = 252.; i = 0
+        ROW = (("W9", Z("Tool falls: lock not quite shut", "工具没锁紧掉下来了")), ("W12", Z("One pad left out of the new lock", "新锁漏装一块垫子")), ("", Z("Tool hits something hard, at speed", "工具高速撞上硬物"), 7, 3, 3), ("", Z("Power out longer than the battery lasts", "停电时间超出电池续航"), 5, 2, 5), ("", Z("A plug works loose inside the arm", "臂内插头松脱"), 4, 2, 1)); y = 252.; i = 0
         for r in ROW:
             first, second = r[0] == "W9", r[0] == "W12"; h = 84. * (line if second else 1) + 52 * ((act if first else count) if r[0] else 0)
             if second and line < .6: y += h; continue
@@ -116,7 +118,7 @@ class Scene:
             lit = (first and T["lock"] < t < T["line"]) or (second and t < T["see"]); c = K.INK if lit else (96, 96, 104); more_h = 52 * (act if first else count) if r[0] else 0
             if lit: g.rounded_rectangle((x0 + 14, y - 40, x1 - 14, y + 40 + more_h), 12, fill=(226, 237, 250))
             g.text((x0 + 34, y), r[1], font=K.F(33 if lit else 30, 700 if lit else 500), fill=c, anchor="lm")
-            if more_h > 40: g.text((x0 + 34, y + 52), "Action: new lock, the wrist feels it tighten" if first else "Action: count the pads, pull by hand", font=K.F(31, 700), fill=GRN, anchor="lm")
+            if more_h > 40: g.text((x0 + 34, y + 52), Z("Action: new lock, the wrist feels it tighten", "措施：换新锁并用扭矩判断锁没锁紧") if first else Z("Action: count the pads, pull by hand", "措施：数一遍垫子再用手拽一下工具"), font=K.F(31, 700), fill=GRN, anchor="lm")
             if first:
                 num(C["S"], y, 7, 44, c, T["S"]); num(C["O"], y, 2, 44, c, T["O"])
                 if t > T["again"]: num(C["D"] - 30, y, 4, 36, soft, w=600); g.line((C["D"] - 48, y, C["D"] - 12, y), fill=RED, width=5); num(C["D"] + 26, y, 2, 50, GRN, T["again"])
@@ -149,4 +151,4 @@ class Scene:
         if T["click"] < t < T["click"] + .18: g.ellipse((954, 690, 966, 702), fill=(255, 220, 120))
         return im
     def card(self, t, T):
-        u = t - T["card"]; im = K.paper(); g = ImageDraw.Draw(im); b = Image.blend(self.end, self.real, go(u, 1.2, 2.6)).resize((1440, 810), Image.LANCZOS).crop((330, 20, 1110, 800)); im.paste(b, (1130, 150)); g = ImageDraw.Draw(im); g.text((130, 400), "OpenMechArm", font=K.F(132, 800), fill=K.INK, anchor="lm"); g.text((134, 540), "Part 2: manufacturing,", font=K.F(62), fill=K.COLOUR["master"], anchor="lm"); g.text((134, 622), "first tests and verification", font=K.F(62), fill=K.COLOUR["master"], anchor="lm"); v = go(t, T["card"] + 5.1, T["card"] + 6.1); return Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (12, 12, 14)), v) if v > 0 else im
+        u = t - T["card"]; im = K.paper(); g = ImageDraw.Draw(im); b = Image.blend(self.end, self.real, go(u, 1.2, 2.6)).resize((1440, 810), Image.LANCZOS).crop((330, 20, 1110, 800)); im.paste(b, (1130, 150)); g = ImageDraw.Draw(im); g.text((130, 400), "OpenMechArm", font=K.F(132, 800), fill=K.INK, anchor="lm"); g.text((134, 540), Z("Part 2: manufacturing,", "下集：制造、测试、验证"), font=K.F(62), fill=K.COLOUR["master"], anchor="lm"); g.text((134, 622), Z("first tests and verification", ""), font=K.F(62), fill=K.COLOUR["master"], anchor="lm"); [g.text((134, 850 + 36 * i), s, font=K.F(23, 500), fill=K.GREY, anchor="lm") for i, s in enumerate(Z((), CREDITS))]; v = go(t, T["card"] + 5.1, T["card"] + 6.1); return Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (12, 12, 14)), v) if v > 0 else im

@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 from seats import *                                  # noqa: F403
-from where import JOBS, OUT, PARTS, WORK, ZH
+from where import JOBS, OUT, SHOTS, WORK, ZH
 
 PICS, S = JOBS / "lock/scene/pictures", WORK / "opening"
 W, H, FPS, RATE = 1920, 1080, 25, 24000
@@ -212,4 +212,4 @@ if __name__ == "__main__":
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     subprocess.run([ff, "-v", "error", "-y", "-framerate", "25", "-i", str(S / "frames/%04d.jpg"), "-i", str(S / "mix.wav"), "-af", "loudnorm=I=-16:TP=-1:LRA=11", "-ar", "48000", "-c:v", "libx264", "-crf", "19", "-preset", "fast",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(OUT / "scene-01.mp4")], check=True)
-    Image.open(S / "frames" / f"{int(whole * FPS) - 1:04d}.jpg").save(PARTS / "end-01.png")          # scene 2 begins with it
+    Image.open(S / "frames" / f"{int(whole * FPS) - 1:04d}.jpg").save(SHOTS / "end-01.png")          # scene 2 begins with it

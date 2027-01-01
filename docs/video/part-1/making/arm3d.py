@@ -10,7 +10,7 @@ def store(f, what):
 def state():
     """The design these shapes were made from, as git has it: another design gets its shapes anew."""
     return hashlib.sha1(subprocess.run(["git", "rev-parse", "HEAD:CAD", "HEAD:arm", "HEAD:Hardware"], cwd=d.REPO, capture_output=True, check=True).stdout).hexdigest()[:10]
-R = d.REPO; KEPT = d.WORK / "cache" / state(); KEPT.mkdir(parents=True, exist_ok=True); WHITE, BLACK, JOINT, METAL, BENCH = (.93, .92, .88), (.20, .20, .22), (.30, .31, .34), d.ALU, (.77, .75, .67)
+R = d.REPO; KEPT = d.KEEP / "cache" / state(); KEPT.mkdir(parents=True, exist_ok=True); WHITE, BLACK, JOINT, METAL, BENCH = (.93, .92, .88), (.20, .20, .22), (.30, .31, .34), d.ALU, (.77, .75, .67)
 def _pack(m): return [(vtk_to_numpy(p.GetPoints().GetData()), vtk_to_numpy(c.GetData())) for p, c in ((m[0], m[0].GetPolys()), (m[1], m[1].GetLines()))]
 def _unpack(k):
     out = []

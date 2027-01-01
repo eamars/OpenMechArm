@@ -1,7 +1,7 @@
 """Every place where one picture differs from the next by much more than its neighbours do: hard cuts, wanted or not."""
-from where import OUT, WORK
+from where import FILM as film, WORK
 import json, subprocess, sys, pathlib, numpy as np, imageio_ffmpeg
-film = OUT / "openmecharm-part-1.mp4"; J = json.load(open(WORK / "joined.json")); w, h = 160, 90
+J = json.load(open(WORK / "joined.json")); w, h = 160, 90
 x = np.frombuffer(subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(film), "-vf", f"scale={w}:{h}", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True).stdout, np.uint8).reshape(-1, h, w).astype(np.int16)
 d = np.array([(np.abs(x[i + 1] - x[i]) > 24).mean() for i in range(len(x) - 1)]); out = []
 for i in np.flatnonzero(d > .022):

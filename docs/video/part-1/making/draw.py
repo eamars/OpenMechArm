@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import vtk
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
-from where import PARTS, REPO, WORK
+from where import KEEP, PARTS, REPO, WORK
 sys.path.insert(0, str(REPO / "CAD"))
 import solids, meshes                                           # noqa: E402
 from OCP.BRep import BRep_Tool                                  # noqa: E402

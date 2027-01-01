@@ -1,6 +1,6 @@
 """The faces as they were asked of the image service on this computer (Qwen-Image 2.1), so that another one comes out in the same hand. The chosen ones lie in docs/video/cast; what this makes goes to out/, to be looked at. Count the hands.
 python faces.py software            a portrait          python faces.py owner-2 20 21 22     a second face, by editing the first; the numbers are seeds
-python faces.py mandarin            the five of the Mandarin version"""
+python faces.py mandarin            the five of the Mandarin version          python faces.py mandarin making-behind     one of them from behind"""
 import json, os, pathlib, sys, time, urllib.request, uuid
 from where import CAST, GIRLS, WORK
 SERVICE = os.environ.get("IMAGE_SERVICE", "http://127.0.0.1:8191")
@@ -42,6 +42,10 @@ MANDARIN = {
    ("Her jacket is closed with the zip pulled up to the collar. Her mouth and face stay the same." + SAME, 5),
    ("The small green circuit board in her hand stays." + ROOM + LIKE, 51)),
 }
+# scene 9: she has her back to the message, and her rice beside her
+BACK = (("masterpiece, best quality, deepseek_whale_girl_zipzippipe, 1girl, solo, adult, mature female, adult woman in her late twenties, from behind, back turned to viewer, facing away, face not visible, blue hair, very long hair, gradient blue hair, whale fin ears, yellow safety helmet, yellow hard hat, orange work jacket, high visibility stripes, standing at a wooden workbench, bent over her work, small steel bench vice, one bowl of white rice on the workbench, "
+        "fully clothed, modest, upper body, centered, flat color, clean lineart, simple background, plain white background, no text"),
+        "Remove the small black label with the letters from the back of the yellow helmet, so that the helmet and its green band are plain there. Remove the two small dark marks in the empty space on the left, above her ear. Everything else stays exactly the same: her hair, the helmet, the orange jacket, the bowl of rice, the workbench, her pose, the drawing style. The background is plain pure white. No text.")
 # second faces of theirs, by editing the first
 MOODS = {
  "master-2": ("Change only the face and the head: she is baffled now. Her head is tilted a little to the side, her eyebrows are raised, her eyes are wide open and her mouth is a small open oval." + LIKE, 62),
@@ -63,6 +67,7 @@ def wait(url, f):
     sys.exit(f"{f.name}: not ready after three minutes")
 def mandarin(name):
     f = WORK / f"zh-{name}.png"
+    if name == "making-behind": wait(job("deepseek-whale-girl-anima-turbo", prompt=BACK[0], seed=23, width=1024, height=1024), f); return wait(job("qwen-image-2.1-edit", prompt=BACK[1], input_image=sent(f), seed=31), f)
     if name in MOODS: return wait(job("qwen-image-2.1-edit", prompt=MOODS[name][0], input_image=sent(GIRLS / f"{name[:-2]}.webp"), seed=MOODS[name][1]), f)
     (flow, word, text, seed), *edits = MANDARIN[name]; wait(job(f"{flow}-girl-anima-turbo", prompt=ASK[0].format(word) + text + ASK[1], seed=seed, width=1024, height=1024), f)
     for text, seed in edits: wait(job("qwen-image-2.1-edit", prompt=text, input_image=sent(f), seed=seed), f)

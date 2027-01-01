@@ -80,9 +80,23 @@ def pieces(text):
     return re.findall(r"…*[“]?.[，。！？…、：；”]*", text) if ZH else text.split()
 
 
+JOINS = r"所以|而且|而是|结果|不过|可是|可|因为|就|才|都|还|也|那|要是|要不|再|把|从|跟|在|得|一个|然后|反正|这样|到底|我|你|它|他|她|大家|专门|只|流程|让"          # before these words a row may end
+
+
+def halves(text, f, widest):
+    """Chinese has no spaces to break at, and a word torn in two reads badly: where a line that needs two rows is best parted, after a mark or else before a word that leads on, near its middle."""
+    P = pieces(text); best = []
+    for k in range(2, len(P) - 1):
+        a, b = "".join(P[:k]).strip(), "".join(P[k:]).strip(); x, y = f.getlength(a), f.getlength(b)
+        if max(x, y) <= widest: best.append((abs(x - y) / (x + y) + (0 if a[-1] in "，。！？…：" else .3 if re.match(JOINS, b) and a[-1] not in "就才都还也可把给从跟在得我你它只那不让会要" else 1), [a, b]))
+    return min(best)[1] if best else None
+
+
 @lru_cache(None)
 def shape(text, size, widest):
     f, rows = font(size), [""]
+    if ZH and f.getlength(text) > widest and (two := halves(text, f, widest)):
+        return two, max(f.getlength(r) for r in two)
     for w in pieces(text):
         if f.getlength((rows[-1] + SPACE + w).strip()) > widest:
             rows.append("")

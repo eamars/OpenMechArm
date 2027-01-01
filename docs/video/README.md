@@ -7,7 +7,7 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 | Part | About | State |
 |---|---|---|
 | [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, thirteen and a half minutes | the film is made |
-| [1, in Mandarin](part-1/script.zh.md) | the same scenes, told anew for Chinese viewers | the script is written, its first scene is made |
+| [1, in Mandarin](part-1/script.zh.md) | the same scenes, told anew for Chinese viewers | the film is made |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
@@ -74,7 +74,11 @@ Everything runs on the owner's own computer. In git are the script, the portrait
 
 **`python docs/video/part-1/making/make.py` makes the whole film,** with the repo's `.venv`; `make.py s05 s10` makes these scenes again and joins the film anew. It needs the simulated jobs and the lock's pictures that [`film/`](../../film/README.md) writes, and a voice for every line, and says at once what is missing.
 
-**With `FILM=zh` in the environment the same programs make the Mandarin version,** from its own script, in `out/video/part-1/zh`. So far that is scene 1: `lines.py`, `voice/record.py`, `voice/judge.py` and `s01.py`.
+**With `FILM=zh` in the environment the same programs make the Mandarin version,** from its own script, in `out/video/part-1/zh`. Each scene holds what is written in its pictures in both languages, side by side, and the words a movement begins on. What that version needs besides:
+
+- **Its portraits,** which `faces.py mandarin` asks for. Only the owner's is the same.
+- **Its voices, a whole turn in one take.** A turn is one or two whole sentences, joined by words such as 还是, 就, 所以 and 而且 and not by commas, as the voice waits longer at a comma than a person does for a breath; what it still waits too long is cut. Only "……" and "／／", which waits for the picture, part a turn into takes. Scene 1 is older and made breath by breath, at each "／". `voice/judge.py 0 3` hears one of three shares, as there are several hundred takes.
+- **A line that the English script does not have** is named in its scene as `MORE`, so that the numbers of all the other lines hold for both.
 
 - **Voices:** IndexTTS 2.5, in the voice service's folder `text_to_voice` beside this repo. It takes who speaks and how it is said as two things, which the service itself does not do well.
   1. `voice/six_voices.py` has the description of each of the six and lets the service design those it does not have yet. Nobody's voice was copied; the owner's is a made one too, and stays one (owner, 2027-01-01).
