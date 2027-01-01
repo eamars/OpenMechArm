@@ -130,7 +130,7 @@
   ],
   "number": "MET-SHOULDER-BRACKET",
   "cut": "block 127 x 126 x 85, 6061-T651",
-  "of": "a451d218e8ba"
+  "of": "a06ab78da778"
  },
  "tool-flange": {
   "name": "tool flange",

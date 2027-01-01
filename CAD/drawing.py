@@ -15,7 +15,7 @@ Nor does it see a condition that is added to a note in docs/mechanics.md: of suc
 
 There are two kinds of sheet, until every part has the first (docs/todo.md, v3):
 - with dimension lines (`lined = true`), as a shop wants it: every size on its line, a hole's data at the end of a line to it, no table and no letters. It also stops where a hole has no line that says what
-  it is or no size that says where it is, and where words run into each other or into the part. Its few words are in English and Chinese side by side.
+  it is or no size that says where it is, where two sizes give one place, and where words run into each other or into the part. Its few words are in English and Chinese side by side.
 - with a table of the holes and notes, which JLC sent back on 1 January 2027. It is there twice in its PDF, in English and then in Chinese: the same lines, sizes and tolerances, and every word from
   CAD/drawings_zh.toml. A word that has none there stops the drawing. So the two never say different things, but for a wrong word.
 
@@ -1372,8 +1372,43 @@ def rows_of(g, n):
     return dict(main=main, before=[f"{'' if thread else '⌴ '}Ø{number(q['d'])} ↧{number(q['end'] - top)}" for q in p[:i]])
 
 
+class Said:
+    """What the sizes of all views together say, so that no place is said twice: two sizes for one place are two tolerances for it."""
+
+    def __init__(self, part):
+        self.part, self.planes, self.holes = part, {}, {}
+
+    def along(self, v, way, d):
+        """A place `d` along x, y or deep of a view as (which of the part's own three ways, where), or None at a slant."""
+        u = dict(x=v.x, y=v.y, deep=v.away)[way]
+        i = int(np.argmax(np.abs(u)))
+        if abs(abs(u[i]) - 1) > 1e-6:
+            return None
+        return i, round(float(v.zero[i] + d * u[i]), 2)
+
+    def root(self, q):
+        while self.planes.setdefault(q, q) != q:
+            q = self.planes[q]
+        return q
+
+    def size(self, v, way, a, b, name):
+        """From face to face. Where sizes lead from the one to the other already, this one is too much, or stands in brackets."""
+        a, b = self.along(v, way, a), self.along(v, way, b)
+        if a and b:
+            if self.root(a) == self.root(b):
+                self.part.stop(f"{name}: other sizes give that place already, and a place stands once (`sum` puts a size in brackets)")
+            self.planes[self.root(a)] = self.root(b)
+
+    def hole(self, v, way, which, name):
+        """Where holes are: by their middles, or by a wall beside them."""
+        if at := self.along(v, way, 0.0):
+            other = self.holes.setdefault((at[0], frozenset(which)), name)
+            if other != name:
+                self.part.stop(f"{name} and {other} place the same holes, and a place stands once")
+
+
 def lined(part, views):
-    """The sheets of a part that is drawn with dimension lines. It stops where a hole has no line with its data, or no size that says where it is."""
+    """The sheets of a part that is drawn with dimension lines. It stops where a hole has no line with its data, where no size says where it is, and where two do."""
     job, by = part.job, {v.key: v for v in views}
     for v in views:
         v.others, v.first = [o for o in views if o is not v], v is views[0]
@@ -1388,6 +1423,7 @@ def lined(part, views):
     held = {v.key: {0: {}, 1: {}} for v in views}       # the places that have a size, along x and along y of each view
     rings = {v.key: [] for v in views}
     middles = {v.key: [(p, g) for g in groups if abs(abs(g["view"].away @ v.away) - 1) < 1e-3 for p in seen_from(g, v)] for v in views}
+    said, known = Said(part), lambda v, p, g: (id(g), int(np.argmin([np.linalg.norm(q - p) for q in seen_from(g, v)])))
 
     for q in job.get("centre", []):
         s, to, k = places[q["on"]]
@@ -1420,6 +1456,17 @@ def lined(part, views):
             for q in (a, b):
                 if abs(q) > HIT or not z.get("from_zero"):
                     v.take(f"{z['along']} {q}", v.at_line(axis, q))
+        name = f"{z['on']}, {z['along']} {number(a)} to {number(b)}"
+        if not z.get("sum") and (z["along"] == "deep" or not cut or axis is not None):
+            off = cut.get("through", [0, 0])[axis] if cut and z["along"] != "deep" else 0
+            way = z["along"] if z["along"] == "deep" or not cut else "xy"[axis]
+            said.size(v, way, a + off, b + off, name)
+            if cut and z["along"] != "deep":            # a wall that ends at a hole places the hole
+                for p, g in middles[v.key]:
+                    r = (g["pieces"][0][2] if g["view"] is v else g["pieces"][-1][2]) / 2
+                    if abs(p[1 - axis] - cut.get("through", [0, 0])[1 - axis]) < r and any(is_(abs(p[axis] - q - off), r) for q in (a, b)):
+                        held[v.key][axis][float(p[axis])] = True
+                        said.hole(v, "xy"[axis], [known(v, p, g)], name)
         if z.get("least", 0) > abs(b - a) or z.get("least") and z["ask"] != f"{z['least']}":
             part.stop(f"{z['on']}: {number(abs(b - a))} is less than {z['least']}, or that is not what is asked")
         text = z.get("text", "({})" if z.get("sum") else "{}").format(number(abs(b - a)), least=z.get("least")) + (limits(tolerance(part, z)) if "ask" in z and "least" not in z else "") + " ~{Ra 1.6}" * z.get("smooth", False)
@@ -1436,10 +1483,13 @@ def lined(part, views):
                     part.stop(f"{q['on']}: no hole has its middle at {q['along']} {d}")
                 p, g = max(here, key=lambda h: far * h[0][1 - axis])
                 held[q["on"]][axis][d] = True
+                said.hole(v, q["along"], [known(v, p_, g_) for p_, g_ in here if g_["view"] is v or not g_["closed"]], f"{q['on']}, {q['along']} {number(d)}")
                 exact.append(all("frame" in g["rule"] for _, g in here))
                 start = far * p[1 - axis] + (g["pieces"][0][2] if g["view"] is v else g["pieces"][-1][2]) / 2 + 1.2 / k
             else:
                 got = v.take(f"{q['along']} {d}", v.at_line(axis, d)) if d else []
+                if d:
+                    said.size(v, q["along"], 0.0, d, f"{q['on']}, {q['along']} {number(d)}")
                 start = max((max(far * f["box"][0][1 - axis], far * f["box"][1][1 - axis]) for f in got), default=max(far * v.low[1 - axis], far * v.high[1 - axis]) + 2.2) + .8 / k
                 exact.append(False)
             ends.append(to((d, far * start) if axis == 0 else (far * start, d))), values.append(d)
@@ -1495,30 +1545,23 @@ def lined(part, views):
         s.size(to(a), to(b), q["off"], q["text"].format_map(found) + (limits(tolerance(part, q)) if "ask" in q else "") + q.get("more", ""), out=q.get("out", 1))
 
     for g in groups:
-        rule, v, told_, spoken = g["rule"], g["view"], set(), []
-        rows, which = rows_of(g, 1), f"the hole Ø{number(min(q[2] for q in g['pieces']))} at {g['spots'][0].round(2)} in view {v.key}"
+        rule, v, calls = g["rule"], g["view"], g["rule"].get("call", [])
+        which = f"the hole Ø{number(min(q[2] for q in g['pieces']))} at {g['spots'][0].round(2)} in view {v.key}"
         for ask in (rule, rule.get("fit", {})):
             if "ask" in ask:
                 tolerance(part, ask)
-        for c in rule.get("call", []):
+        if sum(not c.get("apart", False) for c in calls) != 1:
+            part.stop(f"{which}: one line says what they are together, and those to a hole that stands apart say so (`apart`)")
+        for c in calls:
             w = by[c.get("on", v.key)]
             s, to, k = places[w.key]
-            says_ = c.get("say", ["main", "before"])
-            told_ |= set(says_)
             p = min(seen_from(g, w), key=lambda p: np.linalg.norm(p - np.array(c["hole"])))
             if np.linalg.norm(p - np.array(c["hole"])) > 1:
                 part.stop(f"{which}: none of them is at {c['hole']}")
-            n = 1 if c.get("apart") else len(g["spots"]) - sum(c_.get("apart", False) and says_[0] in c_.get("say", ["main", "before"]) for c_ in rule["call"])
-            its = [r for q in says_ for r in rows_of(g, n)[q]]
-            if says_ == ["before"] and n > 1:
-                its[0] = f"{n} × {its[0]}"
-            if not c.get("apart"):
-                spoken += [(q, n) for q in says_]
-            s.leader(to(p), c["at"], its + ([c["more"]] if "more" in c else []), k * (g["pieces"][0][2] if w is v else g["pieces"][-1][2]) / 2, rule["frame"] if "main" in says_ and "frame" in rule else ())
-        if missing := [q for q in rows if rows[q] and q not in told_]:
-            part.stop(f"{which}: no line says what it is ({', '.join(missing)})")
-        if any([w for w, _ in spoken].count(q) != 1 for q in rows if rows[q]):
-            part.stop(f"{which}: one line speaks of them together, and those to a hole that stands apart say so (`apart`)")
+            n = 1 if c.get("apart") else len(g["spots"]) - sum(q.get("apart", False) for q in calls)
+            rows = rows_of(g, n)
+            its = rows["main"] + [r + " from behind 反面" * bool(w.away @ v.away < 0) for r in rows["before"]]
+            s.leader(to(p), c["at"], its + ([c["more"]] if "more" in c else []), k * (g["pieces"][0][2] if w is v else g["pieces"][-1][2]) / 2, rule.get("frame", ()))
         if g not in rings[v.key]:
             for i in range(len(g["spots"])):
                 if not any(all(any(is_(seen_from(g, w)[i][axis], d) for d in (0.0, *held[w.key][axis])) for axis in (0, 1)) for w in views if abs(abs(w.away @ v.away) - 1) < 1e-3):
@@ -1548,9 +1591,7 @@ def lined(part, views):
         if "to" in f:                                   # its arrow in line with a size: it speaks of the middle between that size's two ends
             s.line(f["to"], f.get("joint", (end, at[1]))), s.arrow(f["to"], f.get("joint", (end, at[1])))
         if "tip" in f:
-            if "drawn_out" in f:                        # its arrow ends on the face's line, drawn out beyond the part
-                s.line(to(f["drawn_out"]), to(f["tip"])), s.line(to(f["tip"]), to(np.add(f["tip"], np.subtract(f["tip"], f["drawn_out"]) * .3)))
-            stands(part, drawn[f["on"]], f.get("drawn_out", f["tip"]), f"the frame {' '.join(f['cells'])}", .9 if "drawn_out" in f else .15)
+            stands(part, drawn[f["on"]], f["tip"], f"the frame {' '.join(f['cells'])}")
             tip = to(f["tip"])
             near = np.array([np.clip(tip[0], at[0] + 1.5, end - 1.5), at[1] + math.copysign(2.8, tip[1] - at[1])]) if abs(tip[1] - at[1]) > 3 else np.array([at[0] if tip[0] < at[0] else end, at[1]])
             s.line(tip, near), s.arrow(tip, near)
@@ -1573,14 +1614,14 @@ def lined(part, views):
 
 def block(s, part, page, pages):
     """The title block: what holds for the whole part, in both languages."""
-    job, (x, y, w, h) = part.job, (233.0, 246.0, 180.0, 44.0)
+    job, (x, y, w, h) = part.job, (233.0, 242.0, 180.0, 48.0)
     s.axes.add_patch(plt.Rectangle((x, y), w, h, fc="white", ec=DARK, lw=THICK / 25.4 * 72, zorder=1))
     zh = chinese()
     general = job.get("general", "ISO 2768-m")
     finish = job.get("finish", "As machined: no coating, no blasting, no polishing\n保持机加工原色：不氧化、不喷砂、不抛光")
     rows = [(12, [(104, None, f"{called(part.name)}  {zh[called(part.name)]}"), (76, "Material 材料", job.get("metal", "EN AW-6061-T651"))]),
-            (10, [(52, "General tolerance 未注公差", general), (52, "Surfaces 表面粗糙度", "~{Ra 3.2}  unless marked 未注处"), (40, "Threads 螺纹", "6H"), (36, "Unit 单位", "mm")]),
-            (11, [(104, "Finish 表面处理", finish), (76, "Edges 锐边", "broken 倒钝 0.2–0.5\n3-face corners 三面尖角 R1, by hand 手工")]),
+            (11, [(52, "General tolerance 未注公差", general), (52, "Surfaces 表面粗糙度", "~{Ra 3.2}  unless marked 未注处"), (40, "Threads 螺纹", "6H\ncutting tap 切削丝锥"), (36, "Unit 单位", "mm")]),
+            (14, [(104, "Finish 表面处理", finish), (76, "Edges 锐边", "broken 倒钝 0.2–0.5\n3-face corners 三面尖角 R1, by hand 手工\ninside corners 未注内圆角 ≤ R0.5, in holes 孔底 ≤ R0.2")]),
             (11, [(104, "Sizes not shown 未注尺寸", f"as in the 3D file {part.file.name}, its threads at core size\n按 3D 文件，其中螺纹孔为底孔尺寸"), (20, "Scale 比例", scale(part.job["view"][0].get("scale", 1.0))), (17, "Sheet 张", f"{page} / {pages}"), (22, "Date 日期", f"{job['date']}"), (17, None, "")])]
     for high, cells in rows:
         at = x
