@@ -18,9 +18,9 @@ SAYS = ("switch says “shut”", "starts to pull", "tight", "Simulation, slowed
 COUNTS = (("15", "fifteen"), ("19", "nineteen"), ("there", "they"))          # Software's words on which the ring stands at 15, at 19 and tight
 if ZH:
     PLAY = [(0.9, "master", 0), (0.12, "electronics", 0), (-0.35, "mechanical-2", 2), (0.05, "master-2", 0), (-0.12, "mechanical-2", 1), (0.3, "mechanical", 0), (0.3, "software", 0),
-            (0.3, "owner-2", 0), (0.15, "electronics", 0), (0.5, "electronics-2", 0), (0.1, "owner-2", 1), (0.43, "electronics-2", 1), (0.45, "making", 0)]
+            (0.3, "owner-2", 0), (0.15, "electronics", 0), (0.3, "electronics-2", 0), (0.1, "owner-2", 1), (0.43, "electronics-2", 1), (0.45, "making", 0)]
     FAST = [1, 1.15, 1.15, 1, 1.05, 1, 1, 1, 1.15, 1, 1, 1.05, 1]
-    HUSH = [.3, None, .2, .3, .3, .3, .3, .25, None, None, .3, None, .3]          # the usual 0.16 makes a full stop as short as a comma
+    HUSH = [None] * 13
     SAYS = ("到位信号", "开始收紧", "锁紧", "仿真画面，慢放 · 对话为情景再现 · 配音和人物形象由 AI 生成")
     COUNTS = (("15", "十五"), ("19", "十九"), ("吃", "上劲", "上进"))
 
@@ -40,9 +40,9 @@ def sound():
         a, b = max(loud.argmax() - 480, 0), min(len(x) - loud[::-1].argmax() + 1400, len(x))
         x = x[a:b]
         words = [[w, q / fast - a / RATE, v / fast - a / RATE] for w, q, v in lines.take(l)["words"]]
-        quiet = np.convolve(np.abs(x), np.ones(720) / 720, "same") < 0.008
+        quiet = np.convolve(np.abs(x), np.ones(720) / 720, "same") < (0.02 if ZH else 0.008)          # a breath drawn aloud is a pause too
         longest = HUSH[i - 1] or (0.5 if "..." in l["text"] or "……" in l["text"] else 0.16)
-        if ZH and not any(m in l["text"][:-1] for m in "，。！？"): longest = 0.09          # no mark inside, no pause inside: the voice stops in the middle of phrases by itself
+        if ZH: longest = next((t for m, t in (("。！？", 0.22), ("，", 0.13)) if any(q in l["text"][:-1] for q in m)), 0.09)          # people hardly stop when they talk: between two sentences, a little at a marked breath, and nowhere else, where the voice stops by itself
         keep, run, most = np.ones(len(x), bool), 0, int(longest * RATE)
         for n, q in enumerate(quiet):
             run = run + 1 if q else 0

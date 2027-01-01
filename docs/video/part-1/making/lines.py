@@ -19,11 +19,11 @@ ACTED = [(.35, 0, 0, 0, 0, 0, .25, 0), (.5, 0, 0, 0, 0, 0, .1, 0), (0, .2, 0, .3
 SEAT = {"总协调": "master", "机械": "mechanical", "工艺": "making", "软件": "software", "硬件": "electronics", "负责人": "owner"}
 ACTED_ZH = [(.25, 0, 0, 0, 0, 0, .2, .1), (.45, 0, 0, 0, 0, 0, .1, .15), (0, .2, 0, .35, 0, 0, .25, 0), (0, 0, 0, .05, 0, 0, .5, 0), (0, .25, 0, .1, 0, 0, .25, 0), (0, 0, 0, 0, .15, .05, 0, .35), [(.1, 0, 0, 0, 0, 0, 0, .45), (0, 0, 0, 0, 0, 0, 0, .5), (0, 0, 0, 0, 0, 0, .05, .45), (.2, 0, 0, 0, 0, 0, .2, .2), (.3, 0, 0, 0, 0, 0, 0, .3)], [(.2, 0, 0, 0, 0, 0, .15, .3), (.25, 0, 0, 0, 0, 0, .1, .3)], (.6, 0, 0, 0, 0, 0, .2, 0), (0, 0, .1, .2, 0, .1, 0, .2), (.2, 0, 0, 0, 0, 0, .25, .2), (0, .4, .15, 0, .05, 0, .15, 0), (.4, 0, 0, 0, 0, 0, .05, .25)]
 def breaths(text, hurry):
-    """What the voice is given of a line, breath by breath, and how long is waited after each. The marks are for the eye (owner, 2027-01-01): "……" is never read, it is a little break; a comma is passed over, as people do, who say one thought in one go, unless the script marks a breath there with "／"."""
+    """What the voice is given of a line, breath by breath, and how long is waited after each. The marks are for the eye (owner, 2027-01-01): a comma is passed over, as people do, who say one thought in one go, unless the script marks a breath there with "／"; "……", which only Software has, is never read, it is a little break."""
     out = []
     for p in re.findall(r"[^／…]+(?:／|…+|$)", text):
         t = p.rstrip("／…"); more = p[-1] != t[-1]
-        if t[-1] in "。！？": out.append([t, (.12 if hurry else .25) * more])          # a sentence of its own
+        if t[-1] in "。！？": out.append([t, (.08 if hurry else .15) * more])          # a sentence of its own
         elif p[-1] == "…": out.append([t + "，", .2])                                # the voice stays up, as it goes on
         else: out.append([t.rstrip("，") + "，", 0])
     for k in range(len(out) - 2, -1, -1):                                            # a breath inside a sentence, and a word of one syllable, are said together with what follows
@@ -32,7 +32,7 @@ def breaths(text, hurry):
 SCENES = (1,) if ZH else range(1, 12)          # the Mandarin version has its first scene so far
 def scene_zh(n):
     sc = re.split(r"^## (?=\d)", SCRIPT.read_text(encoding="utf-8"), flags=re.M)[n]; out = []
-    for who, how, text in re.findall(rf"^\*\*({'|'.join(SEAT)})\*\*（([^）]+)）：(.+)$", sc, re.M): out += [dict(who=SEAT[who], how=how, text=t) for t in re.split(r"(?=……是电)", text) if t]
+    for who, how, text in re.findall(rf"^\*\*({'|'.join(SEAT)})\*\*（([^）]+)）：(.+)$", sc, re.M): out += [dict(who=SEAT[who], how=how, text=t) for t in re.split(r"(?<=！)(?=是电)", text) if t]
     for l, e in zip(out, ACTED_ZH, strict=True):
         said = breaths(l["text"], "抢话" in l["how"]); l["text"] = l["text"].replace("／", ""); e = e if isinstance(e, list) else [e] * len(said); l["emo"] = list(e[0]); l["key"] = key(l)
         if [t for t, _ in said] != [l["text"]]: l["breaths"] = [dict(who=l["who"], how=l["how"], text=t, rest=r, emo=list(v)) for (t, r), v in zip(said, e, strict=True)]; [q.update(key=key(q)) for q in l["breaths"]]
