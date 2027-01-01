@@ -5,8 +5,8 @@
 - **When:** 2026-12-31
 - **Subject:** Tools and their lock
 
-**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". It is drawn with its bought parts ([as it is drawn](#as-it-is-drawn)), and in the simulator the arm changes all three tools with it (`python sim/change_check.py`). The prices are open.
-**Closed when** the wedge ring is drawn, each of its parts has a shop's price, and the arm changes its tools with it in the simulator.
+**Status:** accepted by the owner, 2026-12-31: "you can ask the mechanical session to draw the new design". It is drawn with its bought parts ([as it is drawn](#as-it-is-drawn)), and in the simulator the arm changes all three tools with it (`python sim/change_check.py`).
+**Closed on 2027-01-01:** the wedge ring is drawn, and the arm changes its tools with it in the simulator. Its parts' prices are taken with those of all other parts, in v5 ([`todo.md`](../../todo.md)).
 
 **What started it (owner, 2026-12-31):** "how to optimize and simplify the design so it will reach the target strength without adding fragile path. And if any part if prone to fail, then we should design the part easily replaceable and low cost to make."
 

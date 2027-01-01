@@ -42,8 +42,8 @@ Each of them is one agent in a session of its own, in the same folder, on `main`
 ## Starting the team
 
 1. **The owner opens one session in this repo** and says: "You are the master coordinator. Read `AGENTS.md` and `docs/team.md`." In Claude Code, typing `/team` does the same.
-2. **The master looks who is there** and messages nobody yet: which sessions already work in this folder, which files are changed and not committed, and what stands under "For the owner's review" in `docs/todo.md`.
-3. **Owner and master agree** what is to be done, how many areas work side by side, and at what effort. What the owner decides there goes into the repo and not only into that conversation: the stage into `AGENTS.md`, the work into `todo.md`.
+2. **The master looks who is there** and messages nobody yet: which sessions already work in this folder, which files are changed and not committed, and which gate of `docs/todo.md` is at work.
+3. **Owner and master agree** what is to be done, how many areas work side by side, and at what effort. What the owner decides there goes into the repo and not only into that conversation: the stage into `AGENTS.md`, the work into `todo.md`. **Every open item there has its stage gate** (owner, 2027-01-01). A gate is a release, v4 the electronics, v5 the metal again, and so on; the table at the top of `todo.md` says what each is for and what closes it. The owner does not read the list line by line. The master goes through a gate's items when that gate is at work, and through what was decided already, and tells the owner what changes and what is theirs.
 4. **The master starts a coordinator for each agreed area that has none,** in this same folder, with the title from the table above. Each gets the start message below. Where the master cannot start a session itself, it gives the owner the message to paste into a new one.
 5. **Each coordinator sends its first report.** The master tells each of them who the others are, and hands out the first pieces.
 
@@ -76,7 +76,7 @@ It is this short on purpose. What an agent has to know is in the repo, where the
 
 - **A piece is one part, one page, one board or one check.** Finish it, check it, commit it, send your report to the master as a message, and end your turn.
 - **Ending the turn is not a courtesy.** An hour's turn is an hour in which nobody can stop or redirect you.
-- **What is left stands in `docs/todo.md` before you end a turn,** under your area. Then it survives you, the master and a day on which the allowance runs out.
+- **What is left stands in `docs/todo.md` before you end a turn,** under the gate in which it is dealt with, with your area's name. Then it survives you, the master and a day on which the allowance runs out.
 - **A change that turns another area's check red lands together with that area's answer.** `main` may be pushed at any moment, so every commit on it may be the public one. When your piece moves something that another area's work lies against, a way beside laid wires, a part that has steps in the order of assembly, tell that area before you commit: it prepares its part on your copy, and the two are committed within minutes of each other. `python behind.py` says whose work a change leaves behind. The manual's pages and pictures may still be behind between pushes, as [`AGENTS.md`](../AGENTS.md) says.
 - **With nothing of your own to do, say so and stop.** Waiting costs nothing. Work made up to stay busy costs the owner.
 - **Say so before a run that takes every core,** or give it a low priority: the whole `check.py`, the strength simulation, `CAD/trials/plant.py`. The others' checks run on the same computer.
@@ -157,14 +157,14 @@ Which files are whose is in `AGENTS.md`. Here is what each area delivers and how
 **Deciding for the owner**
 
 - **As far as `AGENTS.md` allows,** with the options and what each costs written down first, in an ADR for a large decision.
-- **A line under "For the owner's review" in `docs/todo.md` at the moment you decide:** what was chosen, against what, and what it costs to take back.
+- **A line at the moment you decide,** on the page that has the options: what was chosen, against what, and what it costs to take back. In `docs/todo.md` it gets a few words with the link, under "Decided already" at the gate where it comes up again.
 - **What is the owner's goes to them one question at a time,** in plain words, with the picture and your recommendation. Until they answer, it stands in its line of `docs/todo.md`.
 
 **Order between the areas**
 
 - **You say when a part's metal is settled,** and take that back when a later change touches it.
 - **When two wait for Fusion,** the one whose result others wait for goes first.
-- **Your conversation holds nothing that the repo does not.** What is handed out and not done stands in `docs/todo.md` under its area, what you decided stands there or in an ADR, and who holds Fusion is a file. The next master starts from the repo.
+- **Your conversation holds nothing that the repo does not.** What is handed out and not done stands in `docs/todo.md` under its gate, what you decided stands there and on its page, and who holds Fusion is a file. The next master starts from the repo.
 
 **Keeping the owner posted**
 
@@ -182,7 +182,7 @@ The team is paced by the owner's allowance, not by how much work is open. On the
 - **Start the areas that have work,** as many side by side and at the effort the owner agreed.
 - **A coordinator with nothing to do ends its turn.**
 - **Nobody asks a session whether it is done,** and nobody waits in a loop. The master's look every fifty minutes is the only timed one. It stays also while the allowance is short, and stays brief: it keeps the master's cache warm, which lasts an hour, so that the next report does not pay for the whole context again.
-- **Core first, polish apart (owner, 2026-12-29).** The master hands out a task as its core: what has to work end to end, and what closes it. What would refine it goes onto the polish list in `docs/todo.md` and is begun only once the master releases it, one small item a turn, each landed whole. So polish can be stopped at any moment, and a pause reaches a session within one item. A session whose core is done and whose polish is not released ends its turn.
+- **Core first, polish apart (owner, 2026-12-29).** The master hands out a task as its core: what has to work end to end, and what closes it. What would refine it goes onto its gate's polish list in `docs/todo.md` and is begun only once the master releases it, one small item a turn, each landed whole. So polish can be stopped at any moment, and a pause reaches a session within one item. A session whose core is done and whose polish is not released ends its turn.
 - **Few sessions at work at a time (owner, 2026-12-30).** The owner cannot pay for all areas polishing side by side, and work that is thrown away costs twice. Pieces are handed out so that they follow each other, one or two sessions working and the others idle, and a piece that only shows the design (manual, pictures, the model in Fusion, a film) comes after every design change that is already wanted.
 - **A report is sent at the end of a core piece, or when a decision is needed,** and not in between: each report wakes the master, whose turn is the dearest.
 - **When the owner says the allowance is short:** no helper, no second reader and no heavy run until they say otherwise. Each finishes and commits the piece in hand, writes what is left into `docs/todo.md`, and ends its turn.

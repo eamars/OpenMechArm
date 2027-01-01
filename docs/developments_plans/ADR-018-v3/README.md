@@ -1,16 +1,17 @@
 # ADR-018: what v3 is
 
 - **Asked:** What does the arm's third version, v3, change before its metal is ordered?
-- **Came out:** A simpler [tool lock](../ADR-021-simpler_tool_changer/README.md), [looser sizes](tight-sizes/README.md), [four places](edges/README.md) with more room, and a thread for a spring that may come later. A part's seats for two joints agree within 0.1 mm. The shoulder keeps its travel, -110° to +3°. Open until the metal can be ordered.
+- **Came out:** A simpler [tool lock](../ADR-021-simpler_tool_changer/README.md), [looser sizes](tight-sizes/README.md), [four places](edges/README.md) with more room, and a thread for a spring. A part's seats for two joints agree within 0.1 mm. The shoulder keeps its travel, -110° to +3°. The metal is gone through again after v4.
 - **When:** 2026-12-31
 - **Subject:** The whole arm
 
-**Status:** open. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is drawn since 2026-12-31, and what the simpler tool lock and the worst tolerances change in it since 2027-01-01. The words for the shop are written since the same day, and stand on the drawings once these are made again. How far the shoulder has to turn is settled: from -110° to +3°, as drawn (owner, 2026-12-31). That came out of [what turning further would cost](shoulder-range/README.md) and of [what people do with such arms](uses/README.md), and with it the owner took ten [requirements](../../requirements.md). None of them asks for other metal.
+**Status:** done on 2027-01-01, at f244c584; the release is the owner's. v2 was cut on 2026-12-31, tag `v2`. The reading for v3 is done, by sums and in the simulator. The metal is drawn since 2026-12-31, and what the simpler tool lock and the worst tolerances change in it since 2027-01-01. The words for the shop stand on the drawings since the same day. How far the shoulder has to turn is settled: from -110° to +3°, as drawn (owner, 2026-12-31). That came out of [what turning further would cost](shoulder-range/README.md) and of [what people do with such arms](uses/README.md), and with it the owner took ten [requirements](../../requirements.md). None of them asks for other metal.
 
-**What closes it:** the metal can be ordered. That is so when what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut.
+**What closes it:** what the owner takes from this page is drawn and stands on the shop drawings, `python behind.py` names nothing, and the whole check passes in a clean copy. That commit is v3's cut. **The metal is not ordered on it.** The owner has it gone through once more when the electronics stand, in v5, and the shops' prices wait for that too ([`todo.md`](../../todo.md)).
 
 ## The owner's words
 
+- 2027-01-01: "although the metal work is done, I'm not confident, as the electronics is not yet completed, therefore after v4, the metal work will be revisited again, and this is the part of the iterative design process."
 - 2026-12-30: "v3 will focus on metal work machining and optimization for which includes but not limit to 1. setup-by-setup datum and tolerance-decoupling audit across all multi-setup CNC milled parts. 2. Machining and re-clamping errors between setups must NOT compound in ways that prevent assembly or make calibration intractable. Instead, every setup shift should collapse into an independent, calibratable rigid-body offset."
 - 2026-12-30: "any change to the arm itself needed to be scoped as early as possible."
 - 2026-12-31, on a spring that carries a part of the arm's weight: "I think that's one of the solution to be considered in v3." And on margin: "if safe margin is needed then I'd overengineer rather than gambling on the quality of the motor."
