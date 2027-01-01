@@ -93,6 +93,38 @@ Placing, holding and power are three separate jobs, as in every changer that was
 
 The shoulder screws are the one kind of special screw on the arm: their shoulder sets how high each head sits, to a quarter of a millimetre, which no ordinary screw does.
 
+### What a tool may ask of the mount
+
+For whoever designs a tool. All by sums (`python CAD/tool_mount.py`), nothing is measured.
+
+**The rule: the twist about J6's axis and twice the tip together stay under 10 N·m.** The tip is the tool's weight times how far in front of the tool face it hangs, and what its work adds. The heaviest tool allowed tips by 3.3 N·m, held level, and leaves 3.4 for a twist. Up to there the tool sits as if it were one piece with the arm, with x1.3 to spare, even after five years shut.
+
+The first of the three balls lifts at, N·m:
+
+| The lock | Tipped alone | Twisted alone | Twisted, with a tool that tips it by 1.5 | Twisted, with the heaviest, 3.3 |
+|---|---|---|---|---|
+| new, pulling as little as it may | 8.2 | 16.6 | 13.5 | 9.9 |
+| after five years shut | 6.6 | 13.4 | 10.4 | 6.7 |
+| its pads run dry | 5.2 | 10.6 | 7.6 | 3.9 |
+
+What the arm's last joints turn with, if a tool is stuck somewhere:
+
+| Joint | Does to the mount | As it is set | At most, with a good gear |
+|---|---|---|---|
+| J6 | twists it | 9 | 11.6 |
+| J5 | tips it, by less the nearer to the tool face it is stuck | 8 | 10.3 |
+| J4 | twists it where it stands in line with J6, and then J6 gives way first | 10 | 12.9 |
+
+- **J6 gives way before the mount does,** as it is set, with any tool that tips the mount by less than 2.2 N·m, and with its best gear by less than 0.9. With a heavier one a ball lifts first.
+- **A lifted ball is no lost tool.** With the heaviest tool, after five years and with all that J6 has, the ball stands 0.03 mm off and the tool is turned by 0.02°. It falls back as the twist goes. Its tip is then measured again.
+- **The screws behind it hold more, if the tool has a metal foot.** Four M3 of class 8.8 in the tool plate's inner holes slip at 25 N·m. Its other threads, four M3 and four M6, stand further out and hold no less.
+  **A printed foot does not:** plastic creeps under the nuts, and by a rough sum friction holds only some 2 N·m for good. Then it turns until its screws lie against their holes. A tool that works with a twist gets a metal foot.
+- **A twist that swings is the one to be careful with,** as from a tool that hammers or chatters. It moves the three screw heads on the lock ring by a third of a thousandth of a millimetre for each N·m, to and fro, and they take the ring along towards open more easily than towards shut. That is how a screw shakes loose.
+  It may begin at a swing of 0.9 N·m from the lowest to the highest twist, or only at 9: no sum can tell, and a test on the bench will ([`lock-contacts.md`](lock-contacts.md#the-tests-that-settle-it)).
+  - **Driving screws is no worry.** An M4 takes 3 N·m, once for each screw. At the worst a hundred of them cost a tenth of the pull, and the next tool change draws the lock tight again.
+  - **A steady twist, as from a drill, is none either.** Only how much it swings counts.
+  - **An impact driver or a hammer drill does not go on this mount** before that test. With 6 N·m a blow, half of the pull could be gone after some 200 blows.
+
 ### On and off by hand
 
 **A person can put any tool on at the flange and take it off again, with no holder and no key.** The touch probe goes on this way when the arm cannot fetch it, for one after a joint was changed.

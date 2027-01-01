@@ -37,6 +37,7 @@ Forces are for one place, at rest and in the knock. "x2" means the part stands t
 ## Hard hits
 
 - **A knock on the tool.** From about 8 N·m a ball begins to lift, at the weakest the lock can be. At 42 N·m the tool gapes by half a millimetre and falls back. After that its tip is measured again.
+- **A twist,** and what a tool may ask in all: [`mechanics.md`](mechanics.md#what-a-tool-may-ask-of-the-mount).
 - **The arm comes down on a holder that is full or off its place:** 380 N at most, straight down. A nick; the arm notices and stops.
 - **The 48 V die as a tool slides in:** the wrist or the tool lands on the holder with up to 860 N. The lock carries none of it ([`mechanics.md`](mechanics.md#changing-tools)).
 - **A tool dropped onto a screw's head** bends the screw or sinks its seat. After any fall: the three heads' heights with a calliper, a new screw where one leans, the tip measured again.
@@ -46,7 +47,7 @@ Forces are for one place, at rest and in the knock. "x2" means the part stands t
 
 The first needs only J6, a flange, a ring and a tool plate on a table, with a bar that holds the lever ends. The arm runs the next three by itself, at one holder.
 
-1. **The pull and the friction.** Shut the lock five times with 7.5 N·m and tip the tool with a lever and a luggage scale until it gapes: 8 N·m or more is good. Leave it shut for three days and open it: under 11 N·m is good. Shake it for an hour: the ring has not moved. Shut and open it 1,000 times: the pads show no groove, the ramps' coat is whole.
+1. **The pull and the friction.** Shut the lock five times with 7.5 N·m and tip the tool with a lever and a luggage scale until it gapes: 8 N·m or more is good. Leave it shut for three days and open it: under 11 N·m is good. Shake it for an hour: the ring has not moved. Twist the tool to and fro with a bar, 1,000 times by 1.5 N·m to each side, then 1,000 times by 3: a fine line drawn across ring and flange has not parted. If it has, the swing at which it begins is what a tool may ask. Shut and open it 1,000 times: the pads show no groove, the ramps' coat is whole.
 2. **The pads and the pins' tips,** with a tool that is really taken and put back 1,000 times. A look with a loupe at 100, 300 and 1,000, at the six small pins first, and the reading of "tool present" written down at every change. Good if the readings stay steady and no grey nickel shows on the pads. On the tips it may.
 3. **The screws' seats:** a paint line over each shoulder screw's head and its height, before and after. Good if no line has turned and no head has moved by more than 0.02 mm.
 4. **The recess with its tape:** a tool put back 1 mm high and 1 mm off, twenty times. Good if it slides home every time.
@@ -54,4 +55,5 @@ The first needs only J6, a flange, a ring and a tool plate on a table, with a ba
 
 ## Not known
 
+- **Whether a twist that swings walks the ring open.** The heads drag the ring to and fro, and it goes more easily down its ramps than up. By sum that begins at a swing of 0.9 N·m, or only at 9. It would stop for good if the pads rubbed clearly more than the heads: with grease on the heads alone, if dry POM has 0.23 or more. The lock then pulls less, 326 N at the least. So that is tried only if the test shows that the ring walks.
 - **The friction** of greased POM on a hard coat, 0.08 to 0.15 assumed, and whether the ring sticks after days under pressure. Both ways of being wrong are mild and seen ([ADR-021](developments_plans/ADR-021-simpler_tool_changer/README.md#what-nobody-knows-yet)).

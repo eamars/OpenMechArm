@@ -31,6 +31,7 @@ import mounts  # noqa: E402
 import ring as lock  # noqa: E402
 import sizing  # noqa: E402
 
+ASKS = 10.0                     # N·m: what a tool may ask of the mount in all, its twist about J6's axis and twice its tip, those of its weight and of its work (docs/mechanics.md, "The tool mount")
 HOLDS = 3.3                     # N·m: what a tool's weight may ask of the mount, held level: kg x 9.81 x metres from the tool face. Every tool keeps to it
 KNOCK = 42.0                    # N·m: all that J6's bearing stands (arm/joints.toml, bending_moment)
 RUB = (0.08, 0.15)              # greased, POM on hard coat and steel on hard coat (assumed; no measured figure was found for either)
@@ -116,6 +117,49 @@ def contacts(heads, moment=0.0, push=0.0, twist=0.0, roll=0.0):
 
 
 ROUND = range(0, 360, 5)
+
+
+def room(total, tip=0.0):
+    """N·m a tool may be twisted by about J6's axis, either way, before the first ball lifts, while it is tipped by `tip` N·m, whatever way J6 is turned. total = N at the three heads together."""
+    heads, out = np.full(3, total / 3), []
+    for a in ROUND:
+        now = contacts(heads, tip, 10 * tip, roll=a)
+        for way in (1.0, -1.0):
+            out += [-n / d for n, d in zip(now, contacts(heads, tip, 10 * tip, way, a) - now) if d < -1e-9]
+    return max(min(out), 0.0)
+
+
+def moved(total, tip, twist, roll=0.0):
+    """The tool on its six contacts and the three heads, each a spring, a contact only as long as it is pressed: how far it goes under this load, 3 mm and 3 rad, at the middle of its face; and mm
+    that the ball furthest from its pins stands off. The ring's give is GIVES, a contact's is Hertz's at rest."""
+    heads = np.full(3, total / 3)
+    rest = contacts(heads)
+    stiff, k = 1.5 * rest / np.array([hertz(n)[1] for n in rest]), 1 / (3 * GIVES)
+    middle = np.array(mounts.on_flange(0, 0, FACE))
+    out = np.array([np.concatenate([[1.0, 0, 0], np.cross(np.array(mounts.on_flange(D.MOUNT_AT, a, FACE)) - middle, [1.0, 0, 0])]) for a in D.MOUNT_STUDS])
+    load = rest @ ROWS - contacts(heads, tip, 10 * tip, twist, roll) @ ROWS            # what comes on top of the heads' pull
+    u = np.zeros(6)
+    for _ in range(200):
+        press = rest - stiff * (ROWS @ u)
+        on = press > 0
+        left = ROWS.T @ (press * on) - out.T @ (heads + k * (out @ u)) + load
+        if np.abs(left).max() < 1e-6:
+            break
+        step = np.linalg.solve((ROWS.T * (stiff * on)) @ ROWS + k * out.T @ out + 1e-3 * np.eye(6), left)
+        u = u + step * min(1.0, 0.05 / max(np.abs(step[:3]).max(), D.MOUNT_AT * np.abs(step[3:]).max()))
+    else:
+        raise RuntimeError("the tool finds no rest on its balls")
+    return u, max(0.0, float((-press / stiff).max()))
+
+
+def walks(total, rub):
+    """A twist that swings moves the heads to and fro on the ring. They take it along towards open more easily than towards shut, as it goes down its ramps that way. N·m from the lowest to the
+    highest twist up to which the heads' screws and the pads give instead, and the ring stays: with stiff ones, and with soft ones (both by hand sums, good to a factor of three)."""
+    swing = total * (rub + math.tan(math.atan(rub) - math.radians(D.RAMP_SLOPE)))              # N between dragging it on towards shut, where the heads slide, and towards open, where the ring does
+    each = D.MOUNT_AT * abs(moved(total, 0.0, 1.0)[0][3])                                    # mm the heads go for each N·m
+    bends = math.pi * D.STUD ** 4 / 64 * 205e3 / D.STUD_LONG ** 3                             # N/mm for each unit of how its two ends are held
+    pad = 1000.0 * D.PAD[0] * D.PAD[1]                                                       # N: POM's 1,000 MPa in shear on a pad's face
+    return tuple(swing * (1 / (3 * hold * bends) + high / (3 * pad)) / each for hold, high in ((12, D.PAD_OUT), (3, D.PAD_OUT + D.PAD_DEEP)))
 
 
 def dent(force):
@@ -302,6 +346,7 @@ def before_j6():
 
 
 def main() -> int:
+    import loads                                            # which reads this file
     sys.stdout.reconfigure(encoding="utf-8")
     arm, _, _ = sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")
     j6, far = _j6(), 100.0
@@ -315,6 +360,7 @@ def main() -> int:
         shut, opened, held_in, let_out = switch_turns()
         rows = bent.result()
     even = lambda total: np.full(3, total / 3)
+    old, j4, j5 = (1 - CREEPS) * low, *(next(j for j in sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")[1] if j["name"] == n) for n in ("J4", "J5"))
     heavy = dict(moment=HOLDS, push=1000 * HOLDS / far)
     quick = 1 + math.radians(sizing.ACCEL_DEG_S2) * (arm["tool_face"]["centre"][0] + far) / 1000 / 9.81       # the arm stretched out, speeding up
     most = lambda heads, **load: max(contacts(heads, roll=a, **load).max() for a in ROUND)
@@ -340,6 +386,15 @@ def main() -> int:
     for r in rows:
         print(f"  shut at {r['turned']:.0f} with {r['total']:5.0f} N: ring {r['ring']:3.0f} MPa, {r['ring_knock']:3.0f} in the knock of {KNOCK:.0f} N·m; wall {r['wall']:3.0f}, {r['wall_knock']:3.0f}; then a head {r['head']:.0f} N, a ball {r['ball']:.0f}, a pad {r['pad']:.0f}, "
               f"and the tool gapes by {r['gapes']:.2f} mm")
+    print("\nWhat a tool may ask, N·m, before the first ball lifts:          tipped alone   twisted alone   twisted, with a tool that tips it by 1.5 and by 3.3 N·m")
+    for when, force in (("new, the least pull", low), ("after five years shut", old), ("the pads dry", dry)):
+        print(f"  {when:<24} {force:4.0f} N {until_lift(even(force), moment=1.0, push=10.0):32.1f} {room(force):15.1f} {room(force, 1.5):26.1f} {room(force, HOLDS):9.1f}")
+    turns = {j["name"]: sizing.STRONG_GEAR * j["torque_limit"] for j in (j6, j5, j4)}
+    print("  Against a tool that is stuck somewhere the arm turns with " + ", ".join(f"{j['name']} {j['torque_limit']:g}, at most {turns[j['name']]:.1f}" for j in (j6, j5, j4))
+          + f" N·m. Turned back from outside, J6 holds {sizing.STRONG_GEAR / sizing.BEST_GEAR * j6['torque_limit']:.1f} or more")
+    (u, gape), ring_way = max((moved(old, HOLDS, way * turns["J6"], a) for a in ROUND for way in (1, -1)), key=lambda x: x[1]), [walks(old, m) for m in RUB]
+    print(f"  Past that it is not off: with the heaviest tool, after five years, J6's most opens a ball by {gape:.2f} mm and turns the tool by {abs(math.degrees(u[3])):.2f} degrees")
+    print(f"  A twist that swings may walk the ring open from a swing of {min(map(min, ring_way)):.1f} N·m on, or only from {max(map(max, ring_way)):.0f} on: what rubs and how stiff the screws are held decides, and only a test tells")
     free = math.degrees((D.STUD_WAY - D.STUD_HEAD) / 2 / D.MOUNT_AT)
     share = lambda bad: 100 * float(np.mean(bad))
     print("\nOf mounts made as the drawings ask, with shoulder screws and washers of the usual tolerance:")
@@ -365,6 +420,10 @@ def main() -> int:
            ("the same after five years shut, up to 80 degrees warm", quick * HOLDS, HOLDS * until_lift(even((1 - CREEPS) * low), **heavy), "N·m", 1.3),
            ("the same as it is shut, the pads dry", quick * HOLDS, HOLDS * until_lift(even(dry), **heavy), "N·m", 1.0),
            ("a ball lifting: J6 twisting at its drive's limit, its gear losing only 10 %, no tool's weight; the least pull", sizing.STRONG_GEAR * j6["torque_limit"], until_lift(even(low), twist=1.0), "N·m", 1.0),
+           ("the same after five years", turns["J6"], room(old), "N·m", 1.0),
+           ("J6 twisting with what it is set to, a tool on that tips the mount by 1.5 N·m; after five years", j6["torque_limit"], room(old, 1.5), "N·m", 1.0),
+           (f"a tool that asks for {ASKS:g} N·m, its twist and twice its tip; after five years, the worst share of both", ASKS, min(room(old, tip) + 2 * tip for tip in np.linspace(0, ASKS / 2, 11)), "N·m", 1.3),
+           ("the same on a metal foot: its four M3 of class 8.8 in the tool plate's inner holes, slipping", ASKS, 4 * loads.preload("M3", "8.8") * loads.FRICTION * D.TOOL_MOTOR[0] / 1000, "N·m", 1.3),
            ("the shut ring creeping open: the ramps' slope against what friction holds, least friction", math.tan(math.radians(D.RAMP_SLOPE)), 2 * RUB[0], "", 2.0),
            (f"opening it by J6, its gear losing {100 * LOSES:.0f} %: shut the hardest, and friction has grown to {RUB[1]} since", float(opens(high, RUB[1], RUB[1])), least * j6["lock_torque"], "N·m", 1.3),
            (f"the same, and {first_joint} giving way under it at the {first_at}'s holder, the first of the other joints", float(opens(high, RUB[1], RUB[1])), first_way, "N·m", 1.3),
