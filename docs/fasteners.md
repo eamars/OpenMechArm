@@ -1,6 +1,6 @@
 # Fasteners and small parts: the review
 
-**Done on every part of our own metal (owner, 2026-12-24).** Open: the tools' screws.
+**Done on every part of our own metal (owner, 2026-12-24), on the cameras, the gripper and the hot tool.** Open: the touch probe's foot, as it is drawn again in v3.
 When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](mechanics.md). When all are, this page is deleted.
 
 ## What the owner asks
@@ -73,6 +73,14 @@ New with our own boards, the same M3 x 6 again: two through the contact block's 
 
 New with the cameras: M2.5 x 8, four for each of the bench's two, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
 have spared the size, but they hold a board loosely, and a camera must not move on its mount.
+
+**The cameras' screws, gone through: nothing changes.**
+
+- **The bench cameras' M2.5 x 8 stay,** although nothing else on the arm takes them. The hole is the camera's, so none of our parts can spare it. M2 would be on the list already, but its head would lie on a rim of half a millimetre and leave the camera 0.4 mm to slip, where M2.5 leaves 0.15.
+- **No lock nut behind them,** although a camera must not move. All eight can be seen and tightened again. A screw that has cut its own thread does not turn out by itself, and if the plastic gives with time, the camera can shift by those 0.15 mm only. Nuts would add a kind and ask for longer screws.
+- **The wrist camera's five M2 x 6 stay.** The holes in its board are as wide as the screw, so it cannot shift at all.
+- **One M8 x 25 holds the head on the mast.** It turns on that screw alone, so its hold is friction. With two thirds of the pull gone into the plastic (assumed) it still stands twice what 10 N at the camera's cable ask. It is tightened once more after the first weeks, as the manual says.
+- **The rest is the arm's usual:** two M3 x 10 into the flange's ear for the wrist's bracket, four wood screws for the front camera's post.
 
 
 The lock's switch is held by two M2 x 6 (2026-12-26): its own two holes take no other. The wrist's small camera takes the same screw, as the holes in its board are 2 wide too: four for that board and one that holds its head in its seat. They hold it to a small printed bridge, in place of glue: a switch that is glued in cannot be set again.

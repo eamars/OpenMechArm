@@ -5,7 +5,7 @@
 - **When:** 2026-12-28
 - **Subject:** Tools and their lock
 
-**Status:** the direction is the owner's, of 2026-12-26. The tool is drawn with v2, 2026-12-29, for both printheads, and the arm takes it, prints with it and puts it back in the simulator. Left is a print rehearsed with the filament's tube in it. **Closed** when the hotend tool is drawn as below, every bought unit held by all the fixing points it has, and a print has been rehearsed in the simulator with the filament's tube in it.
+**Status:** the direction is the owner's, of 2026-12-26. The tool is drawn with v2, 2026-12-29, for both printheads, and the arm takes it, prints with it and puts it back in the simulator. The whole print was rehearsed with the filament's tube in it on 2027-01-01 ("The tube and the tool's wires", below), with the Orbiter. **Closed** when the hotend tool is drawn as below, every bought unit held by all the fixing points it has, and a print has been rehearsed in the simulator with the filament's tube in it.
 
 **What started it (owner, 2026-12-26):** in the mock-up of 2026-12-25 the extruder, a Bondtech LGX Lite, is held by two screws. It offers four on that face. No reason is on record, so it was not considered. The owner is open to a one-piece unit of extruder and hotend, the Orbiter v3.5 by name, to another extruder, or to an extruder away from the tool, which then carries only hotend and fans.
 
@@ -153,9 +153,10 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 - **They are tied to the plate, not to a plug.** A third post on it has a groove in line with the nozzle, 78 to 90 mm behind its tip, and two cable ties. So neither the plugs nor the inlet feel the tube's pull. Every other wire of the tool has a tie before its plug as well: the three for CAN on the back of that post, the heater's on the edge of the arm that leads to the board, both fans' on the tops of the other two posts, and the sensor's on the board's.
 - **At the mast it ends in a printed bracket,** tied down at 700 mm over the bench, and leaves it downwards. The same bracket carries the spool, and the plug of the 24 V behind the tie. From the mast's front, beside the camera, the same tube caught on the upper arm. Level, from the mast's side, it turned the waiting tool.
 - **It turns the waiting tool all the same,** a little. A springy finger beside the wedge holds the tool against it ([`mechanics.md`](../../mechanics.md#changing-tools)).
-- **The pull is up to 7 N,** and the tightest bend has a radius of 66 mm, in simulation with the heaviest bundle, for a tool change, the pipe, the dome and a layer at 200 mm, over v2's skin and with the mast in its new place. The post is reckoned for 30 N, for a hand or a knot: 2.5 MPa, of 5 allowed.
+- **In the whole simulated print the tube is calm while the pipe grows:** it pulls with 0.7 N at most, bends no tighter than 68 mm and touches nothing, at any length from 1.10 to 1.20 m. **The delicate moments are the ways to the print and back,** as the wrist turns far and fast. With 1.15 and 1.18 m it then pulled with 6 N at most and bent to 39 mm, and leaned on the wrist's skin or on the holder with up to 17 N. With 1.20 m it caught behind the wire clamp on the wrist. Held nearer to the mast it caught as well. So its length matters, and that is why it is tried on the arm.
+- **Not tried so: the Rapido's heavier bundle.** From the earlier place at the mast it pulled with up to 7 N.
+- **The post on the tool is reckoned for 30 N,** for a hand or a knot: 2.5 MPa, of 5 allowed.
 - **In its holder the tube leans on the holder's plate and one of its posts** and slides along them, whenever the tool is taken or put back, and lies there while the tool waits. The sleeve takes that and is replaced when it is worn; the post is round and gets nothing on it.
-- **It touches no part of the arm** in the pipe, the dome or at 200 mm. 50 mm longer it brushes the spool.
 - **The 24 V go to a plug on the edge of the board that looks at the tube.** On the edge beside the flange, where the old plug sat, the wrist camera's lens leaves no room for one so long. How far it stands out is assumed.
 - **CAN comes from the mount,** by three thin wires round the wedge's low end, to a small plug where the old one was.
 
