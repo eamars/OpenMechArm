@@ -53,6 +53,7 @@ HELD = .3               # mm: nearer than this counts as standing on it
 TIED = 30.0             # mm along its wire: a plug without a latch, hung on more wire than this, shakes loose
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
+ONE_PIECE = ("gripper, body",)   # a printed part of ours that is several boxes here, which may reach into each other
 # what stands on or in one another by design
 TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hotend, heater, lower", "nozzle"), *(("hotend, heater", f"hotend, wires, to the {n}") for n in ("heater", "sensor")),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
@@ -68,8 +69,9 @@ TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hote
             *(("hotend, power board" + room, f"hotend, wires, {n}") for n, room in (("from the tool plate", ", room for its plugs, right"), ("to the heater", ", room for its plugs, right"),
               *((n, ", room for its plugs, left") for n in ("to the sensor", "to the motor", "to the heatsink fan", "to the cooling fan")))),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
-            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor", "wires, 24 V to the motor")), *(("gripper, body, supply's tongue", f"gripper, {n}") for n in ("motor", "supply board")),
-            *(("gripper, wires, to the motor", f"gripper, wires, {w}") for w in ("48 V to its supply", "24 V to the motor")),             # out of one slot, and into one plug
+            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *((f"gripper, body, {n} tongue, hold", "gripper, motor") for n in ("board's", "supply's")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor", "wires, 24 V to the motor")), *(("gripper, body, supply's tongue", f"gripper, {n}") for n in ("motor", "supply board")),
+            *((f"gripper, spring {k}, rod", n) for k in "+-" for n in (f"gripper, spring {k}", f"gripper, finger {k}, spring's lug")),
+            *(("gripper, wires, to the motor", f"gripper, wires{w}") for w in ("", ", 48 V to its supply", ", 24 V to the motor")),             # out of one slot, and into one plug
             *(("gripper, supply board, room for its parts", f"gripper, wires, {w}") for w in ("48 V to its supply", "24 V to the motor")), *(("cable tie, gripper motor's 24 V", f"gripper, wires, {w}") for w in ("48 V to its supply", "24 V to the motor")), ("gripper, board, plug in", "gripper, wires"),
             ("wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties"),
             ("wire clamp, base, cheeks", "cable tie, J1's plug"), ("wire clamp, base, tongue", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
@@ -290,6 +292,8 @@ def place(fitted):
             rooms = [q["name"] for q in (s, t) if ROOM in q["name"] or PINS in q["name"]]
             if rooms and (_board(s["name"]) == _board(t["name"]) or any(PINS in n for n in rooms) and any(q["name"].startswith(UNDER) for q in (s, t))):
                 continue                                    # rooms of one board, or the pins' and what the board stands on
+            if all(q["name"].startswith(ONE_PIECE) for q in (s, t)):
+                continue
             if "board" in s and "board" in t and s["board"][0] == t["board"][0] and np.allclose(s["board"][1], t["board"][1]):
                 continue                                    # two boxes of one board
             mine = pieces

@@ -140,16 +140,16 @@
   "drawn from": "42d5f1b61d9bf2a3"
  },
  "gripper/gripper-body.step": {
-  "file": "422aee6dcfbe1bd8",
-  "drawn from": "2cbcd0b5685bea0d"
+  "file": "f5e4f12ae7b2e51a",
+  "drawn from": "b2ec06bce4c74a8e"
  },
  "gripper/gripper-jaw.step": {
-  "file": "50269d1fe30dbe4d",
-  "drawn from": "2cbcd0b5685bea0d"
+  "file": "996c2a91d1b57192",
+  "drawn from": "b2ec06bce4c74a8e"
  },
  "gripper/gripper-pinion.step": {
-  "file": "0f73d73cc555a044",
-  "drawn from": "2cbcd0b5685bea0d"
+  "file": "a66205d14954a9a1",
+  "drawn from": "b2ec06bce4c74a8e"
  },
  "probe/probe-foot.step": {
   "file": "0ecb95a0d8a71f59",

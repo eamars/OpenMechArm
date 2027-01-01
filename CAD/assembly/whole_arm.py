@@ -39,6 +39,7 @@ from OCP.collections import Sequence_TDF_Label  # noqa: E402
 
 import outside  # noqa: E402  (before the gripper's script, which needs what it puts in Fusion's place)
 import blower  # noqa: E402
+import coil  # noqa: E402
 import placing  # noqa: E402
 import ready  # noqa: E402
 import room  # noqa: E402
@@ -59,7 +60,7 @@ SHADES = {METAL: (.78, .79, .81), SCREW: (.13, .13, .14), "White": (.94, .94, .9
           STEEL: (.62, .63, .66), PRINT: (.32, .32, .35)}
 GRIPPER = {"tool plate": METAL, "motor": "Black", "body": PRINT, "pinion": PRINT, "jaw": PRINT, "rubber": "Black", "rail": STEEL, "carriage": STEEL, "spring": STEEL}     # its parts' first words
 BOXES = ("extruder", "nozzle", "hotend, heatsink fan", "hotend, heater", "hotend, cooling fan")     # of the hot tool: its printhead's model and the fan as it looks are shown in their place
-NOT_LAID = ("filament path", "hotend, tube's cable tie", "cable tie, touch probe's cable")           # with every tool's wires: the ways in arm/bought.toml are for the checks, and electronics lays the wires later
+NOT_LAID = ("filament path", "hotend, tube's cable tie", "cable tie, touch probe's cable", "cable tie, gripper motor's")           # with every tool's wires: the ways in arm/bought.toml are for the checks, and electronics lays the wires later
 
 
 def _document():
@@ -168,7 +169,8 @@ def tools():
             for n, s in try_gripper.pieces(0.0).items():
                 if n not in ("board", "pad board", "supply"):           # those as drawn, below
                     look = SCREW if " screw " in n else next((shade for word, shade in GRIPPER.items() if n.startswith(word)), None)
-                    things.append((f"gripper, {n}", [solids.placed(s, itself)], look))
+                    both = {n: coil.grippers(try_gripper.g), f"{n}, rod": try_gripper.g.rod().shape()} if n.startswith("spring ") else {}
+                    things += [(f"gripper, {m}", [solids.placed(try_gripper.moved(x, 0.0, n[-1] == "-"), itself)], look) for m, x in both.items()] or [(f"gripper, {n}", [solids.placed(s, itself)], look)]
         boards, plugs = [], stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step"
         for s, pieces in solids.bought(("boards", tool)):
             n = s["name"]

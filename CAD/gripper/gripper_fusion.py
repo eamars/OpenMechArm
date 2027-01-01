@@ -6,12 +6,12 @@ Frame, in mm: the tool face is z = 0 and the jaws reach out along z; they open a
 are the same part, one turned by 180 degrees about z. `s` is how far each jaw stands from closed: 0 to 43, so the opening is 0 to 86.
 
 Printed, three different parts, four pieces:
-  body      on the motor's front, over the pinion. Carries both rails, the springs' far ends, the jaws' end stops and the gripper's board.
-            Printed with the rails' face on the bed, no support
+  body      on the motor's front, over the pinion. Carries both rails, the posts that the springs push against, the jaws' end stops, the gripper's
+            two boards and a hold for the wires beside each. Printed with the rails' face on the bed, no support
   pinion    on the motor's output
-  jaw       two alike: finger, plate on the carriage and rack in one piece. Printed lying on the rack's back, its layers square to x, so that
-            finger and plate bend along the layers. Support under the finger, from the bed
-Bought: motor, two rails with a carriage each, two springs, screws M3 x 6, 10 and 20, threaded inserts, a strip of rubber. The board is electronics'.
+  jaw       two alike: finger, plate on the carriage, rack and the lug its spring pushes on in one piece. Printed lying on the lug's outer face, its layers
+            square to x, so that finger and plate bend along the layers. Support under rack and finger, from the bed
+Bought: motor, two rails with a carriage each, two springs, a rod in each, screws M3 x 6, 10 and 20, threaded inserts, a strip of rubber. The boards are electronics'.
 
 Why it is like this: "The gripper" in docs/mechanics.md. How it goes together: arm/order.toml.
 """
@@ -36,8 +36,9 @@ MOTOR_PLUG = 180.0                  # the way its plug points: away from the cam
 RAIL_W, RAIL_H, RAIL_LONG = 9.0, 6.5, 90.0          # MGN9, holes every 20 mm, one in its middle; HIWIN's sheet
 BLOCK_W, BLOCK_LONG, BLOCK_H, BLOCK_GAP = 20.0, 39.9, 10.0, 2.0         # MGN9H: its top stands 10 over the rail's foot
 BLOCK_SCREWS = (7.5, 8.0)           # four M3, 3 deep, this far from its middle: across, along
-SPRING_D, SPRING_WIRE = 10.0, 1.0   # 50 long over its loops
-SPRING_PULL = (8.2, 0.40)           # N on each jaw closed, and N/mm more as it opens: 12.9 on the powder cup's handle, 25 open. Reckoned; what it is wound with may make it 2 N more or less
+SPRING_D, SPRING_WIRE, SPRING_FREE, SPRING_COILS = 11.0, 1.0, 81.5, 20.5     # Gutekunst VD-155, stainless, its ends ground flat; its maker's sheet
+SPRING_RATE, SPRING_LEAST = 0.473, 25.13            # N/mm; how short it may be pressed
+ROD_D, ROD_LONG = 8.0, 80.0         # the rod in it, which keeps it straight: a round post of aluminium, M3 in both ends, 6 deep. The spring's maker allows 8.5
 PAD = 1.5                           # rubber on each finger
 
 # ---------------------------------------------------------------- heights
@@ -81,12 +82,14 @@ FINGER_WIDE = 22.0
 FINGER_IN = BED - 38.0              # the finger's side away from the camera. All of the jaw's levels are whole layers from its bed
 FINGER_BACK, TIP_BACK = 14.0, 7.0   # its back at the plate and at the tip, from the gripping face
 ROOT_R = 5.0                        # the round in the corner between finger and plate: the jaw's highest stress
-SPRING_X, SPRING_Z = 32.6, 60.0     # a spring lies outside the rack, and no nearer to the bench: that costs grips between things that stand close
-SPRING_END, SPRING_JAW = 46.0, 12.5                 # its screws: on the body's post, and on the jaw
-SPRING_PLUG = BED - 7.0                 # the jaw's plastic round that screw begins here: 0.6 from the pinion's teeth, with the jaws closed
-SLIT = 1.6                          # in the post, for the spring's loop
-POST = (BED + 0.8, 37.55)           # the post that holds a spring's far end, outside the rack; the rack runs between it and the body
-BAR = (46.54, TOP - 12.0)           # what joins it to the body, under the rack: printed as a bridge of 11 mm
+SPRING_X, SPRING_Z = BED + 6.25, 60.0               # a spring lies outside the rack, and no nearer to the bench: that costs grips between things that stand close
+SEAT, LUG = END - 7.8, -29.8        # between the post on the body and the lug on the jaw it has 69 mm with the jaws closed, 26 fully open
+SPRING_PUSH = (SPRING_RATE * (SPRING_FREE - SEAT + LUG), SPRING_RATE)       # N on each jaw closed, and N/mm more as it opens: 5.9, 11.5 on the powder cup's handle, 26.2 open
+POST = (BED + 0.8, BED + 12.8)      # the post, outside the rack; the rack runs between it and the body. An M3 x 10 through it holds the rod
+LUG_Z = (53.0, 67.0)                # the lug reaches as far out as the post: that is the face on which the jaw is printed
+BORE = ROD_D + 1.0                  # the lug's hole, in which the rod slides
+CORNER = 1.4                        # off the rack's front end
+BAR = (46.54, TOP - 12.0)           # what joins the post to the body, under the rack: printed as a bridge of 11 mm
 BOARD = (48.0, 26.0, 1.6, 5.0, 3.0)         # the gripper's board (Hardware/boards/gripper-board): wide, high, thick, its parts in front, and how far it stands off the tongue
 BOARD_LOW = 19.0                    # its lower edge, beside the motor. The holder's plate is out of the way from 13 on
 TONGUE = (MOTOR_D / 2 + 1.0, MOTOR_D / 2 + 3.8)     # the body's tongue that holds it, from the axis: 1 mm off the motor, 2.8 thick where it is thinnest
@@ -99,6 +102,9 @@ SUPPLY_SCREWS = [(16.5, 32.5), (-16.5, 32.5)]
 RIB = 3.3                           # half a rib's width there: four walls round the screw. So this tongue is a little wider than the body, and spreads at 45 degrees
 CLEAR, TAP, HEAD, INSERT, INSERT_DEEP = 3.4, 2.8, 6.0, 4.7, 5.0       # M3: free, cut straight into plastic, its head, a heat-set insert
 LAYER = 0.2
+# A hold for the wires on each tongue, on the motor's plug side: a cable tie goes in through the hole and comes out at the tongue's end, and the wires lie outside between the two
+HOLD_X, HOLD_Y = 28.8, (12.6, 24.5)                 # its face, and from where to where it is flat
+HOLD_TIE, HOLD_WEB = (17.6, 3.0, 27.4, 2.4), 3.0    # the tie's hole: its middle along y, wide, from here up, high; and the plastic the tie lies round
 
 
 def polar(r, angle, z):
@@ -124,6 +130,8 @@ def body():
     tongue(s, -1, BOARD_SCREWS, HALF, 6.0)
     tongue(s, 1, SUPPLY_SCREWS, SUPPLY_SCREWS[0][0] + RIB, 2 * RIB)
     for k in (1, -1):
+        wire_hold(s, k)
+    for k in (1, -1):
         spring_post(s, k)
         x, y = k * STOP[0], k * STOP[1]
         s.cut_cyl([x, y, FRONT - 1], [x, y, TOP + 1], TAP)
@@ -135,7 +143,7 @@ def body():
         s.cut_slab(polar(MOTOR_FRONT - 2.5, angle, (seat + TOP - ROOF) / 2), polar(1.0, angle, 0.0), polar(1.0, angle + 90, 0.0), 3.0, 4.0, TOP - ROOF - seat)
         bridged(s, at, seat)
     for k in (1, -1):
-        for y, z in ((END, (FRONT + TOP) / 2), (-END, (BAR[1] + TOP) / 2)):         # at the second one the bar of a post leaves
+        for y, z in ((-END, (FRONT + TOP) / 2), (END, (BAR[1] + TOP) / 2)):         # at the second one the bar of a post leaves
             pf.round_edge(s, [k * HALF, k * y, z], [-k, 0, 0], [0, -k * math.copysign(1, y), 0], 2.0, 2 * (TOP - z))
         bed_edge(s, [-HALF + 2, k * END, TOP], [HALF - 2, k * END, TOP], [0, -k, 0], [0, 0, -1])
         bed_edge(s, [k * HALF, 2 - END, TOP], [k * HALF, END - 2, TOP], [-k, 0, 0], [0, 0, -1])
@@ -143,18 +151,35 @@ def body():
 
 
 def spring_post(s, k):
-    """Holds the far end of one jaw's spring: a post outside the rack, and under the rack the bar that joins it to the body. k = 1 for the +y jaw's,
-    which stands at -y. The spring's loop goes into a slit, an M3 x 10 through both halves holds it. The post's foot spreads at 45 degrees, clear of the
-    spring, so that the bar lies on it over its whole width when printed."""
+    """What one jaw's spring pushes against: a post outside the rack, and under the rack the bar that joins it to the body. k = 1 for the +y jaw's, which
+    stands at +y. Its rod is pulled against the post by an M3 x 10 from outside. The foot spreads at 45 degrees, so that the bar lies on it over its whole
+    width when printed."""
+    (low, high), y = BAR, lambda v: k * v
     x0, x1 = sorted(k * x for x in POST)
-    far, near, wide = SPRING_END + 3.6, SPRING_END - 3.6, SPRING_END - 7.6
-    (low, high), y = BAR, lambda v: -k * v
-    s.add_solid(pf.rounded([x0, min(y(far), y(near)), low], [x1, max(y(far), y(near)), TOP], 2, 1.5))
-    s.add_solid(side([(y(END), low), (y(END), high + near - wide), (y(near), high + near - wide), (y(wide), high), (y(wide), low)], x0, x1))
-    s.add_box([k * 8.0, y(END), low], [k * (POST[0] + 1), y(wide), high])
-    s.cut_box([k * (SPRING_X - SLIT / 2), y(SPRING_END + 2.2), TOP - 11.4], [k * (SPRING_X + SLIT / 2), y(near - 10), TOP + 1])
-    s.cut_cyl([k * (POST[0] - 1), y(SPRING_END), SPRING_Z], [k * SPRING_X, y(SPRING_END), SPRING_Z], TAP)
-    s.cut_cyl([k * SPRING_X, y(SPRING_END), SPRING_Z], [k * (POST[1] + 1), y(SPRING_END), SPRING_Z], CLEAR)
+    s.add_solid(pf.rounded([x0, min(y(SEAT), y(END)), low], [x1, max(y(SEAT), y(END)), TOP], 2, 1.0))
+    x0, x1 = sorted((k * 8.0, k * POST[1]))
+    s.add_solid(side([(y(END), low), (y(END), high), (y(SEAT), high), (y(SEAT - high + low), low)], x0, x1))
+    at = lambda v: [k * SPRING_X, y(v), SPRING_Z]
+    s.cut_cyl(at(END + 1), at(END - HEAD_DEEP), HEAD)
+    s.cut_cyl(at(END), at(SEAT - 1), CLEAR)
+
+
+def wire_hold(s, k):
+    """Beside the board on the side k: what the wires to that board and to the motor's plug are tied to. It grows out of the body at 45 degrees, as it is
+    printed, and behind its face there is room to bend the tie."""
+    at, wide, low, high = HOLD_TIE
+    inner, outer = TONGUE
+    t, c = pf.Solid(), 1 / math.sqrt(2)
+    t.add_box([-HALF + 1, k * HOLD_Y[0], TONGUE_END], [-HOLD_X, k * outer, FRONT])
+    t.cut_cyl([0, 0, TONGUE_END - 1], [0, 0, FRONT + 1], 2 * inner)
+    way = [-c, -k * c, 0.0]                 # from the tongue on, round the motor
+    for foot, out in (([-HALF, k * 20.0, FRONT], [-c, 0.0, c]), ([-HALF, k * (inner ** 2 - HALF ** 2) ** 0.5, FRONT], [way[0] * c, way[1] * c, c]),
+                      ([-HOLD_X, k * HOLD_Y[1], 40.0], [-c, k * c, 0.0])):
+        across = [0.0, 1.0, 0.0] if out[1] == 0 else [c, -k * c, 0.0] if out[2] else [0.0, 0.0, 1.0]
+        t.cut_slab(pf.add(foot, out, 30.0), across, pf._cross(out, across), 200.0, 200.0, 60.0)
+    t.cut_box([-HOLD_X + HOLD_WEB, k * (at - wide / 2 - 0.2), TONGUE_END - 1], [-10.0, k * (at + wide / 2 + 0.2), low + high])
+    t.cut_box([-HOLD_X - 1, k * (at - wide / 2), low], [-10.0, k * (at + wide / 2), low + high])
+    s.add_solid(t)
 
 
 def tongue(s, k, screws, half, rib):
@@ -220,18 +245,16 @@ def pinion(turn=0.0):
 
 
 def jaw():
-    """The jaw on the +y side, closed. Printed with x = BED down: the slopes on its outer side are at 45 degrees for that."""
+    """The jaw on the +y side, closed. Printed with the lug's outer face down: the slopes on its outer side are at 45 degrees for that."""
     s, across = pf.Solid(), lambda points, y0, y1: pf.prism([[x, y0, z] for x, z in points], [0.0, 1.0, 0.0], y1 - y0)
     top = BLOCK_TOP + SIDE                  # of the side wall's outer face
     slope = lambda z: BED - (z - top)       # and from there inwards
     s.add_solid(across([(JAW_IN, BLOCK_TOP), (BED, BLOCK_TOP), (BED, top), (slope(FOOT), FOOT), (JAW_IN, FOOT)], JAW_REAR, FINGER_BACK))
     s.add_solid(side([(RACK_END, RACK_HIGH - 1), (JAW_FRONT, RACK_HIGH - 1), (JAW_FRONT, BLOCK_TOP - 4.0), (SIDE_FRONT, top), (JAW_REAR, top), (RACK_END, top - JAW_REAR + RACK_END)], RACK_ROOT, BED))     # to the last tooth, or that would break off
-    s.add_solid(side([(RACK_END, RACK_LOW), (JAW_FRONT - SPRING_Z + 4.0 + RACK_LOW, RACK_LOW), (JAW_FRONT, SPRING_Z - 4.0), (JAW_FRONT, RACK_HIGH), (RACK_END, RACK_HIGH)], RACK_ROOT, BED))
+    s.add_solid(side([(RACK_END, RACK_LOW), (JAW_FRONT - CORNER, RACK_LOW), (JAW_FRONT, RACK_LOW + CORNER), (JAW_FRONT, RACK_HIGH), (RACK_END, RACK_HIGH)], RACK_ROOT, BED))
     s.add_solid(across([(RACK_ROOT - 1.2, BLOCK_TOP + 1), (RACK_ROOT - 1.2, BLOCK_TOP), (RACK_ROOT, BLOCK_TOP - 1.2), (RACK_ROOT + 1, BLOCK_TOP - 1.2), (RACK_ROOT + 1, BLOCK_TOP + 1)],
                        JAW_REAR, FINGER_BACK))      # the corner beside the carriage, where the wall hangs from the plate
     teeth(s)
-    s.add_box([SPRING_PLUG, SPRING_JAW - 3.6, SPRING_Z - 4.0], [BED, JAW_FRONT, RACK_HIGH])     # what the spring's screw goes into
-    s.cut_cyl([SPRING_PLUG - 1, SPRING_JAW, SPRING_Z], [BED + 1, SPRING_JAW, SPRING_Z], TAP)
     out, z = FINGER_IN + FINGER_WIDE, FOOT + AIR
     s.add_solid(side([(PAD, z), (FINGER_BACK, z), (TIP_BACK, TIP), (PAD, TIP)], FINGER_IN, out))
     pf.chamfer_edge(s, [(FINGER_IN + JAW_IN) / 2, PAD, z], [0, 1, 0], [0, 0, 1], 1.0, JAW_IN - FINGER_IN)       # it passes over the other jaw's round corner
@@ -253,10 +276,28 @@ def jaw():
     pf.chamfer_edge(s, [middle, PAD, TIP], [0, 1, 0], [0, 0, -1], 1.0, 100.0)
     bed_edge(s, [BED, RACK_END + 2, RACK_LOW], [BED, JAW_FRONT - 2, RACK_LOW], [0, 0, 1], [-1, 0, 0])
     bed_edge(s, [BED, RACK_END, RACK_LOW + 2], [BED, RACK_END, RACK_HIGH + 6], [0, 1, 0], [-1, 0, 0])
-    bed_edge(s, [BED, JAW_FRONT, SPRING_Z - 4.0], [BED, JAW_FRONT, BLOCK_TOP - 4.0], [0, -1, 0], [-1, 0, 0])
+    bed_edge(s, [BED, JAW_FRONT, RACK_LOW + CORNER], [BED, JAW_FRONT, BLOCK_TOP - 4.0], [0, -1, 0], [-1, 0, 0])
     for x, a in ((FINGER_IN, 1), (out, -1)):
         bed_edge(s, [x, PAD, FOOT + 9.0], [x, PAD, TIP - 1.0], [0, 1, 0], [a, 0, 0])
+    lug(s)
     return s
+
+
+def lug(s):
+    """On the rack's rear end, outside: the spring pushes on its front face, and its rod slides through it. Over the motor it is open for that."""
+    (low, high), x1, r = LUG_Z, POST[1], BORE / 2
+    t, turn = pf.Solid(), math.sqrt(2)
+    t.add_box([RACK_ROOT + 1, RACK_END, RACK_LOW], [x1, LUG, high])
+    t.add_solid(pf.prism([[x, RACK_END, z] for x, z in ((BED + 1, RACK_LOW + 0.5), (BED + 1, RACK_LOW), (BED + 1 + RACK_LOW - low, low), (x1, low), (x1, RACK_LOW + 0.5))], [0.0, 1.0, 0.0], LUG - RACK_END))
+    for y, b in ((RACK_END, 1), (LUG, -1)):
+        pf.round_edge(t, [x1, y, high], [0, b, 0], [0, 0, -1], 1.2, 100.0)
+        pf.round_edge(t, [x1, y, low], [0, b, 0], [0, 0, 1], 1.2, 2 * (x1 - BED - 2.6))
+        bed_edge(t, [x1, y, low + 1], [x1, y, high - 1], [0, b, 0], [-1, 0, 0])
+    for z, c in ((low, 1), (high, -1)):
+        bed_edge(t, [x1, RACK_END + 1, z], [x1, LUG - 1, z], [0, 0, c], [-1, 0, 0])
+    s.add_solid(t)
+    s.cut_cyl([SPRING_X, RACK_END - 1, SPRING_Z], [SPRING_X, LUG + 1, SPRING_Z], BORE)
+    s.cut_solid(pf.prism([[SPRING_X + x, RACK_END - 1, SPRING_Z + z] for x, z in ((-r / turn, r / turn), (-r, r * (turn - 1)), (-r, -r * (turn - 1)), (-r / turn, -r / turn))], [0.0, 1.0, 0.0], LUG - RACK_END + 2))      # its roof, as it is printed: at 45 degrees, then a bridge of 4
 
 
 def teeth(s):
@@ -316,11 +357,19 @@ def rubber():
 
 
 def spring(s_=0.0):
-    """The spring that pulls the +y jaw home, stretched to where that jaw stands."""
-    s, a, b = pf.Solid(), [SPRING_X, SPRING_JAW + s_, SPRING_Z], [SPRING_X, -SPRING_END, SPRING_Z]
-    way = [(q - p) / math.dist(a, b) for p, q in zip(a, b)]
-    s.add_cyl(pf.add(a, way, 7.0), pf.add(b, way, -7.0), SPRING_D)
-    s.cut_cyl(a, b, SPRING_D - 2 * SPRING_WIRE)
+    """The +y jaw's spring as a tube, pressed together to where that jaw stands. As it looks: CAD/bought/coil.py."""
+    s, a, b = pf.Solid(), [SPRING_X, LUG + s_, SPRING_Z], [SPRING_X, SEAT, SPRING_Z]
+    s.add_cyl(a, b, SPRING_D)
+    s.cut_cyl(pf.add(a, [0, -1, 0]), pf.add(b, [0, 1, 0]), SPRING_D - 2 * SPRING_WIRE)
+    return s
+
+
+def rod():
+    """The rod in it, which stands still while the jaw's lug slides along it."""
+    s, at = pf.Solid(), lambda y: [SPRING_X, y, SPRING_Z]
+    s.add_cyl(at(SEAT), at(SEAT - ROD_LONG), ROD_D)
+    for y, k in ((SEAT, 1), (SEAT - ROD_LONG, -1)):
+        s.cut_cyl(at(y + k), at(y - 7.5 * k), 2.5)
     return s
 
 
@@ -352,7 +401,7 @@ def fixed_screws():
     out += [(polar(MOTOR_FRONT, a, FRONT + GEAR_UNDER_HEAD), [0, 0, -1], 10) for a in FRONT_SCREWS]
     out += [([k * RAIL_X, y, TOP + 3.0], [0, 0, -1], 10) for k in (1, -1) for y in RAIL_SCREWS]
     out += [([k * STOP[0], k * STOP[1], FRONT], [0, 0, 1], 20) for k in (1, -1)]
-    out += [([k * POST[1], -k * SPRING_END, SPRING_Z], [-k, 0, 0], 10) for k in (1, -1)]
+    out += [([k * SPRING_X, k * (END - HEAD_DEEP), SPRING_Z], [0, -k, 0], 10) for k in (1, -1)]        # into the springs' rods
     out += [([x, -TONGUE[1] - BOARD[4] - BOARD[2], z], [0, 1, 0], 10) for x, z in BOARD_SCREWS]
     return out + [([x, TONGUE[1] + BOARD[4] + SUPPLY[2], z], [0, -1, 0], 10) for x, z in SUPPLY_SCREWS]
 
@@ -362,8 +411,7 @@ def pinion_screws(turn=0.0):
 
 
 def jaw_screws():
-    out = [([RAIL_X + i * BLOCK_SCREWS[0], JAW_MID + j * BLOCK_SCREWS[1], BLOCK_TOP + UNDER_HEAD], [0, 0, -1], 10) for i in (1, -1) for j in (1, -1)]
-    return out + [([SPRING_PLUG - 1.15 + 20.0, SPRING_JAW, SPRING_Z], [-1, 0, 0], 20)]
+    return [([RAIL_X + i * BLOCK_SCREWS[0], JAW_MID + j * BLOCK_SCREWS[1], BLOCK_TOP + UNDER_HEAD], [0, 0, -1], 10) for i in (1, -1) for j in (1, -1)]
 
 
 def screw(at, way, long):

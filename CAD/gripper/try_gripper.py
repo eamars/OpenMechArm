@@ -31,7 +31,7 @@ from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec  # noqa: E402
 g.pf.Solid = outside.Solid
 OPEN = [0.0, 0.7, 5.0, 11.75, 21.5, 32.0, 43.0]         # each jaw's way from closed
 ABS, FILL = 1.05e-6, 0.8                    # kg/mm³; what is left of a solid print at the owner's walls and 40 % infill (assumed)
-BOUGHT = {"motor": 0.306, "rail": 0.38 * 0.090, "carriage": 0.030, "spring": 0.007, "rubber": 0.001, "board": 0.012, "supply": 0.027}    # kg: makers' sheets; spring, rubber and the boards reckoned, the converter's own 16.5 g its maker's
+BOUGHT = {"motor": 0.306, "rail": 0.38 * 0.090, "carriage": 0.030, "spring": 0.015, "rubber": 0.001, "board": 0.012, "supply": 0.027}    # kg: makers' sheets; the spring's rod, rubber and the boards reckoned, the converter's own 16.5 g its maker's
 HOLD, PEAK = 40.0, 50.0                     # N on each side: as long as wanted, and for seconds
 ALONG, ACROSS = 10.0, 5.0                   # MPa that a print may see along its layers and across them (design-for-3dp)
 
@@ -75,10 +75,12 @@ def pieces(s):
     jaw = {"jaw": g.jaw().shape(), "carriage": g.carriage().shape(), "rubber": g.rubber().shape()}
     for i, a in enumerate(g.jaw_screws()):
         jaw[f"jaw screw {i}"] = g.screw(*a).shape()
+    spring = g.spring(s)                    # with its rod
+    spring.add_solid(g.rod())
     for turned in (False, True):
         for n, x in jaw.items():
             out[f"{n} {'-' if turned else '+'}"] = moved(x, s, turned)
-        out[f"spring {'-' if turned else '+'}"] = moved(g.spring(s).shape(), 0.0, turned)
+        out[f"spring {'-' if turned else '+'}"] = moved(spring.shape(), 0.0, turned)
     for i, a in enumerate(g.fixed_screws()):
         out[f"fixed screw {i}"] = g.screw(*a).shape()
     for i, a in enumerate(g.pinion_screws(turn)):
@@ -99,11 +101,11 @@ def meant(a, b):
         return False
     other, (what, _, n) = b if screws[0] == a else a, screws[0].partition(" screw ")
     if what == "jaw":
-        return other in ((f"jaw {n[-1]}",) if n[0] == "4" else (f"jaw {n[-1]}", f"carriage {n[-1]}"))
+        return other in (f"jaw {n[-1]}", f"carriage {n[-1]}")
     if what == "pinion":
         return other in ("pinion", "motor")
     n = int(n)
-    return other in (("motor",) if n < 4 else ("body", "motor") if n < 8 else ("body", "rail +", "rail -") if n < 12 else ("body",) if n < 16 else ("body", "board") if n < 18 else ("body", "supply"))
+    return other in (("motor",) if n < 4 else ("body", "motor") if n < 8 else ("body", "rail +", "rail -") if n < 12 else ("body",) if n < 14 else ("body", "spring +", "spring -") if n < 16 else ("body", "board") if n < 18 else ("body", "supply"))
 
 
 def boxes(shapes):
@@ -138,10 +140,10 @@ def key_ways():
     on = on + ["pinion", "body"]
     steps += [("rails, one end", [f[8], f[11]], on + ["rail +", "rail -", "carriage +", "carriage -"], 0.0), ("rails, the other end", [f[9], f[10]], on + ["rail +", "rail -", "carriage +", "carriage -"], 43.0)]
     on = on + ["rail +", "rail -", "carriage +", "carriage -"]
-    steps += [("jaws", g.jaw_screws()[:4], on + ["jaw +", "jaw -", "rubber +", "rubber -"], 43.0)]
+    steps += [("jaws", g.jaw_screws(), on + ["jaw +", "jaw -", "rubber +", "rubber -"], 43.0)]
     on = on + ["jaw +", "jaw -", "rubber +", "rubber -"]
     steps += [("rails again, one end, with the jaws on", [f[8], f[11]], on, 0.0), ("rails again, the other end, with the jaws on", [f[9], f[10]], on, 10.0),
-              ("springs on the posts", f[14:16], on, 0.0), ("spring on a jaw", g.jaw_screws()[4:], on, 0.0), ("board", f[16:18], on + ["board"], 0.0), ("supply", f[18:], on + ["supply"], 0.0)]
+              ("the springs' rods", f[14:16], on + ["spring +", "spring -"], 0.0), ("board", f[16:18], on + ["board"], 0.0), ("supply", f[18:], on + ["supply"], 0.0)]
     out = []
     for name, screws, there, s in steps:
         shapes = with_the_plugs_place(s)
@@ -155,6 +157,20 @@ def key_ways():
                     v = common(solid.shape(), shapes[n])
                     if v > 0.05:
                         out.append(f"{name}: {n} is in the way of {what}, {v:.0f} mm³")
+    return out
+
+
+def jaw_goes_on():
+    """A jaw goes on from the front, as its rack lies partly under its own carriage: that one is pushed to the far end of its rail first. What is in the way, with
+    the jaws three millimetres further apart than they open."""
+    s, end = g.STROKE + 3.0, (g.BLOCK_LONG - g.RAIL_LONG) / 2 - g.JAW_MID
+    all_, out = pieces(s), []
+    there = {n: x for n, x in all_.items() if n.split()[0] in ("body", "motor", "pinion", "rail", "board", "supply", "fixed")} | {"carriage +": moved(g.carriage().shape(), end), "jaw -": all_["jaw -"]}
+    for up in (0.0, 2.0, 5.0, 9.0, 14.0, 22.0, 40.0):
+        t = gp_Trsf()
+        t.SetTranslation(gp_Vec(0, 0, up))
+        jaw = BRepBuilderAPI_Transform(all_["jaw +"], t, True).Shape()
+        out += [f"a jaw does not go on from the front: {up:.0f} mm off its place {n} is in the way, {v:.0f} mm³" for n, x in there.items() if (v := common(jaw, x)) > 0.05]
     return out
 
 
@@ -179,7 +195,7 @@ def outlines():
 
 
 def strength(force, tooth):
-    """The jaw by finite elements, gripping with `force` at the very tip, held by its carriage, its spring and one tooth alone: {where: MPa along the
+    """The jaw by finite elements, gripping with `force` at the very tip, pushed by its spring, held by its carriage and by one tooth alone: {where: MPa along the
     print's layers, pulling them apart, shearing between them}, how far open the jaw is, and how far the tip gives. Layers lie square to x."""
     import fea
     import scipy.sparse as sp
@@ -191,7 +207,7 @@ def strength(force, tooth):
     alone = (path - g.STEP * math.cos(g.PRESSURE) - reach) * math.sin(g.PRESSURE)                            # nearest to its tip that a tooth is without its neighbour's help
     s = min(max(-alone / slope * (1 + slope ** 2) - touches(0.0) * (1 + slope ** 2), 0.0), g.STROKE)
     level = g.PITCH_R - slope * touches(s)
-    pull = g.SPRING_PULL[0] + g.SPRING_PULL[1] * s
+    push = g.SPRING_PUSH[0] + g.SPRING_PUSH[1] * s
     with tempfile.TemporaryDirectory() as home:
         outside.write(g.jaw().shape(), Path(home) / "jaw.step")
         x, tets = fea.mesh([Path(home) / "jaw.step"], 2.0, 6)
@@ -205,10 +221,10 @@ def strength(force, tooth):
     held = np.any([(abs(Z - g.BLOCK_TOP) < .02) & (np.hypot(X - a, Y - c) < 4.2) | (abs(Z - g.BLOCK_TOP - g.UNDER_HEAD) < .02) & (np.hypot(X - a, Y - c) < 2.8) for a, c in heads], axis=0)
     f = np.zeros((len(x), 3))
     flank = (abs(X - level) < .55) & (abs(Y - middle - g.STEP / 4 - (X - g.RACK_X) * slope) < .05) & (Z > g.OUTPUT) & (Z < g.RACK_HIGH)
-    for where, push in (((abs(Y - g.PAD) < .02) & (Z > g.TIP - 9), (0, force, 0)), (flank, ((force - pull) * slope, pull - force, 0)),
-                        ((np.hypot(Y - g.SPRING_JAW, Z - g.SPRING_Z) < g.TAP / 2 + .02) & (X > g.HALF), (0, -pull, 0))):
+    for where, load in (((abs(Y - g.PAD) < .02) & (Z > g.TIP - 9), (0, force, 0)), (flank, ((force - push) * slope, push - force, 0)),
+                        ((abs(Y - g.LUG) < .02) & (np.hypot(X - g.SPRING_X, Z - g.SPRING_Z) < g.SPRING_D / 2), (0, -push, 0))):
         assert where.any(), "a load of the jaw's sum falls on nothing"
-        f[where] += np.array(push) / where.sum()
+        f[where] += np.array(load) / where.sum()
     free = np.where(~np.repeat(held, 3))[0]
     part, u = k[free][:, free], np.zeros(3 * len(x))
     u[free] = PyPardisoSolver(mtype=2).solve(sp.triu((part + part.T) / 2, format="csr"), f.ravel()[free])
@@ -241,7 +257,7 @@ def lumps(shape):
 def main():
     bad = 0
     with side_by_side(7) as pool:
-        jobs, ways = [pool.submit(overlaps, s) for s in OPEN], pool.submit(key_ways)
+        jobs, ways, on = [pool.submit(overlaps, s) for s in OPEN], pool.submit(key_ways), pool.submit(jaw_goes_on)
         total, moment = 0.0, 0.0
         for name, make in g.PRINTED.items():
             shape = make().shape()
@@ -267,6 +283,9 @@ def main():
         found = ways.result()
         bad += len(found)
         print("a straight key gets to every screw" if not found else "\n".join(found))
+        found = on.result()
+        bad += len(found)
+        print("each jaw goes on from the front" if not found else "\n".join(found))
         found = outlines()
         bad += len(found)
         for tooth in (-1, -4, -7, -8):          # the first that grips, one in the middle, the last two

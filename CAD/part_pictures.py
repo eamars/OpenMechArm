@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps", "CAD/probe", "CAD/gripper", "CAD/trials")]
+sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps", "CAD/probe", "CAD/gripper", "CAD/bought", "CAD/trials")]
 
 import dims as D  # noqa: E402
 import fit  # noqa: E402
@@ -262,10 +262,12 @@ def pipes(shapes, colour):
 def gripper(view):
     """The gripper as it is drawn, with its two boards, hanging from the arm."""
     import try_gripper                       # first: with it the drawing scripts run without Fusion
+    import coil
     import gripper_fusion as g
     apart = {"converter": 23.5, "board": 76.0, "below": 86.0}[view]
-    paint = {"tool plate": METAL, "pad": METAL, "motor": SCREW, "body": "0.93 0.93 0.95 1", "pinion": POST, "rail": STEEL, "carriage": STEEL, "jaw": TOOL, "rubber": ".08 .08 .08 1", "spring": RED, "board": ".12 .55 .3 1", "supply": ".12 .55 .3 1"}
-    items = [(s, SCREW if "screw" in n else next(c for k, c in paint.items() if n.startswith(k))) for n, s in try_gripper.pieces(apart / 2).items()]
+    paint = {"tool plate": METAL, "pad": METAL, "motor": SCREW, "body": "0.93 0.93 0.95 1", "pinion": POST, "rail": STEEL, "carriage": STEEL, "jaw": TOOL, "rubber": ".08 .08 .08 1", "spring": RED, "rod": STEEL, "board": ".12 .55 .3 1", "supply": ".12 .55 .3 1"}
+    items = [(s, SCREW if "screw" in n else next(c for k, c in paint.items() if n.startswith(k))) for n, s in (try_gripper.pieces(apart / 2)
+             | {f"{n} {k}": try_gripper.moved(s, 0.0, k == "-") for k in "+-" for n, s in (("spring", coil.grippers(g, apart / 2)), ("rod", g.rod().shape()))}).items()]
     items += pipes([s for s in tomllib.loads((ROOT / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s["name"].startswith("gripper, wires")], POST)
     items = [(solids.placed(s, HANGS), c) for s, c in items]
     turn, lean, far = {"converter": (62, -14, 430), "board": (-120, -12, 430), "below": (-120, 38, 430)}[view]
@@ -275,7 +277,7 @@ def gripper(view):
     rubber = sum(ends(try_gripper.moved(g.rubber().shape(), apart / 2, False))) / 2
     return picture, {"converter": [((560, 30), "a converter makes the motor's\n24 V from the mount's 48", at(0, 47.6, 32)), ((30, 30), "48 V in, 24 V back\nto the motor's plug", at(-46, 35, 26))],
                      "board": [((560, 30), "its board, with\nthe motion sensor", at(12, -44, 32)), ((560, 610), "rubber on\nboth fingers", at(*rubber))],
-                     "below": [((30, 30), "two springs close the jaws\nwhen the power goes", at(*(low + high) / 2))]}[view], None
+                     "below": [((30, 30), "two springs close the jaws\nwhen the power goes,\neach on a rod", at(*(low + high) / 2))]}[view], None
 
 
 def hot_tool(head):

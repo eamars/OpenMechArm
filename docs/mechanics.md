@@ -149,27 +149,30 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 | | |
 |---|---|
 | Opening | 0 to 86 mm, both jaws alike |
-| Force on each side, closing | 40 N as long as wanted, 50 N for seconds; 8 to 25 N from the springs alone |
+| Force on each side, closing | 40 N as long as wanted, 50 N for seconds; 6 to 26 N from the springs alone |
 | Force outwards | 25 to 30 N, as the springs pull against it |
 | Part | up to 2 kg, with the arm stretched out: there J2 is at its rated torque, with nothing to spare |
-| Size | 136 mm long, 94 along the jaws, 91 across its two boards; 0.62 kg with both, without the tool plate |
+| Size | 136 mm long, 94 along the jaws, 91 across its two boards; 0.64 kg with both, without the tool plate |
 
 - **It is small so that it gets to more places.** Of 1976 places and directions counted in the simulator it can hold a 30 mm part in 958. One long rail with both jaws on it, 184 mm wide, got to 615.
 - **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It runs on 24 V;
   the small bus servos looked at need 12 V and a converter for their data line.
-- **It makes these 24 V itself from the 48 V at the mount** ([ADR-013](developments_plans/ADR-013-v2/README.md)). A bought converter for 30 W, a block of 25 x 25 x 10 mm and 17 g, sits on a board of 58 x 26 mm on a second tongue of the printed body, across from the first board. Two M3 x 10 hold it. With the jaws' speed limited the motor takes about 11 W, and the converter then warms by some 22°, both by sum, so it needs no heatsink. Two wires bring the 48 V over the motor's plug, two take the 24 V back to it, and one tie holds both pairs.
+- **It makes these 24 V itself from the 48 V at the mount** ([ADR-013](developments_plans/ADR-013-v2/README.md)). A bought converter for 30 W, a block of 25 x 25 x 10 mm and 17 g, sits on a board of 58 x 26 mm on a second tongue of the printed body, across from the first board. Two M3 x 10 hold it. With the jaws' speed limited the motor takes about 11 W, and the converter then warms by some 22°, both by sum, so it needs no heatsink. Two wires bring the 48 V over the motor's plug, two take the 24 V back to it, and both pairs are tied to the body.
 - **A board of its own,** 48 x 26 mm, sits beside the motor on a tongue of the printed body, for a motion sensor and the jaws ([`gripper-board`](../Hardware/boards/gripper-board/README.md)).
 - **It feels how hard it grips** through the motor's current. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
 - **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be.
-- **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the rack's back: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.2 MPa there, of 5 allowed. The owner takes 50 N as enough; a stronger tool, or one for a special job, can come later (2026-12-28).
-- **The motor is held to 2.5 A, because of those teeth:** that is the 50 N on each jaw. At 3.9 A, 78 N, they reach the 5 MPa allowed, and there the motor trips. As it is delivered it would press with some 280 N, 18 MPa in the teeth. So no gripper job runs before both limits are written into the motor ([`arm/buses.toml`](../arm/buses.toml), `[gripper_motor]`).
+- **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the outer face of the lug that its spring pushes on, with support from the bed under rack and finger: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.6 MPa there, of 5 allowed. The owner takes 50 N as enough; a stronger tool, or one for a special job, can come later (2026-12-28).
+- **The motor is held to 2.5 A, because of those teeth:** that is the 50 N on each jaw, 4.2 MPa in the teeth if no spring helps. At 3.0 A they reach the 5 MPa allowed, which is about a third of what breaks such a print. The motor trips at 3.9 A, where they see 6.5. As it is delivered it would press with some 280 N, 23 MPa in the teeth. So no gripper job runs before both limits are written into the motor ([`arm/buses.toml`](../arm/buses.toml), `[gripper_motor]`).
 - **A rail and a long carriage (MGN9H) for each jaw,** side by side: that halves the width.
-- **Two springs close the jaws** when the power goes, or the lock ring opens. On the powder cup's handle they press with 12.9 N; 8.5 are needed to hold it full. In the simulator they alone carry it through the whole pouring job.
+- **Two springs close the jaws** when the power goes, or the lock ring opens. On the powder cup's handle they press with 11.5 N, 1.8 more or less by their maker's tolerance; 8.5 are needed to hold it full. In the simulator they alone carry it through the whole pouring job.
+- **They push, each on a rod:** one outside each jaw, between a lug on the jaw and a post on the body. A spring that is pressed has no hooks, where one that is pulled breaks first, and one that breaks stays on its rod and still pushes. [Gutekunst's VD-155](https://www.federnshop.com/en/products/compression_springs/vd-155.html), stainless, 11 mm wide and 81.5 long, is 69 mm long with the jaws closed and 26 with them open, and may be pressed to 25. The rod is a round aluminium post Ø8 x 80 with a thread in its end: one M3 x 10 through the post holds it, and the lug slides along it.
+- **A jaw goes on from the front,** its carriage pushed to the far end of its rail first, as its rack lies partly under that carriage. With the jaws 90 to 98 mm apart nothing is in the way.
+- **The wires are tied to the body** before they reach a plug: beside each board a hold on its tongue, with a hole for one cable tie. The motor's CAN pair and the cable of the gripper's board share the one, the supply board's two pairs the other. At that board's solder joints the two ties on the board itself hold them, at the mount the one on the pad board.
 - **The fingers are flat, with a strip of rubber.** For an odd part another pair of jaws is printed; five screws hold each.
 - **It stands on the tool plate by its back,** with four M3 x 6 whose heads lie in the plate, under the pad board.
 - **Printed parts need no exact place here:** the rails guide the jaws, the springs take up the play between the teeth, and the tips are found again after a change of jaws.
 
-What is assumed: the strength of the prints and of the threaded inserts, how tightly the springs are wound (2 N more or less), and the rubber's friction (0.6).
+What is assumed: the strength of the prints and of the threaded inserts, and the rubber's friction (0.6).
 
 ## The touch probe
 

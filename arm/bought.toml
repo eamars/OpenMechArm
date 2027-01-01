@@ -2167,7 +2167,7 @@ name = "gripper, wires"      # from the tool plate's slot to the board. A holder
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-30.4, -21.3, 2.2], [-37.0, -24.9, 3.2], [-44.0, -26.0, 6.5], [-49.0, -24.2, 12.0], [-48.5, -26.5, 19.5], [-37.0, -39.2, 24.9]]
+wire = [[-30.4, -21.3, 2.2], [-36.5, -23.0, 5.0], [-38.5, -18.0, 11.0], [-36.0, -12.5, 17.5], [-31.5, -13.0, 22.8], [-30.5, -17.6, 24.7], [-31.5, -25.0, 25.0], [-37.0, -31.5, 25.0], [-41.5, -36.5, 24.9], [-40.5, -39.2, 24.9], [-37.0, -39.2, 24.9]]
 thick = 3.0
 per_metre = 9.0
 [[shape]]
@@ -2175,7 +2175,7 @@ name = "gripper, wires, to the motor"      # its CAN pair, from the slot as well
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-44.5, -20.6, 8.6], [-50.3, -17.2, 9.9], [-50.6, -11.0, 9.7], [-48.0, -3.2, 9.6], [-45.0, 2.0, 10.3], [-41.0, 4.6, 12.0], [-37.0, 4.65, 12.0]]
+wire = [[-32.7, -17.4, 4.0], [-41.5, -19.0, 7.5], [-44.0, -24.0, 13.5], [-38.5, -27.0, 19.0], [-32.0, -23.5, 21.3], [-30.1, -17.6, 21.3], [-31.5, -13.5, 20.5], [-37.0, -8.0, 17.5], [-41.5, -1.5, 14.0], [-40.5, 3.8, 12.3], [-37.0, 4.65, 12.0]]
 thick = 2.2
 per_metre = 8.0
 [[shape]]
@@ -2183,7 +2183,7 @@ name = "gripper, wires, 48 V to its supply"      # over the motor's plug to the 
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-32.0, -16.0, 5.0], [-38.0, -17.5, 9.0], [-43.0, -14.0, 17.0], [-41.0, -4.0, 23.0], [-42.0, 8.0, 25.5], [-45.0, 22.0, 29.0], [-45.5, 32.0, 35.5], [-42.5, 38.0, 39.6], [-38.0, 38.7, 40.0], [-29.7, 38.7, 40.0]]
+wire = [[-32.0, -16.0, 5.0], [-39.5, -15.5, 9.0], [-44.5, -10.0, 15.5], [-42.5, 0.0, 21.5], [-36.0, 10.0, 25.3], [-30.6, 17.0, 25.7], [-31.0, 25.0, 27.5], [-37.5, 30.5, 31.0], [-43.5, 35.0, 37.0], [-41.5, 38.5, 40.0], [-37.0, 38.7, 40.0], [-29.7, 38.7, 40.0]]
 thick = 3.4
 per_metre = 20.0
 [[shape]]
@@ -2191,22 +2191,22 @@ name = "gripper, wires, 24 V to the motor"      # and back to the plug: the moto
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-29.7, 38.8, 24.0], [-37.0, 38.8, 24.0], [-42.5, 38.0, 23.4], [-47.0, 29.0, 22.3], [-50.5, 17.0, 22.0], [-51.5, 7.0, 21.3], [-51.0, 1.0, 18.5], [-48.0, -1.5, 14.6], [-43.5, -1.7, 12.6], [-40.0, -1.7, 12.0], [-37.0, -1.7, 12.0]]
+wire = [[-29.7, 38.8, 24.0], [-37.0, 38.8, 24.0], [-42.0, 38.0, 23.5], [-41.5, 31.0, 22.5], [-34.5, 24.5, 21.9], [-30.7, 17.6, 21.9], [-32.5, 13.5, 21.0], [-37.0, 9.0, 18.5], [-41.0, 4.0, 15.5], [-41.0, -0.7, 12.7], [-37.0, -1.7, 12.0]]
 thick = 3.6
 per_metre = 26.0
 [[shape]]
-name = "cable tie, gripper motor's plug"       # round both its wires and the board's
+name = "cable tie, gripper motor's plug"       # round its CAN pair and the board's four, at the hold beside that board
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-50.0, -28.0, 5.5], [-47.5, -14.5, 14.5]]
+box = [[-33.6, -18.9, 18.8], [-28.8, -16.3, 30.0]]
 mass = 0.0002
 [[shape]]
-name = "cable tie, gripper motor's 24 V"      # round the two pairs behind the plug
+name = "cable tie, gripper motor's 24 V"      # round the supply's two pairs, at the hold beside its board
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-53.5, 11.0, 19.6], [-41.0, 13.5, 28.5]]
+box = [[-33.8, 16.3, 18.8], [-28.8, 18.9, 30.0]]
 mass = 0.0003
 [[shape]]
 name = "gripper, body"      # with the pinion in it, its inserts and screws
@@ -2244,61 +2244,75 @@ frame = "gripper"
 box = [[-19.8, 32.3, 19.94], [-13.2, 35.3, 53.14]]
 mass = 0.001
 [[shape]]
-name = "gripper, body, spring + post"      # outside the rack; it holds the far end of the spring that pulls the jaw + home
+name = "gripper, body, board's tongue, hold"      # for the wires to the motor and to the board: a tie through it holds them on its outer face
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[27.75, -49.6, 46.54], [37.55, -42.4, 65.94]]
+box = [[-28.8, -32.3, 19.94], [-16.5, -12.6, 52.9]]
+mass = 0.002
+[[shape]]
+name = "gripper, body, supply's tongue, hold"
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-28.8, 12.6, 19.94], [-16.5, 32.3, 52.9]]
+mass = 0.002
+[[shape]]
+name = "gripper, body, spring + post"      # outside the rack; the spring that pushes the jaw + home stands on it, and its rod is screwed to it
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[27.75, 39.2, 46.54], [39.75, 47.0, 65.94]]
 mass = 0.0015
 [[shape]]
 name = "gripper, body, spring - post"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-37.55, 42.4, 46.54], [-27.75, 49.6, 65.94]]
+box = [[-39.75, -47.0, 46.54], [-27.75, -39.2, 65.94]]
 mass = 0.0015
 [[shape]]
 name = "gripper, body, spring + post's foot"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[27.75, -42.4, 46.54], [37.55, -38.9, 57.94]]
-mass = 0.0004
+box = [[27.75, 31.8, 46.54], [39.75, 39.2, 53.94]]
+mass = 0.0005
 [[shape]]
 name = "gripper, body, spring - post's foot"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-37.55, 38.9, 46.54], [-27.75, 42.4, 57.94]]
-mass = 0.0004
+box = [[-39.75, -39.2, 46.54], [-27.75, -31.8, 53.94]]
+mass = 0.0005
 [[shape]]
 name = "gripper, body, spring + post's bar"      # under the rack
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[16.5, -47.0, 46.54], [27.75, -38.4, 53.94]]
-mass = 0.001
+box = [[16.5, 31.8, 46.54], [27.75, 47.0, 53.94]]
+mass = 0.0009
 [[shape]]
 name = "gripper, body, spring - post's bar"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-27.75, 38.4, 46.54], [-16.5, 47.0, 53.94]]
-mass = 0.001
+box = [[-27.75, -47.0, 46.54], [-16.5, -31.8, 53.94]]
+mass = 0.0009
 [[shape]]
 name = "gripper, body, spring + post's bar, under the body"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[8.0, -47.0, 46.54], [16.5, -38.4, 53.14]]
-mass = 0.0004
+box = [[8.0, 31.8, 46.54], [16.5, 47.0, 53.14]]
+mass = 0.0006
 [[shape]]
 name = "gripper, body, spring - post's bar, under the body"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-16.5, 38.4, 46.54], [-8.0, 47.0, 53.14]]
-mass = 0.0004
+box = [[-16.5, -47.0, 46.54], [-8.0, -31.8, 53.14]]
+mass = 0.0006
 [[shape]]
 name = "gripper, rail +"      # MGN9, 90 long
 on = "J6"
@@ -2581,21 +2595,21 @@ frame = "gripper"
 box = [[-26.95, -27.65, 54.54], [-17.35, 38.05, 63.54]]
 mass = 0.003
 [[shape]]
-name = "gripper, finger +, spring's screw"
+name = "gripper, finger +, spring's lug"      # its spring pushes on that, and the spring's rod slides through it
 on = "J6"
 fitted = "gripper"
 not_with = "moving fingers"
 frame = "gripper"
-cylinder = [[26.95, 24.25, 60.0], [41.8, 24.25, 60.0], 5.5]
-mass = 0.0013
+box = [[26.95, -38.05, 53.0], [39.75, -18.05, 67.0]]
+mass = 0.0026
 [[shape]]
-name = "gripper, finger -, spring's screw"
+name = "gripper, finger -, spring's lug"
 on = "J6"
 fitted = "gripper"
 not_with = "moving fingers"
 frame = "gripper"
-cylinder = [[-26.95, -24.25, 60.0], [-41.8, -24.25, 60.0], 5.5]
-mass = 0.0013
+box = [[-39.75, 18.05, 53.0], [-26.95, 38.05, 67.0]]
+mass = 0.0026
 [[shape]]
 name = "gripper, finger +, carriage"      # MGN9H; its sides reach down beside the rail
 on = "J6"
@@ -2645,33 +2659,33 @@ frame = "gripper"
 box = [[-20.5, -10.2, 67.94], [-15.0, 29.7, 72.44]]
 mass = 0.006
 [[shape]]
-name = "gripper, spring +"      # 1.0 x 10 x 50, pulls its jaw home, 13 N here
+name = "gripper, spring +"      # Gutekunst VD-155, pushes its jaw home, 11.5 N here
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-cylinder = [[32.6, -38.9, 60.0], [32.6, 17.25, 60.0], 10.0]
-mass = 0.007
+cylinder = [[33.2, -18.05, 60.0], [33.2, 39.2, 60.0], 11.0]
+mass = 0.004
 [[shape]]
-name = "gripper, spring +, screw"
+name = "gripper, spring +, rod"      # Ø8 x 80; the jaw's lug slides along it
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-cylinder = [[37.55, -46.0, 60.0], [40.55, -46.0, 60.0], 5.5]
-mass = 0.0008
+cylinder = [[33.2, -40.8, 60.0], [33.2, 39.2, 60.0], 8.0]
+mass = 0.011
 [[shape]]
 name = "gripper, spring -"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-cylinder = [[-32.6, 38.9, 60.0], [-32.6, -17.25, 60.0], 10.0]
-mass = 0.007
+cylinder = [[-33.2, 18.05, 60.0], [-33.2, -39.2, 60.0], 11.0]
+mass = 0.004
 [[shape]]
-name = "gripper, spring -, screw"
+name = "gripper, spring -, rod"
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-cylinder = [[-37.55, 46.0, 60.0], [-40.55, 46.0, 60.0], 5.5]
-mass = 0.0008
+cylinder = [[-33.2, 40.8, 60.0], [-33.2, -39.2, 60.0], 8.0]
+mass = 0.011
 # The hotend tool (ADR-007): an Orbiter v3.5, extruder and hotend in one piece, on its printed plate, on the wedge that all printheads share. The head's outlines are those of
 # its maker's 3D model (of the v3.0; the v3.5 is 0.5 wider), its weight is the maker's, 175 g. The model itself and the blower as it looks are in CAD/bought: these boxes are for the checks and the simulator.
 # The nozzle's tip is 40 mm beside the tool's axis, 0 aside
