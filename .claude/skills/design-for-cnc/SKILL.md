@@ -223,6 +223,13 @@ no letters and not one sentence. So:
   and the places that matter. Add the three overall sizes: they show at once that the file came through
   at the right scale.
 
+**Try the first sheet of its kind on a stranger.** Give the pages, and nothing else, to somebody who has
+never seen the part, and let them build it in CAD; then lay the result over the 3D file. A missing size
+shows as a difference. Worth as much is what made them stop. At the first sheet drawn by these rules no
+size was missing, but: a line of a datum that ended beside its face and not on it, a hole placed twice
+with two tolerances, a bevel that only the drawing had and the 3D file had not, no word on inside corners
+without a radius. Once for a kind of sheet is enough, not for every part.
+
 ## Before you call it done
 
 - Every clamping has a reason, and so has every corner cut with a smaller tool than would fit.
