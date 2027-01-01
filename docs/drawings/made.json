@@ -125,11 +125,12 @@
   "file": "shoulder-bracket",
   "pictures": [
    "shoulder-bracket.png",
-   "shoulder-bracket-2.png"
+   "shoulder-bracket-2.png",
+   "shoulder-bracket-3.png"
   ],
   "number": "MET-SHOULDER-BRACKET",
   "cut": "block 127 x 126 x 85, 6061-T651",
-  "of": "ce29e40c4a9f"
+  "of": "ca7089cbf92b"
  },
  "tool-flange": {
   "name": "tool flange",

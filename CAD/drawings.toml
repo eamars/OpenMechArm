@@ -11,6 +11,18 @@
 #   frame, datum    the signs for flat, square, parallel, and the faces they are measured from
 #   sheet   on which sheet it stands, where a part takes two
 #
+# A part with `lined = true` is drawn with dimension lines, as a shop wants it (skill design-for-cnc, "The 2D drawing"). Its words are in both languages at once, its `date` is the day it was last drawn
+# otherwise, and `numbers`, `off`, `at` of words are places on the sheet. For it also:
+#   call    in a hole: the line to it. `hole`: to which of them, `at`: where its data stand, `on`: another view than its own, `say`: only "main", the thread or the hole, or "before", what lies before it;
+#           `more`: a few words below. `flat` in a hole: its floor is. `depth`: where the size stands that rules in the place of its depth
+#   run     running sizes along x or y from the view's zero: of `holes` by their middles, and of `edges`. Of a hole whose place has a frame they stand in a box, as theoretically exact
+#   ring    holes on a circle: its diameter, the angle of the one that is shown `from` up, clockwise, the `step` to the next, `r`: how far out both angles stand
+#   polar   a slot that points at the view's zero: how far out its middle lies, and at what angle
+#   gap     a width at a slant. detail: what another view shows enlarged. centre: a centre line
+#   size    `least`: what it may not be under. `sum`: in brackets, as other sizes give it already. `middle`: one end of it is the axis of a round that the view `of_view` looks along
+#   frame   `to`, `joint`: its arrow is in line with a size. `drawn_out`: its arrow ends on the face's line drawn out from there
+# It stops where a hole lacks its data or its place.
+#
 # `fit` in a hole: how wide it has to come out, as an `ask` of its own.
 # `ask` is a tolerance. `row` names the row in docs/accuracy.md, or the note in docs/mechanics.md, that asks for it, and the tolerance has to stand there.
 # `stands`: more figures of those words, typed there, that have to stand in that row as well.
@@ -282,69 +294,97 @@ notes_at = { at = [222, 122], wide = 184 }
 
 [shoulder-bracket]
 name = "shoulder bracket"
-read = { on = 2027-01-01, of = "ce29e40c4a9f" }
-sheets = 2
+lined = true
+date = 2027-01-02
+left = "Drawn anew with dimension lines, as a shop asked for. The master coordinator, who is its second reader, has not gone over it yet."
+sheets = 3
 cut_from = "block 127 x 126 x 85, 6061-T651"
-from = "Sawn block 127 x 126 x 85, milled all over"
-notes = ["The front of the upright comes first, with its outline, the bore Ø72 and threads <stops>. Pocket Ø90 and seat Z are both cut from that front: this keeps them square to each other.",
-         "From behind, for the pocket Ø90, the part lies on the front. Its middle is taken from the bore Ø72, seen right under it, not from the vice. It is finished after hole <sensor>, 1.75 beside it.",
-         "From below, for Z and all that opens there, the front stands against the fixed jaw. Across, the place is taken from the upright's two sides, the height of Z from the top of the round R55.",
-         "No burr where a hole comes out on X or Z. At the mouth of the pocket Ø90 a lead-in of 0.3; in the corners at X and Z R0.3 at most.",
-         "Threads <edge> and <earth>, in the rear edge: a cutting tap, as only 1 mm of metal is left beside five of them. Thread <ear> is cut from the front, through the wider hole. Threads <saddle> are cut from below and are full up to the foot's upper face, where their screws go in.",
-         "The two bevels on the front may end round, as the cutter leaves them."]
-view = [{ key = "F", title = "The front, towards the upper arm", look = "-y", up = "+z", middle = 72.0, at = [92, 82], scale = 1, title_at = [92, 14] },
-        { key = "B", title = "The back, where the shoulder joint goes in", look = "+y", up = "+z", middle = 90.0, at = [278, 82], scale = 1, title_at = [278, 14] },
-        { key = "U", title = "From below, the seat on the base joint", look = "+z", up = "+y", middle = 70.0, at = [104, 72], scale = 1, sheet = 2, aside = -26, title_at = [104, 20] }]
-cut = [{ key = "S", view = "F", angle = 0.0, at = [328, 50], scale = 1, sheet = 2, title_at = [324, 20] }]
-hole = [{ d = 3.4, wide = 6.5, frame = ["place", "Ø0.2", "X", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-        { d = 4.0, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" } }, { d = 2.5, key = "ear", wide = 3.4 },
-        { d = 6.8, key = "stops", wide = 9.0, frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "The shoulder's pair of stops", also = "a drill's point is allowed there" }, { d = 6.8, deep = 17.0 },
-        { view = "B", key = "edge", d = 2.5, deep = 8.0, starts = 0.0 }, { view = "B", d = 2.5, deep = 8.0 }, { d = 2.5, key = "earth", deep = 10.7 },
-        { d = 6.5, key = "sensor", deep = 16.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the front. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", stands = ["0.8"], says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread. In the middle of the stop, with at least 0.8 of metal on both sides. Only the burr taken off, no broken edge" },
-        { d = 3.4, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 2.5, key = "saddle" }]
-size = [{ on = "F", along = "x", of = [-55.0, 65.0], at = -65.7, off = -20 },
-        { on = "F", along = "y", of = [-54.7, 0.0], at = -55.0, off = 8, from_zero = true },
-        { on = "F", along = "y", of = [-54.7, -41.0], at = 65.0, off = -8 },
-        { on = "B", along = "x", of = [-33.0, 33.0], at = -49.7, off = -26 },
-        { on = "B", along = "x", of = [-49.5, 49.5], at = -49.7, off = -34 },
-        { on = "B", along = "y", of = [-49.7, -34.7], at = 55.0, off = -8 },
-        { on = "U", along = "y", of = [-41.0, 37.5], at = -55.0, off = 9 },
-        { on = "U", along = "x", of = [-55.0, 55.0], at = -41.0, off = -9 },
+view = [{ key = "F", title = "Front 正视图", look = "-y", up = "+z", middle = 72.0, at = [262, 116], scale = 1, title_at = [240, 14], arrow = false },
+        { key = "B", title = "Back 后视图", look = "+y", up = "+z", middle = 90.0, at = [140, 116], scale = 1, sheet = 2, title_at = [140, 14], arrow = false },
+        { key = "U", title = "From below 仰视图", look = "+z", up = "+y", middle = 70.0, at = [124, 100], scale = 1, sheet = 3, title_at = [124, 14], arrow = false },
+        { key = "W", title = "W", look = "+z", up = "+y", middle = 70.0, at = [124, 50], scale = 5, sheet = 3, only = [40.5, -29.0, 48.5, -20.0], title_at = [346, 134], holes = false, arrow = false, cross = false }]
+cut = [{ key = "S", view = "F", angle = 0.0, at = [62, 116], turn = true, scale = 1, title_at = [101, 14] },
+       { key = "T", view = "B", angle = 11.9, at = [190, -118], scale = 3, sheet = 2, only = [39.0, 56.5], title_at = [333, 50], ends = [37.0, 56.0] },
+       { key = "V", view = "U", angle = 90.0, at = [180, 44], scale = 3, sheet = 3, only = [42.0, 57.0, -1.0, 14.5], title_at = [334, 26], ends = [46.5, 55.0] }]
+centre = [{ on = "S", of = [[-69.0, 37.5], [-21.5, 37.5]] }, { on = "T", of = [[50.0, 59.0], [50.0, 77.0]] }, { on = "V", of = [[51.5, -0.6], [51.5, 5.6]] }, { on = "W", of = [[40.4, -22.39], [48.2, -26.72]] }]
+detail = [{ on = "U", about = [44.17, -24.49], r = 5.0, view = "W", at = [38.5, -31.0] }]
+hole = [{ d = 3.4, wide = 6.5, frame = ["place", "Ø0.2", "A", "B"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", call = [{ hole = [10.87, 40.57], at = [276, 20] }] },
+        { d = 4.0, frame = ["place", "Ø0.1", "A", "B"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" }, call = [{ hole = [-43.3, 25.0], at = [200, 26] }] },
+        { d = 2.5, wide = 3.4, call = [{ hole = [60.5, -50.0], at = [352, 180] }] },
+        { d = 6.8, wide = 9.0, frame = ["place", "Ø0.1", "A", "B"], ask = "Ø0.1", row = "The shoulder's pair of stops", call = [{ on = "F", hole = [40.28, 38.9], at = [350, 26], say = ["main"] }, { hole = [40.28, -38.9], at = [218, 142], say = ["before"] }] },
+        { d = 6.8, deep = 17.0, call = [{ hole = [46.0, -27.0], at = [352, 136] }] },
+        { view = "B", d = 2.5, deep = 8.0, starts = 0.0, call = [{ hole = [38.0, -52.2], at = [218, 182], more = "cutting tap 切削丝锥" }] },
+        { view = "B", d = 2.5, deep = 8.0, call = [{ hole = [-19.0, 47.0], at = [96, 30] }] },
+        { d = 2.5, deep = 10.7, call = [{ hole = [46.5, -50.0], at = [218, 158], more = "cutting tap 切削丝锥" }] },
+        { d = 6.5, deep = 16.0, flat = true, depth = "T–T", call = [{ hole = [10.31, 48.93], at = [192, 46] }] },
+        { d = 5.2, deep = 3.2, flat = true, fit = { ask = "+0.1/0", row = "The marks' magnet holes, Ø5" }, call = [{ hole = [51.5, 0.0], at = [200, 112], more = "deburr only 仅去毛刺" }] },
+        { d = 3.4, frame = ["place", "Ø0.2", "C", "D"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", call = [{ hole = [25.79, -17.2], at = [200, 156] }] },
+        { d = 2.5, call = [{ hole = [-11.0, -14.0], at = [60, 166] }] }]
+ring = [{ on = "F", d = 84.0, from = 15.0, step = 30.0, r = 27.0, tip = 210.0, at = [251, 138], shift = [0.8, 0.0] },
+        { on = "U", d = 62.0, from = 168.75, step = -22.5, r = 52.0, tip = 225.0, at = [60, 144] }]
+run = [{ on = "F", along = "x", holes = [-43.3, 40.28], numbers = 46 },
+       { on = "F", along = "y", holes = [38.9, -27.0, -50.0], edges = [-35.0, -41.0, -54.7], numbers = 338 },
+       { on = "F", along = "y", holes = [25.0, -38.9], numbers = 194 },
+       { on = "F", along = "x", holes = [-40.28, 46.0, 60.5], edges = [-55.0, 55.0, 65.0], numbers = 192 },
+       { on = "B", along = "x", holes = [-19.0, 0.3, 10.31, 19.0], numbers = 46 },
+       { on = "B", along = "y", holes = [48.93, 47.0, -50.0, -52.2], edges = [-34.7], numbers = 206 },
+       { on = "B", along = "y", holes = [50.0, 47.0, -50.0], numbers = 66 },
+       { on = "B", along = "x", holes = [-46.5, -12.0, 13.0, 22.0, 30.0, 38.0, 46.5], numbers = 192 },
+       { on = "U", along = "x", holes = [-11.0, 51.5], edges = [-55.0, 48.0, 55.0, 65.0], numbers = 166 },
+       { on = "U", along = "y", holes = [14.0, -14.0], numbers = 58 }]
+polar = [{ on = "U", rounds = 4.0, r = 42.3, words_at = 20.0 }]
+gap = [{ on = "W", of = [[42.76, -25.99], [44.70, -22.49]], is = { wide = 4.0 }, text = "{wide}", off = 18, ask = "4.00 to 4.10", row = "The zero pin's slot" },
+       { on = "W", of = [[41.983, -23.273], [46.357, -25.697]], is = { rounds = 4.0 }, text = "5", off = 18 }]
+size = [{ on = "F", along = "x", of = [-55.0, 65.0], at = -65.7, off = -32, sum = true },
+        { on = "F", along = "y", of = [-65.7, 55.0], at = -55.0, off = 26, sum = true },
+        { on = "B", along = "x", of = [-33.0, 33.0], at = -49.7, off = -37 },
+        { on = "B", along = "x", of = [-49.5, 49.5], at = -49.7, off = -45 },
         { on = "U", along = "y", of = [20.5, 37.5], at = 65.0, off = -8 },
-        { on = "S", along = "x", of = [-45.0, 45.0], at = 17.0, off = -11, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true },
-        { on = "S", along = "x", of = [-65.7, -58.2], at = 75.5, off = -14 },
-        { on = "S", along = "x", of = [-65.7, -54.7], at = 78.5, off = -19 },
-        { on = "S", along = "x", of = [-54.7, -49.7], at = 78.5, off = -11 },
-        { on = "S", along = "x", of = [-58.2, 0.0], at = 78.5, off = -28, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
-        { on = "S", along = "deep", of = [2.5, 72.5], at = -65.2, off = -10, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint", free = true },
-        { on = "S", along = "deep", of = [0.0, 7.0], at = 36.0, off = -7 },
-        { on = "S", along = "deep", of = [17.0, 78.5], at = -49.7, off = 12 },
-        { on = "S", along = "deep", of = [0.0, 17.0], at = 55.0, off = 9 }]
-word = [{ on = "F", tip = [-38.89, 38.89], at = [36, 30], text = "R{r}", of = { rounds = 110.0 } },
-        { on = "F", tip = [46.64, 45.26], at = [152, 26], text = "R{r} about {places},\nstraight lines from it to R{off}", of = { rounds = 18.0, walls = 55.0 } },
-        { on = "F", tip = [25.46, 25.46], at = [96, 72], text = "Ø{d}", of = { rounds = 72.0 } },
-        { on = "F", tip = [56.76, -39.24], at = [166, 106], text = "R{r}, the ear's\nother corners R{r1}", of = { rounds = [12.0, 6.0], walls = 65.0 } },
-        { on = "F", tip = [52.0, -12.0], at = [158, 56], text = "2 bevels, {deep} × {slope}°,\nthis one ends 35 below the middle", of = { slopes = 45.0, cones = 6.0, floors = 3.0, y = -35.0 } },
-        { on = "B", tip = [29.92, -46.62], at = [338, 157], text = "2 × R{r}", of = { rounds = 21.0 } },
-        { on = "B", tip = [-45.99, -46.19], at = [218, 162], text = "2 × R{r}", of = { rounds = 24.0 } },
-        { on = "U", tip = [-26.87, 26.87], at = [54, 26], text = "Ø{d} outside, {cone_deep} × 45°\nat the mouth of Ø70", of = { rounds = [76.0, 70.0], cones = 71.0 } },
-        { on = "U", tip = [48.0, 3.0], at = [180, 58], text = "Stop, 12 wide, from 48 to\nthe edge, stands 10 out\nof the foot", of = { floors = [1.0, 11.0], x = 48.0, y = [6.0, -6.0] } },
-        { on = "U", tip = [10.0, 0.0], at = [180, 76], text = "For the wires: {wide} wide,\nends about {places}", of = { rounds = 20.0, wide = 20.0 } },
-        { on = "U", tip = [46.36, -25.70], at = [180, 92], text = "Slot for the zero pin, through:\n{ask} wide over the 5\nnext to this face, 5 long,\npointing at Y, ends about\n{places}", of = { rounds = 4.0, wide = 4.0 }, ask = "4.00 to 4.10", row = "The zero pin's slot" },
-        { on = "U", tip = [53.39, -39.39], at = [180, 122], text = "2 × R{r}", of = { rounds = 11.0 } },
-        { on = "U", at = [330, 128], text = "Y lies {off} {ask} from X", of = { walls = 30.5 }, ask = "±0.1", row = "How far apart a part's two seats are" },
-        { on = "U", at = [330, 131.9], text = "Y and A cross within {ask}", ask = "0.1", row = "How far apart a part's two seats are" }]
-datum = [{ on = "S", tip = [45.0, 14.0], way = "left", letter = "A", is = "the middle of the pocket Ø90" },
-         { on = "S", tip = [-46.0, 7.0], way = "down", letter = "X", is = "the floor of that pocket, where the shoulder joint sits" },
-         { on = "S", tip = [-62.0, 2.5], way = "down", letter = "Y", is = "the middle of the bore Ø70" },
-         { on = "S", tip = [-58.2, 18.0], way = "left", letter = "Z", is = "the floor of that bore, the seat on the base joint" }]
-frame = [{ on = "U", at = [182, 112.5], cells = ["place", "Ø0.1", "Z", "Y"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
-         { on = "S", tip = [-37.5, 7.0], at = [298, 96], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", tip = [-58.2, 60.0], at = [298, 112], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
-         { on = "S", at = [298, 117.6], cells = ["square", "0.1", "X"], ask = "0.1", row = "A part's two seats square or parallel to each other" }]
-table = [{ at = [11, 180], wide = 195, views = ["F", "B"] }, { at = [11, 160], wide = 195, views = ["U"], sheet = 2 }]
-whole = { view = "B", at = [320, 200], scale = 0.55, sheet = 2 }
-notes_at = { at = [222, 174], wide = 184 }
+        { on = "U", along = "y", of = [-6.0, 6.0], at = 55.0, off = -18 },
+        { on = "S", along = "x", of = [-45.0, 45.0], at = 17.0, off = -41, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint" },
+        { on = "S", along = "x", of = [-58.2, 0.0], at = 0.0, off = 10, from_zero = true, ask = "±0.1", row = "How far apart a part's two seats are" },
+        { on = "S", along = "x", of = [-65.7, -58.2], at = 0.0, off = 10 },
+        { on = "S", along = "x", of = [-54.7, -49.7], at = 78.5, off = -18 },
+        { on = "S", along = "deep", of = [0.0, 7.0], at = -36.0, off = 11 },
+        { on = "S", along = "deep", of = [7.0, 37.5], at = -36.0, off = 11, shift = 5.25, middle = 37.5, of_view = "U", ask = "±0.1", row = "How far apart a part's two seats are" },
+        { on = "S", along = "deep", of = [0.0, 17.0], at = 55.0, off = 8 },
+        { on = "S", along = "deep", of = [0.0, 78.5], at = -65.7, off = -17 },
+        { on = "U", along = "x", of = [-35.0, 35.0], at = 0.0, off = 50, text = "Ø{}", ask = "+0.1 / 0", smooth = true, row = "Fit of each pocket and rim that centres a joint" },
+        { on = "T", along = "deep", of = [77.5, 78.5], at = 53.2, off = 12, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6" },
+        { on = "V", along = "deep", of = [1.0, 11.0], at = 48.0, off = -10 },
+        { on = "V", along = "x", of = [48.0, 48.9], at = 1.0, off = 8, text = "2 × {} (min {least})", least = 0.8, ask = "0.8", row = "The marks' magnet holes, Ø5" },
+        { on = "U", along = "x", of = [-27.0, 0.0], at = 0.0, off = 3.0, from_zero = true },
+        { on = "U", along = "x", of = [0.0, 10.0], at = 0.0, off = 3.0, from_zero = true },
+        { on = "S", along = "deep", of = [27.5, 47.5], at = -58.2, off = -5, shift = -5 }]
+word = [{ on = "F", tip = [-18.81, 51.68], at = [236, 54], text = "R{r}", of = { rounds = 110.0 } },
+        { on = "F", tip = [46.64, 45.26], at = [352, 66], text = "R{r}", of = { rounds = 18.0, walls = 55.0 } },
+        { on = "F", tip = [25.46, -25.46], at = [266, 128], text = "Ø{d}", of = { rounds = 72.0 } },
+        { on = "F", tip = [56.76, -39.24], at = [352, 153.2], text = "R{r}", of = { rounds = 12.0 } },
+        { on = "F", tip = [64.12, -41.88], at = [352, 162.6], text = "{n} × R{r}", of = { rounds = 6.0, walls = 65.0 } },
+        { on = "F", tip = [52.0, -12.0], at = [352, 126], text = "2 × {deep}×{slope}°", of = { slopes = 45.0, cones = 6.0, floors = 3.0 } },
+        { on = "B", tip = [29.92, -46.62], at = [161, 136], text = "{n} × R{r}", of = { rounds = 21.0 } },
+        { on = "B", tip = [-45.99, -46.19], at = [113, 136], text = "{n} × R{r}", of = { rounds = 24.0 } },
+        { on = "U", tip = [-26.87, 26.87], at = [60, 66], text = "Ø{d}", of = { rounds = [76.0, 70.0] } },
+        { on = "U", tip = [-25.1, -25.1], at = [60, 134], text = "{cone_deep}×45°", of = { cones = 71.0 } },
+        { on = "U", at = [0, 0], of = { floors = [1.0, 11.0], x = 48.0, y = [6.0, -6.0] } },
+        { on = "U", at = [0, 0], of = { rounds = 20.0, wide = 20.0 } },
+        { on = "W", tip = [45.61, -26.46], at = [372, 190], text = "THRU 通" },
+        { on = "U", tip = [53.39, -39.39], at = [196, 146], text = "{n} × R{r}", of = { rounds = 11.0 } },
+        { on = "S", tip = [45.0, 7.0], at = [88, 78], text = "R0.3 max 最大" },
+        { on = "S", tip = [-58.2, 2.5], at = [80, 187], text = "R0.3 max 最大" },
+        { on = "S", tip = [45.0, 17.0], at = [88, 66], text = "0.3×45°" },
+        { on = "S", at = [91, 98], text = "no burrs 无毛刺" },
+        { on = "S", at = [167.5, 206.6], text = "no burrs 无毛刺" }]
+frame = [{ on = "S", tip = [40.0, 7.0], at = [80, 92], cells = ["flat", "0.03"], beside = "~{Ra 1.6}", ask = "0.03", row = "Every face a joint sits on" },
+         { on = "S", tip = [-58.2, 84.0], drawn_out = [-58.2, 76.3], at = [146, 201], cells = ["flat", "0.03"], beside = "~{Ra 1.6}", ask = "0.03", row = "Every face a joint sits on" },
+         { on = "S", at = [146, 206.6], cells = ["square", "0.1", "A"], ask = "0.1", row = "A part's two seats square or parallel to each other" },
+         { on = "W", at = [300, 186], to = [322.05, 171.2], joint = [315.4, 183.2], cells = ["place", "0.1", "C", "D"], ask = "0.1", proof = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+         { on = "U", at = [62, 50], to = [89, 50], cells = ["place", "0.2", "B"], ask = "0.2", proof = "±0.1", row = "How far apart a part's two seats are" }]
+datum = [{ on = "S", at = [84, 94.8], way = "down", letter = "A" },
+         { on = "S", at = [120, 70.2], way = "up", letter = "B" },
+         { on = "S", at = [150, 209.4], way = "down", letter = "C" },
+         { on = "U", at = [160, 50], way = "right", letter = "D" }]
+whole = { view = "B", at = [100, 234], scale = 0.45 }
 
 [tool-flange]
 name = "tool flange"
