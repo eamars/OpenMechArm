@@ -1,6 +1,6 @@
 # Design for CNC: tables, measurements, sources
 
-Read on 2026-12-24. Shops change their pages; look again before relying on a limit.
+Read on 2026-12-24, what is said about drawings on 2027-01-02. Shops change their pages; look again before relying on a limit.
 
 ## JLCCNC
 
@@ -13,6 +13,10 @@ Read on 2026-12-24. Shops change their pages; look again before relying on a lim
 | Threads | at most 3 diameters deep; half a diameter plain at the bottom of a blind hole | [design guideline](https://jlccnc.com/help/article/CNC-Machining-Design-Guideline) |
 | Tolerance if none is given | ISO 2768-m. An older page still says ±0.1 mm | [order guidelines](https://jlccnc.com/help/article/cnc-machining-ordering-guidelines) |
 | Outside edges | broken by about 0.2 mm unless marked sharp | same |
+| 2D drawing, what counts | threads with pitch and depth, tolerances and roughness are taken from it. PDF, DWG or DXF, named like the STEP file | same |
+| 2D drawing, how | sizes, tolerances and threads on dimension lines and at the holes. One that only says them in text cannot be used | its answer to an order, by mail, 2027-01-01, with a sample drawing |
+| How it writes a hole | the sample: `4 x M5↧12`, `3 x Ø5 +0.10/0`. Its guide: `Ø8 THRU`, `M8 × 1.25`, `Ø20 × 5 DP`, a place in a frame with its datums | the same mail; [reading drawings](https://jlccnc.com/blog/how-to-read-engineering-drawings) |
+| How it writes a thread | size and pitch, class 6H, depth of the full thread; the drilled hole goes deeper | [threaded holes](https://jlccnc.com/help/article/threaded-hole-guideline) |
 | Finish | "no tool marks" only blasted and anodised, at the Strict or Premium grade. Blasted walls over 1.5 mm | [appearance standard](https://jlccnc.com/help/article/appearance-standard-guidelines) |
 | Anodising | natural about 8 µm thick, coloured 15, hard 25 to 30. Half grows outward, so a bore closes by one full thickness | [thickness](https://jlccnc.com/blog/anodizing-thickness) |
 

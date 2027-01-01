@@ -5,8 +5,8 @@ description: >
   expensive, for prototype quantities from an online shop (JLCCNC, PCBWay) on a 3-axis machine.
   Covers which work belongs to a metal skeleton and which to a 3D printed skin, hollowing a part without making it floppy (lid, ribs, pocket
   depth, wall sizes), what the shop's price follows (clampings, deep narrow pockets, small radii,
-  tolerances), what makes a milled part look refined or crude, and what to write on the drawing.
-  Use it whenever you design, change or review a milled part or an assembly of them: brackets,
+  tolerances), what makes a milled part look refined or crude, and how to dimension the 2D drawing
+  so that a shop takes it. Use it whenever you design, change, review or draw up a milled part: brackets,
   links, plates, motor and bearing housings, flanges, in Fusion or elsewhere, even when the user
   only says "make it lighter", "it looks ugly", "is this expensive to machine" or "send this to
   JLC". For the screws and pins that join the parts, use design-for-assembly as well; for 3D
@@ -20,7 +20,8 @@ supplier's tables, the measurements behind the numbers, other machines worth loo
 sources are in [reference.md](reference.md).
 
 How far to trust it: weights and stiffness are computed (finite elements), minutes are estimated,
-limits come from the shops' guides, none of it was measured on a real part. What is said about looks is a
+limits come from the shops' guides, none of it was measured on a real part. What is said about the 2D
+drawing comes from a shop's answer to a real order. What is said about looks is a
 judgement from pictures of about eight robot arms: offer it to the owner, do not prove it to them.
 
 "Deep" and "tall" always mean along the cutter, whichever way the part stands in use.
@@ -187,14 +188,40 @@ clamping, a larger block or a moved joint, bring it as a choice with its price.
 
 ## What the shop needs
 
-- A STEP file and a PDF drawing with the same name. Shape comes from the 3D file. Threads,
+- A STEP file and a 2D drawing (PDF, DWG or DXF) with the same name. Shape comes from the 3D file. Threads,
   tolerances and roughness come from the drawing. What is chosen on the order page beats both.
-- Threaded holes drawn at drill size (M3: 2.5 mm), the thread written on the drawing.
-- Notes that matter: which faces stay as supplied, which edges must stay sharp, "Do Not Polish" for
-  an even machined look, which seats and contact faces stay free of any coating.
+- Threaded holes at drill size in the 3D file (M3: 2.5 mm), the thread given at the hole on the drawing.
 - Seats: H7 for a hole that centres a bearing or a motor's ring and still slides on. Two seats on one
   part: say how square or parallel they must be to each other (0.05 mm over the seat served a robot arm).
   That is worth more than any single tight size. Screw patterns are measured from their seat.
+
+## The 2D drawing
+
+The shop works from the lines, not from the words. A sheet that gave its holes letters, and their
+sizes, threads and places in tables and notes, came back from JLCCNC: a drawing that relies on text
+alone cannot be used for machining. The sample sent along, the link of a robot, has no table,
+no letters and not one sentence. So:
+
+- **What the shop has to hit is drawn where it is.** A size stands on its dimension line, a hole's
+  data at the end of a line that points at the hole.
+- **Plain views of every side that is worked,** at one scale and in line with each other, so that each
+  hole is seen from the side it is drilled from. A cut for what lies inside, an enlarged view where
+  lines get too close. Rather one more sheet than a crowded one.
+- **Equal holes share one line:** how many, what, how deep. A thread is `4 × M3×0.5 ↧7.5`, and under it
+  the drilled hole, `Ø2.5 ↧9`. A screw's hole with a seat for its head is `12 × Ø3.4 THRU`, and under
+  it `⌴ Ø6.5 ↧2`.
+- **Places have dimension lines too,** from a centre line or an edge that can be measured from: the
+  pitch of a pattern both ways, or its circle with diameter and angle. Where many single holes lie on
+  one face, running sizes from one zero (ordinate dimensions: standard, though not in the sample).
+- **A tolerance stands behind its own size,** upper limit and lower: `Ø57 0/-0.05`. The same for a radius
+  or a depth. Flatness, squareness and place go into their frames, on a line to the face or the hole.
+- **A centre line through every bore,** a cross in every hole.
+- **Notes only for what no line can show,** a few words each: material, finish, general tolerance,
+  class of the threads, edges broken, "Do Not Polish" for an even machined look. A face that stays as
+  supplied or free of coating, and an edge that must stay sharp, are marked on that face and edge.
+- **It need not repeat the shape.** The sample leaves that to the 3D file and gives threads, tolerances
+  and the places that matter. Add the three overall sizes: they show at once that the file came through
+  at the right scale.
 
 ## Before you call it done
 
@@ -205,4 +232,6 @@ clamping, a larger block or a moved joint, bring it as a choice with its price.
 - Lay all parts of the machine side by side in one picture. Same radii, same bevel, same end shapes?
 - Look at each visible face: can you say why each hole is where it is, and does it look so?
 - Weight and give compared with the version before, not guessed.
+- Cover the notes on the drawing with your hand. Can every thread, every tight size and every hole's
+  place still be made and measured?
 - Nothing pointed where a hand can meet it.
