@@ -29,7 +29,7 @@ import kinematics  # noqa: E402
 import reach  # noqa: E402
 
 Y, poses, ARM = fall.dynamics, fall.poses, kinematics.load()
-KG, OUT, HARD = 2.0, poses.grip_out(), 5e6          # kg; mm from the tool face to the middle between the fingers; N/m
+KG, OUT, HARD, OFF = 2.0, poses.grip_out(), 5e6, 86.0          # kg; mm from the tool face to the middle between the fingers; N/m; °C at which a motor switches itself off
 WAYS = (("The tool straight down", 10), ("The tool in line with the forearm", 20))           # and the mm from place to place
 
 
@@ -88,25 +88,35 @@ def answers(place):
     return [*held, np.linalg.norm(low[0] - low[1]), one.far, *gears, *(np.zeros(6) if crash is None else crash[4] / [j["spec"]["momentary_torque"] for j in joints])]
 
 
-def minutes(seen, torque):
-    """Minutes until the shoulder's motor switches itself off at 86 °C, inf: not within 8 hours. Under the skin with its fan, a room of 25 °C, friction as in Harmonic Drive's joint and fixed."""
-    grip = heat.torques(np.zeros(6), KG, True)[0]
-    arm = heat.Skinned(seen, 0, heat.FITTED)
+def warms(seen, loads, rubs=23.0, more=1.0):
+    """How warm the shoulder's motor is every 2 minutes, °C, for what the shoulder holds in each of them, N·m; it ends where the motor switches itself off. From cold, brake open, under the skin with its fan, a
+    room of 25 °C. rubs: what the gear's friction adds, N·m, as the arm came there by lifting. more: so many times the heat that this should make."""
+    arm, grip = heat.Skinned(seen, 0, heat.FITTED), heat.torques(np.zeros(6), KG, True)[0]
     names = arm.names + [f"{what}, {s}" for s, *_ in heat.SECTIONS for what in ("air", "skin")]
     store = np.concatenate([arm.holds, [v for _, on, *_ in heat.SECTIONS for v in (5.0, seen[f"skin on {on}"] * .002 * 1050 * 1400)]]) / 120
-    load = grip * torque / grip[1]
-    load[1], load[2] = load[1] + 23.0, load[2] + 13.8
-    made, over, was, solve = arm.made(load, {}), .8 * heat.copper(arm.joints[1], load[1], arm.a["motor"]), np.zeros(len(names)), np.linalg.solve
-    for minute in range(2, 482, 2):
+    was, winding, out, solve = np.zeros(len(names)), 0.0, [], np.linalg.solve
+    for torque in loads:
+        load = grip * torque / grip[1]
+        load[1], load[2] = load[1] + rubs, load[2] + 13.8
+        made, own = arm.made(load, {}), heat.copper(arm.joints[1], load[1], arm.a["motor"])
+        made[1] += (more - 1) * own
         np.linalg.solve = lambda k, b: solve(k + np.diag(store), b + store * was)           # one step of time, as in warm.py
         try:
-            out = arm.settled(made, False, heat.HOLDING)
+            now = arm.settled(made, False, heat.HOLDING)
         finally:
             np.linalg.solve = solve
-        was = np.array([out[n] for n in names])
-        if 25 + out["J2"] + over * (1 - math.exp(-minute / 3)) > 86:
-            return float(minute)
-    return math.inf
+        was = np.array([now[n] for n in names])
+        winding += (.8 * more * own - winding) * (1 - math.exp(-2 / 3))
+        out.append(25 + now["J2"] + winding)
+        if out[-1] > OFF:
+            break
+    return np.array(out)
+
+
+def minutes(seen, torque):
+    """Minutes until the shoulder's motor switches itself off, inf: not within 8 hours."""
+    way = warms(seen, [torque] * 240)
+    return 2.0 * len(way) if way[-1] > OFF else math.inf
 
 
 def main():
