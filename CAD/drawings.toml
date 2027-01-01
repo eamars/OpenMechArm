@@ -659,28 +659,25 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [base-post-1]
 name = "base post 1"
-read = { on = 2027-01-01, of = "bbdb3df8ae25" }
-bores = 6.9
+lined = true
+left = "Drawn anew with dimension lines. The master coordinator goes over it."
+date = 2027-01-02
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø35, 6061-T6"
-from = "Round bar Ø35"
-notes = ["Four alike, made and delivered as a set. The end with the flats is faced last, after the flats are milled, one post after the other against the same stop.",
-         "Both ends flat and square to the axis, no pip left in the middle. No burr along the two flats: they stand in a groove 22.4 wide.",
-         "The round outside touches nothing."]
-view = [{ key = "T", title = "The end with the flats", look = "-z", up = [1.0, 1.0, 0.0], middle = 34.0, is = "the axis of the outside", at = [172, 66], scale = 1.5, title_at = [172, 26] },
-        { key = "D", title = "The other end", look = "+z", up = [1.0, 1.0, 0.0], middle = 34.0, is = "the axis of the outside", at = [172, 142], scale = 1.5 }]
-cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 36], scale = 1.7, title_at = [70, 14] }]
-hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
-size = [{ on = "S", along = "deep", of = [0.0, 101.3], at = 17.0, off = 20 },
-        { on = "S", along = "deep", of = [0.0, 18.0], at = 17.0, off = 9 },
+view = [{ key = "T", title = "From the left 左视图", look = "-z", up = [1.0, 1.0, 0.0], middle = 34.0, at = [370, 92], scale = 2, title_at = [370, 34], arrow = false },
+        { key = "D", title = "From the right 右视图", look = "+z", up = [1.0, 1.0, 0.0], middle = 34.0, at = [51, 92], scale = 2, title_at = [51, 34], arrow = false }]
+cut = [{ key = "S", view = "T", angle = 0.0, at = [113, 92], turn = true, scale = 2, title_at = [214, 34] }]
+centre = [{ on = "S", of = [[0.0, -3.0], [0.0, 104.3]] }]
+hole = [{ view = "T", d = 6.8, call = [{ hole = [0.0, 0.0], at = [352, 146] }] }, { view = "D", d = 6.8, call = [{ hole = [0.0, 0.0], at = [60, 146] }] }]
+size = [{ on = "S", along = "deep", of = [0.0, 18.0], at = -17.0, off = -10 },
+        { on = "S", along = "deep", of = [0.0, 101.3], at = -17.0, off = -20 },
         { on = "S", along = "x", of = [-11.0, 11.0], at = 0.0, off = 9 },
         { on = "S", along = "x", of = [-17.0, 17.0], at = 101.3, off = -9, text = "Ø{}" }]
-word = [{ on = "S", tip = [14.0, 101.3], at = [124, 218], text = "the lengths of all four\nwithin {ask} of each other", ask = "0.05", row = "The four posts one length, and the four grooves they stand in one depth" }]
-datum = [{ on = "S", tip = [-17.0, 60.0], way = "left", letter = "A", is = "the axis of the outside" }]
-frame = [{ on = "S", tip = [-8.0, 0.0], at = [14, 24], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" },
-         { on = "S", tip = [-12.75, 101.3], at = [12, 224], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" }]
-table = [{ at = [11, 236], wide = 195 }]
-notes_at = { at = [222, 150], wide = 184 }
+word = [{ on = "S", at = [178, 153], text = "4 pcs as a set, lengths within{ask} of each other\n4件一组，长度互差 ≤{ask}", ask = "0.05", row = "The four posts one length, and the four grooves they stand in one depth" }]
+frame = [{ on = "S", tip = [8.0, 0.0], at = [88, 44], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" },
+         { on = "S", tip = [12.0, 101.3], at = [322, 44], cells = ["square", "0.05", "A"], ask = "0.05", row = "The posts' ends, and the length of the tool holders' posts" }]
+datum = [{ on = "S", at = [324.6, 126], way = "down", letter = "A" }]
+whole = { view = "T", at = [110, 220], scale = 1.0 }
 
 [probe-post]
 name = "probe post"

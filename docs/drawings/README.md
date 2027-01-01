@@ -6,7 +6,7 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 **No drawing goes to a shop before a second reader has gone over it.** Where little changed after the reader's yes, the master coordinator may go over just that and accept it. A sheet loses that word by itself when anything on it changes, and is open again.
 
-## Settled: 17
+## Settled: 16
 
 |  | Part | Cut from | Second reader |
 | --- | --- | --- | --- |
@@ -23,15 +23,15 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="lock-ring.pdf"><img src="lock-ring.png" alt="Lock ring" width="300"></a> | [Lock ring](lock-ring.pdf)<br>MET-LOCK-RING | 6 mm plate, 7075-T651 | 1 January 2027 |
 | <a href="tool-flange.pdf"><img src="tool-flange.png" alt="Tool flange" width="300"></a> | [Tool flange](tool-flange.pdf)<br>MET-TOOL-FLANGE | 20 mm plate, 6061-T651 | 1 January 2027 |
 | <a href="tool-plate.pdf"><img src="tool-plate.png" alt="Tool plate" width="300"></a> | [Tool plate](tool-plate.pdf)<br>MET-TOOL-PLATE | 8 mm plate, 6061-T651 | 1 January 2027 |
-| <a href="base-post-1.pdf"><img src="base-post-1.png" alt="Base post" width="300"></a> | [Base post](base-post-1.pdf)<br>MET-BASE-POST | round bar Ø35, 6061-T6 | 1 January 2027 |
 | <a href="probe-post.pdf"><img src="probe-post.png" alt="Probe post" width="300"></a> | [Probe post](probe-post.pdf)<br>MET-PROBE-POST | round bar Ø20, 6061-T6 | 1 January 2027 |
 | <a href="bench-strip.pdf"><img src="bench-strip.png" alt="Bench strip" width="300"></a> | [Bench strip](bench-strip.pdf)<br>MET-BENCH-STRIP | flat steel bar 40 x 10 | 1 January 2027 |
 | <a href="lock-pad.pdf"><img src="lock-pad.png" alt="Lock pad" width="300"></a> | [Lock pad](lock-pad.pdf)<br>MET-LOCK-PAD | POM plate | 1 January 2027 |
 
-## Open: 1, not for a shop as they stand
+## Open: 2, not for a shop as they stand
 
 What is open on each stands beside it, with the way out of it. A row is a row of the table on the sheet.
 
 |  | Part | Cut from | What is open |
 | --- | --- | --- | --- |
 | <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | It is the foot for the probe that is drawn as the example. Which probe is bought is open, and another one takes another foot of the same family. A second reader has found its figures right. |
+| <a href="base-post-1.pdf"><img src="base-post-1.png" alt="Base post" width="300"></a> | [Base post](base-post-1.pdf)<br>MET-BASE-POST | round bar Ø35, 6061-T6 | Drawn anew with dimension lines. The master coordinator goes over it. |

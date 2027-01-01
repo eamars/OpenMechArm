@@ -164,12 +164,6 @@
 "the middle of the bore Ø40" = "Ø40 孔的中心"
 "upper face:\nthe screws go in here" = "上表面：\n螺丝从这里拧入"
 "underside:\ndrill and tap come from here" = "底面：\n从这里钻孔攻丝"
-"Round bar Ø35" = "圆棒 Ø35"
-"Four alike, made and delivered as a set. The end with the flats is faced last, after the flats are milled, one post after the other against the same stop." = "四根相同，成组加工、成组交货。先铣扁位，最后逐根靠同一挡块车有扁位一端的端面。"
-"Both ends flat and square to the axis, no pip left in the middle. No burr along the two flats: they stand in a groove 22.4 wide." = "两端面平整并垂直于轴线，中心不留凸点。扁位边缘不得有毛刺：该端装入宽 22.4 的槽内。"
-"The round outside touches nothing." = "外圆不与其他零件接触。"
-"The end with the flats" = "有扁位的一端"
-"the lengths of all four\nwithin {ask} of each other" = "四根之间的长度差\n不超过 {ask}"
 
 # ------------------------------------------------------------------ forearm end wall
 "25 mm plate, milled to 20" = "25 mm 板材，铣至 20"
