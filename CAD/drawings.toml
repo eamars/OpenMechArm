@@ -296,8 +296,7 @@ notes_at = { at = [222, 122], wide = 184 }
 [shoulder-bracket]
 name = "shoulder bracket"
 lined = true
-read = { on = 2027-01-02, of = "334ea01b693d" }
-left = "Somebody who had never seen the part built it from this sheet alone, and no size was missing. What made them stop was then put right: where datum C's line ends, a hole that was placed twice, the inside corners, the bevels' ends, the recess behind the M8. The master coordinator goes over that."
+read = { on = 2027-01-02, of = "a06ab78da778" }
 date = 2027-01-02
 sheets = 3
 cut_from = "block 127 x 126 x 85, 6061-T651"
