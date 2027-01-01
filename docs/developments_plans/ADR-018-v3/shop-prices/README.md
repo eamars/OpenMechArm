@@ -36,7 +36,7 @@
 
 - **嘉立创 asks two thirds of JLC's price for the same 16 parts:** US$870 against 1,292. With its 13 % tax it is ¥6,553 or US$984, three quarters of JLC's.
 - **No price: the shoulder bracket at both, the upper arm at 嘉立创.** They are priced only after a request to the shop's people, and none was sent. JLC's page gives no reason. 嘉立创's says that it has no automatic price yet for some complex parts and small numbers. So both sums are too low by these parts.
-- **The lock's six pads are the surprise.** Each is 8 x 8 x 3.5 mm, and together they cost US$171 or ¥708: more than any other line at either shop. Nearly all of it is cutting, 165 of the 171. One pad by itself is US$36.53. The pages do not say why.
+- **The lock's six pads are the surprise.** Each is 8 x 8 x 3.5 mm, and together they cost US$171 or ¥708: more than any other line at either shop. Nearly all of it is cutting, 165 of the 171. One pad by itself is US$36.53. The pages do not say why. Made as one strip they cost half: [the trial](#a-trial-the-six-pads-as-one-strip).
 - **The hard coat can be picked for 7075 at both,** without blasting, and costs next to nothing: US$1.51 and ¥8.89. Neither form has a field for its thickness, so our 30 to 50 µm stands on the drawing alone. JLC names [25 to 150 µm as a rule](https://jlccnc.com/finishes), and [嘉立创's own guide](https://www.jlc-cnc.com/techArticleDetails/2479c9aa25164c908e651eeeffcfb449/1) 0.02 to 0.04 mm added on each side.
 - **The looser sizes save US$428 at JLC and ¥1,349 at 嘉立创** on the parts that had a price the day before. Small changes of shape are in that too.
 - **Another US$210 at JLC, or ¥950, is not spent at all:** the holders' posts and the pins that centre the parts are bought now, and the switch's bridge is printed.
@@ -46,6 +46,22 @@
 **How far the reckoned figures were off:** by less than 0.2 % on the sum at both shops, and by 3 % at the most on one part, the forearm, whose shape had changed.
 
 **How they were read:** as [below](#how-it-is-done). Both pages show an old price for some seconds, and 嘉立创's sets the pieces back to 1 when the finish is changed just before. So a price counts only if it is the same as the reckoned one, or if its cutting lies above that of the plainest class by the factor of ours, and if the number of pieces still stands in the field. Neither page put a remark on any part. Their maps of thin walls were not opened this time.
+
+## A trial: the six pads as one strip
+
+**It costs half at both shops.** Read on 1 January in white POM, ±0.05, without a finish. Nothing was ordered, asked or saved, and the part is drawn as before.
+
+| | JLC, US$ | 嘉立创, ¥ |
+|---|---|---|
+| Six single pads | 170.94 | 707.64 |
+| Three single pads | 91.44 | not read |
+| One strip of six, webs 0.4 mm thick | 86.18 | 375.63 |
+| **One strip of six, webs 1 mm thick** | **84.24** | **367.63** |
+
+- **The strip that was read:** six pads in a row, 5 mm apart for a cutter of 4 mm, 73 x 8 x 3.5 mm, one closed solid. Each web is 3 mm wide, sits in the middle of the pads' flat sides and ends 2.85 mm over their back, just under the slanted faces. The row runs along the line from the ring's axis outward, so that one pass of the cutter crosses all six slanted faces at the same height.
+- **No rule against it was found.** JLC gives no automatic price for [one file with several models, bodies or assemblies](https://jlccnc.com/help/article/cnc-machining-ordering-guidelines) and wants a file for each part of an assembly. The strip is one body, and both pages priced it at once. On 嘉立创's pages that were read there is nothing on it. What the person who reviews an order says is not known.
+- **But the webs cannot be as thin as our pocket wants them.** Both shops ask for 1.5 mm in plastic and 1 mm at the very least: [JLC](https://jlccnc.com/help/article/cnc-machining-design-guideline), [嘉立创](https://www.jlc.com/portal/q7i42931.html). Between the pocket, 2.4 mm deep, and the lowest edge of the slanted face, 2.9 mm over the back, there is only 0.5. The automatic price took 0.4 without a remark; a person may not.
+- **What that asks of the drawing, if the strip is taken:** with webs of 1 mm, what a knife leaves of one reaches 0.55 mm into the pocket. So either it is pared flush at the bench, or the flange's pockets get a shallow notch on both of those sides, which their own 4 mm cutter can make. Above the pocket a stub does no harm up to 1.3 mm long: that much is free beside the pad in the ring's groove.
 
 ## The day before: 31 December 2026
 
