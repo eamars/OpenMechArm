@@ -26,7 +26,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **To take away:** a signal tells you what its sensor saw, and not what you would like to know.
 
-**Demonstration** (35 s, nobody explains it): the tool lock close by, [as it is taken](../../../film/README.md#the-lock-of-a-tool-seen-close), with the ring's angle and three marks: "switch says shut", "starts to pull", "tight". It stands still at 8° until Software turns on, and each number falls on its angle. The scale stands over the lock, so that no bubble covers it. All six seats from the first second, without a word about who they are.
+**Demonstration** (35 s, nobody explains it): the tool lock close by, [as it is taken](../../../film/README.md#the-lock-of-a-tool-seen-close), with the ring's angle and three marks: "switch says shut", "starts to pull", "tight". It stands still at 8° until Software turns on, and each number falls on its angle. The scale stands over the lock, so that no bubble covers it. What Software feels has a needle of its own with a green part, apart from the degrees: beside them, seven and a half would look like less than eight. All six seats from the first second, without a word about who they are.
 
 **Sound:** one click, in the dark, before the picture.
 
@@ -70,7 +70,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Demonstration B** (owner, 12 s, 3 of them silent): a part as a small slip with two empty boxes, edged in its maker's colour. It stops at a test and gets a tick. A hand of another colour signs, and the gate opens. A second slip fails its test, finds the gate shut, goes round, and gets through the next time.
 
-**Else:** the whole arm at its two jobs. Then it stands still and turns into a drawing on a large sheet. For two seconds nobody speaks while the sentence is typed with which the team is started: "You are the master coordinator." The five sit down, one after the other.
+**Else:** the whole arm at its two jobs. On "two kilos" two litre bottles hang from its hand, as a line drawing. Then it stands still and turns into a drawing on a large sheet. For two seconds nobody speaks while the sentence is typed with which the team is started: "You are the master coordinator." The five sit down, one after the other.
 
 **Owner** (to us, relaxed): I'd never designed a robot arm. Circuit boards, yes. Firmware, yes.
 
@@ -80,13 +80,13 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Owner** (enjoying it): I wanted to learn robotics, and I had two jobs for it.
 
-**Owner** (showing the first): One, take the little cup of powder off my OpenTrickler, and pour it out.
+**Owner** (showing the first): One, take the little cup off my powder scale, the OpenTrickler, and pour it out.
 
-**Owner** (showing the second): Two, print things that bend. Like this pipe.
+**Owner** (showing the second): Two, print things that go round a corner. Like this pipe.
 
 **Mechanical** (shows, with the pencil): It's not enough to get there. It has to arrive pointing the right way. That takes six joints.
 
-**Master** (to us): And more than one trade. So we're five AI agents, with one job each.
+**Master** (to us): And designing it takes more than one trade. So we're five AI agents, with one job each.
 
 **Mechanical** (calm): I draw the parts.
 
@@ -124,9 +124,11 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **On the slip:** Design review
 
-**Demonstration** (Making, 24 s, 3 of them silent; a sample of it is made): first, under "Good news!", a hand unclamps a block, turns it, clamps it again, and a counter goes up by one: "setup". All parts of the arm stand small behind it, so the count is the whole arm's. Then the bracket of scene 2, cut in half. A bare cutter goes down to the seat and fits. It comes up, its holder is put on, it goes down again and knocks on the wall, far above the seat: silence, one second. The cutter grows out of its holder until it reaches, and sways. The 14 on the counter turns red. The part turns over, a short drill goes round the ring of holes, and the last three light up green. Beside the 14 stands a 17 with its tick.
+**Demonstration** (Making, 30 s, 4 of them silent; a sample of it is made): a block lies between the jaws of a vice. They close, clunk, a counter says "clamped 1×", and a coin falls beside it. The top is milled away, and there is the bracket of scene 2. The jaws open, it is turned, they close again: "2×", a second coin. So one sees what is counted and that it costs, before anybody asks. Then it is cut in half. A bare cutter goes down to the seat and fits. It comes up, its holder is put on, it goes down again and knocks on the wall, far above the seat: silence, one second. The cutter grows out of its holder until it reaches, and sways. The 2× turns red. The part turns over, the jaws close a third time, "3×", a third coin, and a short drill goes round the ring of holes. The 3× turns green.
 
-**Making** (beaming): Good news! The whole arm took twenty setups. Now it's fourteen!
+**Making** (shows, beaming): Good news! I only have to clamp this part twice.
+
+**Making** (shows, as the second coin falls): And every time I clamp it, you pay.
 
 **Owner** (polite, puzzled): Perhaps I'm missing something. How do you get a cutter down there?
 
@@ -138,17 +140,15 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Master** (baffled): But the check passed it!
 
-**Making** (flat): The check thought depth was free.
+**Making** (flat): It counted how often I clamp. It never asked how deep I cut.
 
-**Owner** (friendly, as a matter of course): Then fourteen stops here.
+**Owner** (friendly, as a matter of course): Then it stops here.
 
-**Making** (shows, coming alive again): But turn the part over, and short tools do all but the last three millimetres.
+**Making** (shows, coming alive again): But if I turn it over, and clamp it a third time... short tools do nearly all of it!
 
-**Making** (shows, pleased): And the three screws that never fitted? They do now.
+**Making** (fair enough): That costs more, though.
 
-**Making** (firm): Seventeen. Three worse.
-
-**Owner** (satisfied): I'd take seventeen that a shop can make over fourteen that it can't.
+**Owner** (satisfied): I'd rather pay three times for one that works.
 
 **Master** (with the pen): That one I'll sign.
 
@@ -158,7 +158,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Into the next** (the bracket, 4 s): it flies to the wrist of the arm and clicks in, and the picture draws back until the metal arm stands there whole. Then a second arm slides out of it sideways, in the same pose, all boxes and cylinders, and stops beside it. Only when it stands still does Software speak.
 
-*Rests on:* the count of 20 and 14 in `git show 89a6a076:docs/011-machining-balance.md`. The second look that the owner asked for, the seat 88 mm down, the cutter that stands out 91.5 to 96 mm where 45 are usual, the depth "counted as free", nine screws that became twelve, the 17, and the check that "now takes a standard drill in a standard chuck": `git show 89a6a076:docs/012-dfm-review.md`. From behind, a pocket 3 mm deep is left. Which three holes had been missing is not on record; the film lights up those beside the wall, where no holder has room. How far the cutter bends is drawn larger than it is. The film does not say today's count: it is another one, as the tools, their racks and the lock's ring have come in since ([`making.md`](../../making.md)).
+*Rests on:* `git show 89a6a076:docs/012-dfm-review.md`, the second look that the owner asked for. It is wrist bracket 2: planned with two clampings, "now 3". The seat lies 88 mm down, the cutter stands out 91.5 to 96 mm where 45 are usual, and the check had counted that depth "as free"; since then it "takes a standard drill in a standard chuck". "Nearly all": from behind, a pocket 3 mm deep is left. How far the cutter bends is drawn larger than it is, and the coins are no prices. The record also counts all parts together, 14 clampings that became 17. The film does not say that: the owner saw it in the first sample and could not tell what was counted (1 January 2027), and of this one part each clamping can be seen.
 
 *Made from:* the bracket of that day out of git, drawn by script. The sample is `out/video/part-1/demonstration-cutter.mp4`.
 
@@ -178,13 +178,13 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Mechanical** (a little embarrassed): It's a... simple version. We typed it in. A second time.
 
-**Software** (shows, listing it): So over here I'm missing two millimetres of metal. And over there I'm dodging forty-five millimetres of nothing.
+**Software** (shows, listing it): So over here I'm missing some metal. And over there I'm dodging forty-five millimetres of nothing.
 
-**Master** (worried): How many decisions did that get wrong?
+**Master** (worried): How often did our checks say "fine" when it wasn't?
 
-**Mechanical** (checking, then surprised): None.
+**Mechanical** (checking, then surprised): Never.
 
-**Master** (not trusting it): None?
+**Master** (not trusting it): Never?
 
 **Mechanical** (small voice): We were lucky.
 
@@ -214,7 +214,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Demonstration A** (Mechanical, 12 s): the shoulder, seen along its axis, with one rubber ring, off to one side. The arm swings in, the shaft is pushed sideways in its bearing, and a bar beside it goes past its red mark. Thicker rubber: the same. Then a second ring slides in opposite. The same hit, the shaft stays in the middle, and the bar stops at half. Behind the arm a slice of its reach turns grey.
 
-**Demonstration B** (nobody, 5 s, silent): from the side, the stretched arm hits once and stands. A hand that belongs to none of the six, with a grey pencil, draws the elbow bent. Now the arm hits, springs back, and is pushed in again. Knock... knock.
+**Demonstration B** (nobody, 5 s, silent): from the side, the stretched arm hits once and stands. A hand that belongs to none of the six, with a grey pencil, draws the elbow bent. An arrow at the shoulder shows the motor pushing. Now the arm hits and springs back, the arrow is still there, and it is pushed in again. Knock... knock.
 
 **Master** (curious): Or what? Say it goes mad. Full speed, nobody steering. What stops it?
 
@@ -238,7 +238,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Mechanical** (getting there, alarmed): The motor's still pushing... so it comes back in. There's a second hit!
 
-**Software** (after a pause): So the joint gets a speed limit of its own.
+**Software** (after a pause): Then it mustn't arrive that fast. The joint gets a speed limit of its own.
 
 **Mechanical** (thoughtful): I'd never have seen that.
 
@@ -246,7 +246,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Written on the slip** (made by Mechanical, tested by the grey pencil, signed by Master): Every sum: a second reader.
 
-**The ring:** round 1, metal. The gate opens.
+**The ring:** the word "metal". The gate opens.
 
 **Master** (a new thought): But what would make it go mad in the first place?
 
@@ -272,7 +272,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Software** (easy): The computer plans the path. The board drives the joints, five hundred times a second.
 
-**Master** (testing): And if it dies?
+**Master** (testing): And if the board dies?
 
 **Software** (easy): Then its heartbeat stops, and the joints stop themselves.
 
@@ -292,7 +292,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Electronics** (horrified, cuts in): No! Cut the first one off. It can't move a single joint.
 
-**Software** (shows, adding it up): If it only knows what's forbidden, four still hit. If it knows the plan as well... none.
+**Software** (shows, adding it up): If that chip only knows where the arm mustn't go, four still hit. If it knows the plan as well... none.
 
 **Owner** (a raised eyebrow): In the simulator.
 
@@ -302,7 +302,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Making** (warming to it): So why isn't there one of those on everything?
 
-**Into the next** (the second chip, 4 s): it hops onto a joint and doubles. Two, four, eight, each with a small tick, faster and faster, up to 102, until one cannot see the arm for its guards.
+**Into the next** (the second chip, 4 s): it hops onto a joint and doubles. Two, four, eight, each with a small tick, faster and faster, up to 102. Under the number stands "guards", until one cannot see the arm for them.
 
 *Rests on:* [ADR-003](../../developments_plans/ADR-003-who_controls_what/README.md): what was tried, and why the watch has to know the path. Its figures, 11, 3 and 0 of 96, are those of 25 December 2026. The film has those of today's arm and programs: 120 simulated faults, of which 13 hit something without the watch, 4 with one that knows only limits, speeds and the bench, and none with the one that was built (its `failures.py`, run on 1 January 2027). In 8 of the 13 the shoulder runs on and the wrist ends on the bench; that is the case that is drawn. The watch has no way to send on any line. 500 times a second: [ADR-002](../../developments_plans/ADR-002-software_stack/README.md).
 
@@ -332,17 +332,17 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Electronics** (counting, a little hurt): ...Eighteen had no answer. They're out.
 
-**Owner** (owning up): I signed one of those myself. A box of capacitors, for power cuts.
+**Owner** (owning up): I signed one of those myself. A big box of capacitors, to get us through a power cut.
 
 **Picture, two seconds, no voice:** a slip edged in the owner's red. The box lights up the motors, while computer and controls go dark. The tick on the slip is taken back.
 
 **Owner** (shrugging at it): It kept the motors alive... and the controls were dead.
 
-**Electronics** (brightening): My second chip stays!
+**Electronics** (brightening): But my second chip stays!
 
 **Written on the slip** (made by Electronics, signed by Master): How bad? How likely? Would anybody see it?
 
-**The ring:** round 2, boards. The gate opens.
+**The ring:** the word "boards". The gate opens.
 
 **Master** (thinking ahead): So if a wire breaks, you'll see it, and you'll change it.
 
@@ -364,7 +364,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Demonstration A** (Making, 5 s): a hand holds the plug to the shaft's hole, both to one scale. It catches on its corners. The hand turns it, and it catches again.
 
-**Demonstration B** (Mechanical, then all, 14 s, 2 of them silent): hand, iron and a loop of wire go into the shoulder, and a drawn line round it bulges out to make room for them. The joint comes out, turns by half a turn with its twelve screws, goes back in with a good clunk, and the line draws in again. Then what touches the joint lights up, then what touches that: cables, board carrier, shell, film. Each leaves the arm as a slip, on its word, until the picture is full.
+**Demonstration B** (Mechanical, then all, 14 s, 2 of them silent): hand, iron and a loop of wire go into the shoulder, and a drawn line round it bulges out to make room for them. The joint comes out, turns by half a turn, each of its twelve screws lands in another one's hole, it goes back in with a good clunk, and the line draws in again. Then what touches the joint lights up, then what touches that: cables, board carrier, shell, film. Each leaves the arm as a slip, on its word, until the picture is full.
 
 **Owner** (reasonable): If it fails, I want an easy replacement.
 
@@ -372,13 +372,13 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Owner** (patient): Don't expect me to run a cable with its connectors through that hollow shaft.
 
-**Making** (shows, a little too happy): It wouldn't go anyway. Thirteen point four across the corners. The hole's thirteen.
+**Making** (shows, a little too happy): It wouldn't go anyway. Thirteen point four millimetres across the corners. The hole's thirteen.
 
 **Electronics** (giving in at once): Fine! Bare wire. But then somebody has to solder it, on the arm.
 
 **Owner** (unbothered): I'm okay with a soldering iron, if you leave enough room for me.
 
-**Electronics** (generous): A hundred millimetres. Enough to get it wrong twice.
+**Electronics** (generous): A hundred millimetres of spare wire. Enough to get it wrong twice.
 
 **Owner** (watching the line bulge): ...And now the shoulder's got fat. Perhaps we could turn the joint round?
 
@@ -386,13 +386,15 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Master** (relieved): Oh, good. A small change.
 
-**Electronics** (counting): Twenty cables behind the motor.
+**Electronics** (counting): Twenty cables, made again.
 
-**Making** (counting, cuts in): New board carrier. New shell.
+**Making** (counting, cuts in): A new bracket for the board. A new shell.
 
-**Software** (last, quietly): New film.
+**Software** (last, quietly): And we can film it all again.
 
 **Master** (deflating): ...Ah.
+
+**Picture, two seconds, no voice:** somebody types the part's name, and a list of names rolls down.
 
 **Master** (learning): Nobody can keep all that in their head. So now we ask the computer first.
 
@@ -400,7 +402,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Written on the slip** (made by Mechanical, both boxes still empty): Ask first what hangs on it.
 
-**The ring:** round 3, metal again. The gate stays shut, and the slip goes round.
+**The ring:** the word "metal" once more. The gate stays shut, and the slip goes round.
 
 **Owner** (not surprised at all): That's just the next round. First the metal, then the boards, then the metal again.
 
@@ -444,7 +446,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Owner** (a small smile): Funny. That works with people too.
 
-**Software** (owning up, flat): And three times, my check said "pass"... without having looked at anything.
+**Software** (owning up, flat): I've got one, too. Three times, my check said "pass"... without having looked at anything.
 
 **Owner** (interested): So how do you check a check?
 
@@ -470,15 +472,15 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **On the slip:** Risk list
 
-**Demonstration** (Software, 18 s, 6 of them silent): first the picture of the beginning, to the pixel, and for three seconds nobody speaks. Now one sees by oneself that the ring has not turned far enough. Nine springs and a latch fall out of the old lock. Two fingers pull a worn pad out of the new one and press in another. Then three runs of the same lift, each with its name:
+**Demonstration** (Software, 18 s, 6 of them silent): first the picture of the beginning, to the pixel, and for three seconds nobody speaks. Now one sees by oneself that the ring has not turned far enough. On "three tools" one sees them in their rack. Then another lock, with "our first one" written on it: nine springs and a latch fall out. On "wedges" one ramp slides up its pad, close by. Two fingers pull a worn pad out of the new one and press in another. Then three runs of the same lift, each with its name:
 
 - **As it is:** it clicks, it goes on turning until the needle is in the green, it lifts, and the tool sits firm.
 - **Believes the switch:** it clicks, it lifts, and the tool hangs loose on its three screws. A red lamp: the test has seen it.
 - **A pad is missing:** the needle is in the green, it lifts, and the tool wobbles. No lamp.
 
-**Master** (gathering them): Right, once more round. Three tools, one wrist. Something has to hold on.
+**Master** (kindly): Because it clicked. So, once more round: three tools, one wrist, and something has to hold on.
 
-**Mechanical** (fond of it): The first lock had nine springs and a tiny latch.
+**Mechanical** (fond of it): Our first lock, before this one, had nine springs and a tiny latch.
 
 **Owner** (thinking): Can we make it simpler, with nothing fragile in it? And what wears, I want to change myself.
 
@@ -492,7 +494,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Software** (shows, sure): Not on a click. I turn until the wrist pushes back hard enough.
 
-**Software** (shows): Too early or too late, and the tool stays in its rack.
+**Software** (shows): If that comes too early, or too late, the tool stays in its rack.
 
 **Electronics** (small voice): And the switch?
 
@@ -530,7 +532,7 @@ About twelve and a half minutes, nearly two of them without a voice, in English,
 
 **Demonstration** (Making, 6 s, 3 of them silent): on "what would you draw first?" the sheet is empty. A hand draws the tool holder. Then, after a beat, the soldering iron. Then the arm grows round the two.
 
-**Else:** the whole arm at rest, as a drawing on the large sheet. The slips come back as small pictures without words: the holder on the wall, the boxes, the second knock, the screen, the note under the pile, the switch. They hang round the arm on the ring. Of the ten things only the one that is read out can be read, with its number.
+**Else:** the whole arm at rest, as a drawing on the large sheet. The slips come back as small pictures without words: the holder on the wall, the boxes, the second knock, the screen, the note under the pile, the switch. They hang round the arm on the ring. The ten things are ten lines, each with a figure and a trial, and only the one that is read out can be read. Beside it twenty dots lie round the tip of a pencil.
 
 **Master** (looking at all of it): So everybody at this table was wrong once.
 

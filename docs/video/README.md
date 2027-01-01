@@ -32,6 +32,7 @@ They sit in this order, from left to right, and keep their seats through both pa
 
 - **At the table,** all six sit in their row and talk. Above them is only what they point at. A whole arm never stands there, as it would be tiny.
 - **While something is shown,** it has the whole screen. The coordinator whose field it is explains it, as a small portrait in the lower left corner; who objects comes up in the lower right one. Nothing else is said while something moves that one has to see. Each scene has one such demonstration, and it has to make its point with the sound off.
+- **A number has to be seen being counted before it is spoken** (owner, 2027-01-01, who met "14" in the first sample and could not tell what it was). One sees what is counted, and whether more of it is good or bad: the vice closes, the counter goes up, a coin falls. A number that cannot be shown like that goes, or the line says what it counts.
 - **How a demonstration is built:** first the thing as everybody knows it; then the one change; then what comes of it, held for a second in silence; then the cure. A movement begins on the word that names it.
 
 - **One scene goes over into the next.** Something in the picture or a sound goes on, and nothing is faded out and begun again. The script says how, under each scene.
