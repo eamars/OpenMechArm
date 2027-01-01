@@ -4,6 +4,8 @@ An open 6-axis robot arm for AI research and for small jobs on a bench. It is bu
 
 **The arm is a design.** Everything here is drawn, calculated and simulated. Nothing has been built yet, so every figure below rests on the simulator, the sums and EYOU's published data. The mechanics, the arm's own circuit boards with their firmware, its software, the simulator and the slicer are all in this repo. What is still open is listed in [`docs/todo.md`](docs/todo.md).
 
+**Watch how it came to be:** [in English on YouTube](https://www.youtube.com/watch?v=_5HxIN7fbnM) or [in Mandarin on Bilibili](https://www.bilibili.com/video/BV14R2vzLEEv/), about 14 minutes each. A project manager and five AI agents argue their way through the design.
+
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
 With its printed skin and nothing on its tool flange. Behind the base are the arm's control board and the tray for the computer. The computer itself and the cameras are left out: the wires that end in the air there lead to the computer and its supply, and through a hole in the bench to the power box below it.
