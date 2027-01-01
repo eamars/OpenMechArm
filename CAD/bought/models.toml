@@ -1,0 +1,17 @@
+# Makers' own 3D models of bought parts. They are shown in place of the boxes arm/bought.toml has of them: in the whole arm's STEP file (CAD/assembly/whole_arm.py). The checks and the simulator keep the boxes.
+# A model is here only if its terms allow it, as it was fetched, unchanged.
+#   file     = in this repository
+#   from     = where it was fetched, and when
+#   terms    = what allows it to be here
+#   fitted   = the tool it is on
+#   frame    = the frame of arm/bought.toml it is placed in, and place = its axes and its origin there, as rows
+#   without  = parts of it that are left out
+
+["hotend, printhead"]       # the Orbiter v3.0, extruder and hotend in one piece. BOM.csv has the v3.5, of which its maker gives no model (looked for on 2027-01-01): it is 0.5 mm wider, by its dealers' pages
+file = "Hardware/vendor/orbiter/orbiter-v3.0.step"
+from = "SmartOrbiterMockup.zip of https://github.com/LorinczElectronics/Smart-Orbiter-SO3, folder 3D CAD, 2026-12-30"
+terms = "CC0 1.0, by the file LICENSE there"
+fitted = "hotend"
+frame = "nozzle"            # its four threads on the holes of our plate (CAD/carriers/Orbiter-plate.step)
+place = [[-1.0, 0.0, 0.0, 1.4], [0.0, 1.0, 0.0, 14.85], [0.0, 0.0, -1.0, -33.1]]
+without = ["Filament (1)"]  # a rod that stands for the filament, right through it

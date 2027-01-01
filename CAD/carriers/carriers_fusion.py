@@ -116,7 +116,7 @@ BOARD_POST = dict(y=(-24.5, -43.5), holes=(12.0, 50.0), top=53.6, deep=15.0, fre
                                             # spacers of 4 before it, on two M3 x 20, which cut their thread behind 5 of plain hole. In the groove, which ends where the upper spacer's foot begins, lies the coil on the board's back, 4.2 high at most
 BLOWER_POST = dict(y=(28.4, 39.0), holes=(15.6, 50.6), top=54.0, deep=10.4, pad=2.0, web=16.4)        # two M3 x 30 through the blower. Under the lower one lies the duct, 2 thick, so the upper has a pad of that height
 # The blower and its duct, in the nozzle's frame: z = 0 the tip, z the way it points, x towards the wedge, y towards the motor. The blower stands so far off the fan that this one breathes
-BLOWER = dict(x=(-19.4, 21.7), y=(-60.5, -41.0), z=(-67.8, -27.3), mouth=(-9.0, 21.7))        # GDB4020, by the mock-up's model of it; its outlet looks along z
+BLOWER = dict(x=(-19.4, 21.7), y=(-60.5, -41.0), z=(-67.8, -27.3), mouth=(-9.0, 21.7))        # 40 x 40 x 20; a maker's sheet of one fits in it (CAD/bought/blower.py). Its outlet looks along z
 DUCT_WALL, DUCT_HALF, DUCT_PLATE = 1.0, 9.0, 2.0    # two lines; half the slot's width; what lies between post and blower
 DUCT_TOP = ((-41.0, -27.3), (-17.6, -13.0))         # y, z of its two long walls, inside: the one towards the printhead passes 6 under the fan and ends 6 beside the heater's sock,
 DUCT_LOW = ((-60.5, -27.3), (-17.6, -8.0))          # the other is over the print by more than a lean of 30 degrees takes, from 10 mm of print on

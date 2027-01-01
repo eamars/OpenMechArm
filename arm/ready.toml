@@ -55,6 +55,8 @@
 "Orbiter duct" = "drawn"
 "Rapido block" = "drawn"
 "hotend, Rapido block*" = "drawn"
+# Ready too, and in the whole arm's STEP file: the hot tool's printhead, its maker's own model (CAD/bought/models.toml), and its blower, drawn after a maker's sheet (CAD/bought/blower.py).
+# The boxes of the same things in bought.toml are the checks' and the simulator's, and stay below
 "stop ring ?" = "drawn"             # the rubber rings of the joints' stops, in their real size
 # ---- the gripper: its shapes from CAD/gripper, as film/scene.py has them. The boxes of the same names in bought.toml are the simulator's
 "gripper, motor*" = "maker's"       # only with its maker's own model, which film/README.md says where to fetch
@@ -90,7 +92,8 @@
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
 "hotend, Rapido, *" = "stand-in"
 "hotend, tube's cable tie ?" = "stand-in"
-"hotend, heat*" = "stand-in"        # the printhead: boxes and rods after its maker's 3D model
+# the printhead and the blower as boxes and rods
+"hotend, heat*" = "stand-in"
 "hotend, cooling fan" = "stand-in"
 "extruder*" = "stand-in"
 "nozzle" = "stand-in"

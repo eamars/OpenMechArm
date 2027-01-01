@@ -1,6 +1,7 @@
 # EYOU's files
 
 EYOU's own files for the arm's three joint types, PHU14, PHU17 and PHU20. They are EYOU's work and copyright, kept here so that the arm can be built and checked without their share.
+The one file here of another maker is [`orbiter/orbiter-v3.0.step`](orbiter/orbiter-v3.0.step), the hot tool's printhead: [`CAD/bought/models.toml`](../../CAD/bought/models.toml) says where it is from and why it may be here.
 **What they settle about the joints is written down in [`docs/joints.md`](../../docs/joints.md).** Look there first.
 
 - **Source:** EYOU's public Feishu folder "意优关节资料包", <https://hqx24ftdp6t.feishu.cn/drive/folder/Y4pZfRYaglED62d4qXxc3dGWnWf>, in it

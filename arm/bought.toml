@@ -2673,7 +2673,7 @@ frame = "gripper"
 cylinder = [[-37.55, 46.0, 60.0], [-40.55, 46.0, 60.0], 5.5]
 mass = 0.0008
 # The hotend tool (ADR-007): an Orbiter v3.5, extruder and hotend in one piece, on its printed plate, on the wedge that all printheads share. The head's outlines are those of
-# its maker's 3D model (of the v3.0; the v3.5 is 0.5 wider), its weight is the maker's, 175 g. The blower's size is the mock-up's: it is measured before its duct is printed.
+# its maker's 3D model (of the v3.0; the v3.5 is 0.5 wider), its weight is the maker's, 175 g. The model itself and the blower as it looks are in CAD/bought: these boxes are for the checks and the simulator.
 # The nozzle's tip is 40 mm beside the tool's axis, 0 aside
 [[shape]]
 name = "hotend, wedge"      # printed; on the tool plate, by four M3

@@ -4,7 +4,7 @@ Run:  python CAD/assembly/whole_arm.py                          about a minute a
       python CAD/assembly/whole_arm.py without screws cables    leaves out groups, for a smaller file
 
 It holds EYOU's joints, our own metal and skin, everything bought, every screw, our own boards and the cables as they lie, each in its place in the arm's zero pose and under its own name;
-and the three tools, each in its holder with its own tool plate, so that the arm's flange is bare. The hot tool is there without its printhead, heater and fans, of which there are only boxes for the simulator. The tree has groups (CAD/stamp.py, KINDS),
+and the three tools, each in its holder with its own tool plate, so that the arm's flange is bare. The hot tool's printhead is its maker's own model (CAD/bought/models.toml). The tools' wires are not laid yet, and left out. The tree has groups (CAD/stamp.py, KINDS),
 so that all skins or all cables are hidden with one click. Of what stands on the bench only the two tools' holders are in it.
 """
 import re
@@ -38,6 +38,7 @@ from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_DocumentToo
 from OCP.collections import Sequence_TDF_Label  # noqa: E402
 
 import outside  # noqa: E402  (before the gripper's script, which needs what it puts in Fusion's place)
+import blower  # noqa: E402
 import placing  # noqa: E402
 import ready  # noqa: E402
 import room  # noqa: E402
@@ -49,6 +50,7 @@ import write_steps  # noqa: E402
 
 OUT = solids.REPO / "out" / "whole-arm.step"
 VENDOR = solids.REPO / "Hardware" / "vendor" / "models"
+MODELS = solids.CAD / "bought" / "models.toml"                       # makers' own models of other bought parts
 JOINTS, TRIED = "joints", ("metal", "boards", "cameras")            # and what is held against them
 ON_THE_ARM = tuple(o for o in stamp.FITTED if o != "tool plate")            # every tool plate is with its tool
 SECTIONS = {on: section for section, ons in write_steps.ALWAYS.items() for on in ons}
@@ -56,7 +58,8 @@ METAL, SCREW, STEEL, PRINT = "milled aluminium", "black screw", "steel", "grey p
 SHADES = {METAL: (.78, .79, .81), SCREW: (.13, .13, .14), "White": (.94, .94, .93), "Black": (.10, .10, .11),
           STEEL: (.62, .63, .66), PRINT: (.32, .32, .35)}
 GRIPPER = {"tool plate": METAL, "motor": "Black", "body": PRINT, "pinion": PRINT, "jaw": PRINT, "rubber": "Black", "rail": STEEL, "carriage": STEEL, "spring": STEEL}     # its parts' first words
-BOXES = ("extruder", "nozzle", "filament path", "hotend, heatsink fan", "hotend, heater", "hotend, cooling fan", "hotend, wires, to ")      # of the hot tool: stand-ins, and what leads to them
+BOXES = ("extruder", "nozzle", "hotend, heatsink fan", "hotend, heater", "hotend, cooling fan")     # of the hot tool: its printhead's model and the fan as it looks are shown in their place
+NOT_LAID = ("filament path", "hotend, tube's cable tie", "cable tie, touch probe's cable")           # with every tool's wires: the ways in arm/bought.toml are for the checks, and electronics lays the wires later
 
 
 def _document():
@@ -123,6 +126,14 @@ def touch_probe():
         *((f", screw {i}", h, SCREW) for i, h in enumerate(heads, 1)))]
 
 
+def models(tool, there):
+    """The makers' models on a tool that was moved by `there` from the arm's zero pose: [(its name here, its file, its place, the parts to leave out)]."""
+    for n, m in tomllib.loads(MODELS.read_text(encoding="utf-8")).items():
+        if m["fitted"] == tool:
+            (at, turn), its = solids.bought_items.all_frames()[m["frame"]], np.array(m["place"])
+            yield n, solids.REPO / m["file"], (there @ np.vstack([np.column_stack([turn, at]), [0, 0, 0, 1]]) @ np.vstack([its, [0, 0, 0, 1]]))[:3], m["without"]
+
+
 def ours():
     """Our own metal and the printed skin, each part in its place, one file for the metal of each section and one for its skin: file -> [(part, its solid, how it is painted)]."""
     out = {}
@@ -137,7 +148,7 @@ def ours():
 
 def tools():
     """The three tools as they wait, and the holders on the bench: file -> ([(part, its solids, how it is painted or None)], [one of our own boards or prints: (name, which, its place, its axes)],
-    where the tool's plugs lie, and how they are moved there from the arm's zero pose)."""
+    where the tool's plugs lie, how they are moved there from the arm's zero pose, and its makers' models, as models() gives them)."""
     frames, bare, out = solids.bought_items.all_frames(), {s["name"] for s, _ in solids.bought(("boards",))}, {}
     home, holders = np.eye(4), list(room.holders())
     home[:3, 3], home[:3, :3] = frames["tool face"]
@@ -150,6 +161,8 @@ def tools():
             things = [(n, [s], SCREW if ", screw" in n else METAL) for n, s in holders if n.startswith(f"holder of the {tool}, ")]
         if tool == "hotend":
             things.append(("hotend, tool plate", [solids.placed(solids.tool_parts()["tool plate"], there)], METAL))
+            at, turn = frames["nozzle"]
+            things += [(f"hotend, blower, {n}", [solids.placed(s, there @ np.vstack([np.column_stack([turn, at]), [0, 0, 0, 1]]))], "Black" if n == "housing" else PRINT) for n, s in blower.in_place()]
         if tool == "gripper":
             itself = waits @ solids.bought_items.on_tool_face(tool)
             for n, s in try_gripper.pieces(0.0).items():
@@ -159,21 +172,33 @@ def tools():
         boards, plugs = [], stamp.CABLES / "tools" / f"{tool.replace(' ', '-')}-plugs.step"
         for s, pieces in solids.bought(("boards", tool)):
             n = s["name"]
-            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or ready.kept_free(n) or n == "tool plate" or n.startswith(("tool plate, lobe", *BOXES)):
+            if n in bare or s["on"] != "J6" or solids.bought_items.is_room(n) or ready.kept_free(n) or n == "tool plate" or ", wires" in n or n.startswith(("tool plate, lobe", *BOXES, *NOT_LAID)):
                 continue
             if "board" in s:
                 if s.get("shown"):
                     which, at, axes = s["board"]
                     boards.append((s.get("printed", n), which, there[:3, :3] @ at + there[:3, 3], there[:3, :3] @ axes))
-            elif tool == "hotend" or not n.startswith(tool) or ", wires" in n:          # the rest of the probe and the gripper is drawn
+            elif tool == "hotend" or not n.startswith(tool):          # the probe and the gripper themselves are drawn
                 things.append((n, [solids.placed(p, there) for p in pieces], None))
-        out[f"tool, {tool} in its holder"] = things, boards, plugs, there[:3]
+        out[f"tool, {tool} in its holder"] = things, boards, plugs, there[:3], list(models(tool, there))
     return out
 
 
 def on_the_bench(held):
     """What does not belong on this arm of what its files hold, (file, thing): the plugs in the cameras on the bench, which the cables' files have with the others."""
     return {(f, n) for f, names in held.items() if re.match(r"cables, .* plugs\b", f) for n in names if n.startswith(write_steps.BENCH)}
+
+
+def strip(tool, label, names):
+    """Takes the parts of these names out of a model, however deep they are in it. Says how many it found."""
+    found = 0
+    for place, what in _parts(label):
+        if _name(what) in names:
+            tool.RemoveComponent(place)
+            found += 1
+        elif XCAFDoc_ShapeTool.IsAssembly_s(what):
+            found += strip(tool, what, names)
+    return found
 
 
 def gather(doc, tool, without=()):
@@ -209,9 +234,14 @@ def gather(doc, tool, without=()):
     names = {n: [_name(place) for place, _ in _parts(top)] for n, top in tops.items()}
     off, out = stamp.not_shown(names, ON_THE_ARM)
     out |= on_the_bench(names)
-    for n, (_, _, plugs, there) in waiting.items():
+    for n, (_, _, plugs, there, theirs) in waiting.items():
         if n in tops and plugs.exists():
             _named(tool.AddComponent(tops[n], _named(_read(doc, tool, plugs), "plugs"), TopLoc_Location(solids.move(there))), "plugs")
+        for called, file, place, left_out in theirs if n in tops else ():
+            model = _named(_read(doc, tool, file), called)
+            if strip(tool, model, left_out) != len(left_out):
+                raise ValueError(f"{MODELS.relative_to(solids.REPO).as_posix()}: {file.name} does not hold each of {left_out} once")
+            _named(tool.AddComponent(tops[n], model, TopLoc_Location(solids.move(place))), called)
     for n, top in tops.items():
         if n in off:
             continue
