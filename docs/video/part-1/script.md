@@ -2,7 +2,7 @@
 
 **Solving mechanical and manufacturing challenges using a systems engineering approach with AI agents**
 
-About twelve and a half minutes, nearly two of them without a voice, in English, by the pace of the first scene as it was tried. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
+About thirteen minutes, two of them without a voice, in English, by the pace of the first scene as it was tried. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
 
 **What it says:** everyone makes mistakes, and so does AI. So this team works like any team of engineers from several trades: each result gets its test, and somebody else signs it off. What makes the design robust is that procedure, and not trust, nor one source's word.
 

@@ -6,7 +6,7 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 
 | Part | About | State |
 |---|---|---|
-| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, about twelve and a half minutes, nearly two of them without a voice | the script is written and waits for the owner. The first scene is made as a trial |
+| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, about thirteen minutes, two of them without a voice | the script is written and waits for the owner. The first scene is made as a trial |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
