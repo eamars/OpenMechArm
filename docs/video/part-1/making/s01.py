@@ -19,7 +19,8 @@ COUNTS = (("15", "fifteen"), ("19", "nineteen"), ("there", "they"))          # S
 if ZH:
     PLAY = [(0.9, "master", 0), (0.12, "electronics", 0), (-0.35, "mechanical-2", 2), (0.05, "master-2", 0), (-0.12, "mechanical-2", 1), (0.3, "mechanical", 0), (0.3, "software", 0),
             (0.3, "owner-2", 0), (0.15, "electronics", 0), (0.5, "electronics-2", 0), (0.1, "owner-2", 1), (0.43, "electronics-2", 1), (0.45, "making", 0)]
-    FAST, HUSH = [1, 1.15, 1.15, 1, 1.05, 1, .93, 1.1, 1.15, 1, 1, 1.05, 1], [None] * 13
+    FAST = [1, 1.15, 1.15, 1, 1.05, 1, 1, 1, 1.15, 1, 1, 1.05, 1]
+    HUSH = [None, None, .2, None, .3, None, .45, .25, None, None, .4, None, None]          # the usual 0.16 makes a full stop as short as a comma
     SAYS = ("到位信号", "开始收紧", "锁紧", "仿真画面，慢放 · 对话为情景再现 · 配音和人物形象由 AI 生成")
     COUNTS = (("15", "十五"), ("19", "十九"), ("吃", "上劲", "上进"))
 
@@ -27,9 +28,9 @@ if ZH:
 def sound():
     def read(f):
         with wave.open(str(f)) as w: return np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).astype(float) / 32768, w.getframerate()
-    at, told = 0.0, []
-    for i, (l, (gap, face, db)) in enumerate(zip(lines.scene(1), PLAY, strict=True), 1):
-        fast, file = FAST[i - 1], S / f"{i}.wav"
+    def spoken(l, i, fast):
+        """One take, quicker by so much, without the silence round it and with no pause inside longer than it may be."""
+        file = S / f"{i}.wav"
         import imageio_ffmpeg
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-i", lines.take(l)["file"], "-af", f"atempo={fast}", "-c:a", "pcm_s16le", str(file)], check=True)
         x, r = read(file)
@@ -48,7 +49,14 @@ def sound():
         for w in words:
             for n in (1, 2):
                 w[n] -= gone[min(max(int(w[n] * RATE), 0), len(x) - 1)]
-        x = x[keep]
+        return x[keep], words
+    at, told = 0.0, []
+    for i, (l, (gap, face, db)) in enumerate(zip(lines.scene(1), PLAY, strict=True), 1):
+        x, words = np.zeros(0), []
+        for b in l.get("breaths") or [l]:
+            y, w = spoken(b, i, FAST[i - 1])
+            words += [[t, q + len(x) / RATE, v + len(x) / RATE] for t, q, v in w]
+            x = np.concatenate([x, y, np.zeros(int(b.get("rest", 0) * RATE))])
         e = np.sqrt(np.convolve(x ** 2, np.ones(480) / 480, "same"))
         x = x * 0.1 * 10 ** (db / 20) / np.sqrt((x[e > 0.02] ** 2).mean())
         x[:120] *= np.linspace(0, 1, 120); x[-600:] *= np.linspace(1, 0, 600)
@@ -86,7 +94,10 @@ def sound():
 def picture_at(t, told):
     """Which of the simulator's pictures: held while they argue, turned on while Software counts the degrees, so that each number falls on its angle."""
     c, late = next(l for l in told if l["who"] == "software"), told[-2]
-    word = lambda *names: next((s for w, s, _ in c["words"] if any(n in w.lower() for n in names)), None)
+    def word(*names):
+        W = c["words"]
+        if ZH: return next((s for k, (_, s, _) in enumerate(W) if any("".join(q[0] for q in W[k:k + 3]).strip().startswith(n) for n in names)), None)          # a number may be heard in two pieces
+        return next((s for w, s, _ in c["words"] if any(n in w.lower() for n in names)), None)
     f15, f19, tight = word(*COUNTS[0]) or c["start"] + 1.4, word(*COUNTS[1]) or c["start"] + 2.4, word(*COUNTS[2]) or c["start"] + 3.8
     marks = [(0, 740), (c["start"] + 0.5, 740), (f15 + 0.2, 813), (f19 + 0.2, 851), (tight + 0.1, 900), (late["start"], 955), (late["end"] + 0.3, 988), (999, 988)]
     return int(np.interp(t, *zip(*marks)))
