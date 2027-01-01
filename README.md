@@ -84,6 +84,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `CAD/carriers/try_heads.py` | the hot tool with each of its two printheads, an extruder and hotend in one piece and a hotend fed through a tube: the arm takes it, prints with it and puts it back |
 | `film/arm_picture.py` | the picture of the arm at the top of this page, drawn in Fusion |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
+| `docs/video/part-1/making/make.py` | the introduction film: its voices laid, its scenes drawn and joined, as [its page](docs/video/README.md#how-it-is-made) says |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
 | `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the gripper, the hot tool, the round posts and the lock switch in [`docs/`](docs/), drawn from the parts |
 | `CAD/skin/pictures.py` | the pictures of [`docs/skin.md`](docs/skin.md): how each section of the skin comes apart, and one shell of it from inside |
@@ -132,6 +133,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`film/`](film/) | films of the simulated jobs, drawn by Fusion |
+| [`docs/video/`](docs/video/README.md) | the introduction film: what it says, who is in it, its script, and the programs that make it |
 | [`moves/`](moves/) | the engine that makes the arm's motions from what a job asks for, and the trial that each has to pass before it is run |
 | [`toolpath/`](toolpath/) | the slicer for curved layers and the one for a bent pipe, with their settings in [`settings.toml`](toolpath/settings.toml) and [`pipe.toml`](toolpath/pipe.toml) |
 | [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints, with a second program on it that watches the first; [`t-board/`](Firmware/t-board/) feels and lights at the three big joints, and can trigger a camera; [`forearm-board/`](Firmware/forearm-board/) does the same and looks after the tool; [`tool/`](Firmware/tool/) is what sits in the tools; [`shared/`](Firmware/shared/) is what all of these have in common. [`build.py`](Firmware/build.py) builds all of them for the PC |
