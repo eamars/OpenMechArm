@@ -192,14 +192,13 @@ def gripper():
     drawn = {n: solids.pieces(solids.placed(s, place)) for n, s in try_gripper.pieces(0.0).items()}
     out = {"motor": drawn["motor"], "body": drawn["body"], "pinion": drawn["pinion"]}
     for k in "+-":
-        out |= {f"rail {k}": drawn[f"rail {k}"], f"finger {k}": drawn[f"jaw {k}"] + drawn[f"rubber {k}"], f"finger {k}, carriage": drawn[f"carriage {k}"], f"spring {k}": drawn[f"spring {k}"]}
+        out |= {f"rail {k}": drawn[f"rail {k}"], f"finger {k}": drawn[f"jaw {k}"] + drawn[f"rubber {k}"], f"finger {k}, carriage": drawn[f"carriage {k}"], f"spring {k}": solids.pieces(solids.placed(try_gripper.moved(g.spring().shape(), 0.0, k == "-"), place)), f"spring {k}, rod": solids.pieces(solids.placed(try_gripper.moved(g.rod().shape(), 0.0, k == "-"), place))}
     put = lambda rows: [(place @ [*at, 1.0], place[:, :3] @ np.array(into, float), long) for at, into, long in rows]
     round_ = lambda rows: rows + [([-at[0], -at[1], at[2]], [-into[0], -into[1], into[2]], long) for at, into, long in rows]     # the other jaw's
     f, j = g.fixed_screws(), round_(g.jaw_screws())
     groups = {"the gripper's motor onto its tool plate": ("motor", f[:4]), "the gripper's pinion": ("body", g.pinion_screws()), "the gripper's body": ("body", f[4:8]), "the gripper's rails into its body": ("rail +", f[8:12]),
               "the gripper's stops for its jaws": ("body", f[12:14]), "the gripper's jaws onto their carriages": ("finger +", [r for r in j if r[2] == 10]),
-              "the gripper's springs, in the jaw +": ("spring +", j[4:5]), "the gripper's springs, in the jaw -": ("spring -", j[9:10]),
-              "the gripper's springs, in the body +": ("spring +", f[14:15]), "the gripper's springs, in the body -": ("spring -", f[15:16]), "the gripper's board onto its body": ("board", f[16:18]),
+              "the gripper's springs, in the body +": ("spring +, rod", f[14:15]), "the gripper's springs, in the body -": ("spring -, rod", f[15:16]), "the gripper's board onto its body": ("board", f[16:18]),
               "the gripper's supply board onto its body": ("supply board", f[18:])}
     return {f"gripper, {n}": x for n, x in out.items()}, {n: (f"gripper, {holds}", put(rows)) for n, (holds, rows) in groups.items()}
 
