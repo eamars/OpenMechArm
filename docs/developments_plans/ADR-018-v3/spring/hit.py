@@ -1,6 +1,7 @@
 """One hit, and what all six joints get of it: the arm runs or falls into the shoulder's front rings, or the elbow into its own.
 
-Run:  python docs/developments_plans/ADR-018-v3/spring/hit.py          a good minute on ten cores; changes nothing
+Run:  python docs/developments_plans/ADR-018-v3/spring/hit.py                   a good minute on ten cores; changes nothing
+      python docs/developments_plans/ADR-018-v3/spring/hit.py 36 7.5 95A         with other rings at the shoulder, met at the same angle: outside, mm, length, mm, hardness. Only what they change
 
 The owner asked on 2027-01-01, at a picture of the shoulder's hit: "have you considered J3? Like will the impact going to cause stress to the secondary motors?" sim/dynamics.py takes the joints
 beyond the one that hits as rigid. Here the whole arm is followed: each link, each gear as a spring with its motor's rotor behind it, and on the rotor the brake or the drive. Both slip when more
@@ -32,6 +33,7 @@ def follow(case):
     most, as shares, or None if the stop was not met."""
     import dims as D
     m, d, joints = Y.loaded_model()
+    D.STOP_RING = {**D.STOP_RING, **case.get("rings", {})}                  # only now: the model is made with the rings that are drawn
     spec = [j["spec"] for j in joints]
     k, rotor, rare = (np.array([s[of] for s in spec], float) for of in ("stiffness", "rotor_inertia", "momentary_torque"))
     m.dof_armature[:] = m.dof_damping[:] = m.dof_frictionloss[:] = 0
@@ -108,9 +110,9 @@ def cases():
                 yield "the power dies near it, gears rub as assumed", dict(stop=1, q=at(shoulder), v=going, rubs=rubs, brakes=fall.HOLDS)
             for brake in (fall.HOLDS[1], fall.STRONG):
                 yield "the power dies in mid air, going down", dict(stop=None, q=at(-50), v=going, rubs=rubs, brakes=np.array([61, brake, *fall.HOLDS[2:]]), long=0.5)
-    for up in (30, 45, 60, 70):
-        for elbow in (0, 60):
-            yield f"the power dies AND the shoulder's brake is dead, {up}° above level", dict(stop=1, q=[0, -up, elbow, 0, 0, 0], rubs=rubs, brakes=np.array([61, 0, *fall.HOLDS[2:]]), long=2.5)
+    for elbow, called in ((0, "stretched out"), (60, "elbow bent by 60°")):
+        for up in (20, 30, 45, 70):
+            yield f"power AND the shoulder's brake, {up}° above level, {called}", dict(stop=1, q=[0, -up, elbow, 0, 0, 0], rubs=rubs, brakes=np.array([61, 0, *fall.HOLDS[2:]]), long=2.5)
     for way in (1, -1):
         for shoulder in (-110, -90, -60, -30, 0):
             at = lambda elbow: [0, shoulder, way * elbow, 0, 0, 0]
@@ -124,6 +126,9 @@ def cases():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     names, each = zip(*cases())
+    if len(sys.argv) == 4:
+        rings = {"J2": (float(sys.argv[1]), float(sys.argv[2]), sys.argv[3])}
+        names, each = zip(*((name, {**case, "rings": rings}) for name, case in zip(names, each) if case["stop"] == 1))
     worst = {}
     with ProcessPoolExecutor(10) as pool:
         for name, got in zip(names, pool.map(follow, each, chunksize=2)):
