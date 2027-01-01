@@ -226,10 +226,9 @@ EYOU is not asked; the joint is. Each is tried by itself on a table: no stand, n
 
 ## Parked by the owner
 
-- **A track that the whole arm rides on,** a seventh axis (owner, 2027-01-01). No design now: only its holes go into the base plate, in v5. Nobody has looked yet at its motor and brake, a seventh joint for the control board, the cables' chain, or the tool holders, which stay on the bench while the arm moves away from them.
-
 Taken up only when the owner says so, one at a time. The gate says where it would come in.
 
+- **A track that the whole arm rides on,** a seventh axis (owner, 2027-01-01). No design now: only its holes go into the base plate, in v5. Nobody has looked yet at its motor and brake, a seventh joint for the control board, the cables' chain, or the tool holders, which stay on the bench while the arm moves away from them.
 - **Who on the network may move the arm** (v8; owner, 2026-12-26: software security is not this stage's). Its interface answers only on the arm's own computer. Any other device, a phone at the bench or an agent on another machine, needs it opened, and then the question is whether being on the home network is enough or a key is wanted.
 
 Older pages name this list's sections by their numbers. Section 0 is v4 and v5 now, 3 is v7, 4 is v7 and v8, 5 is v6 to v8, and 7 is v5.
