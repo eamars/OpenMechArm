@@ -142,7 +142,7 @@ TUBE_HOLD = dict(x=(34.4, 46.4), y=7.0, axis=33.8, groove=5.0, rim=3.0, ties=(37
 # model of the hotend: 54 from the tip to its top, there four M2.5 threads, 3.5 deep, on a circle of 16
 RAPIDO = dict(top=-54.0, circle=16.0, body=22.4, free=0.4, head=-61.2, low=-32.8, foot=(17.6, -26.0))      # `head` = the block's upper face, on the printer's bed, 0.4 below the board's post; `low` = its lower end, 6 over the heater's
                                             # sock; `foot` = on the plate it goes on down beside that sock, 6 from it, round the lower two inserts: from there out, and down to there
-RAPIDO_BLOCK = dict(x=(-13.1, 24.4), y=(-13.1, 22.4), wing=((-20.4, 10.2), (7.0, 26.4)), under=4.8, m25=(2.9, 5.0), collet=5.0)    # an M2.5 x 8 is 3.2 in the hotend. The coupling for the tube, PC4-M6, cuts its thread into the middle
+RAPIDO_BLOCK = dict(x=(-13.1, 24.4), y=(-13.1, 22.4), wing=((-20.5, 10.2), (7.0, 26.4)), under=4.8, m25=(2.9, 5.0), collet=5.0, lead=0.4)    # an M2.5 x 8 is 3.2 in the hotend. The coupling for the tube, PC4-M6, cuts its thread into the middle
 RAPIDO_FAN = dict(x=-5.2, z=-45.9, pitch=24.0, hole=24.2, size=(30.0, 10.0), deep=10.2)            # 30 x 30 x 10, on four M3 x 20, where the Orbiter has its motor: it blows across, away from the board.
                                             # It clears the board's post by 0.2 and more; on the slim side the block grows out for it, no further than the board does,
                                             # and the fan stands so far out that its lower screws keep 6 from the heater's sock. `hole` = the window behind it: five layers stay between it and the lower end
@@ -484,7 +484,8 @@ def _on_the_bed(x, y, r, low, high):
             corner, ring = pf.Solid(), pf.Solid()
             corner.add_cyl([u, v, low], [u, v, low + 1], 2 * r)
             ring.add_cyl([u, v, low - 1], [u, v, low + BED], 2 * r + 4)
-            ring.cut_cone([u, v, low - 1], 2 * (r - BED - 1), [u, v, low + BED], 2 * r)
+            under = min(1.0, (r - BED) / 2)
+            ring.cut_cone([u, v, low - under], 2 * (r - BED - under), [u, v, low + BED], 2 * r)
             corner.cut_solid(ring)
             s.add_solid(corner)
     return s
@@ -621,11 +622,12 @@ def rapido_block():
     r, b, f = RAPIDO, RAPIDO_BLOCK, RAPIDO_FAN
     bed, low, top, bore = r["head"], r["low"], r["top"], r["body"] + 2 * r["free"]
     s, y1, half = _on_the_bed(b["x"], b["y"], 2.0, bed, low), b["wing"][1][1], f["hole"] / 2
-    s.add_solid(_on_the_bed(*b["wing"], 2.0, bed, low))
+    s.add_solid(_on_the_bed(*b["wing"], CORNER, bed, low))
     s.add_solid(pf.rounded([r["foot"][0], -ORBITER_HOLES[1][0] - INSERT / 2 - 2.0, top], [b["x"][1], -ORBITER_HOLES[1][1] + INSERT / 2 + 2.0, r["foot"][1]], 2, CORNER))
     fan = [(f["x"] + i * f["pitch"] / 2, f["z"] + j * f["pitch"] / 2) for i in (1, -1) for j in (1, -1)]
-    for x, z in fan:                                                # round the lower two of the fan's screws there is more of it
-        s.add_cyl([x, y1 - f["deep"], z], [x, y1, z], TAP + 3.8)
+    for x, z in fan:                                                # round two of the fan's screws it goes up over the rest
+        if z > f["z"]:
+            s.add_cyl([x, y1 - f["deep"], z], [x, y1, z], TAP + 3.8)
     s.cut_cyl([0, 0, top], [0, 0, low + 1], bore)
     flat = half * (math.sqrt(2) - 1)
     for y0, reach in ((b["wing"][1][0] + 2.0, 50.0), (0.0, bore / 2 - 1.2)):           # behind the fan as wide as it is, on into the bore no wider than that
@@ -651,7 +653,10 @@ def rapido_block():
         s.cut_cyl([x, y1 + 1, z], [x, y1 - f["deep"], z], TAP)
     for x in ORBITER_HOLES[0]:
         for y in ORBITER_HOLES[1]:
-            pf.drill(s, [b["x"][1], -y, -(ORBITER_TIP + x)], [-1.0, 0.0, 0.0], INSERT_DEEP, INSERT)
+            at = [b["x"][1], -y, -(ORBITER_TIP + x)]
+            pf.drill(s, at, [-1.0, 0.0, 0.0], INSERT_DEEP, INSERT)
+            pf.bevel(s, at, [1.0, 0.0, 0.0], INSERT, b["lead"])      # what the hot insert pushes up stays below the face that lies on the plate
+    s.round_upright(2, CORNER)
     return s
 
 
