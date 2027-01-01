@@ -6,7 +6,7 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 
 | Part | About | State |
 |---|---|---|
-| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, twelve and a half minutes | the film is made and waits for the owner |
+| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, thirteen and a half minutes | the film is made and waits for the owner |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
@@ -48,6 +48,8 @@ They sit in this order, from left to right, and keep their seats through both pa
 - **What is of the arm comes from its CAD,** moved by the simulator or by what is on record, and is never invented by an image generator. Hands, paper, clock, stamp and tools may come from it, drawn flat with a dark line like the six: a photographed hand on the arm would look as if the arm were built. What is drawn larger than it is, such as a cutter that bends, says so on its page.
 - **AI is not the weak link, and the owner is not the one who knows better.** Everybody at the table is wrong once, the owner too. What finds it is a step of the procedure: a test, a second reader, a sign-off. No line says or hints that one cannot trust what an AI says; what is said is that nobody's word is enough by itself, a person's as little as a program's or a switch's.
 - **Each scene leaves one thing behind,** and the script says which at its head. A joke may go; that may not.
+- **A line is said, not read** (owner, 2027-01-01, of their own part: "it doesn't read like people talking, but writing"). It is tried aloud: short, with "okay, so", "yeah", "hang on", half a sentence where one would leave it at that, and the plain word, such as "messes up" or "swap it". A sentence in which two halves balance each other is a written one.
+- **A part is shown as it is made,** and nothing is cut open to look in where another side shows the same. A cutter is never without its holder. What is spoken of is lit before the question is asked.
 - **The script is the one source.** Voices, bubbles and subtitles are made from its lines. What is to be said otherwise is changed there.
 - **Each figure is looked at again before its line is recorded.** The design moves on, the recording does not.
 - **English first, then Mandarin,** with voices made for it. In a first trial the English voices said four Chinese words wrong.
@@ -67,10 +69,10 @@ They sit in this order, from left to right, and keep their seats through both pa
 
 Everything runs on the owner's own computer.
 
-- **Voices:** IndexTTS 2.5 in `text_to_voice/candidates`. It takes who speaks and how it is said as two things, which the voice service itself does not do well. Who speaks: the voices `oma-master`, `oma-mechanical`, `oma-making`, `oma-software`, `oma-electronics` and `oma-owner`, kept in the voice service. The owner's is a made voice too, and stays one (owner, 2027-01-01). Several takes of each line are heard back by a program, and of those with every word right the liveliest is used. One breath a take: a long line is cut in two.
+- **Voices:** IndexTTS 2.5 in `text_to_voice/candidates`. It takes who speaks and how it is said as two things, which the voice service itself does not do well. Who speaks: the voices `oma-master`, `oma-mechanical`, `oma-making`, `oma-software`, `oma-electronics` and `oma-owner`, kept in the voice service. The owner's is a made voice too, and stays one (owner, 2027-01-01). Five takes of each line are heard back by `voice/judge.py`, which keeps the one with every word right, no break in the voice and a clean tone, and only then the livelier. (The liveliest alone was wrong: a voice that cracks moves most.) Where a pause is too long its middle is taken out, well away from the words, as the soft beginning of a word is easily taken for silence. One breath a take: a long line is cut in two.
 - **Faces:** Qwen-Image 2.1 in the image service.
 - **Pictures:** drawn by script, without Fusion, from the CAD files of the arm and its tools, the cables, the boards, and the simulator's jobs as [`film/`](../../film/README.md) writes them. Parts of an earlier day come out of git. The first conversion of a large file takes up to half a minute, after that it is kept.
-- **Everything of it lies in `out/video/part-1/`, which is not kept in git:** the film `openmecharm-part-1.mp4`, each scene by itself, and in `demo/` the scripts. Each scene is one script, `s02.py` to `s11.py`, and `kit.py` is what they share; scene 1 is made by `try-opening/cut4.py`, with `made-from/` and the repository's folder as its two arguments, scene 3 by `cutter.py`.
+- **Everything of it lies in `out/video/part-1/`, which is not kept in git:** the film `openmecharm-part-1.mp4`, each scene by itself, and in `demo/` the scripts. Each scene is one script, `s02.py` to `s11.py`, and `kit.py` is what they share. It also blends one picture into another wherever they change from one frame to the next, but for what a scene names as meant to be hard; scene 1 is made by `try-opening/cut4.py`, with `made-from/` and the repository's folder as its two arguments.
   - `python kit.py s05 lay` lays voices and sounds, `still 3 8` draws pictures at these seconds, `film` makes the scene. `films.sh s05 s06` does both for several. A scene takes about a minute and a half.
   - `join.py` makes the film of the scenes, in under a minute.
   - `watch.py` draws an overview and each place where two scenes meet, and measures the loudness. `jumps.py` finds every place where a picture changes hard. What is changed in a scene goes through both again.

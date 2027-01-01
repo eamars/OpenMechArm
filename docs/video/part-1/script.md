@@ -2,7 +2,7 @@
 
 **Solving mechanical and manufacturing challenges using a systems engineering approach with AI agents**
 
-Twelve and a half minutes, in English. The film is made: `out/video/part-1/openmecharm-part-1.mp4`, and [the page above](../README.md#how-it-is-made) says how. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
+Thirteen and a half minutes, in English. The film is made: `out/video/part-1/openmecharm-part-1.mp4`, and [the page above](../README.md#how-it-is-made) says how. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
 
 **What it says:** everyone makes mistakes, and so does AI. So this team works like any team of engineers from several trades: each result gets its test, and somebody else signs it off. What makes the design robust is that procedure, and not trust, nor one source's word.
 
@@ -66,27 +66,27 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **To take away:** somebody who had never designed an arm could run its design, with AI agents for the trades and a procedure that does not depend on anybody being right.
 
-**Demonstration A** (Mechanical, 7 s): the same cup on the same way, twice side by side. Left, the three joints of the wrist are held: the cup gets there, leans by 21°, and cannot be poured. Right, all six joints: it gets there, turns over to 125°, and the powder falls where it should.
+**Demonstration A** (Mechanical, 7 s): the same cup on the same way, twice side by side. Left, the three joints of the wrist are held: the cup gets there, leans by 21°, and cannot be poured. Right, all six joints: it gets there, turns over to 125°, and the powder falls into the shell. The shells are brass, and funnels and cup can be seen through, as in the film of the whole job.
 
 **Demonstration B** (owner, 12 s, 3 of them silent): a part as a small slip with two empty boxes, edged in its maker's colour. It stops at a test and gets a tick. Somebody of another colour signs, and the gate opens. The first slip is the owner's, and "It's fine!" does not open the gate for it either. A second slip fails its test, finds the gate shut, goes round, and gets through the next time.
 
-**Else:** the whole arm at its two jobs. On "two kilos" two litre bottles hang from its hand, as a line drawing. Then it stands still and turns into a drawing on a large sheet. For two seconds nobody speaks while the sentence is typed with which the team is started: "You are the master coordinator." The five sit down, one after the other.
+**Else:** the whole arm at its two jobs. On "two kilos" two litre bottles hang from its hand, as a line drawing. Then it stands still and turns into a drawing on a large sheet. For two seconds nobody speaks while the sentence is typed with which the team is started, the owner's face beside it: "You are the master coordinator." The five sit down, one after the other.
 
-**Owner** (to us, relaxed): I'd never designed a robot arm. Circuit boards, yes. Firmware, yes.
+**Owner** (to us, relaxed): Okay, so... I'd never designed a robot arm. Not a clue. Circuit boards? Sure. Firmware? Yeah, done plenty of that.
 
-**Owner** (calm, sure of this one): What I do know is how to run a project.
+**Owner** (calm, sure of this one): But running a project? That, I can do.
 
 **Master** (warm, proud): So, this is OpenMechArm. Six joints, two kilos in its hand, and it changes its own tools.
 
-**Owner** (enjoying it): I wanted to learn robotics, and I had two jobs for it.
+**Owner** (enjoying it): I just wanted to learn robotics, really. And I had two jobs lined up for it.
 
-**Owner** (showing the first): One, take the little cup off my powder scale, the OpenTrickler, and pour it out.
+**Owner** (showing the first): Job one. Grab the little cup off my powder scale, and pour it in a shell. No spilling!
 
-**Owner** (showing the second): Two, print things that go round a corner. Like this pipe.
+**Owner** (showing the second): Job two. Print stuff that goes round corners. Like this pipe here.
 
 **Mechanical** (shows, with the pencil): It's not enough to get there. It has to arrive pointing the right way. That takes six joints.
 
-**Master** (to us): And designing it takes more than one trade. So we're five AI agents, with one job each.
+**Master** (to us): That's a lot of different trades, though. So there's five of us, all AI agents, with one job each.
 
 **Mechanical** (calm): I draw the parts.
 
@@ -96,17 +96,17 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Software** (quiet, cuts in): I make it move.
 
-**Master** (cheerful): I hand out the work, and check it when it comes back.
+**Master** (cheerful): I hand out the jobs, and I check whatever comes back.
 
 **Electronics** (innocently): And if one of us gets something wrong?
 
-**Owner** (easy, friendly): You will. So will I. Everybody does, on every project.
+**Owner** (easy, friendly): Oh, you will. And me too. Everybody messes up, on every single project.
 
-**Owner** (shows, drawing it in the air): So nothing goes through because somebody says so. It gets a test, and somebody else signs it off.
+**Owner** (shows, drawing it in the air): So nobody gets to just say it's fine. You test it, and then somebody else signs it off.
 
 **Master** (wanting to know): And if it doesn't pass?
 
-**Owner** (shows, simply): Then it stops at the gate, and goes round again. We fix it, and we fix how we work.
+**Owner** (shows, simply): Then it's not getting past the gate. We fix it, we fix how we work, and round it goes again.
 
 **Making** (delighted, at once): Then I've got something for your gate!
 
@@ -114,7 +114,7 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 *Rests on:* [`README.md`](../../../README.md) for what the arm does; [`team.md`](../../team.md#the-idea) for how it is run, "every result is looked at again by somebody who did not make it", and [who does what](../../team.md#who-is-in-it). The sentence that is typed is how [a team is started](../../team.md#starting-the-team). The gates and the rounds are the owner's: "All items will be addressed progressively in each release (stage gate)", and "after v4, the metal work will be revisited again, and this is the part of the iterative design process" ([`todo.md`](../../todo.md)). What the film says with all this is the owner's, too, 1 January 2027: "everyone make mistakes, so does AI. Like running a teams of multi-discipline engineers, each output is subject to its sign off and test, and the robustness came from SOP, not trust, or single sourced claim." What the arm is for, its two jobs, what the owner had built before, and that arms were new, stand in the first proposal (`git show 89a6a076:PROPOSAL.md`).
 
-*Made from:* the reloading and the pipe job from the simulator, drawn by script, without the cartridges; the stiff wrist worked out from the same path, with J4 to J6 held; ring and slips drawn flat. The bracket on Making's slip is the one that scene 3 mills.
+*Made from:* the reloading and the pipe job from the simulator, drawn by script; the stiff wrist worked out from the same path, with J4 to J6 held; ring and slips drawn flat. The bracket on Making's slip is the one that scene 3 mills.
 
 ---
 
@@ -124,31 +124,31 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **On the slip:** Design review
 
-**Demonstration** (Making, 30 s, 4 of them silent; a sample of it is made): a block lies between the jaws of a vice. They close, clunk, a counter says "clamped 1×", and a coin falls beside it. The top is milled away, and there is the bracket of scene 2. The jaws open, it is turned, they close again: "2×", a second coin. So one sees what is counted and that it costs, before anybody asks. Then it is cut in half. A bare cutter goes down to the seat and fits. It comes up, its holder is put on, it goes down again and knocks on the wall, far above the seat: silence, one second. The cutter grows out of its holder until it reaches, and sways. The 2× turns red. The part turns over, the jaws close a third time, "3×", a third coin, and a short drill goes round the ring of holes. The 3× turns green.
+**Demonstration** (Making, 45 s): a block lies between the jaws of a vice. They close, clunk, a counter says "clamped 1×", and a coin falls beside it. The top is milled away, and there is the bracket of scene 2, all but one hole. The jaws open, it is turned, they close again: "2×", a second coin. So one sees what is counted and that it costs, before anybody asks. The vice stands aside. The big hole in the floor lights up, "this hole", still shut. The cutter comes down as it is in real life, in its holder, and the holder knocks on the wall while the cutter still hangs far above the hole: "can't reach". It comes up, the cutter grows, goes down again and reaches, and sways. A card comes in: "cutter it needs: 96 mm", "longest there is: 95 mm", and the 2× turns red. The part turns over, so that the hole lies on top, the jaws close a third time, "3×", a third coin. A short cutter opens the hole, a short drill goes round its ring of screws. The 3× turns green.
 
 **Making** (shows, beaming): Good news! I only have to clamp this part twice.
 
 **Making** (shows, as the second coin falls): And every time I clamp it, you pay.
 
-**Owner** (polite, puzzled): Perhaps I'm missing something. How do you get a cutter down there?
+**Owner** (polite, puzzled): Hang on. That big hole, right down at the bottom. How do you even get a cutter in there?
 
-**Making** (shows, sure of it): Watch. This is the part, cut in half. The cutter goes down to that ring. See? It fits!
+**Making** (shows, sure of it): Easy! Straight down, and... oh. The holder hits the wall.
 
-**Making** (shows, slower and slower): Now I put the tool holder on... and it hits the wall.
+**Making** (shows, slower and slower): Okay, a longer cutter, then. Now it gets there... but look at it wobble!
 
-**Making** (shows, unhappy): So the cutter has to stick out twice as far. And then it bends.
+**Making** (shows, unhappy): And I'd need ninety-six millimetres. The longest one the shop's got is ninety-five.
 
 **Master** (baffled): But the check passed it!
 
-**Making** (flat): It counted how often I clamp. It never asked how deep I cut.
+**Making** (flat): It counts how often I clamp. It never looked at how deep I cut.
 
-**Owner** (friendly, as a matter of course): Then it stops here.
+**Owner** (friendly, as a matter of course): Yeah, so that one's not going through.
 
-**Making** (shows, coming alive again): But if I turn it over, and clamp it a third time... short tools do nearly all of it!
+**Making** (shows, coming alive again): But if I flip it over, and clamp it a third time... look, the hole's right on top! Short tools do nearly all of it.
 
 **Making** (fair enough): That costs more, though.
 
-**Owner** (satisfied): I'd rather pay three times for one that works.
+**Owner** (satisfied): Fine by me. I'd rather pay for three, and get one that works.
 
 **Master** (with the pen): That one I'll sign.
 
@@ -158,9 +158,9 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Into the next** (the bracket, 4 s): it flies to the wrist of the arm and clicks in, and the picture draws back until the metal arm stands there whole. Then a second arm slides out of it sideways, in the same pose, all boxes and cylinders, and stops beside it. Only when it stands still does Software speak.
 
-*Rests on:* `git show 89a6a076:docs/012-dfm-review.md`, the second look that the owner asked for. It is wrist bracket 2: planned with two clampings, "now 3". The seat lies 88 mm down, the cutter stands out 91.5 to 96 mm where 45 are usual, and the check had counted that depth "as free"; since then it "takes a standard drill in a standard chuck". "Nearly all": from behind, a pocket 3 mm deep is left. How far the cutter bends is drawn larger than it is, and the coins are no prices. The record also counts all parts together, 14 clampings that became 17. The film does not say that: the owner saw it in the first sample and could not tell what was counted (1 January 2027), and of this one part each clamping can be seen.
+*Rests on:* `git show 89a6a076:docs/012-dfm-review.md`, the second look that the owner asked for. It is wrist bracket 2: planned with two clampings, "now 3". The hole lies 88 mm down. A Ø20 cutter usually stands 45 mm out of its holder; for this one it would have been 96, and the shop's table ends at 95. The check had counted that depth "as free"; since then it "takes a standard drill in a standard chuck". "Nearly all": from behind, a pocket 3 mm deep is left, with a cutter of 91.5 mm, which the shop has. In the first version of the scene the part was cut in half so that one could look in; the owner asked what was being cut there and why (1 January 2027), and from this side one sees the hole without it. How far the cutter bends is drawn larger than it is, and the coins are no prices. The record also counts all parts together, 14 clampings that became 17. The film does not say that: the owner saw it in the first sample and could not tell what was counted (1 January 2027), and of this one part each clamping can be seen.
 
-*Made from:* the bracket of that day out of git, drawn by script. The sample is `out/video/part-1/demonstration-cutter.mp4`.
+*Made from:* the bracket of that day out of git, drawn by script.
 
 ---
 
@@ -188,7 +188,7 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Mechanical** (small voice): We were lucky.
 
-**Owner** (calm): Then let's fix it before we aren't.
+**Owner** (calm): Well, let's fix it before our luck runs out.
 
 **Software** (shows, settled): So now there's one drawing.
 
@@ -294,7 +294,7 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Software** (shows, adding it up): If that chip only knows where the arm mustn't go, four still hit. If it knows the plan as well... none.
 
-**Owner** (a raised eyebrow): In the simulator.
+**Owner** (a raised eyebrow): In the simulator, though.
 
 **Software** (agreeing): In the simulator.
 
@@ -320,23 +320,23 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Electronics** (proud): There is! A hundred and two guards.
 
-**Owner** (puzzled, after the arm froze the second time): What's wrong with the screen?
+**Owner** (puzzled, after the arm froze the second time): Uh... what's wrong with my screen?
 
 **Software** (flat): Nothing.
 
-**Owner** (kindly, this is home ground): Then ask three things about each. What it guards against: how bad is that? How likely? And would anybody see it?
+**Owner** (kindly, this is home ground): Okay, so ask three things about every single one. If that goes wrong, how bad is it? How likely is it? And would anybody even see it?
 
 **Master** (trying it out): So if a part just breaks, and you can see it's broken...
 
-**Owner** (shows, simply): ...I change it. You guard what hurts somebody, what burns, and what goes wrong without telling you.
+**Owner** (shows, simply): ...I just swap it. You guard the stuff that hurts people, the stuff that burns, and the stuff that goes wrong and doesn't tell you.
 
 **Electronics** (counting, a little hurt): ...Eighteen had no answer. They're out.
 
-**Owner** (owning up): I signed one of those myself. A big box of capacitors, to get us through a power cut.
+**Owner** (owning up): And hey, I signed one of those myself. Big box of capacitors, for when the power cuts out.
 
 **Picture, two seconds, no voice:** a slip, "a box of capacitors", signed by the owner. The mains go; the box keeps the motors alight, while computer and controls go dark. The tick on the slip is taken back.
 
-**Owner** (shrugging at it): It kept the motors alive... and the controls were dead.
+**Owner** (shrugging at it): The motors stayed alive... and the controls were dead. Yeah. Not my finest hour.
 
 **Electronics** (brightening): But my second chip stays!
 
@@ -346,7 +346,7 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Master** (thinking ahead): So if a wire breaks, you'll see it, and you'll change it.
 
-**Owner** (dry, on the first knock): If I can get at it.
+**Owner** (dry, on the first knock): Yeah, if I can even get in there.
 
 **Into the next** (the owner's iron, 4 s): on "a wire breaks" it flashes inside the shoulder. A soldering iron comes and knocks against the shell. From the other side: knock. Then the shoulder is cut open for it, and there lies the wire.
 
@@ -366,21 +366,21 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Demonstration B** (Mechanical, then all, 14 s, 2 of them silent): iron and a loop of wire go into the shoulder, and its shell swells to make room for them. The joint comes out, turns by half a turn, each of its twelve screws lands in another one's hole, it goes back in with a good clunk, and the shell draws in again. Then what touches the joint lights up, then what touches that: cables, board carrier, shell, film. Each leaves the arm as a slip, on its word, until the picture is full.
 
-**Owner** (reasonable): If it fails, I want an easy replacement.
+**Owner** (reasonable): If one of these dies, I just want to swap it. No fuss.
 
 **Electronics** (eager): Easy! Each joint gets its own wires, made up on the bench, plugs and all.
 
-**Owner** (patient): Don't expect me to run a cable with its connectors through that hollow shaft.
+**Owner** (patient): Look, I'm not dragging a cable with big plugs on it through that skinny shaft.
 
 **Making** (shows, a little too happy): It wouldn't go anyway. Thirteen point four millimetres across the corners. The hole's thirteen.
 
 **Electronics** (giving in at once): Fine! Bare wire. But then somebody has to solder it, on the arm.
 
-**Owner** (unbothered): I'm okay with a soldering iron, if you leave enough room for me.
+**Owner** (unbothered): I'm fine with a soldering iron. Just give me some room in there, yeah?
 
 **Electronics** (generous): A hundred millimetres of spare wire. Enough to get it wrong twice.
 
-**Owner** (watching the line bulge): ...And now the shoulder's got fat. Perhaps we could turn the joint round?
+**Owner** (watching the line bulge): ...Great. Now the shoulder's got fat. What if we just turn the joint round?
 
 **Mechanical** (shows, working it out): Twelve screws in a ring... half a turn... yes. Same metal, same board!
 
@@ -404,13 +404,13 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **The ring:** the word "metal" once more. The gate stays shut, and the slip goes round.
 
-**Owner** (not surprised at all): That's just the next round. First the metal, then the boards, then the metal again.
+**Owner** (not surprised at all): Nah, that's just the next lap. First the metal, then the boards, then the metal again.
 
 **Master** (a little tired): And when does it stop?
 
 **Owner** (cheerfully): When it gets through the gate.
 
-**Owner** (an idea): And if I say stop?
+**Owner** (an idea): Okay, and what if I say stop?
 
 **Master** (suddenly careful): ...Stop?
 
@@ -432,7 +432,7 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Demonstration B** (Software, 7 s, 2 of them silent): a stamp comes down on an empty page: "pass". Then the copy of a bracket is sawn in two, the stamp still says "pass", is mended, and now says "fail". The real bracket stands beside it, whole.
 
-**Owner** (curious): How long does it take you lot?
+**Owner** (curious): So how long till you lot actually stop?
 
 **Master** (looking away): Once?... It took an hour.
 
@@ -444,11 +444,11 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Master** (learning): So now it's one small piece, finish it, report, and stop.
 
-**Owner** (a small smile): Funny. That works with people too.
+**Owner** (a small smile): Funny. Yeah, that works on people too.
 
 **Software** (owning up, flat): I've got one, too. Three times, my check said "pass"... without having looked at anything.
 
-**Owner** (interested): So how do you check a check?
+**Owner** (interested): Okay, so how do you check a check?
 
 **Software** (shows, dry): It has to say what it looked at. Then you take a copy, and you break something on purpose.
 
@@ -482,13 +482,13 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Mechanical** (fond of it): Our first lock, before this one, had nine springs and a tiny latch.
 
-**Owner** (thinking): Can we make it simpler, with nothing fragile in it? And what wears, I want to change myself.
+**Owner** (thinking): Can we make it simpler? Nothing in there that snaps. And when something wears out, I want to swap it myself.
 
 **Mechanical** (shows, letting go of it, then warming up): Then the springs go. The latch goes. Just shallow ramps, on plastic pads. You turn it, and it wedges!
 
 **Picture, two seconds, no voice:** the slip comes forward, and on it stands the risk: "A tool is carried off with its lock not quite shut, and falls."
 
-**Owner** (pointing at it): And what answers this one?
+**Owner** (pointing at it): Right. So what have we got against this one?
 
 **Master** (remembering): It clicked. Can I lift it?
 
@@ -502,17 +502,17 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Electronics** (dignified): Thank you.
 
-**Owner** (not done yet): And how do I know that works?
+**Owner** (not done yet): And how do I know that actually works?
 
 **Software** (shows, a little wicked): I wrote a bad program, that just believes the switch. The test caught it.
 
-**Owner** (the real question): Good. And when does yours get it wrong?
+**Owner** (the real question): Nice. And when does yours get it wrong?
 
 **Software** (shows, straight): Leave out one of those pads, and it still feels tight to me. The tool can't fall. But it wobbles.
 
 **Making** (practical): So it's in the manual. Build the lock, count the pads. And pull on the first tool, by hand.
 
-**Owner** (content, on the tug): That I can do.
+**Owner** (content, on the tug): Yeah, I can do that.
 
 **Written on the slip** (made by Mechanical and Software, signed by the owner; a third box, "what is left", stays open): Answer. Test. What is left.
 
@@ -538,17 +538,17 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Mechanical** (rueful): Twice.
 
-**Owner** (at ease): Me too. That's normal. It got caught, and now it's up there.
+**Owner** (at ease): Yeah, me too. That's normal. It got caught, and now it's up there.
 
 **Master** (to the owner): And you never drew a line of it.
 
-**Owner** (plain, and a little proud): No. I ran it, like any other project.
+**Owner** (plain, and a little proud): Nope. Not one. I just ran it, like any other project.
 
 **Master** (the question from the start, grown up): So is it right?
 
 **Owner** (relaxed): Don't take my word for it.
 
-**Owner** (pointing at the list): There are ten things the arm has to do, each with a number, and a test.
+**Owner** (pointing at the list): There's ten things this arm has to do. Every one's got a number, and a test.
 
 **Mechanical** (reading one out): Touch the same spot twenty times, within half a millimetre.
 
@@ -562,7 +562,7 @@ Twelve and a half minutes, in English. The film is made: `out/video/part-1/openm
 
 **Making** (after a beat): The owner's soldering iron.
 
-**Owner** (amused, getting up): Bring both.
+**Owner** (amused, getting up): Ha! All right, bring both.
 
 **Sound:** the picture goes black. One click.
 
