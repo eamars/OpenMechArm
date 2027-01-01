@@ -528,11 +528,11 @@ Thirteen and a half minutes, in English. The film is made: `out/video/part-1/ope
 
 ## 11. One last question
 
-**To take away:** everybody was wrong once, and the design is better for it, as each time the way of working took it in. Whether it is right is nobody's to say: what the thing has to do is written down with a figure and a test. And whoever makes it and whoever mends it belong into the first drawing.
+**To take away:** everybody was wrong once, and the design is better for it, as each time the way of working took it in. What can still go wrong is never nothing, so it stands on a list and is scored. The list changes the design, and each change of the design goes back onto the list. And whoever makes it and whoever mends it belong into the first drawing.
 
 **Demonstration** (Making, 6 s, 3 of them silent): on "what would you draw first?" the sheet is empty. A pencil draws the tool holder. Then, after a beat, the soldering iron. Then the arm grows round the two.
 
-**Else:** the whole arm at rest, as a drawing. Seven slips come back as small pictures and hang round it on the ring, each with the face of whoever was wrong there: the click (Master), the holder on the wall (Making), the boxes and the second hit (Mechanical, hence "Twice"), the hundred and two guards (Electronics), the box of capacitors (the owner), the "pass" for an empty page (Software). On "it got caught" each gets its tick. On "you never drew a line" stands "drawn by the owner: 0 lines", and under it the plan from scene 2 with its gates. The ten things are ten lines, each with a figure and a trial, and only the one that is read out can be read. Beside it a probe touches one place twenty times, and its plug is pulled in between.
+**Else:** the whole arm at rest, as a drawing. Seven slips come back as small pictures and hang round it on the ring, each with the face of whoever was wrong there: the click (Master), the holder on the wall (Making), the boxes and the second hit (Mechanical, hence "Twice"), the hundred and two guards (Electronics), the box of capacitors (the owner), the "pass" for an empty page (Software). On "it got caught" each gets its tick. On "you never drew a line" stands "drawn by the owner: 0 lines", and under it the plan from scene 2 with its gates. The DFMEA is a sheet with five of its real lines, as an engineer knows it: failure mode, S, O, D and RPN, each letter with its word under it. The figures come as they are named. Beside it stands what is being scored: the old lock, then the new one, on which D goes from 4 to 2 and the RPN from 56 to 28. Then a pad is gone from the new lock, and a new line pushes its way in with 80. The pads are counted, one, two, three. At the end an arrow goes from the sheet to the arm, and one from the arm back to the sheet.
 
 **Master** (looking at all of it): So everybody at this table was wrong once.
 
@@ -544,15 +544,17 @@ Thirteen and a half minutes, in English. The film is made: `out/video/part-1/ope
 
 **Owner** (plain, and a little proud): Nope. Not one. I just ran it, like any other project.
 
-**Master** (the question from the start, grown up): So is it right?
+**Master** (eager): So nothing can go wrong any more?
 
-**Owner** (relaxed): Don't take my word for it.
+**Owner** (amused): Ha, no. But whatever can is on one list. Engineers call it a DFMEA.
 
-**Owner** (pointing at the list): There's ten things this arm has to do. Every one's got a number, and a test.
+**Owner** (shows, this is home ground): Same three questions, now with their proper names. Severity, occurrence, detection. Multiply them, and that's your RPN.
 
-**Mechanical** (reading one out): Touch the same spot twenty times, within half a millimetre.
+**Mechanical** (shows, proud): The old lock scored fifty-six. We changed it, and asked again. Twenty-eight!
 
-**Making** (reading on, with pleasure): And cut the power in between.
+**Making** (shows, a little wicked): But the new lock brought a new line. Leave a pad out, and nobody notices. Eighty!
+
+**Owner** (shows, simply): So now you count the pads. See? The list changes the arm, and the arm changes the list.
 
 **Master** (to Making): One last question. If you started all over again, what would you draw first?
 
@@ -572,6 +574,6 @@ Thirteen and a half minutes, in English. The film is made: `out/video/part-1/ope
 
 **Card, hard on that word, five seconds, no voice:** OpenMechArm. Part 2: manufacturing, first tests and verification. It stands as the title of Part 1 did, and the drawing beside it becomes the arm.
 
-*Rests on:* the ten things and their trials in [`requirements.md`](../../requirements.md); the one read out is R4. The parts, boards and programs are the agents' work, as the repository's history shows; the owner decides, asks and tries. Nothing is said here about how far the project is: that changes, and the film does not.
+*Rests on:* [`dfmea.md`](../../dfmea.md): the lock is W9, 56 with the latch and 28 with the wedge ring, as the wrist feels it tighten; the pad left out is W12; the other three are M5, W8 and W10. That page orders its lines by S x O x D and lets a rule decide, so nobody says here that the 56 had the lock changed: the owner wanted it simpler. The count of the pads and the pull by hand came from W12. The parts, boards and programs are the agents' work, as the repository's history shows; the owner decides, asks and tries. Nothing is said here about how far the project is: that changes, and the film does not.
 
 *Made from:* the arm as a line drawing by script; the slips' pictures from the film's own scenes.

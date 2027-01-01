@@ -26,7 +26,7 @@ They sit in this order, from left to right, and keep their seats through both pa
 
 - **The agents are robots, the owner is a person.** So one sees at once who is what. The owner is called "the owner" and not by name, and the picture is of nobody.
 - **Each robot's loudspeaker glows with its voice.** Nobody moves their lips.
-- **Who speaks grows and has a bubble;** the others fade and stay. Two may speak at once. A bubble holds 16 words or two lines; what is longer goes into a second one.
+- **Who speaks grows and has a bubble;** the others fade and stay. Two may speak at once. On the upper edge of every bubble stands the speaker's name, in their colour (owner, 2027-01-01). A bubble holds 16 words or two lines; what is longer goes into a second one.
 
 **Two kinds of picture, never mixed** (owner, 2027-01-01: "picture is better than talking", and one of the coordinators tells what is shown):
 
