@@ -405,13 +405,14 @@ JOINING = ["to the print", "from the print"]
 # ---- trying them
 
 MEETS = 0.05                    # mm that two things which are meant to meet may go into each other
+GIVES = 3.5                     # and the hotend's springy finger the side of its holder's mouth, as it is drawn stiff here
 
 
 def meant(tool, name=""):
-    """What this tool is meant to meet: its plate its own holder, the lock ring that holder's studs, the probe what it feels, and the nozzle the print that it comes to or leaves. The beginning
-    of one name, and what is in the other."""
+    """What this tool is meant to meet: its plate its own holder, and so the hotend's springy finger, the lock ring that holder's studs, the probe what it feels, and the nozzle the print that it comes to or leaves. The beginning
+    of one name, what is in the other, and how far they may go into each other if that is more than MEETS."""
     own = f"holder, {TOOLS[tool]}, plate"
-    return [(own, "lock ring"), (own, "tool plate"), *([("hot plate", "touch probe")] if tool == 2 else []),
+    return [(own, "lock ring"), (own, "tool plate"), *([("hot plate", "touch probe")] if tool == 2 else []), *([(own, "hotend, wedge, finger", GIVES)] if tool == 1 else []),
             *([("nozzle", "hot plate"), ("nozzle", "finished print")] if name in JOINING else [])]
 
 
@@ -443,7 +444,7 @@ class Room(trial.Scene):
             if dist >= trial.NEAR or not (self.arm[g].any() or self.tool[g].any()) or self.tool[g].all():        # what stands does not come nearer to what stands, nor a tool to itself
                 continue
             a, b = (self.names[i] for i in g)
-            if dist > -MEETS and any((a.startswith(x) and y in b) or (b.startswith(x) and y in a) for x, y in self.may_touch):
+            if any(dist > -(way[0] if way else MEETS) and ((a.startswith(x) and y in b) or (b.startswith(x) and y in a)) for x, y, *way in self.may_touch):
                 continue
             near.append((dist, " / ".join(sorted(map(arm_model.thing, (a, b))))))
         return min(near)[1] if near else None

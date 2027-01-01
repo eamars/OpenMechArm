@@ -149,9 +149,10 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 #### The tube and the tool's wires
 
-- **Tube and wires come in one braided sleeve,** 1.20 m from the mast to the tool: two wires of 18 AWG with the tool's 24 V, and for the Rapido the four of its extruder's motor.
-- **They are tied to the plate, not to a plug.** A third post on it has a groove in line with the nozzle, 78 to 90 mm behind its tip, and two cable ties. So neither the plugs nor the inlet feel the tube's pull.
-- **It hangs on the side of the mast that looks at the arm,** 20 mm below the top, and leaves it level. From the mast's front, beside the camera, the same tube caught on the upper arm.
+- **Tube and wires come in one braided sleeve,** 1.15 to 1.18 m from the mast to the tool, tried on the arm before it is cut: two wires of 18 AWG with the tool's 24 V, and for the Rapido the four of its extruder's motor.
+- **They are tied to the plate, not to a plug.** A third post on it has a groove in line with the nozzle, 78 to 90 mm behind its tip, and two cable ties. So neither the plugs nor the inlet feel the tube's pull. Every other wire of the tool has a tie before its plug as well: the three for CAN on the back of that post, the heater's on the edge of the arm that leads to the board, both fans' on the tops of the other two posts, and the sensor's on the board's.
+- **At the mast it ends in a printed bracket,** tied down at 700 mm over the bench, and leaves it downwards. The same bracket carries the spool, and the plug of the 24 V behind the tie. From the mast's front, beside the camera, the same tube caught on the upper arm. Level, from the mast's side, it turned the waiting tool.
+- **It turns the waiting tool all the same,** a little. A springy finger beside the wedge holds the tool against it ([`mechanics.md`](../../mechanics.md#changing-tools)).
 - **The pull is up to 7 N,** and the tightest bend has a radius of 66 mm, in simulation with the heaviest bundle, for a tool change, the pipe, the dome and a layer at 200 mm, over v2's skin and with the mast in its new place. The post is reckoned for 30 N, for a hand or a knot: 2.5 MPa, of 5 allowed.
 - **In its holder the tube leans on the holder's plate and one of its posts** and slides along them, whenever the tool is taken or put back, and lies there while the tool waits. The sleeve takes that and is replaced when it is worn; the post is round and gets nothing on it.
 - **It touches no part of the arm** in the pipe, the dome or at 200 mm. 50 mm longer it brushes the spool.
@@ -222,7 +223,7 @@ The tool then carries a hotend and its fans only. The lightest hotend found is [
 
 ## The filament's line, in every option
 
-A line from the spool to the tool is there whichever way is chosen (owner, 2026-12-26). It is not drawn yet, and it has to be, with the tool:
+A line from the spool to the tool is there whichever way is chosen (owner, 2026-12-26). How it runs now: "The tube and the tool's wires", above. What it had to do:
 
 - **It goes to the tool, not along the arm.** The tool is set down in its holder with its line on, and the arm leaves to take another tool. A line clipped to the arm could not stay behind.
 - **Where it comes from:** the spool stands on the bench. From where the line hangs, a point above and behind the arm, decides how much of it lies slack and what it can catch on.

@@ -45,6 +45,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "a
 import buses  # noqa: E402
 import dims  # noqa: E402
 import dynamics  # noqa: E402
+import loads  # noqa: E402
 import mounts  # noqa: E402
 import outlines  # noqa: E402
 import tool_change  # noqa: E402
@@ -91,6 +92,7 @@ SLIDES = 0.2                    # friction of the tool in its recess, and of the
 AWAY = (0.0, 0.0, -5.0)         # m: where something is that is not there now
 NEARS, LOOKS = 0.15, 0.02       # m from the flange to a tool from which on it has its weight and can be touched, where there are several; and s between two looks at that
 GIVES = 3.0                     # kg that swing on the springs a holder stands on here, instead of the arm's end (assumed: they only have to be heavy enough for steps of 1 ms)
+NOSE = 0.02                     # kg that swing with the nose of the hotend's finger here (assumed: heavy enough for steps of 1 ms, and light beside the tool)
 STIFF, HARD = (0.004, 1.0), (0.99, 0.999, 0.0005, 0.5, 2.0)             # MuJoCo's contacts, as hard as a step of 1 ms allows
 
 
@@ -162,6 +164,22 @@ def outlined(spec, tools):
             spec.body(body).add_geom(name=f"{part}, piece {k}", type=mujoco.mjtGeom.mjGEOM_MESH, meshname=mesh, mass=0, group=3)
 
 
+def springy(spec):
+    """The finger on the hotend's wedge gives (CAD/loads.py, finger), where its outline would be a hard stop: its nose is a part of its own here, on a spring, and the rest of it touches nothing."""
+    tool, out = spec.body("hotend"), tool_change.bought.all_frames()["hotend finger"][1][:, 1]
+    its = [g for g in tool.geoms if g.name.startswith("hotend, wedge, finger")]
+    nose = tool.add_body(name="hotend, finger")
+    gives = loads.finger()[0] * 1000
+    nose.add_joint(name="hotend, finger", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=out, stiffness=gives, damping=0.4 * math.sqrt(gives * NOSE), armature=NOSE)
+    for geom in its:
+        if geom.name.endswith("nose"):
+            as_drawn = dict(name=geom.name, type=geom.type, size=geom.size.copy(), fromto=geom.fromto.copy(), mass=geom.mass, rgba=geom.rgba.copy())
+            spec.delete(geom)
+            nose.add_geom(**as_drawn)
+        else:
+            geom.contype = geom.conaffinity = 0
+
+
 def another(name):
     """What a tool that lies in this holder already has in the way of a second one: its plate and its screws, as MuJoCo's XML."""
     place = tool_change.waiting(tool_change.TOOLS.index(name))
@@ -183,6 +201,8 @@ def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
     spec = mujoco.MjSpec.from_string(tool_change.scene_xml(another(name) if full else "", tools=tools, plate=name != "gripper"))
     bevelled(spec)
     outlined(spec, tools)
+    if "hotend" in tools:
+        springy(spec)
     for tool in tools:
         stands, holder = tool_change.holder_at(tool)[:3, :3], spec.body(f"holder, {tool}")
         holder.mass, holder.inertia, holder.ipos, holder.explicitinertial, holder.gravcomp = GIVES, [.012] * 3, [0, 0, .165], True, 1.0

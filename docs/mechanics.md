@@ -47,6 +47,8 @@ The printing plate and the powder machine stand there in turn, so they overlap i
 
 - **320 mm are left between the arm's reach and the front edge.** There the front camera and the buttons stand, and the person beyond them has the reach before them, not over them.
 - **The camera's mast stands at the left edge,** the spool beside it, 28 mm beyond what the arm sweeps in its jobs. A hand-guided arm can reach the mast.
+- **One printed bracket on the mast holds the spool, and the end of the hot tool's tube.** There the tube and the tool's two wires are tied down, and the wires' plug sits behind that hold. So the arm pulls at the mast, not at the plug. A printed strap round the profile holds the bracket with four screws: nothing goes into the profile's slots, and both can be put on with the mast standing.
+  The tube is 1.15 to 1.18 m long from there to the tool. Its length is tried on the arm before it is cut.
 - **The power box hangs upright under the front edge,** its door with the reset button and its lamp towards the person. So the frame leaves a space 400 wide, 500 high and 160 deep free there, 90 mm from the left corner on.
 - **The wires from the box to the arm run under the top** and come up through a hole of Ø30, its middle 40 mm behind the base plate's edge and 75 to the left of the arm's middle, both its edges rounded by 3 mm ([`electrics.md`](electrics.md), "The power box"). A clip every 350 mm holds them up.
 
@@ -136,6 +138,8 @@ Before both, the arm stands on its brakes with its drives off, the flange clear 
 3. **The switch under the ring then says "shut".** If it does not, the ring is hardly turned: squeeze once more. Until then the tool gets no power and no job begins. Then pull at the tool: it must not rock.
 4. **Off:** hold the tool first, as it comes loose at once. Then squeeze a lever end against its rest for opening. It takes about half as much.
 
+**Put into its holder by hand, a tool has to lie flat in the recess and not rock.** If it rocks, its rim stands on the recess's edge or on a chip.
+
 Nobody has done this on a real mount yet.
 
 ## Changing tools
@@ -156,11 +160,14 @@ Nobody has done this on a real mount yet.
 - **If the 48 V die as a tool slides in,** the arm sinks until its brakes hold, and in 0.1 s of the way the wrist lands on the holder's plate with up to 860 N, by the simulator, whose joints have no friction. The holder stands that (`python CAD/loads.py`): its posts tip up on one edge and come back. The lock carries none of it. **Only a cut without warning does that:** the 48 V supply itself dying, its fuse, a broken trunk, the main switch. At the button and the grip the arm brakes first and stands on its brakes when the power goes, so nothing falls ([`safety.md`](safety.md#the-emergency-stop-in-two-steps)). A power cut is carried by the UPS.
   - **What it does to the arm,** for some hundredths of a second: the base joint's bearing gets twice the moment it may carry for good. In a knock its static rating counts, by EYOU's manual (tables 3-9 and 3-14): it keeps x2.8, and x2 is asked, so it takes no harm. The shoulder's gear gets half more than its limit for a moment, 182 N·m, which EYOU says no shock may pass, or screws may loosen and parts be damaged. It does not say from where on. By another maker a gear of that size skips teeth from 330 on, x1.2 more than it gets. So the gear should live, without much to spare.
   - **Afterwards** the arm asks for the shoulder's zero by itself, as gravity has to bear it out before it is switched on. 
-  - **Nothing stays caught.** Tried in the simulator with the power cut at 260 moments of the slide, with all three tools: the arm came out each time.
+  - **Nothing stays caught.** Tried in the simulator with the power cut at 260 moments of the slide, with all three tools: the arm came out each time. Cut as the arm comes down on the waiting hot tool, at a holder 0.7 mm off, it may leave the tool leaning by 1 to 2°. It takes it the next time all the same.
 - **Without power a tool comes off with a key:** the plate's two screws and the foot's two on the bench can be reached from above with the arm still there. Foot and posts go away backwards, the plate down and out, and a hand can then turn the ring.
 - **J6 has two torques for this:** 7.5 N·m to shut, less than its everyday limit of 9, and up to 16 to open, only while it turns the ring at a holder. The lock opens with 2.5 to 9.6 N·m, by how hard it was shut and how slippery it is, and J6 has x1.4 of that even if its gear loses 40 %. J4 stands nearly in line with J6 at the touch probe's holder and holds against all of its push there. It has x1.5, as a gear that is pushed back holds what its motor gives before the losses, 14.3 N·m, or more. Only from a friction of 0.2 on would it need a hand at the lever ends.
   Always 16 would not do: a tool that is stuck somewhere could then be twisted off its balls (`python CAD/tool_mount.py`).
-- **A knocked tool stays where the arm can take it.** It creeps by 0.7 mm at most in its recess. It lies there by its own weight, without a spring. A wider nest would let it creep by twice the added air, so only its mouth is wide.
+- **A tool that is brushed as it waits stays where the arm can take it.** It lies in its recess by its own weight, without a spring, and has some 0.7 mm of air there. What it can do besides is turn, as only friction holds it that way. A wider nest would let it creep by twice the added air, so only its mouth is wide.
+  - **The touch probe and the gripper** stand a push of 3 N from every side, about the weight of 300 g. The hot tool, with its tube on it, stands 3 N from its sides, 2.5 towards the back and 1.5 towards the arm. From 2 N towards the arm on, it tips out of its holder.
+  - **The hot tool's tube turns it,** with up to some 50 N·mm by how it happens to be curled. So its printed wedge has a springy finger, whose nose lies lightly against the side of the holder's mouth. It gives by 1 mm for 3.3 N: stiff enough to hold the tool within a degree or so of its place, and soft enough that J6 can still turn the tool those 2° it needs as the lock opens.
+    Pushed in by 3 mm, its plastic is stretched by 0.7 %, along its layers and for a moment. If it breaks one day, the arm finds the tool turned, and goes up without it.
 - **A holder's place is measured once, with the touch probe,** when it is put up and again when it has been moved. An arm that has been measured finds it to about 0.3 mm ([`accuracy.md`](accuracy.md)), a third of what the holder forgives.
 - **The touch probe waits on the base plate,** at its rear corner on the open side, low, so that the arm always has it to find the other holders. The same plate stands there on two shorter posts, without a foot, open away from the arm.
   In the simulator the arm takes it from its resting pose in 25 s. Of the working poses it costs 0.1 % in front, 5.0 % at the sides and 6.8 % behind the arm.

@@ -9,9 +9,11 @@ the arm at the drawn holder, with weight, contact and the lock ring's friction (
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
+import mujoco
 import numpy as np
 
 import holders
@@ -40,6 +42,9 @@ LED = [("hotend", False, "going down onto the hotend", "over", 14.7), ("hotend",
        ("hotend", True, "leaving the hotend in its holder", "over", 3.2)]       # where a change is stopped: the tool, whether it was on, what the change was at, and how far it was with that, as in When
 TIGHT = tool_mount.pulls()[0]   # N at the three heads together: a lock that J6 has shut holds a tool with more than that
 OPEN = dims.MOUNT_TURN
+# what the filament's tube does to the waiting hotend: N and N·mm, as in `pulled`. Worked out with a tube of 1.2 m from its hold on the mast, curled in five ways (docs/mechanics.md): the strongest twist; that of
+# a tube and sleeve half as stiff again; and the weakest of all
+TUBE, STIFF_TUBE, WEAK_TUBE = ("its tube turning it by 51 N·mm", (-0.05, 0.10, -0.26), (44.0, 23.4, -50.9)), ("a stiff tube turning it by 80 N·mm", (-0.07, 0.16, -0.41), (69.7, 37.7, -79.7)), ("its tube turning it by 9 N·mm", (0.18, 0.31, -0.17), (41.1, 45.2, -9.2))
 said = []
 
 
@@ -75,10 +80,10 @@ class Seen:
 
     @property
     def touched(self):
-        """All that touched, but for what is there to touch: the mount's balls, and the tool's plate and the ring in their own holder. And the flange on
+        """All that touched, but for what is there to touch: the mount's balls, and the tool's plate, the hotend's springy finger and the ring in their own holder. And the flange on
         that holder, which has its own figure, .rubs: how hard."""
         own = f"holder, {self.there.name}, plate"
-        fine = lambda pair: any(p.startswith(("ball ", "head ")) for p in pair) or own in pair and any("tool plate" in p or p in ("lock ring", "tool flange") for p in pair)
+        fine = lambda pair: any(p.startswith(("ball ", "head ")) for p in pair) or own in pair and any("tool plate" in p or p in ("lock ring", "tool flange", "hotend, wedge, finger, nose") for p in pair)
         return sorted(" / ".join(pair) for pair in self.there.arm.hit if not fine(pair))
 
 
@@ -141,8 +146,11 @@ def at_rest(there):
 
 
 # ---- as it should go
-def there_and_back(name, **how):
+def there_and_back(name, tube=None, **how):
     there = ready(name, **how)
+    if tube:
+        pulled(there, *tube[1:])
+        there.arm.clock.run(1.5)
     its, seen, took = go(there, name)
     mount = there.board.own.mount
     good = its.done and there.locked and mount.supplied == (name != "touch probe") and there.board.link.tool["told"] == name and at_rest(there)
@@ -151,8 +159,57 @@ def there_and_back(name, **how):
     good = good and back.done and not there.locked and there.ring < 0.1 - OPEN and there.gap[0] > 50 and at_rest(there) and there.board.link.tool["told"] is None
     where = "" if not how else f", its holder {' '.join(f'{x:+.1f}' for x in how.get('off', (0, 0, 0)))} mm off" + (f" and turned by {how['turned']:+.1f} degrees" if "turned" in how else "")
     say(good and beside < 0.05 and not seen.touched and not seen.rubs and seen.holds and seen.behind < 0.9 and mount.too_soon == 0 and 0 < seen.leaves < 1.2 * changes.CLEARS,
-        f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, its studs with {seen.studs:.0f}, left at {seen.leaves:.0f} mm/s at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
+        f"the {name}{where}{', ' + tube[0] if tube else ''}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, its studs with {seen.studs:.0f}, left at {seen.leaves:.0f} mm/s at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
         f"touched besides: {', '.join(seen.touched + ([f'the flange a stud, with {seen.rubs:.0f} N'] if seen.rubs else [])) or 'nothing'}{'' if its.done and back.done else '. ' + its.failed + back.failed}")
+
+
+class pulled:
+    """A force and a turning moment on the tool from outside, N and N·mm, about its middle of weight and in its holder's directions: x across, y towards the arm, z up. They go along with the tool."""
+
+    def __init__(self, there, force=(0, 0, 0), moment=(0, 0, 0)):
+        self.there, self.force, self.moment = there, np.array(force, float), np.array(moment, float)
+        self.its = [b for b in range(there.model.nbody) if holders.belongs(there.model, b, there.name)]
+        there.arm.clock.every(holders.TICK, self._pull, first=holders.TICK / 2)
+
+    def _pull(self):
+        m, d = self.there.model, self.there.data
+        r, mass = d.xmat[self.there.holder].reshape(3, 3), m.body_mass[self.its]
+        force, middle = r @ self.force, mass @ d.xipos[self.its] / mass.sum()
+        d.xfrc_applied[self.there.body] = [*force, *(r @ self.moment / 1000 + np.cross(middle - d.xipos[self.there.body], force))]
+
+
+def pulled_by_its_tube():
+    """The filament's tube with its wires hangs on the waiting tool and turns it, one way or the other, as it happens to be curled. The finger on the tool's wedge then holds it where the arm takes it."""
+    for tube, how in ((STIFF_TUBE, {}), (WEAK_TUBE, {}), (TUBE, dict(off=(0.7, 0.7, 0.2), turned=0.8)), (TUBE, dict(off=(-0.7, 0.7, -0.2), turned=-0.8))):
+        there_and_back("hotend", tube=tube, **how)
+
+
+def pushed_by_a_hand():
+    """A hand or a sleeve brushes a waiting tool for a second."""
+    for name, pushes in (("hotend", ((3.0, 0), (-3.0, 0), (0, 1.5), (0, -2.5))), ("touch probe", ((3.0, 0), (-3.0, 0), (0, 3.0), (0, -3.0))), ("gripper", ((3.0, 0), (-3.0, 0), (0, 3.0), (0, -3.0)))):
+        for x, y in pushes:
+            there = ready(name)
+            tube, where = pulled(there, *(TUBE[1:] if name == "hotend" else ())), ("from its left" if x > 0 else "from its right") if x else "towards the arm" if y > 0 else "towards the back"
+            there.arm.clock.run(1.0)
+            tube.force += [x, y, 0]
+            there.arm.clock.run(1.0)
+            tube.force -= [x, y, 0]
+            there.arm.clock.run(0.5)
+            its, seen, _ = go(there, name)
+            say(its.done and there.locked and at_rest(there), f"the waiting {name} is brushed {where} with {abs(x or y):g} N, and is taken all the same{'' if its.done else ': ' + its.failed}; pressed with {seen.press:.0f} N at most")
+
+
+def turned_as_it_waits():
+    """Turned further than the arm takes it, as by a harder push or with a broken finger: it goes up without it."""
+    there = ready("hotend")
+    d, at, axis = there.data, there.at["hotend"], there.data.xpos[there.holder].copy()
+    turn, now = math.radians(6.0), d.qpos[there.at["hotend"]:][:7].copy()
+    z = np.array([[math.cos(turn), -math.sin(turn), 0], [math.sin(turn), math.cos(turn), 0], [0, 0, 1]])
+    d.qpos[at:at + 3] = axis + z @ (now[:3] - axis)
+    mujoco.mju_mulQuat(d.qpos[at + 3:at + 7], np.array([math.cos(turn / 2), 0, 0, math.sin(turn / 2)]), now[3:])
+    there.arm.clock.run(0.3)
+    its, seen, _ = go(there, "hotend")
+    say(its.failed and not there.locked and at_rest(there) and not fell(there), f"the waiting hotend stands turned by 6 degrees: {its.failed or 'taken'}; pressed with {seen.press:.0f} N at most")
 
 
 def straight():
@@ -679,7 +736,7 @@ def dies(there, when, how="the 48 V die"):
 
 def power_dies(*cases, off=(0.0, 0.0, 0.0)):
     """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold. Led out afterwards it leaves the tool in its holder,
-    or, where its ring does not open to its end, brings it along with the ring felt shut. A tool that was sliding in or out comes along too, with a word that nobody has felt its ring."""
+    or, where its ring does not open to its end, brings it along with the ring felt shut. A tool that is left askew has to be taken again. A tool that was sliding in or out comes along too, with a word that nobody has felt its ring."""
     for on, says, by, at in cases:
         there, slides = ready("hotend", on=on, off=off), says in ("putting the hotend into its holder", "taking the hotend out of its holder")
         when = When(there, says, by, at)
@@ -691,8 +748,12 @@ def power_dies(*cases, off=(0.0, 0.0, 0.0)):
         asks = asked_by_hand(there)
         went = asks("set up") or asks("switch on") or asks("lead out")
         well = seated(there) and at_rest(there) and (there.board.link.tool["state"] == "on" if slides else there.board.link.locked == "hotend") if there.locked else left_there(there)
+        leans = not there.locked and not well and at_rest(there)
+        if leans:                                               # the wrist knocked it askew as it fell, as its finger does not let it turn out of the way
+            its, _, _ = go(there, "hotend")
+            well = its.done and there.locked and at_rest(there)
         say(not went and well and press < MOST and seen.studs < AT_STUDS,
-            f"the 48 V die as it is {when.words} (its ring {OPEN + ring:.0f} degrees from open): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most; led out {'without it' if not there.locked else 'with it, and nobody has felt its ring' if slides else 'with it, its ring felt shut'}{'; ' + went if went else ''}")
+            f"the 48 V die as it is {when.words} (its ring {OPEN + ring:.0f} degrees from open): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most; led out {'without it, which leans in its holder, ' + ('and it is taken all the same' if well else 'and it is not taken again') if leans else 'without it' if not there.locked else 'with it, and nobody has felt its ring' if slides else 'with it, its ring felt shut'}{'; ' + went if went else ''}")
 
 
 def power_dies_taking():
@@ -1009,7 +1070,7 @@ def until_done(there, most=20.0):
 
 CHECKS = [straight, off_sideways, off_and_turned, off_and_too_low, up_to_the_studs, ring_jams, tight_early_or_late, never_tight, stops_too_early, put_on_by_hand, hardly_shut_by_hand, leads_out_only_tight,
           jams_at_a_turned_holder, shuts_at_any_holder, felt_once_is_enough, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in,
-          something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off,
+          something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, pulled_by_its_tube, pushed_by_a_hand, turned_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off,
           stopped_on_the_way, led_out_taking, led_out_putting_back, out_from_each_degree_straight, out_from_each_degree_turned, out_from_each_degree_turned_back, out_from_each_degree_at_the_probe, out_with_no_tool_seated,
           out_when_the_tool_vanished, trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_dies_beside, power_dies_sliding, grip_let_go_sliding, power_dies_hardest, 
           power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
