@@ -28,16 +28,19 @@ Y, STEP = fall.dynamics, 2e-5
 WRISTS = ((0, 0), (90, 0), (90, 90))                            # J4 and J5, degrees
 
 
-def follow(case):
-    """One case: joint (1 or 2) that meets its stop on its side `way`, or None; q and v, degrees; rubs and brakes, N·m, or drives = what each motor may push with. Returns what each gear and bearing got at the
+def follow(case, arm=None):
+    """One case: joint (1 or 2) that meets its stop on its side `way`, or None; q and v, degrees; rubs and brakes, N·m, or drives = what each motor may push with;
+    ground = what a site of the arm lands on, if anything: (the site, N/m, m over the bench). arm: another than the one with 2 kg on its bare flange. Returns what each gear and bearing got at the
     most, as shares, or None if the stop was not met."""
     import dims as D
-    m, d, joints = Y.loaded_model()
+    m, d, joints = arm or Y.loaded_model()
+    step, after = case.get("step", STEP), case.get("after", 0.45)
+    mujoco.mj_resetData(m, d)
     D.STOP_RING = {**D.STOP_RING, **case.get("rings", {})}                  # only now: the model is made with the rings that are drawn
     spec = [j["spec"] for j in joints]
     k, rotor, rare = (np.array([s[of] for s in spec], float) for of in ("stiffness", "rotor_inertia", "momentary_torque"))
     m.dof_armature[:] = m.dof_damping[:] = m.dof_frictionloss[:] = 0
-    m.opt.timestep, m.opt.integrator = STEP, mujoco.mjtIntegrator.mjINT_EULER
+    m.opt.timestep, m.opt.integrator = step, mujoco.mjtIntegrator.mjINT_EULER
     m.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT | mujoco.mjtDisableBit.mjDSBL_LIMIT | mujoco.mjtDisableBit.mjDSBL_ACTUATION
     stop, way, air = case["stop"], case.get("way", 1), case["stop"] is None
     i = 1 if air else stop
@@ -52,9 +55,9 @@ def follow(case):
     mujoco.mj_fullM(m, d, full)
     light = np.diag(full) * rotor / (np.diag(full) + rotor)
     damps, turned, turns = 2 * 0.03 * np.sqrt(k * light), d.qpos[:6].copy(), d.qvel[:6].copy()              # 3 % of critical, as in bite.py
-    gears, bearings, met = np.zeros(6), np.zeros(6), None
-    for n in range(int(case.get("long", 1.0) / STEP)):
-        t, q, v = n * STEP, d.qpos[:6], d.qvel[:6]
+    gears, bearings, met, ground, moves = np.zeros(6), np.zeros(6), None, case.get("ground"), np.zeros((3, m.nv))
+    for n in range(int(case.get("long", 1.0) / step)):
+        t, q, v = n * step, d.qpos[:6], d.qvel[:6]
         gear, deep, back = k * (turned - q) + damps * (turns - v), 0.0 if air else way * q[i] - meets, 0.0
         if deep > 0:
             met = t if met is None else met
@@ -64,6 +67,10 @@ def follow(case):
                 back += (Y.GIVES_BACK if way * v[i] < 0 else 1.0) * share * np.interp(x / thick, squeeze, stress) * (min(wide / 2, inner) + min(wide / 2, outer)) * long * lever / 1000 * (x > 0)
         d.qfrc_applied[:6] = gear
         d.qfrc_applied[i] -= way * back
+        if ground and (sunk := ground[2] - d.site_xpos[ground[0]][2]) > 0:
+            met = t if met is None else met
+            mujoco.mj_jacSite(m, d, moves, None, ground[0])
+            d.qfrc_applied[:6] += moves[2, :6] * ground[1] * sunk
         if air or met is not None:
             np.maximum(gears, np.abs(gear) / rare, out=gears)
             if n % 15 == 0:
@@ -78,13 +85,13 @@ def follow(case):
         if "drives" in case:
             push = np.clip(4e5 * (np.radians(case["q"]) - turned) - 2e3 * turns, -case["drives"], case["drives"])
             push[i] = way * case["drives"][i]
-            turns = turns + (push - gear) / rotor * STEP
+            turns = turns + (push - gear) / rotor * step
         else:
             holds = case["rubs"] + (case["brakes"] if t >= fall.LATE else 0.0)
-            new = turns - (gear + np.where(turns != 0, np.sign(turns) * holds, -np.clip(gear, -holds, holds))) / rotor * STEP
+            new = turns - (gear + np.where(turns != 0, np.sign(turns) * holds, -np.clip(gear, -holds, holds))) / rotor * step
             turns = np.where(turns * new < 0, 0.0, new)
-        turned = turned + turns * STEP
-        if met is not None and t - met > 0.45:
+        turned = turned + turns * step
+        if met is not None and t - met > after:
             break
     return None if met is None and not air else (gears, bearings)
 
