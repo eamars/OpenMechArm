@@ -1,10 +1,12 @@
 # The introduction film
 
-Two parts that tell somebody who has never heard of OpenMechArm what it is, and how it is designed: a person and five AI agents who argue about it.
+Two parts that tell somebody who has never heard of OpenMechArm what it is and how it is designed: a project manager and five AI agents who argue about it.
+
+**What it is worth telling for** (owner, 2027-01-01): the way the project is run. The owner knows how to run a project and had never designed an arm. Pieces with one owner each, nobody who signs off their own work, a change that goes round everybody, a gate at the end of each round: that is what the five agents are held together by, and each scene shows one piece of it at work.
 
 | Part | About | State |
 |---|---|---|
-| [1](part-1/script.md) | research and development: how the design came to be, in ten scenes, between nine and ten minutes | the script is written and waits for the owner. The first scene is made as a trial |
+| [1](part-1/script.md) | research and development: how the design came to be, in ten scenes, about ten and a half minutes | the script is written and waits for the owner. The first scene is made as a trial |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
@@ -20,18 +22,20 @@ They sit in this order, from left to right, and keep their seats through both pa
 | Making and assembly | a hard hat, jaws of a vice at the eyes, an end mill | brisk and dry; enjoys bad news | yellow |
 | Software | an old terminal in a hooded sweatshirt | few words, flat, now and then a little wicked | violet |
 | Electronics | a circuit board for a face, a small switch between two fingers | bright, fast, soon offended, soon over it | green |
-| Owner | the only human, with a cap, magnifier goggles and a soldering iron | relaxed and practical; asks the simple question that stops everybody | red |
+| Owner | the only human, with a cap, magnifier goggles and a soldering iron | relaxed and practical; runs the project and asks the simple question that stops everybody | red |
 
 - **The agents are robots, the owner is a person.** So one sees at once who is what. The owner is called "the owner" and not by name, and the picture is of nobody.
 - **Each robot's loudspeaker glows with its voice.** Nobody moves their lips.
 - **Who speaks grows and has a bubble;** the others fade and stay. Two may speak at once.
 - **The seats are there while they talk.** While the arm works, it has the whole screen.
+- **One scene goes over into the next.** Something in the picture or a sound goes on, and nothing is faded out and begun again. The script says how, under each scene.
 - **A second face** is there for those who are surprised: `cast/<name>-2.png`. Whoever makes another one counts the hands.
 
 ## What holds for both parts
 
 - **What happened is true, the talk is re-enacted,** and the picture says so. Where the owner's own words are used, the script names them.
 - **It says "simulation" wherever one is shown,** and nothing looks as if it had been built before it is.
+- **Nobody says how far the project is,** what is ordered or what comes when. That changes, and the film does not.
 - **Only what is ready is shown,** by [`arm/ready.toml`](../../arm/ready.toml), as in every film of [`film/`](../../film/README.md). What is shown of an older design says so.
 - **The script is the one source.** Voices, bubbles and subtitles are made from its lines. What is to be said otherwise is changed there.
 - **Each figure is looked at again before its line is recorded.** The design moves on, the recording does not.

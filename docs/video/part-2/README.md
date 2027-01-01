@@ -6,7 +6,8 @@ Nothing is written yet, and nothing should be: this part shows real metal, real 
 
 **What Part 1 leaves open for it:**
 
-- Part 1 ends on "Is it right?" and "I don't know yet". Part 2 answers that.
+- Part 1 ends on "So is it right?" and "Perhaps. Let's go and ask a workshop." Part 2 goes and asks.
+- Its first picture takes over from Part 1's last one, the click in the dark.
 - The tool holder and the soldering iron, which they said they would bring.
 - The click. On the real lock, does the wrist feel what the simulator says it feels?
 - What was said to hold "in the simulator": the shoulder's second hit, and the chip that cuts the first one off.
