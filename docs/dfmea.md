@@ -24,7 +24,7 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 
 **What it is to do:** carry out its jobs on the bench, powder, prints and tool changes, while a person gives the commands, stands by or comes in. And give way to a hand that leads it. These lines were missing until [a review](developments_plans/ADR-018-v3/dfmea-review/README.md) of 2026-12-31 asked for them.
 
-**Verdict: nothing is built for it, and the metal stays as it is.** Three rules on the [safety page](safety.md#rules-for-running-it) are new or put right, and two programs that are still to be written get a condition each.
+**Verdict: nothing is built for it, and the metal stays as it is.** Three rules on the [safety page](safety.md#rules-for-running-it) are new or put right, and two programs that are still to be written get a condition each. The tools in their stands have [a verdict of their own](#the-tools-in-their-stands).
 
 ### Alarming
 
@@ -47,6 +47,21 @@ It is written by the master coordinator as the second pair of eyes. Whoever desi
 | W10 | A plug works loose inside the arm | the joint behind it falls silent, and all six stand on their brakes | 4 | 2 (a) | the page names the joint at once | 1 | 8 | none: seen and put back |
 | W11 | Somebody leans on one of the tool lock's two lever ends, and opens it by mistake | the tool falls: it is broken, or hits a hand under it | 7 | 2 (a) | it takes 46 N at the least (`python CAD/tool_mount.py`) and some 19 mm of way. After about two thirds of that the switch takes the tool's power away and the arm stops, before the first head comes free | 2 | 28 | no guard, but a word where a person leads the arm: not by the lock's lever ends. The old lock had an edge to press over; the new one holds by friction alone |
 | W12 | The tool lock gets tight and does not hold firmly: one of its three pads was left out as the flange was put together, or a hard chip of 0.15 to 0.6 mm lies on a ramp | the tool rocks at 0.2 to 2.5 N·m, where the heaviest asks for 4.1. Its tip wanders and the job is spoiled. It cannot fall, as the ring still holds all three screws (`python CAD/lock_what_if.py`) | 5 | 2 (a) | nothing: J6 feels it tight inside the range that counts as tight | 8 | 80 | no guard, as nothing worse follows. A pad can only be missing after the flange was apart: the manual has them counted, and a pull at the first tool by hand, which must not rock |
+
+### The tools in their stands
+
+The owner asked on 2027-01-01: "what if the tool was not returned properly and the tool falls down below than the stand?", and "How do we tell if the tool is there or not?" Mechanical tried it in the simulator, with the real firmware changing the tools. The friction in a stand's recess (0.2) and the stiffness of the filament's tube are assumed.
+
+**Verdict: one real fault, mended in the drawing. No sensor, no catch and no look with the camera.** A waiting tool is not hot and has no power: the arm puts none down above 50 °C (`too_hot` in `sim/change_check.py`), and the hot tool gets its 24 V only while it is on the arm ([`arm/buses.toml`](../arm/buses.toml), `[tube_power]`). It hangs 1 to 7 cm over the bench. So at worst something is bent or broken, and no line here is alarming.
+
+| | What goes wrong | What follows | S | O | What shows it | D | SxOxD | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| W13 | The hot tool's own tube turns it in its stand as it waits. Friction holds 31 N·mm, the tube twists with up to 42, a stiff one with 55 | the arm takes a tool that is turned by 3°, but not by 5. It goes up again without it, and the job ends | 4 | as drawn 8: in 4 of 5 ways in which the tube may lie. Mended 1: in none of 38 tries, with twice the twist and a stand askew among them | the arm, as it comes for the tool | 2 | 64, then 8 | **mended:** a springy finger, printed in one piece with the hot tool's wedge, leans on the stand. And the tube leaves the mast at another place, from where it always turns the tool against that finger |
+| W14 | A hand, a sleeve or something that falls pushes a waiting tool out of its stand | it drops to the bench: a stylus, a nozzle or a printed finger breaks | 6 | 2 (a) | whoever did it | 2 | 24 | none. Touch probe and gripper stand 3 N at the middle of their weight, from every side. So does the hot tool, but towards the arm only 1.5, and 3 lift it out. A catch would be one more thing to open at every change |
+| W15 | A tool is not in its stand, and nobody knows | the arm comes down, feels no tool and goes up again; the job ends. If the tool lies in its way, a joint falls behind and the arm stops | 4 | 2 (a) | the arm, as it comes for the tool | 2 | 16 | **none, and that is the answer to the second question:** the arm knows it by touch, at the moment when it matters. A switch at each stand, or a look with the wrist camera first, would say the same half a minute sooner |
+| W16 | Somebody puts a tool into its stand askew, or beside its place | let go up to 3 mm beside its place it stays on the stand, from 4 on it may fall. The arm takes it if it lies within 1.75 mm and 3°; otherwise it goes up again without it | 4 | 3 (a) | the hand that puts it there, then the arm | 2 | 24 | none. A word for whoever does it: a tool lies flat and does not rock |
+| W17 | The arm lets go of a tool that does not lie in its stand | it drops to the bench | 6 | 1: the ring opens only between the four studs of a stand. Anywhere else J6 feels no end, and the arm keeps the tool ([what if](tool-change.md#what-if), 13) | the arm | 2 | 12 | none more: **the studs are what keeps a tool from being let go in the wrong place,** and they are there |
+| W18 | The stand has moved, or a tool lies in it already | up to 1 mm off nothing happens. Further off the arm goes up again without the tool, or stops with its own still on | 4 | 2 (a) | the arm | 2 | 16 | none: the touch probe finds the stand again |
 
 ## The shoulder's motor: PHU20 or PHU25
 
