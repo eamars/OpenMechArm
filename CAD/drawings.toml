@@ -16,7 +16,8 @@
 #   call    in a hole: the line to it. `hole`: to which of them, `at`: where its data stand, `on`: another view than its own, `say`: only "main", the thread or the hole, or "before", what lies before it;
 #           `more`: a few words below. `apart`: it speaks of this hole alone, as it stands apart from the others, which are then counted without it. `flat` in a hole: its floor is. `depth`: where the size stands that rules in the place of its depth
 #   run     running sizes along x or y from the view's zero: of `holes` by their middles, and of `edges`. Of a hole whose place has a frame they stand in a box, as theoretically exact
-#   ring    holes on a circle: its diameter, the angle of the one that is shown `from` up, clockwise, the `step` to the next, `r`: how far out both angles stand
+#   ring    holes on a circle: its diameter, the angle of the one that is shown `from` up, clockwise, the `step` to the next, `r`: how far out both angles stand.
+#           How often the step comes, the sheet counts itself
 #   polar   a slot that points at the view's zero: how far out its middle lies, and at what angle
 #   gap     a width at a slant. detail: what another view shows enlarged. centre: a centre line
 #   size    `least`: what it may not be under. `sum`: in brackets, as other sizes give it already. `middle`: one end of it is the axis of a round that the view `of_view` looks along
@@ -296,6 +297,7 @@ notes_at = { at = [222, 122], wide = 184 }
 name = "shoulder bracket"
 lined = true
 read = { on = 2027-01-02, of = "334ea01b693d" }
+left = "Two things were added after the last yes, both found by holding Fusion's own sheet of the part against this one: how often the two circles' steps come, 12 × 30° and 13 × 22.5°, and the middle of the long hole's other end. The master coordinator goes over them."
 date = 2027-01-02
 sheets = 3
 cut_from = "block 127 x 126 x 85, 6061-T651"
@@ -306,7 +308,7 @@ view = [{ key = "F", title = "Front 正视图", look = "-y", up = "+z", middle =
 cut = [{ key = "S", view = "F", angle = 0.0, at = [62, 116], turn = true, scale = 1, title_at = [101, 14] },
        { key = "T", view = "B", angle = 11.9, at = [190, -118], scale = 3, sheet = 2, only = [39.0, 56.5], title_at = [333, 50], ends = [37.0, 56.0] },
        { key = "V", view = "U", angle = 90.0, at = [180, 44], scale = 3, sheet = 3, only = [42.0, 57.0, -1.0, 14.5], title_at = [334, 26], ends = [46.5, 55.0] }]
-centre = [{ on = "S", of = [[-69.0, 37.5], [-21.5, 37.5]] }, { on = "T", of = [[50.0, 59.0], [50.0, 77.0]] }, { on = "V", of = [[51.5, -0.6], [51.5, 5.6]] }, { on = "W", of = [[40.4, -22.39], [48.2, -26.72]] }]
+centre = [{ on = "S", of = [[-69.0, 37.5], [-21.5, 37.5]] }, { on = "T", of = [[50.0, 59.0], [50.0, 77.0]] }, { on = "V", of = [[51.5, -0.6], [51.5, 5.6]] }, { on = "W", of = [[40.4, -22.39], [48.2, -26.72]] }, { on = "U", of = [[-17.0, -2.4], [-17.0, 2.4]] }]
 detail = [{ on = "U", about = [44.17, -24.49], r = 5.0, view = "W", at = [38.5, -31.0] }]
 hole = [{ d = 3.4, wide = 6.5, frame = ["place", "Ø0.2", "A", "B"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", call = [{ hole = [10.87, 40.57], at = [276, 20] }] },
         { d = 4.0, frame = ["place", "Ø0.1", "A", "B"], ask = "Ø0.1", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", fit = { ask = "4.00 to 4.10", row = "Holes a pin slides in" }, call = [{ hole = [-43.3, 25.0], at = [200, 26] }] },
@@ -321,8 +323,8 @@ hole = [{ d = 3.4, wide = 6.5, frame = ["place", "Ø0.2", "A", "B"], ask = "Ø0.
         { d = 5.2, deep = 3.2, flat = true, fit = { ask = "+0.1/0", row = "The marks' magnet holes, Ø5" }, call = [{ hole = [51.5, 0.0], at = [200, 112], more = "deburr only 仅去毛刺" }] },
         { d = 3.4, frame = ["place", "Ø0.2", "C", "D"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to", call = [{ hole = [25.79, -17.2], at = [200, 156] }] },
         { d = 2.5, call = [{ hole = [-11.0, -14.0], at = [60, 166] }] }]
-ring = [{ on = "F", d = 84.0, from = 15.0, step = 30.0, r = 27.0, tip = 210.0, at = [251, 138], shift = [0.8, 0.0] },
-        { on = "U", d = 62.0, from = 168.75, step = -22.5, r = 52.0, tip = 225.0, at = [60, 144] }]
+ring = [{ on = "F", d = 84.0, from = 15.0, step = 30.0, r = 27.0, tip = 210.0, at = [251, 138], shift = [0.8, 17.5] },
+        { on = "U", d = 62.0, from = 168.75, step = -22.5, r = 55.0, tip = 225.0, at = [60, 144], shift = [0.6, 0.6] }]
 run = [{ on = "F", along = "x", holes = [-43.3, 40.28], numbers = 46 },
        { on = "F", along = "y", holes = [38.9, -27.0, -50.0], edges = [-35.0, -41.0, -54.7], numbers = 338 },
        { on = "F", along = "y", holes = [25.0, -38.9], numbers = 194 },

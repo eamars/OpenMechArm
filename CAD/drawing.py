@@ -1227,8 +1227,8 @@ class Lined(Sheet):
             self.arrow(tip, tip + (way if tight else -way))
         self.put(*(at + up), text, across="center", turn=turn, exact=exact, clear=False)
 
-    def angle(self, c, r, t0, t1, text, exact=False, shift=0.0):
-        """An angle about c between two ways, in degrees from up, clockwise."""
+    def angle(self, c, r, t0, t1, text, exact=False, shift=0.0, times=""):
+        """An angle about c between two ways, in degrees from up, clockwise. `times`: how often it comes, before its box. Words shifted past its end have the arc drawn on under it."""
         at = lambda t, far=0.0: np.array(c, float) + (r + far) * np.array([math.sin(math.radians(t)), -math.cos(math.radians(t))])
         one = math.degrees(1 / r)                   # so many degrees for a mm along it
         small = abs(t1 - t0) / one < 7
@@ -1238,7 +1238,15 @@ class Lined(Sheet):
         for t, w in ((t0, 1), (t1, -1)):
             self.arrow(at(t), at(t + (-w if small else w) * 2.6 * way))
         m = (t0 + t1) / 2 + shift * one
-        self.put(*at(m, 2.6 if exact else 1.9), text, across="center", turn=(-m + 89.99) % 180 - 89.99, exact=exact, clear=False)
+        turn, mid = (-m + 89.99) % 180 - 89.99, at(m, 2.6 if exact else 1.9)
+        if times:
+            u, before, after = np.array([math.cos(math.radians(turn)), -math.sin(math.radians(turn))]), self.long(times), self.long(text)
+            self.put(*(mid - u * (after / 2 + 1.0)), times, across="center", turn=turn, clear=False)
+            mid = mid + u * (before / 2 + 1.0)
+        wide = self.long(text) + 2 * exact + (self.long(times) + 2.0 if times else 0)
+        if abs(m - (t0 + t1) / 2) > abs(t1 - t0) / 2:
+            self.line(*[at(t) for t in np.linspace(t1 if (m - t1) * way > 0 else t0, m + math.copysign(wide / 2, shift) * one, 40)])
+        self.put(*mid, text, across="center", turn=turn, exact=exact, clear=False)
 
     def leader(self, tip, at, rows, r=0.0, frame=(), **_):
         """Words at a place of the sheet with a line to what they speak of, or to the rim of a round of this radius. Returns their left edge and where the next row would stand."""
@@ -1452,8 +1460,13 @@ def lined(part, views):
         ways = [90 * round(q["from"] / 90), q["from"], q["from"] + q["step"]]
         for t in ways[1:]:
             s.line(to(out_at(t, q["r"] - 2)), to(out_at(t, q["d"] / 2)))
-        for t0, t1, shift in zip(ways, ways[1:], q.get("shift", [0, 0])):
-            s.angle(c, k * q["r"], t0, t1, f"{number(abs(t1 - t0))}°", exact, shift)
+        round_ = round(360 / abs(q["step"]))
+        steps = {round((angle(p) - q["from"]) / q["step"]) % round_ for p in g["spots"]}
+        times = sum((i + 1) % round_ in steps for i in steps)               # all round as many steps as holes, with a gap one less
+        if times < len(steps) - 1:
+            part.stop(f"the holes on Ø{q['d']} have more than one gap between them: one step of {q['step']}° does not say where they are")
+        for t0, t1, shift, often in zip(ways, ways[1:], q.get("shift", [0, 0]), ("", f"{times} ×")):
+            s.angle(c, k * q["r"], t0, t1, f"{number(abs(t1 - t0))}°", exact, shift, often)
         x, y = q["at"]
         tip, left = to(out_at(q["tip"], q["d"] / 2)), x < to(out_at(q["tip"], q["d"] / 2))[0]
         s.line(tip, (x + (2.5 if left else -2.5), y), (x, y)), s.arrow(tip, (x + (2.5 if left else -2.5), y))
