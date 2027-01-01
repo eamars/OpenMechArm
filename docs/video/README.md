@@ -6,7 +6,7 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 
 | Part | About | State |
 |---|---|---|
-| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, about thirteen minutes, two of them without a voice | the script is written and waits for the owner. The first scene is made as a trial |
+| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, twelve and a half minutes | the film is made and waits for the owner |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
@@ -35,7 +35,8 @@ They sit in this order, from left to right, and keep their seats through both pa
 - **A number has to be seen being counted before it is spoken** (owner, 2027-01-01, who met "14" in the first sample and could not tell what it was). One sees what is counted, and whether more of it is good or bad: the vice closes, the counter goes up, a coin falls. A number that cannot be shown like that goes, or the line says what it counts.
 - **How a demonstration is built:** first the thing as everybody knows it; then the one change; then what comes of it, held for a second in silence; then the cure. A movement begins on the word that names it.
 
-- **One scene goes over into the next.** Something in the picture or a sound goes on, and nothing is faded out and begun again. The script says how, under each scene.
+- **One scene goes over into the next.** Something in the picture or a sound goes on, and nothing is faded out and begun again. The script says how, under each scene. Inside a scene, too, one picture goes over into another within a third of a second, and a bubble comes and goes softly. Hard is only what is meant to be: the click, a power cut, the card at the end.
+- **A wire that is shown is the real one** (owner, 2027-01-01: "you don't make up the wiring"): cable and plugs as they are laid in `Hardware/cables/`, tracks from the board's own file. The plugs are drawn. Only the one that is spoken of is lit, all the others stay grey.
 - **A second face** is there for those who are surprised: `cast/<name>-2.png`. Whoever makes another one counts the hands.
 
 ## What holds for both parts
@@ -68,6 +69,8 @@ Everything runs on the owner's own computer.
 
 - **Voices:** IndexTTS 2.5 in `text_to_voice/candidates`. It takes who speaks and how it is said as two things, which the voice service itself does not do well. Who speaks: the voices `oma-master`, `oma-mechanical`, `oma-making`, `oma-software`, `oma-electronics` and `oma-owner`, kept in the voice service. Several takes of each line are heard back by a program, and of those with every word right the liveliest is used. One breath a take: a long line is cut in two.
 - **Faces:** Qwen-Image 2.1 in the image service.
-- **Pictures of the arm at work:** the simulator's motions drawn by Fusion, as [`film/`](../../film/README.md) says.
-- **Demonstrations with single parts:** drawn by script straight from their STEP files, also those of an earlier day out of git, cut open and moving, without Fusion. Half a minute of film takes ten seconds. A sample is there, the cutter of scene 3: `out/video/part-1/demonstration-cutter.mp4`, its scripts in `demo/` beside it.
-- **Sound and cuts** go to `out/video/`, which is not kept in git. The first scene is there: `out/video/part-1/opening-with-portraits.mp4`, and how it was made in `try-opening/` beside it.
+- **Pictures:** drawn by script, without Fusion, from the CAD files of the arm and its tools, the cables, the boards, and the simulator's jobs as [`film/`](../../film/README.md) writes them. Parts of an earlier day come out of git. The first conversion of a large file takes up to half a minute, after that it is kept.
+- **Everything of it lies in `out/video/part-1/`, which is not kept in git:** the film `openmecharm-part-1.mp4`, each scene by itself, and in `demo/` the scripts. Each scene is one script, `s02.py` to `s11.py`, and `kit.py` is what they share; scene 1 is made by `try-opening/cut4.py`, with `made-from/` and the repository's folder as its two arguments, scene 3 by `cutter.py`.
+  - `python kit.py s05 lay` lays voices and sounds, `still 3 8` draws pictures at these seconds, `film` makes the scene. `films.sh s05 s06` does both for several. A scene takes about a minute and a half.
+  - `join.py` makes the film of the scenes, in under a minute.
+  - `watch.py` draws an overview and each place where two scenes meet, and measures the loudness. `jumps.py` finds every place where a picture changes hard. What is changed in a scene goes through both again.

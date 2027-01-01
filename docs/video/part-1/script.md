@@ -2,7 +2,7 @@
 
 **Solving mechanical and manufacturing challenges using a systems engineering approach with AI agents**
 
-About thirteen minutes, two of them without a voice, in English, by the pace of the first scene as it was tried. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
+Twelve and a half minutes, in English. The film is made: `out/video/part-1/openmecharm-part-1.mp4`, and [the page above](../README.md#how-it-is-made) says how. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
 
 **What it says:** everyone makes mistakes, and so does AI. So this team works like any team of engineers from several trades: each result gets its test, and somebody else signs it off. What makes the design robust is that procedure, and not trust, nor one source's word.
 
@@ -54,11 +54,11 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Making** (dry, trying not to laugh): To be fair... nobody asked.
 
-**Into the next** (the tool, 6 s): it is tight, so it lifts. In one move the picture draws back from the screw's head to the lock, the wrist, the whole arm, which carries its tool away to the right. On the left, in the empty white, the title stands for six seconds without a voice: OpenMechArm. Part 1: research and development. Under it the line from the top of this page. When the title has gone, the owner speaks. The arm has not stopped moving.
+**Into the next** (the tool, 7 s): it is tight, so it lifts. In one move the picture draws back from the lock to the whole arm, which carries its tool away. In the empty white on the left the title stands, without a voice: OpenMechArm. Part 1: research and development. When the title has gone, the owner speaks.
 
 *Rests on:* [what stands at which angle](../../tool-change.md#what-stands-at-which-angle). The switch says "shut" between 6.0 and 9.4°, the ramps begin to pull at 19°, and the lock is tight at some 21°, when J6 has reached 7.5 N·m.
 
-*Made from:* the lock's film as it is; the draw back in Fusion.
+*Made from:* the lock's film as it is; for the draw back the tool change of the print job, drawn by script.
 
 ---
 
@@ -66,9 +66,9 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **To take away:** somebody who had never designed an arm could run its design, with AI agents for the trades and a procedure that does not depend on anybody being right.
 
-**Demonstration A** (Mechanical, 7 s): the arm carries the full cup with its wrist held stiff. It gets there, and the powder runs out on the way. Once more with all six joints: the cup stays level, and is poured where it should be.
+**Demonstration A** (Mechanical, 7 s): the same cup on the same way, twice side by side. Left, the three joints of the wrist are held: the cup gets there, leans by 21°, and cannot be poured. Right, all six joints: it gets there, turns over to 125°, and the powder falls where it should.
 
-**Demonstration B** (owner, 12 s, 3 of them silent): a part as a small slip with two empty boxes, edged in its maker's colour. It stops at a test and gets a tick. A hand of another colour signs, and the gate opens. A second slip fails its test, finds the gate shut, goes round, and gets through the next time.
+**Demonstration B** (owner, 12 s, 3 of them silent): a part as a small slip with two empty boxes, edged in its maker's colour. It stops at a test and gets a tick. Somebody of another colour signs, and the gate opens. The first slip is the owner's, and "It's fine!" does not open the gate for it either. A second slip fails its test, finds the gate shut, goes round, and gets through the next time.
 
 **Else:** the whole arm at its two jobs. On "two kilos" two litre bottles hang from its hand, as a line drawing. Then it stands still and turns into a drawing on a large sheet. For two seconds nobody speaks while the sentence is typed with which the team is started: "You are the master coordinator." The five sit down, one after the other.
 
@@ -114,7 +114,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 *Rests on:* [`README.md`](../../../README.md) for what the arm does; [`team.md`](../../team.md#the-idea) for how it is run, "every result is looked at again by somebody who did not make it", and [who does what](../../team.md#who-is-in-it). The sentence that is typed is how [a team is started](../../team.md#starting-the-team). The gates and the rounds are the owner's: "All items will be addressed progressively in each release (stage gate)", and "after v4, the metal work will be revisited again, and this is the part of the iterative design process" ([`todo.md`](../../todo.md)). What the film says with all this is the owner's, too, 1 January 2027: "everyone make mistakes, so does AI. Like running a teams of multi-discipline engineers, each output is subject to its sign off and test, and the robustness came from SOP, not trust, or single sourced claim." What the arm is for, its two jobs, what the owner had built before, and that arms were new, stand in the first proposal (`git show 89a6a076:PROPOSAL.md`).
 
-*Made from:* the reloading and the pipe film, drawn again in Fusion; the stiff wrist as a second run of the same job; ring and slips drawn flat; the hand from the image service.
+*Made from:* the reloading and the pipe job from the simulator, drawn by script, without the cartridges; the stiff wrist worked out from the same path, with J4 to J6 held; ring and slips drawn flat. The bracket on Making's slip is the one that scene 3 mills.
 
 ---
 
@@ -170,7 +170,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **On the slip:** One source
 
-**Demonstration** (Software, 10 s, 3 of them silent): the two arms side by side. The boxes slide over the metal: where metal stands out of them it turns red, where they hold nothing but air, blue. Software's arm takes a careful bow round a blue place, for nothing. Then the boxes dissolve. A hand makes a link longer in the drawing, and the simulated arm grows with it.
+**Demonstration** (Software, 10 s, 3 of them silent): the two arms side by side. The boxes slide over the metal: where metal stands out of them it turns red, where they hold nothing but air, blue. On "how often" a counter comes up, "fine, and it wasn't", and stays at 0. Then the boxes dissolve. A link grows longer in the drawing, and the simulated arm grows with it.
 
 **Mechanical** (at ease): Of course it is.
 
@@ -214,7 +214,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Demonstration A** (Mechanical, 12 s): the shoulder, seen along its axis, with one rubber ring, off to one side. The arm swings in, the shaft is pushed sideways in its bearing, and a bar beside it goes past its red mark. Thicker rubber: the same. Then a second ring slides in opposite. The same hit, the shaft stays in the middle, and the bar stops at half. Behind the arm a slice of its reach turns grey.
 
-**Demonstration B** (nobody, 5 s, silent): from the side, the stretched arm hits once and stands. A hand that belongs to none of the six, with a grey pencil, draws the elbow bent. An arrow at the shoulder shows the motor pushing. Now the arm hits and springs back, the arrow is still there, and it is pushed in again. Knock... knock.
+**Demonstration B** (nobody, 5 s, silent): from the side, the stretched arm hits once and stands. A grey pencil, which belongs to none of the six, draws the elbow bent. An arrow at the shoulder shows the motor pushing. Now the arm hits and springs back, the arrow is still there, and it is pushed in again. Knock... knock.
 
 **Master** (curious): Or what? Say it goes mad. Full speed, nobody steering. What stops it?
 
@@ -252,11 +252,11 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Software** (as all turn round): Don't look at me. Look at the control board.
 
-**Into the next** (a pulse in the wire, 4 s): the two knocks come back, small, and with each a pulse of light runs along a wire. The picture follows the pulse backwards, out of the shoulder, down the arm, to the board that sends it. The knocking has become a beat.
+**Into the next** (a pulse in the wire, 4 s): the two knocks come back, small, and with each a pulse of light runs along a wire. The picture follows the pulse backwards, along the real cable from the shoulder's motor to the board that sends it: its plugs are drawn, it alone is lit, and all the others are grey. The knocking has become a beat.
 
 *Rests on:* [ADR-005](../../developments_plans/ADR-005-shoulder_stop/README.md): over 4,000 N where the bearing is allowed 2,826; "no rubber cures the bearing. A force on one side does that whatever makes it"; the pair, met within 0.5 mm, that leaves the bearing 49 % of what it may have; the travel it costs, most of it behind the arm, with every job still running; and the second reader who found the bent elbow and the bounce, after which the limits came down. The speed limit is set in the joint's own drive. The push came down as well, which only the page says. It is a sum and a simulation, no trial of real rubber.
 
-*Made from:* shoulder bracket, upper arm and rings from CAD, drawn by script; the swing from the simulator; the hand from the image service.
+*Made from:* shoulder bracket, upper arm and rings from CAD, drawn by script; the swing from the simulator; the cable and its plugs from `Hardware/cables/`.
 
 ---
 
@@ -266,7 +266,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **On the slip:** What if?
 
-**Demonstration** (Software and Electronics, 14 s, 4 of them silent): left, the board's light, beating green. Right, the arm, and in it a grey ghost of itself: the plan. They move as one. Then they part. The ghost goes on with its work, the arm goes on turning at its shoulder, down and down, until the wrist lies on the bench. A soft thud. The light still beats green. Once more from the beginning, with a second chip beside the board: a finger's width after they part, the line opens and the arm stands. Then 120 dots in a block: thirteen turn red. Four stay red. None.
+**Demonstration** (Software and Electronics, 14 s, 4 of them silent): left, the control board from above, with its own copper: the way of a command is lit, and under it beats its heart. Right, the arm, and in it a grey ghost of itself: the plan. They move as one. Then they part. The ghost goes on with its work, the arm goes on turning at its shoulder, down and down, until the wrist lies on the bench. A soft thud. The light still beats green. Once more from the beginning, with the second chip lit: it hears the command on its own track, and a finger's width after they part it shuts the gate in the first one's track, and the arm stands. Then 120 dots in a block: thirteen turn red. Four stay red. None.
 
 **Master** (bending over it): What does it do?
 
@@ -306,7 +306,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 *Rests on:* [ADR-003](../../developments_plans/ADR-003-who_controls_what/README.md): what was tried, and why the watch has to know the path. Its figures, 11, 3 and 0 of 96, are those of 25 December 2026. The film has those of today's arm and programs: 120 simulated faults, of which 13 hit something without the watch, 4 with one that knows only limits, speeds and the bench, and none with the one that was built (its `failures.py`, run on 1 January 2027). In 8 of the 13 the shoulder runs on and the wrist ends on the bench; that is the case that is drawn. The watch has no way to send on any line. 500 times a second: [ADR-002](../../developments_plans/ADR-002-software_stack/README.md).
 
-*Made from:* one of those cases from the simulator, run with and without the second chip; light, chip and dots drawn flat.
+*Made from:* one of those cases from the simulator, run with and without the second chip; the board's tracks from its KiCad file; dots drawn flat.
 
 ---
 
@@ -316,7 +316,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **On the slip:** Risk, weighed
 
-**Demonstration** (nobody, then owner, 14 s, 6 of them silent): the arm at work under its lights. A hand plugs in a computer screen: one light turns red, and the arm freezes in the middle of its move. The hand pulls the plug, and the arm goes on. Plug in: it freezes. Later three signs come up, a hand, a flame, a closed eye, and the lights fly to them. Eighteen find none, and go out together.
+**Demonstration** (nobody, then owner, 14 s, 6 of them silent): the arm at work under its lights. A computer screen is plugged into the arm's computer: one light turns red, and the arm freezes in the middle of its move. The plug is pulled, and the arm goes on. Plug in: it freezes. Later three signs come up, a hand, a flame, a closed eye, and the lights fly to them. Eighteen find none, and go out together.
 
 **Electronics** (proud): There is! A hundred and two guards.
 
@@ -334,7 +334,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Owner** (owning up): I signed one of those myself. A big box of capacitors, to get us through a power cut.
 
-**Picture, two seconds, no voice:** a slip edged in the owner's red. The box lights up the motors, while computer and controls go dark. The tick on the slip is taken back.
+**Picture, two seconds, no voice:** a slip, "a box of capacitors", signed by the owner. The mains go; the box keeps the motors alight, while computer and controls go dark. The tick on the slip is taken back.
 
 **Owner** (shrugging at it): It kept the motors alive... and the controls were dead.
 
@@ -348,11 +348,11 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Owner** (dry, on the first knock): If I can get at it.
 
-**Into the next** (the owner's hand, 4 s): on "a wire breaks" it flashes inside the shoulder. A hand comes with a soldering iron and knocks against the shell. From the other side: knock. Then the shoulder is cut open for it, and there lies the wire.
+**Into the next** (the owner's iron, 4 s): on "a wire breaks" it flashes inside the shoulder. A soldering iron comes and knocks against the shell. From the other side: knock. Then the shoulder is cut open for it, and there lies the wire.
 
 *Rests on:* [`dfmea.md`](../../dfmea.md#the-guards-that-v2-has): 102 guards, each looked at once; 82 stay, 18 come out, 2 went with the old tool lock. The screen is its line C5: one that is earthed joins two sides that are kept apart, nothing is wrong, and the arm stops. It was found on paper. The three questions are how that page weighs each line. What to guard is the owner's rule of 29 December 2026 in spoken words ([`AGENTS.md`](../../../AGENTS.md)): "for what hurts a person, what burns, or what is silent and costly". The owner's own: the capacitors were taken (`f9893ccb`), opened again at the owner's wish (`00a6ab35`), and a UPS in front of the supply, the stop circuit and the computer took their place (`900852b2`). Why the owner had doubts is not on record, so the film does not say it.
 
-*Made from:* the arm at a job from the simulator, held and let go; lights, signs and slip drawn flat; hand and screen from the image service.
+*Made from:* the arm at a job from the simulator, held and let go; lights, signs, slip, iron and screen drawn flat; the wire is a real one, from `Hardware/cables/`.
 
 ---
 
@@ -362,9 +362,9 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **On the slip:** Change control
 
-**Demonstration A** (Making, 5 s): a hand holds the plug to the shaft's hole, both to one scale. It catches on its corners. The hand turns it, and it catches again.
+**Demonstration A** (Making, 5 s): the plug comes to the shaft's hole, both to one scale. It catches on its corners. It turns, and it catches again. Beside it the two from the front, with their sizes.
 
-**Demonstration B** (Mechanical, then all, 14 s, 2 of them silent): hand, iron and a loop of wire go into the shoulder, and a drawn line round it bulges out to make room for them. The joint comes out, turns by half a turn, each of its twelve screws lands in another one's hole, it goes back in with a good clunk, and the line draws in again. Then what touches the joint lights up, then what touches that: cables, board carrier, shell, film. Each leaves the arm as a slip, on its word, until the picture is full.
+**Demonstration B** (Mechanical, then all, 14 s, 2 of them silent): iron and a loop of wire go into the shoulder, and its shell swells to make room for them. The joint comes out, turns by half a turn, each of its twelve screws lands in another one's hole, it goes back in with a good clunk, and the shell draws in again. Then what touches the joint lights up, then what touches that: cables, board carrier, shell, film. Each leaves the arm as a slip, on its word, until the picture is full.
 
 **Owner** (reasonable): If it fails, I want an easy replacement.
 
@@ -394,7 +394,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Master** (deflating): ...Ah.
 
-**Picture, two seconds, no voice:** somebody types the part's name, and a list of names rolls down.
+**Picture, two seconds, no voice:** somebody types `python behind.py "shoulder bracket"`, and its real answer rolls down: seven lines, each with the name of whoever has to make it again.
 
 **Master** (learning): Nobody can keep all that in their head. So now we ask the computer first.
 
@@ -414,11 +414,11 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Master** (suddenly careful): ...Stop?
 
-**Into the next** (the slips, 5 s): all that has to be made again runs round the ring, finds the gate shut and lands on a pile in front of it. A hand lays a small square note on top: "Please stop". The next slip covers it. The picture is already close on that pile. It is somebody's tray.
+**Into the next** (the slips, 5 s): all that has to be made again runs round the ring, finds the gate shut and lands on a pile in front of it. A small square note lands on top: "Please stop". The next slip covers it. The picture is already close on that pile. It is somebody's tray.
 
 *Rests on:* [ADR-013](../../developments_plans/ADR-013-v2/README.md). The owner's own words, 29 December 2026, put into spoken English: "you should not expect I will run the cable with connectors through the hollow shaft", "If failed I want relatively easy replacement", and "I'm ok with soldering iron if you leave enough room for me to solder the connector". The plug and the bore: the reader's fifth find in `git show 26555eb0:docs/developments_plans/ADR-013-v2/research/reader-wiring.md`, on paper, no plug was tried. 13 mm is the bore of the base's and the shoulder's joint; the elbow's has 10.8. The 100 mm and two new ends of 15 mm: [the wiring](../../developments_plans/ADR-013-v2/wiring.md). That the skin had grown at the shoulder "for boards with upright plugs, room for fingers and loops of wire", that the half turn is the owner's idea of 30 December, and what was made again, stand in ADR-013. The question to the computer: `python behind.py "wrist bracket 2"`.
 
-*Made from:* joint, bracket, cables and shell from CAD, drawn by script; the bulge as a line over the picture; hand, plug and iron from the image service, the plug to its true size.
+*Made from:* joint, bracket, cables and shell from CAD, drawn by script; the shoulder before the half turn out of git; the plug to its true size.
 
 ---
 
@@ -430,7 +430,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Demonstration A** (Master, 7 s, 4 of them silent): the note is laid in Making's tray. Making is bent over its work, its back to it. A clock runs through an hour, paper falls on the note, and round about the others have long put down their tools. Making finishes, turns round, lifts the pile. One sees post that was not read, and nobody who would not listen.
 
-**Demonstration B** (Software, 7 s, 2 of them silent): a stamp comes down on an empty page: "pass". Then a hand saws a bracket in two and lays it under the stamp, and now the stamp stays up.
+**Demonstration B** (Software, 7 s, 2 of them silent): a stamp comes down on an empty page: "pass". Then the copy of a bracket is sawn in two, the stamp still says "pass", is mended, and now says "fail". The real bracket stands beside it, whole.
 
 **Owner** (curious): How long does it take you lot?
 
@@ -462,7 +462,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 *Rests on:* [why the rules are as they are](../../team.md#why-the-rules-are-as-they-are). Nobody wrote down which agent read the message late, or whose checks had not looked: that it is Making and Software here is the film's choice.
 
-*Made from:* drawn flat in the style of the seats, tray, clock and stamp from the image service.
+*Made from:* drawn flat in the style of the seats; Making at work, seen from behind, from the image service; the bracket from CAD.
 
 ---
 
@@ -472,7 +472,7 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **On the slip:** Risk list
 
-**Demonstration** (Software, 18 s, 6 of them silent): first the picture of the beginning, to the pixel, and for three seconds nobody speaks. Now one sees by oneself that the ring has not turned far enough. On "three tools" one sees them in their rack. Then another lock, with "our first one" written on it: nine springs and a latch fall out. On "wedges" one ramp slides up its pad, close by. Two fingers pull a worn pad out of the new one and press in another. Then three runs of the same lift, each with its name:
+**Demonstration** (Software, 18 s, 6 of them silent): first the picture of the beginning, to the pixel, and for three seconds nobody speaks. Now one sees by oneself that the ring has not turned far enough. On "three tools" one sees them in their rack. Then another lock, with "our first one" written on it: nine springs and a latch fall out. On "wedges" one ramp slides up its pad, close by. A worn pad comes out of the new one, and another goes in. Then three runs of the same lift, each with its name:
 
 - **As it is:** it clicks, it goes on turning until the needle is in the green, it lifts, and the tool sits firm.
 - **Believes the switch:** it clicks, it lifts, and the tool hangs loose on its three screws. A red lamp: the test has seen it.
@@ -518,11 +518,11 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **The ring:** the gate opens.
 
-**Into the next** (the tool, 6 s): the owner's hand gives it one tug, and it holds. The hand goes, the arm sets the tool into its rack, and the move of scene 1 draws back, farther than then, until the arm is a drawing on the large sheet.
+**Into the next** (the tool, 6 s): one pull, and it holds. The arm sets the tool into its rack, and the move of scene 1 draws back, farther than then, until the arm is a drawing on the large sheet.
 
 *Rests on:* [ADR-021](../../developments_plans/ADR-021-simpler_tool_changer/README.md): the latch of 0.2 mm and nine disc springs that went, and the wedge ring. The owner's own words, 31 December 2026, put into spoken English: "how to optimize and simplify the design so it will reach the target strength without adding fragile path. And if any part if prone to fail, then we should design the part easily replaceable and low cost to make." The line of the list is W9 in [`dfmea.md`](../../dfmea.md#normal). The missing pad is W12: the tool rocks, "it cannot fall, as the ring still holds all three screws". The lock counts as tight between 12 and 29.5°, and is turned back outside of it: [case 25](../../tool-change.md#what-if). Half shut, the heads lie behind the ring and nothing pulls, case 4 there: so the tool hangs loose, and the film does not let it fall. The program that believes the switch is a planted mistake in `sim/change_check.py`. What the arm does not notice: case 1 in [what if](../../tool-change.md#not-noticed). The manual has the pads counted in [the wrist](../../manual/the-wrist.md).
 
-*Made from:* the lock's film and its what-ifs, which Fusion draws; the old lock out of git, drawn by script.
+*Made from:* the lock's real parts as the simulator moves them, with the torque that it recorded at the wrist, drawn by script; the old lock out of git.
 
 ---
 
@@ -530,9 +530,9 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **To take away:** everybody was wrong once, and the design is better for it, as each time the way of working took it in. Whether it is right is nobody's to say: what the thing has to do is written down with a figure and a test. And whoever makes it and whoever mends it belong into the first drawing.
 
-**Demonstration** (Making, 6 s, 3 of them silent): on "what would you draw first?" the sheet is empty. A hand draws the tool holder. Then, after a beat, the soldering iron. Then the arm grows round the two.
+**Demonstration** (Making, 6 s, 3 of them silent): on "what would you draw first?" the sheet is empty. A pencil draws the tool holder. Then, after a beat, the soldering iron. Then the arm grows round the two.
 
-**Else:** the whole arm at rest, as a drawing on the large sheet. The slips come back as small pictures without words: the holder on the wall, the boxes, the second knock, the screen, the note under the pile, the switch. They hang round the arm on the ring. The ten things are ten lines, each with a figure and a trial, and only the one that is read out can be read. Beside it twenty dots lie round the tip of a pencil.
+**Else:** the whole arm at rest, as a drawing. Seven slips come back as small pictures and hang round it on the ring, each with the face of whoever was wrong there: the click (Master), the holder on the wall (Making), the boxes and the second hit (Mechanical, hence "Twice"), the hundred and two guards (Electronics), the box of capacitors (the owner), the "pass" for an empty page (Software). On "it got caught" each gets its tick. On "you never drew a line" stands "drawn by the owner: 0 lines", and under it the plan from scene 2 with its gates. The ten things are ten lines, each with a figure and a trial, and only the one that is read out can be read. Beside it a probe touches one place twenty times, and its plug is pulled in between.
 
 **Master** (looking at all of it): So everybody at this table was wrong once.
 
@@ -570,8 +570,8 @@ About thirteen minutes, two of them without a voice, in English, by the pace of 
 
 **Mechanical** (in the dark, cuts in): No!
 
-**Card, hard on that word, five seconds, no voice:** Part 2: manufacturing, first tests and verification.
+**Card, hard on that word, five seconds, no voice:** OpenMechArm. Part 2: manufacturing, first tests and verification. It stands as the title of Part 1 did, and the drawing beside it becomes the arm.
 
 *Rests on:* the ten things and their trials in [`requirements.md`](../../requirements.md); the one read out is R4. The parts, boards and programs are the agents' work, as the repository's history shows; the owner decides, asks and tries. Nothing is said here about how far the project is: that changes, and the film does not.
 
-*Made from:* the arm as a line drawing by script; the hand from the image service.
+*Made from:* the arm as a line drawing by script; the slips' pictures from the film's own scenes.

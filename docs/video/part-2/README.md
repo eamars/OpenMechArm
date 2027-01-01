@@ -6,7 +6,7 @@ Nothing is written yet, and nothing should be: this part shows real metal, real 
 
 **What Part 1 leaves open for it:**
 
-- Part 1 ends on "So is it right?" and "The drawing can't tell me that." Part 2 goes and finds out.
+- In the last scene of Part 1 the master asks "So is it right?", and the owner says "Don't take my word for it." Part 2 goes and finds out.
 - Its first picture takes over from Part 1's last one, the click in the dark.
 - The tool holder and the soldering iron, which they were told to bring.
 - The click. On the real lock, does the wrist feel what the simulator says it feels?
