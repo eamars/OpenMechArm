@@ -148,10 +148,10 @@ RAPIDO_FAN = dict(x=-5.2, z=-45.9, pitch=24.0, hole=24.2, size=(30.0, 10.0), dee
                                             # and the fan stands so far out that its lower screws keep 6 from the heater's sock. `hole` = the window behind it: five layers stay between it and the lower end
 RAPIDO_OUT = dict(half=9.5, end=3.5)        # the way out for its air, on the cooling fan's side: half as wide, and at its end, which narrows at 45 degrees as it is printed
 # The mast's bracket: y is up from the strap's middle, x across from the mast's
-MAST_BRACKET = dict(thick=8.0, bar=((-76.0, 41.0), (-32.0, 32.0)), spine=((-17.0, 17.0), (-192.0, 10.0)), arm=((-66.0, 10.0), (-192.0, -162.0)), web=14.0,
+MAST_BRACKET = dict(thick=8.0, bar=((-76.0, 36.0), (-32.0, 32.0)), spine=((-17.0, 17.0), (-192.0, 10.0)), arm=((-66.0, 10.0), (-192.0, -162.0)), web=14.0,
                     hub=(-65.0, -176.8), hub_d=(48.0, 44.0), pin=34.0, bore=24.0, rest=24.6, lip=(97.0, 4.0, 8.0), long=103.0,     # the spool's bore is 40 or wider: it hangs on the pin and is lifted over its lip
                     axis=50.0, sleeve=((-65.0, 20.0), 0.3, 5.0, (14.0, 16.0), (-3.1, 3.1)),                              # where the tube is held in its sleeve as it leaves for the tool: how far it leans from
-                    tube=((32.9, 5.6), 0.0, 2.0, (12.0, 14.0), (0.0,)),                                                 # upright, its groove's radius, the post along it and across, the ties. And its own end
+                    tube=((27.0, 0.0), 0.0, 2.0, (12.0, 14.0), (0.0,)),                                                 # upright, its groove's radius, the post along it and across, the ties. And its own end
                     screws=(22.2, 16.0), plug=(-41.0, 9.6, (4.0, -25.0)))                                               # two ties: across, half apart, and how high
 MAST_STRAP = dict(mast=(15.15, 30.0), cheek=4.0, back=6.0, flange=6.6, gap=0.6, wide=26.5, high=26.0)        # it ends `gap` before the bracket, so that the screws press both on the mast
 CORNER, BED = 1.0, 0.4                      # upright edges; the edge on the printer's bed

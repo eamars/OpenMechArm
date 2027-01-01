@@ -3352,7 +3352,7 @@ name = "filament path, spool holder"      # printed (CAD/carriers), on the mast'
 on = "bench"
 fitted = "hotend"
 frame = "mast bracket"
-box = [[-76.0, -32.0, 0.0], [41.0, 32.0, 8.0]]
+box = [[-76.0, -32.0, 0.0], [36.0, 32.0, 8.0]]
 printed = "mast bracket"
 mass = 0.04
 [[shape]]
@@ -3424,7 +3424,7 @@ name = "filament path, spool holder, hold of the tube's end"      # over the spo
 on = "bench"
 fitted = "hotend"
 frame = "mast bracket"
-box = [[25.9, -0.4, 8.0], [39.9, 11.6, 48.8]]
+box = [[20.0, -6.0, 8.0], [34.0, 6.0, 48.8]]
 printed = "mast bracket"
 mass = 0.004
 [[shape]]
@@ -3475,11 +3475,11 @@ frame = "mast bracket"
 box = [[-48.7, -12.0, 8.0], [-33.3, 20.0, 14.0]]
 mass = 0.006
 [[shape]]
-name = "filament path, spool holder, tube's end"      # from its hold over the spool, in a bow of 50, and its mouth down to the filament, which comes straight up from the spool's back
+name = "filament path, spool holder, tube's end"      # from its hold over the spool, in a bow of 47, and its mouth down to the filament, which comes up from the spool's back, further in as the spool empties
 on = "bench"
 fitted = "hotend"
 frame = "mast bracket"
-wire = [[-65.0, 20.0, 50.0], [-57.0, 35.8, 50.0], [-44.0, 47.8, 50.0], [-27.6, 54.5, 50.0], [-9.9, 55.1, 50.0], [6.9, 49.5, 50.0], [20.7, 38.3, 50.0], [29.7, 23.1, 50.0], [32.9, 5.6, 50.0], [32.9, -8.0, 50.0]]
+wire = [[-65.0, 20.0, 50.0], [-57.5, 34.9, 50.0], [-45.2, 46.1, 50.0], [-29.8, 52.5, 50.0], [-13.2, 53.0, 50.0], [2.6, 47.7, 50.0], [15.6, 37.2, 50.0], [24.1, 22.9, 50.0], [27.0, 6.5, 50.0], [27.0, -14.0, 50.0]]
 thick = 4.0
 per_metre = 10.0
 [[shape]]

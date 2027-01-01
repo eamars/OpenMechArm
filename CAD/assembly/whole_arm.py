@@ -164,6 +164,8 @@ def tools():
             things.append(("hotend, tool plate", [solids.placed(solids.tool_parts()["tool plate"], there)], METAL))
             at, turn = frames["nozzle"]
             things += [(f"hotend, blower, {n}", [solids.placed(s, there @ np.vstack([np.column_stack([turn, at]), [0, 0, 0, 1]]))], "Black" if n == "housing" else PRINT) for n, s in blower.in_place()]
+            at, turn = frames["mast bracket"]               # where its tube and its wires end, and its spool hangs
+            things += [(n, [solids.placed(solids.step(solids.CAD / "carriers" / f"{n.replace(' ', '-')}.step"), np.column_stack([turn, at]))], PRINT) for n in ("mast bracket", "mast strap")]
         if tool == "gripper":
             itself = waits @ solids.bought_items.on_tool_face(tool)
             for n, s in try_gripper.pieces(0.0).items():
