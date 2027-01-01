@@ -11,6 +11,6 @@ Nothing is written yet, and nothing should be: this part shows real metal, real 
 - The tool holder and the soldering iron, which they were told to bring.
 - The click. On the real lock, does the wrist feel what the simulator says it feels?
 - What was said to hold "in the simulator": the shoulder's second hit, and the chip that cuts the first one off.
-- The ten things with a number and a trial, of which Part 1 reads out one: [`requirements.md`](../../requirements.md).
+- The ten things with a number and a test, of which Part 1 reads out one: [`requirements.md`](../../requirements.md).
 
 **Worth filming from the first day,** as it happens only once: the joints out of their box, the first part out of its paper, the first time something does not fit.
