@@ -40,7 +40,7 @@ Thirteen and a half minutes, in English. The film is made: `out/video/part-1/ope
 
 **Mechanical** (with energy, cuts in): We're not even at ten degrees. The ring doesn't start pulling till nineteen!
 
-**Mechanical** (dry, slowing down): Right now, that tool is just... sitting there.
+**Mechanical** (dry, slowing down): Right now that tool is just... sitting there.
 
 **Software** (counting under the breath, then relieved): So I keep turning. Fifteen... nineteen... and... there! Seven and a half newton metres. That's tight.
 

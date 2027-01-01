@@ -6,7 +6,8 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 
 | Part | About | State |
 |---|---|---|
-| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, thirteen and a half minutes | the film is made and waits for the owner |
+| [1](part-1/script.md) | research and development: how the design came to be, in eleven scenes, thirteen and a half minutes | the film is made |
+| [1, in Mandarin](part-1/script.zh.md) | the same scenes, told anew for Chinese viewers | the script is written |
 | [2](part-2/README.md) | manufacturing, first tests and verification | a place kept free; it begins when there is metal |
 
 ## Who is in it
@@ -37,7 +38,7 @@ They sit in this order, from left to right, and keep their seats through both pa
 
 - **One scene goes over into the next.** Something in the picture or a sound goes on, and nothing is faded out and begun again. The script says how, under each scene. Inside a scene, too, one picture goes over into another within a third of a second, and a bubble comes and goes softly. Hard is only what is meant to be: the click, a power cut, the card at the end.
 - **A wire that is shown is the real one** (owner, 2027-01-01: "you don't make up the wiring"): cable and plugs as they are laid in `Hardware/cables/`, tracks from the board's own file. The plugs are drawn. Only the one that is spoken of is lit, all the others stay grey.
-- **A second face** is there for those who are surprised: `cast/<name>-2.png`. Whoever makes another one counts the hands.
+- **A second face** is there for those who are surprised: `cast/<name>-2.webp`. Whoever makes another one counts the hands.
 
 ## What holds for both parts
 
@@ -53,6 +54,8 @@ They sit in this order, from left to right, and keep their seats through both pa
 - **The script is the one source.** Voices, bubbles and subtitles are made from its lines. What is to be said otherwise is changed there.
 - **Each figure is looked at again before its line is recorded.** The design moves on, the recording does not.
 - **English first, then Mandarin,** with voices made for it. In a first trial the English voices said four Chinese words wrong.
+- **The Mandarin version is written anew and not translated** (owner, 2027-01-01): [its script](part-1/script.zh.md) shares with the English one what each scene has to make clear, the demonstrations and the figures. How people talk, joke and object is that of a Chinese engineering office, with the words of the trade there. A reader who has not seen the English goes through it before a voice is recorded. Its five agents are played by the girls that Chinese readers know AI models as (owner, 2027-01-01): who plays whom, which of their habits come in, and whom the credits have to name stands in that script. They are fan designs for non-commercial use, so that version earns nothing, and their portraits are not in this repository.
+- **What does not fit a country is left out there, not disguised.** In the Mandarin version the arm's first job is portioning ground coffee (owner, 2027-01-01) and not loading shells. AI-made voices and faces are named as such in the picture, as Chinese rules have asked since September 2025.
 
 ## Before it goes out
 
@@ -67,12 +70,19 @@ They sit in this order, from left to right, and keep their seats through both pa
 
 ## How it is made
 
-Everything runs on the owner's own computer.
+Everything runs on the owner's own computer. In git are the script, the portraits in [`cast/`](cast/) and the programs in [`part-1/making/`](part-1/making/). What these make goes to `out/video/part-1/`, which is not kept in git: the chosen voices, each scene, the film `openmecharm-part-1.mp4` and its `thumbnail.png`.
 
-- **Voices:** IndexTTS 2.5 in `text_to_voice/candidates`. It takes who speaks and how it is said as two things, which the voice service itself does not do well. Who speaks: the voices `oma-master`, `oma-mechanical`, `oma-making`, `oma-software`, `oma-electronics` and `oma-owner`, kept in the voice service. The owner's is a made voice too, and stays one (owner, 2027-01-01). Five takes of each line are heard back by `voice/judge.py`, which keeps the one with every word right, no break in the voice and a clean tone, and only then the livelier. (The liveliest alone was wrong: a voice that cracks moves most.) Where a pause is too long its middle is taken out, well away from the words, as the soft beginning of a word is easily taken for silence. One breath a take: a long line is cut in two.
-- **Faces:** Qwen-Image 2.1 in the image service.
-- **Pictures:** drawn by script, without Fusion, from the CAD files of the arm and its tools, the cables, the boards, and the simulator's jobs as [`film/`](../../film/README.md) writes them. Parts of an earlier day come out of git. The first conversion of a large file takes up to half a minute, after that it is kept.
-- **Everything of it lies in `out/video/part-1/`, which is not kept in git:** the film `openmecharm-part-1.mp4`, each scene by itself, and in `demo/` the scripts. Each scene is one script, `s02.py` to `s11.py`, and `kit.py` is what they share. It also blends one picture into another wherever they change from one frame to the next, but for what a scene names as meant to be hard; scene 1 is made by `try-opening/cut4.py`, with `made-from/` and the repository's folder as its two arguments.
-  - `python kit.py s05 lay` lays voices and sounds, `still 3 8` draws pictures at these seconds, `film` makes the scene. `films.sh s05 s06` does both for several. A scene takes about a minute and a half.
-  - `join.py` makes the film of the scenes, in under a minute.
-  - `watch.py` draws an overview and each place where two scenes meet, and measures the loudness. `jumps.py` finds every place where a picture changes hard. What is changed in a scene goes through both again.
+**`python docs/video/part-1/making/make.py` makes the whole film,** with the repo's `.venv`; `make.py s05 s10` makes these scenes again and joins the film anew. It needs the simulated jobs and the lock's pictures that [`film/`](../../film/README.md) writes, and a voice for every line, and says at once what is missing.
+
+- **Voices:** IndexTTS 2.5, in the voice service's folder `text_to_voice` beside this repo. It takes who speaks and how it is said as two things, which the service itself does not do well.
+  1. `voice/six_voices.py` has the description of each of the six and lets the service design those it does not have yet. Nobody's voice was copied; the owner's is a made one too, and stays one (owner, 2027-01-01).
+  2. `lines.py` reads the script, turns the words in brackets into a feeling, and names the lines that have no voice yet.
+  3. `voice/record.py` records five takes of each, in IndexTTS' own venv. `voice/judge.py` hears them back, in the venv that has faster-whisper, and keeps the one with every word right, no break in the voice and a clean tone, and only then the livelier. (The liveliest alone was wrong: a voice that cracks moves most.) `voice/listen.py` hears a whole scene once it is laid.
+  - **The takes themselves are not in git** (owner, 2027-01-01). Recorded again they say the same and sound a little different, and the scenes follow their new lengths. Four takes of the opening were made in another way than `record.py` has it: three took their feeling from an acted sample, and one was put together from two.
+  - One breath a take: a long line is cut in two. Where a pause is too long its middle is taken out, well away from the words, as the soft beginning of a word is easily taken for silence.
+- **Faces:** the image service on the same computer. `faces.py` has what was asked for, for both versions, and asks for it again: the same words and number give the same picture.
+- **Pictures:** drawn by script, without Fusion, from the CAD files of the arm and its tools, the cables, the boards, and the simulator's jobs. Each scene is one script, `s01.py` to `s11.py`; `kit.py` is what they share, `seats.py` who sits where. Where a picture changes from one frame to the next, `kit.py` blends the two, but for what a scene names as meant to be hard.
+  - `old_parts.py` takes parts of an earlier day out of git, `fault.py` lets the simulator run the fault of scene 6, and `borrowed.py` draws the pictures that one scene takes from another.
+  - The arm is drawn as it stands in git at that moment. So a film made after the design has moved on shows the newer arm.
+  - `python kit.py s05 lay` lays voices and sounds, `still 3 8` draws pictures at these seconds, `film` makes the scene in about a minute and a half. `guess` lays it without voices, to draw before they are there.
+- **Checks:** `watch.py` draws an overview and each place where two scenes meet, and measures the loudness. `jumps.py` finds every place where a picture changes hard. What is changed in a scene goes through both again.
