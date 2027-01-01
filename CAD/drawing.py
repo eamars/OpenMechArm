@@ -192,7 +192,7 @@ class View:
         if kind in (KIND.GeomAbs_Cylinder, KIND.GeomAbs_Cone):
             q = a.Cylinder() if kind == KIND.GeomAbs_Cylinder else a.Cone()
             if abs(xyz(q.Axis().Direction()) @ self.away) < .999:
-                return out | dict(kind="other")
+                return out | dict(kind="other") | (dict(lies=q.Radius()) if kind == KIND.GeomAbs_Cylinder else {})
             out |= dict(at=self.flat(xyz(q.Axis().Location()))[:2], hollow=(face.Orientation() == TopAbs_REVERSED) == q.Position().Direct())
             if kind == KIND.GeomAbs_Cylinder:
                 return out | dict(kind="round", r=q.Radius())
@@ -480,6 +480,8 @@ def measured(part, view, spec):
             got = view.take(f"Ø{d}", lambda f: f["kind"] == "round" and is_(2 * f["r"], d) and ("at" not in spec or min(np.linalg.norm(f["at"] - p) for p in np.reshape(spec["at"], (-1, 2))) < .02))
             out |= {f"d{i or ''}": number(2 * got[0]["r"]), f"r{i or ''}": number(got[0]["r"]), f"n{i or ''}": len({tuple(f["at"].round(2)) for f in got}), f"x{i or ''}": number(got[0]["at"][0]), f"y{i or ''}": number(got[0]["at"][1]),
                     f"places{i or ''}": joined(sorted({f"{number(f['at'][0])} | {number(f['at'][1])}" for f in got}))}
+    if "lies" in spec:                                  # a round whose axis does not point at the eye, by its radius: a cut shows it
+        out |= dict(lies=number(view.take(f"R{spec['lies']} across the view", lambda f: is_(f.get("lies", 0), spec["lies"]))[0]["lies"]))
     if "floors" in spec:
         for i, d in enumerate(one("floors")):
             got = view.take(f"a floor {d} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], d))
@@ -520,8 +522,8 @@ def measured(part, view, spec):
         got = view.take(f"a thread's flank about {spec['lead']}", lambda f: f["kind"] == "other" and lead(view, f, spec["lead"]))
         out |= dict(lead=number(np.mean([lead(view, f, spec["lead"]) for f in got])), axis=" | ".join(number(q) for q in spec["lead"]))
     if "slopes" in spec:
-        got = view.take(f"slopes of {spec['slopes']}", lambda f: f["kind"] == "slope" and abs(f["lean"] - spec["slopes"]) < .06)
-        out |= dict(slope=number(got[0]["lean"], 1), slopes=len(got))
+        got = view.take(f"slopes of {spec['slopes']}", lambda f: f["kind"] == "slope" and abs(f["lean"] - spec["slopes"]) < .06 and ("fall" not in spec or is_(f["high"] - f["low"], spec["fall"])))      # `fall`: only those that go so deep
+        out |= dict(slope=number(got[0]["lean"], 1), slopes=len(got), fall=number(got[0]["high"] - got[0]["low"]))
     return out
 
 
@@ -1351,16 +1353,21 @@ def cut_short(s, pieces, behind, only, to):
 
 
 def rows_of(g, n):
-    """What a hole is, as a shop writes it, for n of its kind: dict(main = the thread and the hole drilled for it, or the hole, before = what lies before it)."""
+    """What a hole is, as a shop writes it, for n of its kind: dict(main = the thread and the hole drilled for it, or the hole, before = what lies before it, after = what is on its far side)."""
     p, rule = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]], g["rule"]
-    if g["cones"]:
-        raise SystemExit(f"CAD/drawing.py: a bevel at a hole's mouth has no sign yet on a sheet with lines, Ø{p[0]['d']}")
+    here, there = (next((c for c in g["cones"] if is_(c[k], q)), None) for k, q in (("high", p[0]["top"]), ("low", p[-1]["end"])))
+    if here:
+        p[0]["top"] = here["low"]           # depths count from the face, not from the foot of a bevel
+    mouth = lambda c: [f"mouth 孔口 {number(c['high'] - c['low'])}×{number(c['half'], 1)}°"] if c else []
     i = min(range(len(p)), key=lambda q: p[q]["d"])
     small, top, many = p[i], p[0]["top"], f"{n} × " if n > 1 else ""
     if p[i + 1:]:
         raise SystemExit(f"CAD/drawing.py: a hole that is wider on its far side has no words yet on a sheet with lines, Ø{small['d']}")
-    flat = " flat 平底" * bool(rule.get("flat"))
-    down = f"↧{number(small['end'] - top)}{flat}" if g["closed"] else THRU
+    wide, at = p[-1]["d"], g["spots"][0]
+    floor = not g["closed"] and any(f["kind"] == "floor" and f["seen"] and is_(f["deep"], p[-1]["end"]) and (f["box"][1] - f["box"][0]).max() < wide + HIT and np.abs((f["box"][0] + f["box"][1]) / 2 - at).max() < wide / 2
+                                    for f in g["view"].faces)               # it has a floor, in which something opens from the other side: no through hole
+    flat = " flat 平底" * bool(rule.get("flat") or floor)
+    down = f"↧{number(small['end'] - top)}{flat}" if g["closed"] or floor else THRU
     if "depth" in rule:                     # another size rules, and stands there
         down = f"{flat.strip()} ({rule['depth']})"
     thread = cam.TAP.get(small["d"])
@@ -1369,7 +1376,7 @@ def rows_of(g, n):
         main = [f"{many}{thread}×{PITCH[thread]} {full}", f"Ø{number(small['d'])} {down}"]
     else:
         main = [f"{many}Ø{number(small['d'])}{limits(rule['fit']['ask']) if 'fit' in rule else ''} {down}"]
-    return dict(main=main, before=[f"{'' if thread else '⌴ '}Ø{number(q['d'])} ↧{number(q['end'] - top)}" for q in p[:i]])
+    return dict(main=main, before=[f"{'' if thread else '⌴ '}Ø{number(q['d'])} ↧{number(q['end'] - top)}" for q in p[:i]] + mouth(here), after=mouth(there))
 
 
 class Said:
@@ -1471,12 +1478,16 @@ def lined(part, views):
             part.stop(f"{z['on']}: {number(abs(b - a))} is less than {z['least']}, or that is not what is asked")
         text = z.get("text", "({})" if z.get("sum") else "{}").format(number(abs(b - a)), least=z.get("least")) + (limits(tolerance(part, z)) if "ask" in z and "least" not in z else "") + " ~{Ra 1.6}" * z.get("smooth", False)
         s.size(to(ends[0]), to(ends[1]), z["off"], text, shift=z.get("shift", 0.0), out=z.get("out", 1))
+        for e, near in zip(ends, z.get("reach", ())):   # a round that is so wide or high elsewhere than beside the line: from there on
+            if near != z["at"]:
+                p, q = np.array(to([e[0], near] if z["along"] == "x" else [near, e[1]]), float), np.array(to(e), float)
+                s.line(p, q + .9 * (q - p) / np.linalg.norm(q - p))
 
     for q in job.get("run", []):                        # running sizes from the middle: of holes, and of edges
         s, to, k = places[q["on"]]
         v, axis, ends, values, exact = by[q["on"]], "xy".index(q["along"]), [], [], []
         far = np.sign((q["numbers"] - to((0, 0))[1 - axis]) * (1 if axis else -1))              # the side of the view on which its numbers stand
-        for d in (0.0, *q.get("holes", []), *q.get("edges", [])):
+        for d in (0.0, *q.get("holes", []), *q.get("edges", []), *q.get("corners", [])):
             if d in q.get("holes", []):
                 here = [(p, g) for p, g in middles[q["on"]] if is_(p[axis], d)]
                 if not here:
@@ -1487,7 +1498,8 @@ def lined(part, views):
                 exact.append(all("frame" in g["rule"] for _, g in here))
                 start = far * p[1 - axis] + (g["pieces"][0][2] if g["view"] is v else g["pieces"][-1][2]) / 2 + 1.2 / k
             else:
-                got = v.take(f"{q['along']} {d}", v.at_line(axis, d)) if d else []
+                leans = lambda f: f["kind"] == "wall" and .001 < abs(f["n"][axis]) < .999 and any(is_(b[axis], d) for b in f["box"])
+                got = v.take(f"{q['along']} {d}", leans if d in q.get("corners", []) else v.at_line(axis, d)) if d else []
                 if d:
                     said.size(v, q["along"], 0.0, d, f"{q['on']}, {q['along']} {number(d)}")
                 start = max((max(far * f["box"][0][1 - axis], far * f["box"][1][1 - axis]) for f in got), default=max(far * v.low[1 - axis], far * v.high[1 - axis]) + 2.2) + .8 / k
@@ -1501,22 +1513,33 @@ def lined(part, views):
         if len(its) != 1:
             part.stop(f"{len(its)} kinds of holes on Ø{q['d']}, 1 meant in CAD/drawings.toml")
         g, c, exact = its[0], to((0, 0)), "frame" in its[0]["rule"]
-        for p in g["spots"]:
-            n = round((angle(p) - q["from"]) / q["step"])
-            if np.linalg.norm(out_at(q["from"] + n * q["step"], q["d"] / 2) - p) > .03:
-                part.stop(f"the hole at {p.round(2)} is not where {q['from']}° and steps of {q['step']}° on Ø{q['d']} put it")
+        pair = q.get("pair")
+        firsts = [p for p in g["spots"] if pair is None or is_((angle(p) - q["from"]) / q["step"], round((angle(p) - q["from"]) / q["step"]))]
+        rest = [p for p in g["spots"] if not any(p is f for f in firsts)]
+        if pair is not None and len(rest) != len(firsts):
+            part.stop(f"the holes on Ø{q['d']} do not stand in pairs")
+        for p, t in [(p, q["from"]) for p in firsts] + [(p, q["from"] + (pair or 0)) for p in rest]:
+            n = round((angle(p) - t) / q["step"])
+            if np.linalg.norm(out_at(t + n * q["step"], q["d"] / 2) - p) > .03:
+                part.stop(f"the hole at {p.round(2)} is not where {t}° and steps of {q['step']}° on Ø{q['d']} put it")
         rings[q["on"]].append(g)
         s.line(*[to(out_at(t, q["d"] / 2)) for t in np.linspace(0, 360, 181)], colour=GREY, dash=(5, .8, .8, .8))
-        ways = [90 * round(q["from"] / 90), q["from"], q["from"] + q["step"]]
+        ways = [90 * round(q["from"] / 90), q["from"], q["from"] + (pair or q["step"])]
+        past = lambda r: r + math.copysign(2, r - q["d"] / 2)                 # its lines go on past the arc, inside the circle or out of it
         for t in ways[1:]:
-            s.line(to(out_at(t, q["r"] - 2)), to(out_at(t, q["d"] / 2)))
+            s.line(to(out_at(t, past(q["r"]))), to(out_at(t, q["d"] / 2)))
         round_ = round(360 / abs(q["step"]))
-        steps = {round((angle(p) - q["from"]) / q["step"]) % round_ for p in g["spots"]}
+        steps = {round((angle(p) - q["from"]) / q["step"]) % round_ for p in firsts}
         times = sum((i + 1) % round_ in steps for i in steps)               # all round as many steps as holes, with a gap one less
         if times < len(steps) - 1:
             part.stop(f"the holes on Ø{q['d']} have more than one gap between them: one step of {q['step']}° does not say where they are")
-        for t0, t1, shift, often in zip(ways, ways[1:], q.get("shift", [0, 0]), ("", f"{times} ×")):
-            s.angle(c, k * q["r"], t0, t1, f"{number(abs(t1 - t0))}°", exact, shift, often)
+        arcs = [(ways[0], ways[1], q["r"], ""), (ways[1], ways[2], q["r"], "" if pair else f"{times} ×")]
+        if pair:                                        # and how far it is to the next pair, on an arc of its own
+            arcs.append((q["from"], q["from"] + q["step"], q["r_step"], f"{times} ×"))
+            s.line(to(out_at(q["from"] + q["step"], past(q["r_step"]))), to(out_at(q["from"] + q["step"], q["d"] / 2)))
+            s.line(to(out_at(q["from"], past(q["r_step"]))), to(out_at(q["from"], past(q["r"]))))
+        for (t0, t1, r, often), shift in zip(arcs, q.get("shift", [0, 0, 0])):
+            s.angle(c, k * r, t0, t1, f"{number(abs(t1 - t0))}°", exact, shift, often)
         x, y = q["at"]
         tip, left = to(out_at(q["tip"], q["d"] / 2)), x < to(out_at(q["tip"], q["d"] / 2))[0]
         s.line(tip, (x + (2.5 if left else -2.5), y), (x, y)), s.arrow(tip, (x + (2.5 if left else -2.5), y))
@@ -1530,7 +1553,7 @@ def lined(part, views):
         if len(ends) != 2 or abs(np.cross([*(ends[1] - ends[0]), 0], [*m, 0])[2]) > .01 * np.linalg.norm(m):
             part.stop(f"the slot {q['rounds']} wide does not point at the middle")
         t, r, c = angle(m), np.linalg.norm(m), to((0, 0))
-        s.line(c, to(m)), s.arrow(to(m), c), s.line(to(m), to(out_at(t, r + 5)))
+        s.line(c, to(m)), s.arrow(to(m), c), s.line(to(m), to(out_at(t, max(r + 5, q["r"] + 2))))
         turn = (90 - t + 89.99) % 180 - 89.99
         up = np.array([-math.sin(math.radians(turn)), -math.cos(math.radians(turn))])
         s.put(*(to(out_at(t, q["words_at"])) + 2.4 * up), f"R{number(r, 1)}", across="center", turn=turn, exact=True)
@@ -1560,7 +1583,8 @@ def lined(part, views):
                 part.stop(f"{which}: none of them is at {c['hole']}")
             n = 1 if c.get("apart") else len(g["spots"]) - sum(q.get("apart", False) for q in calls)
             rows = rows_of(g, n)
-            its = rows["main"] + [r + " from behind 反面" * bool(w.away @ v.away < 0) for r in rows["before"]]
+            behind = bool(w.away @ v.away < 0)
+            its = rows["main"] + [r + " from behind 反面" * far for k_, far in (("before", behind), ("after", not behind)) for r in rows[k_]]
             s.leader(to(p), c["at"], its + ([c["more"]] if "more" in c else []), k * (g["pieces"][0][2] if w is v else g["pieces"][-1][2]) / 2, rule.get("frame", ()))
         if g not in rings[v.key]:
             for i in range(len(g["spots"])):

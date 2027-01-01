@@ -105,7 +105,6 @@
 "the axis of the outside" = "外圆的轴线"
 "R{r}" = "R{r}"
 "The other end" = "另一端"
-"The bevels may end round, as the cutter leaves them." = "倒角末端允许留刀具圆弧。"
 
 # ------------------------------------------------------------------ tool plate
 "8 mm plate. Its front and its back stay as supplied: not milled, not polished" = "8 mm 板材。正反两面保持来料表面：不铣，不抛光"
@@ -286,21 +285,6 @@
 "the middle between the fork's two sides, 44 apart" = "叉口两侧面（相距 44）的中线"
 
 # ------------------------------------------------------------------ wrist brackets
-"Sawn block 108 x 100 x 81, milled all over" = "锯切料块 108 x 100 x 81，全部铣削"
-"The inside of the angle comes first, with the bore Ø10.8 and the straight sides of the plate for J5. The pocket Ø70 and the seat X are both cut from the inner face of the plate for J4, wiped clean each time: this keeps the two square to each other." = "先加工直角内侧，连同 Ø10.8 孔和 J5 板的两条直边。Ø70 止口和 X 面都以 J4 板的内侧面定位加工，每次擦净，以保证两者垂直。"
-"From below, for the pocket Ø70 and its holes, that inner face stands against the fixed jaw. Across, the place is taken from the two straight sides, the depth of Z from the inner face of the plate for J5." = "从下面加工 Ø70 止口及其孔时，该内侧面靠固定钳口。横向以两条直边找正，Z 面深度以 J5 板的内侧面找正。"
-"From behind, for X and the zero pin's slot, the part lies on that inner face. The slot's middle is taken from the bore Ø10.8, its direction from the two straight sides." = "从背面加工 X 面和零位销槽时，零件以该内侧面贴平。槽的中心以 Ø10.8 孔找正，方向以两条直边找正。"
-"The part is never clamped across the pocket Ø70." = "任何时候都不可跨 Ø70 止口夹紧零件。"
-"Inside the angle, the plate that sits on J4" = "直角内侧，J4 板"
-"From below, where J5 goes in" = "从下面看，J5 装入处"
-"The back, the seat on J4" = "背面，与 J4 贴合"
-"Ø6.5, 6 deep; in its floor the slot for the zero pin" = "Ø6.5 深 6；孔底有零位销槽"
-"R{r} about A, from it straight\nlines to the edges, which begin\n44 below A" = "R{r}，圆心 A，以直线\n接到两侧边，侧边从\nA 下方 44 处开始"
-"Bevel {cone_deep} × {slope}°\nalong this edge" = "沿此边倒角\n{cone_deep} × {slope}°"
-"For the wires, right through:\n{wide} wide, ends about\n{places},\nits mouth bevelled {cone_deep} × {slope}°" = "过线孔，贯通：\n宽 {wide}，端部圆心\n{places}，\n孔口倒角 {cone_deep} × {slope}°"
-"Slot for the zero pin,\n{ask} wide, 5 long,\n{deep} deep, pointing at A.\nEnds about\n{places}" = "零位销槽，\n宽 {ask}，长 5，\n深 {deep}，指向 A，\n端部圆心\n{places}"
-"the seat on J4" = "与 J4 的贴合面"
-"the floor of that pocket, where J5 sits" = "该止口的底面，安装 J5"
 "Sawn block 106 x 93 x 81, milled all over" = "锯切料块 106 x 93 x 81，全部铣削"
 "The upper side comes first, with the bore Ø10.8, the two sides and the front of the plate for J6 and the upper face of the plate for J5. That front and that upper face are measured square to each other before going on, and wiped clean each time the part is held by them." = "先加工上侧，连同 Ø10.8 孔、J6 板的两侧和正面以及 J5 板的上表面。继续加工前检查该正面与该上表面的垂直度，每次以它们定位前都要擦净。"
 "From behind, for the pocket Ø70, the part lies on that front. From the front, for the holes round Y, that upper face lies on the fixed jaw, with a round bar between the sawn side and the loose one. Both times the place is taken from that upper face and from the middle between the two sides of the plate for J6; the second time it is felt up at the plate for J6, where the holes are drilled, not down at the jaws. The pocket cannot be found from there: it lies under the wall." = "从背面加工 Ø70 止口时，零件以该正面贴平。从正面加工 Y 周围的孔时，该上表面靠固定钳口，锯切面与活动钳口之间垫圆棒。两次都以该上表面和 J6 板两侧的中线找正；第二次在 J6 板上靠近钻孔处找正，不在钳口处找正。此时无法用止口找正：它在板的下面。"

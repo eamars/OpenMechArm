@@ -6,7 +6,7 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 **No drawing goes to a shop before a second reader has gone over it.** Where little changed after the reader's yes, the master coordinator may go over just that and accept it. A sheet loses that word by itself when anything on it changes, and is open again.
 
-## Settled: 16
+## Settled: 15
 
 |  | Part | Cut from | Second reader |
 | --- | --- | --- | --- |
@@ -16,7 +16,6 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="base-plate.pdf"><img src="base-plate.png" alt="Base plate" width="300"></a> | [Base plate](base-plate.pdf)<br>MET-BASE-PLATE | 12 mm plate, 6061-T651 | 1 January 2027 |
 | <a href="base-top.pdf"><img src="base-top.png" alt="Base top" width="300"></a> | [Base top](base-top.pdf)<br>MET-BASE-TOP | 15 mm plate, 6061-T651 | 1 January 2027 |
 | <a href="shoulder-bracket.pdf"><img src="shoulder-bracket.png" alt="Shoulder bracket" width="300"></a> | [Shoulder bracket](shoulder-bracket.pdf)<br>MET-SHOULDER-BRACKET | block 127 x 126 x 85, 6061-T651 | 2 January 2027 |
-| <a href="wrist-bracket-1.pdf"><img src="wrist-bracket-1.png" alt="Wrist bracket 1" width="300"></a> | [Wrist bracket 1](wrist-bracket-1.pdf)<br>MET-WRIST-BRACKET-1 | block 108 x 100 x 81, 6061-T651 | 1 January 2027 |
 | <a href="wrist-bracket-2.pdf"><img src="wrist-bracket-2.png" alt="Wrist bracket 2" width="300"></a> | [Wrist bracket 2](wrist-bracket-2.pdf)<br>MET-WRIST-BRACKET-2 | block 106 x 93 x 81, 6061-T651 | 1 January 2027 |
 | <a href="holder-plate.pdf"><img src="holder-plate.png" alt="Tool holder, plate" width="300"></a> | [Tool holder, plate](holder-plate.pdf)<br>MET-HOLDER-PLATE | 30 mm plate, 6061-T651 | 1 January 2027 |
 | <a href="holder-foot.pdf"><img src="holder-foot.png" alt="Tool holder, foot" width="300"></a> | [Tool holder, foot](holder-foot.pdf)<br>MET-HOLDER-FOOT | 12 mm plate, 6061-T651 | 1 January 2027 |
@@ -27,11 +26,12 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="bench-strip.pdf"><img src="bench-strip.png" alt="Bench strip" width="300"></a> | [Bench strip](bench-strip.pdf)<br>MET-BENCH-STRIP | flat steel bar 40 x 10 | 1 January 2027 |
 | <a href="lock-pad.pdf"><img src="lock-pad.png" alt="Lock pad" width="300"></a> | [Lock pad](lock-pad.pdf)<br>MET-LOCK-PAD | POM plate | 1 January 2027 |
 
-## Open: 2, not for a shop as they stand
+## Open: 3, not for a shop as they stand
 
 What is open on each stands beside it, with the way out of it. A row is a row of the table on the sheet.
 
 |  | Part | Cut from | What is open |
 | --- | --- | --- | --- |
+| <a href="wrist-bracket-1.pdf"><img src="wrist-bracket-1.png" alt="Wrist bracket 1" width="300"></a> | [Wrist bracket 1](wrist-bracket-1.pdf)<br>MET-WRIST-BRACKET-1 | block 108 x 100 x 81, 6061-T651 | Drawn anew with dimension lines. The master coordinator goes over it. |
 | <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | It is the foot for the probe that is drawn as the example. Which probe is bought is open, and another one takes another foot of the same family. A second reader has found its figures right. |
 | <a href="base-post-1.pdf"><img src="base-post-1.png" alt="Base post" width="300"></a> | [Base post](base-post-1.pdf)<br>MET-BASE-POST | round bar Ø35, 6061-T6 | Drawn anew with dimension lines. The master coordinator goes over it. |
