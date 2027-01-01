@@ -50,7 +50,7 @@ TOP = FRONT + 12.8                  # the body's front, on which the rails lie: 
 BLOCK_TOP = TOP + BLOCK_H
 UNDER_HEAD, HEAD_DEEP = 7.4, 3.2    # the jaw's plate: an M3 x 10 has 2.6 in the carriage's 3 deep thread, and its head is sunk
 FOOT = BLOCK_TOP + UNDER_HEAD + HEAD_DEEP           # from here on there is nothing but the two fingers
-AIR = 0.4                           # each finger passes so far over the other jaw's plate
+AIR = 0.8                           # each finger passes so far over the other jaw's plate: at 50 N it bends by 0.2 towards it, and a print is off by 0.1 or so
 TIP = FOOT + 50.0
 
 # ---------------------------------------------------------------- gear: module 2, 20 degrees, shifted by half a module so that its teeth are thick at the root
@@ -67,6 +67,9 @@ RACK_TEETH = range(-8, 1)           # these cover the whole travel
 STROKE = 43.0
 RAIL_X = 10.5                       # the rails' middles, one on each side: 1 mm between the two carriages
 RAIL_SCREWS = [40.0, -40.0]         # the rail's outer holes: over the pinion there is nothing to screw into
+SHRINKS = 1.005                     # their threaded inserts are drawn so much farther apart, as the print shrinks when it cools
+MOUTH = 0.5                         # bevel at a hole that begins on the bed beside a rail
+ROUND = 0.8                         # every upright edge outside
 HALF = 16.5                         # half the body's width: 0.85 from the racks' tips
 END = 47.0                          # half its length
 ROOM = 21.6                         # round the pinion
@@ -76,7 +79,7 @@ JAW_REAR, JAW_FRONT = JAW_MID - BLOCK_LONG / 2, 15.9
 SIDE_FRONT = 12.0                   # the side wall's front leans back to here: behind the finger
 JAW_IN = RAIL_X - BLOCK_W / 2 + 0.05                # the plate's inner face
 BED = RACK_ROOT + 5.0               # the jaw's outer face, on which it is printed
-SIDE = 3.0                          # so far over the carriage its side wall reaches; from there the plate slopes in at 45 degrees: the camera looks over it
+SIDE = 4.0                          # so far over the carriage its side wall reaches; from there the plate slopes in at 45 degrees: the camera looks over it
 RACK_END = -49.8                    # the rack's rear end, jaw closed: as far out as the rack reaches
 FINGER_WIDE = 22.0
 FINGER_IN = BED - 38.0              # the finger's side away from the camera. All of the jaw's levels are whole layers from its bed
@@ -87,7 +90,7 @@ SEAT, LUG = END - 7.8, -29.8        # between the post on the body and the lug o
 SPRING_PUSH = (SPRING_RATE * (SPRING_FREE - SEAT + LUG), SPRING_RATE)       # N on each jaw closed, and N/mm more as it opens: 5.9, 11.5 on the powder cup's handle, 26.2 open
 POST = (BED + 0.8, BED + 12.8)      # the post, outside the rack; the rack runs between it and the body. An M3 x 10 through it holds the rod
 LUG_Z = (53.0, 67.0)                # the lug reaches as far out as the post: that is the face on which the jaw is printed
-BORE = ROD_D + 1.0                  # the lug's hole, in which the rod slides
+BORE = ROD_D + 1.4                  # the lug's hole, in which the rod slides
 CORNER = 1.4                        # off the rack's front end
 BAR = (46.54, TOP - 12.0)           # what joins the post to the body, under the rack: printed as a bridge of 11 mm
 BOARD = (48.0, 26.0, 1.6, 5.0, 3.0)         # the gripper's board (Hardware/boards/gripper-board): wide, high, thick, its parts in front, and how far it stands off the tongue
@@ -104,7 +107,9 @@ CLEAR, TAP, HEAD, INSERT, INSERT_DEEP = 3.4, 2.8, 6.0, 4.7, 5.0       # M3: free
 LAYER = 0.2
 # A hold for the wires on each tongue, on the motor's plug side: a cable tie goes in through the hole and comes out at the tongue's end, and the wires lie outside between the two
 HOLD_X, HOLD_Y = 28.8, (12.6, 24.5)                 # its face, and from where to where it is flat
-HOLD_TIE, HOLD_WEB = (17.6, 3.0, 27.4, 2.4), 3.0    # the tie's hole: its middle along y, wide, from here up, high; and the plastic the tie lies round
+HOLD_TIE, HOLD_WEB = (17.6, 3.0, 27.4, 4.0), 3.0    # the tie's hole: its middle along y, wide, from here up, high; and the plastic the tie lies round. A new tie has to find the hole with the
+                                    # motor there: from beside the motor a slope of 45 degrees leads its end out, and stands so far off the motor, or the tie would run on behind it:
+HOLD_AIR = 0.5
 
 
 def polar(r, angle, z):
@@ -135,8 +140,10 @@ def body():
         spring_post(s, k)
         x, y = k * STOP[0], k * STOP[1]
         s.cut_cyl([x, y, FRONT - 1], [x, y, TOP + 1], TAP)
+        pf.bevel(s, [x, y, TOP], [0.0, 0.0, 1.0], TAP, MOUTH)
         for y in RAIL_SCREWS:
-            insert(s, k * RAIL_X, y, TOP, 8.0)
+            insert(s, k * RAIL_X, y * SHRINKS, TOP, 8.0)
+            pf.bevel(s, [k * RAIL_X, y * SHRINKS, TOP], [0.0, 0.0, 1.0], INSERT, MOUTH)
     for angle in FRONT_SCREWS:              # their heads' way down is open on the pinion's side
         at, seat = polar(MOTOR_FRONT, angle, TOP + 1), FRONT + GEAR_UNDER_HEAD
         s.cut_cyl(at, [*at[:2], seat], HEAD)
@@ -147,6 +154,7 @@ def body():
             pf.round_edge(s, [k * HALF, k * y, z], [-k, 0, 0], [0, -k * math.copysign(1, y), 0], 2.0, 2 * (TOP - z))
         bed_edge(s, [-HALF + 2, k * END, TOP], [HALF - 2, k * END, TOP], [0, -k, 0], [0, 0, -1])
         bed_edge(s, [k * HALF, 2 - END, TOP], [k * HALF, END - 2, TOP], [-k, 0, 0], [0, 0, -1])
+    s.round_upright(2, ROUND)
     return s
 
 
@@ -177,8 +185,18 @@ def wire_hold(s, k):
                       ([-HOLD_X, k * HOLD_Y[1], 40.0], [-c, k * c, 0.0])):
         across = [0.0, 1.0, 0.0] if out[1] == 0 else [c, -k * c, 0.0] if out[2] else [0.0, 0.0, 1.0]
         t.cut_slab(pf.add(foot, out, 30.0), across, pf._cross(out, across), 200.0, 200.0, 60.0)
-    t.cut_box([-HOLD_X + HOLD_WEB, k * (at - wide / 2 - 0.2), TONGUE_END - 1], [-10.0, k * (at + wide / 2 + 0.2), low + high])
-    t.cut_box([-HOLD_X - 1, k * (at - wide / 2), low], [-10.0, k * (at + wide / 2), low + high])
+    web, top, y0, y1 = -HOLD_X + HOLD_WEB, low + high, *sorted((k * (at - wide / 2 - 0.2), k * (at + wide / 2 + 0.2)))
+    past = lambda x, z: pf.prism([[u, y0, v] for u, v in ((web, top), (web + x, top - x), (web + x, z), (web, z))], [0.0, 1.0, 0.0], y1 - y0)        # what lies beyond the slope
+    way, lead = pf.Solid(), past(10.0, top + 8.0)
+    way.add_box([web, y0, TONGUE_END - 1], [-10.0, y1, top])
+    way.cut_solid(past(20.0, top + 1.0))
+    t.cut_solid(way)
+    t.cut_box([-HOLD_X - 1, k * (at - wide / 2), low], [web + 0.01, k * (at + wide / 2), top])
+    motor = MOTOR_D / 2 + HOLD_AIR
+    lead.cut_cyl([0, 0, TONGUE_END - 1], [0, 0, FRONT + 1], 2 * motor)          # the slope's foot, nearer to the motor than the rest,
+    out = polar(1.0, math.degrees(math.atan2(k * at, -(motor ** 2 - at ** 2) ** 0.5)), 0.0)
+    lead.cut_slab(pf.add(pf.add([v * motor for v in out[:2]] + [top + 3.0], out, -30.0 * c), [0.0, 0.0, 1.0], 30.0 * c), [-out[1], out[0], 0.0], [out[0] * c, out[1] * c, c], 200.0, 200.0, 60.0)      # and that begins at 45 degrees too
+    t.add_solid(lead)
     s.add_solid(t)
 
 
@@ -271,8 +289,9 @@ def jaw():
             s.cut_cyl([x, y, BLOCK_TOP - 1], [x, y, FOOT + 1], CLEAR)
             s.cut_cyl([x, y, BLOCK_TOP + UNDER_HEAD], [x, y, FOOT + 1], HEAD)
     middle = (JAW_IN + BED) / 2
-    for y, z, b, c, r in ((JAW_REAR, FOOT, 1, -1, 3.0), (RACK_END, RACK_LOW, 1, 1, 2.0), (TIP_BACK, TIP, -1, -1, 2.0)):
+    for y, z, b, c, r in ((JAW_REAR, FOOT, 1, -1, 3.0), (RACK_END, RACK_LOW, 1, 1, 2.0)):
         pf.round_edge(s, [middle, y, z], [0, b, 0], [0, 0, c], r, 100.0)
+    s.round_upright(0, 2.0, within=([-99.0, TIP_BACK - 1, TIP - 1], [99.0, TIP_BACK + 1, TIP + 1]))
     pf.chamfer_edge(s, [middle, PAD, TIP], [0, 1, 0], [0, 0, -1], 1.0, 100.0)
     bed_edge(s, [BED, RACK_END + 2, RACK_LOW], [BED, JAW_FRONT - 2, RACK_LOW], [0, 0, 1], [-1, 0, 0])
     bed_edge(s, [BED, RACK_END, RACK_LOW + 2], [BED, RACK_END, RACK_HIGH + 6], [0, 1, 0], [-1, 0, 0])
@@ -280,6 +299,7 @@ def jaw():
     for x, a in ((FINGER_IN, 1), (out, -1)):
         bed_edge(s, [x, PAD, FOOT + 9.0], [x, PAD, TIP - 1.0], [0, 1, 0], [a, 0, 0])
     lug(s)
+    s.round_upright(0, ROUND)
     return s
 
 

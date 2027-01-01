@@ -20,12 +20,19 @@ for n in ("adsk", "adsk.core", "adsk.fusion"):
 sys.modules["adsk"].core, sys.modules["adsk"].fusion = sys.modules["adsk.core"], sys.modules["adsk.fusion"]
 import numpy as np  # noqa
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse  # noqa
+from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface  # noqa
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace  # noqa
+from OCP.BRepCheck import BRepCheck_Analyzer  # noqa
+from OCP.BRepClass3d import BRepClass3d_SolidClassifier  # noqa
+from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet  # noqa
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCone, BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakePrism  # noqa
 from OCP.GeomAPI import GeomAPI_PointsToBSplineSurface  # noqa
-from OCP.collections import Array2_gp_Pnt  # noqa
+from OCP.collections import Array2_gp_Pnt, IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher  # noqa
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt, gp_Vec  # noqa
-from OCP.GeomAbs import GeomAbs_C2  # noqa
+from OCP.GeomAbs import GeomAbs_C2, GeomAbs_Cylinder, GeomAbs_Line, GeomAbs_Plane  # noqa
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED  # noqa
+from OCP.TopExp import TopExp  # noqa
+from OCP.TopoDS import TopoDS  # noqa
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain  # noqa
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer  # noqa
 from OCP.Interface import Interface_Static  # noqa
@@ -82,6 +89,63 @@ class Solid:
                 grid.SetValue(i, k, gp_Pnt(*(float(v) for v in place(r, a))))
         face = BRepBuilderAPI_MakeFace(GeomAPI_PointsToBSplineSurface(grid, 3, 8, GeomAbs_C2, 1e-5).Surface(), 1e-6).Face()
         self._put(BRepPrimAPI_MakePrism(face, gp_Vec(*(float(v) for v in up))).Shape(), BRepAlgoAPI_Fuse)
+
+    @staticmethod
+    def _out(face, surface, at):
+        """The way out of the metal at a point of a flat or round face."""
+        if surface.GetType() == GeomAbs_Plane:
+            d = surface.Plane().Axis().Direction()
+            n = np.array([d.X(), d.Y(), d.Z()])
+        else:
+            c, d = surface.Cylinder().Axis().Location(), surface.Cylinder().Axis().Direction()
+            d, n = np.array([d.X(), d.Y(), d.Z()]), at - np.array([c.X(), c.Y(), c.Z()])
+            n = (n - (n @ d) * d) / np.linalg.norm(n - (n @ d) * d) * (1 if surface.Cylinder().Direct() else -1)
+        return -n if face.Orientation() == TopAbs_REVERSED else n
+
+    def round_upright(self, axis, r, longer=2.0, within=(-1e3, 1e3)):
+        """Round every outside edge that stands along this axis (0, 1, 2) where the metal turns by 45 degrees or more, and is longer than `longer`: a printer's nozzle bulges at a sharp one. Beside
+        a hole only where it leaves a thin lip. Where there is no room for r it takes half of it, or leaves the edge. within = two corners of a box, for the edges in it alone. Returns where it left one."""
+        shape, tried, left = self.shape(), set(), []
+        while True:
+            faces = IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher()
+            TopExp.MapShapesAndAncestors_s(shape, TopAbs_EDGE, TopAbs_FACE, faces)
+            for k in range(1, faces.Extent() + 1):
+                edge, two = TopoDS.Edge(faces.FindKey(k)), [TopoDS.Face(f) for f in faces.FindFromIndex(k)]
+                line, flat = BRepAdaptor_Curve(edge), [BRepAdaptor_Surface(f) for f in two]
+                if line.GetType() != GeomAbs_Line or len(two) != 2 or any(f.GetType() not in (GeomAbs_Plane, GeomAbs_Cylinder) for f in flat):
+                    continue
+                a, b = (np.array([p.X(), p.Y(), p.Z()]) for p in (line.Value(line.FirstParameter()), line.Value(line.LastParameter())))
+                middle, along = (a + b) / 2, np.abs(b - a)
+                key = tuple(np.round(middle, 1))
+                if key in tried or along.sum() - along[axis] > 1e-4 or along[axis] <= longer or not ((middle > within[0]) & (middle < within[1])).all():
+                    continue
+                n = [self._out(f, s, middle) for f, s in zip(two, flat)]
+                if n[0] @ n[1] > (0.72 if all(f.GetType() == GeomAbs_Plane for f in flat) else -0.25):
+                    continue
+                out = (n[0] + n[1]) / np.linalg.norm(n[0] + n[1]) if n[0] @ n[1] > -0.99 else n[0]
+                probe = BRepClass3d_SolidClassifier(shape, gp_Pnt(*(middle - out * 0.05)), 1e-6).State() == TopAbs_IN and BRepClass3d_SolidClassifier(shape, gp_Pnt(*(middle + out * 0.05)), 1e-6).State() != TopAbs_IN
+                across = np.cross(out, np.eye(3)[axis])
+                if not probe or BRepClass3d_SolidClassifier(shape, gp_Pnt(*(middle + across * 0.05 - out * 0.01)), 1e-6).State() == TopAbs_IN:       # an inside corner
+                    continue
+                tried.add(key)
+                for size in (r, r / 2):
+                    try:
+                        fillet = BRepFilletAPI_MakeFillet(shape)
+                        fillet.Add(size, edge)
+                        fillet.Build()
+                        new = fillet.Shape() if fillet.IsDone() else None
+                    except Exception:  # noqa: BLE001  (OpenCascade has no kind of its own for "no room here")
+                        new = None
+                    if new is not None and BRepCheck_Analyzer(new).IsValid() and 0 < solids.volume(shape) - solids.volume(new) < 2 * size ** 2 * along[axis]:
+                        break
+                    new = None
+                if new is not None:
+                    shape = new
+                    break
+                left.append(key)
+            else:
+                self.body = shape
+                return left
 
     def shape(self):
         u = ShapeUpgrade_UnifySameDomain(self.body, True, True, False)
