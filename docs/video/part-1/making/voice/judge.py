@@ -13,15 +13,40 @@ def tone(x, r):
     P, E = np.array(P), np.array(E); a, b = P[:-1], P[1:]; both = (a > 0) & (b > 0); jump = np.abs(12 * np.log2(np.where(both, b, 1) / np.where(both, a, 1))) > 3; q = P[P > 0]; on = np.flatnonzero(E > .04 * top); still = 0; run = 0
     for e in E[on[0]:on[-1]]: run = run + 1 if e < .01 * top else 0; still = max(still, run)
     return (jump & both).sum() / max(both.sum(), 1), float(np.mean(C)) if C else 0., float(12 * np.log2(np.percentile(q, 90) / np.percentile(q, 10))) if len(q) > 9 else 0., still * .01
+def hz(x, r):
+    """The pitch of a take."""
+    n, P, top = int(.04 * r), [], np.abs(x).max()
+    for k in range(0, len(x) - n, int(.02 * r)):
+        y = x[k:k + n] - x[k:k + n].mean()
+        if np.sqrt((y ** 2).mean()) < .08 * top: continue
+        a = np.fft.irfft(np.abs(np.fft.rfft(y, 2 * n)) ** 2)[:n]; lo, hi = int(r / 450), int(r / 65); j = lo + a[lo:hi].argmax()
+        if a[j] / a[0] * n / (n - j) > .5: P.append(r / j)
+    return float(np.median(P)) if P else 0.
+def stray(text, w, x, r):
+    """Chinese: how long a take is silent, in seconds, where what it was given has no mark. The voice likes to choose its own place to breathe, in the middle of a phrase."""
+    import re; c = [(q, a + (b - a) * (k + 1) / len(s)) for t, a, b, _ in w for s in [re.sub(r"\d+(\.\d+)?", lambda g: ear.ZAHL.get(g.group(0), g.group(0)), re.sub(r"[，。！？,.!?、\s]+$", "", t))] for k, q in enumerate(s) if "\u4e00" <= q <= "\u9fff"]; said = re.findall(r"[\u4e00-\u9fff][^\u4e00-\u9fff]*", text)
+    if len(c) != len(said): return .2          # heard with another number of characters: its pauses cannot be placed
+    q = np.convolve(np.abs(x), np.ones(int(.02 * r)) / int(.02 * r), "same") < .03 * np.abs(x).max(); on = np.flatnonzero(~q); out, a = 0., None
+    for i in range(on[0], on[-1] + 1):
+        if q[i]: a = i if a is None else a; continue
+        if a is not None and (i - a) / r > .12:
+            k = min(range(len(c) - 1), key=lambda n: abs(c[n][1] - (a + i) / 2 / r)); near = said[max(k - 1, 0):k + 2]          # when a word ends is heard to about one character
+            if all(len(s) == 1 for s in near): out += (i - a) / r
+        a = None
+    return out
 m = ear.model(); K = lines.kept(); all_ = lines.every(); T = WORK / "voice/takes"
+def mono(f): x, r = sf.read(f); return x if x.ndim == 1 else x.mean(1), r
+H = {f: hz(*mono(f)) for l in all_ for f in T.glob(f"{l['key']}-*.wav")} if ZH else {}          # Chinese: a take stays near the pitch its speaker mostly has; the liveliest is often the highest, and then one person sounds like two
+USUAL = {w: float(np.median([H[f] for l in all_ if l["who"] == w for f in T.glob(f"{l['key']}-*.wav") if H[f]] or [0])) for w in {l["who"] for l in all_}} if ZH else {}
+def off(f, who): return max(0, abs(12 * np.log2(H[f] / USUAL[who])) - 1.5) if H.get(f) and USUAL.get(who) else 0
 for l in all_:
     F = sorted(T.glob(f"{l['key']}-*.wav")); c = []
     if l["key"] in K: continue
     for f in F:
         x, r = sf.read(f); x = x if x.ndim == 1 else x.mean(1); s, _ = m.transcribe(str(f), language="zh" if ZH else "en", word_timestamps=True, initial_prompt="以下是普通话的句子。" if ZH else "OpenMechArm."); w = [(q.word.strip(), q.start, q.end, q.probability) for p in s for q in p.words]; ok = ear.right(l["text"], (" " if not ZH else "").join(q[0] for q in w)); j, t, live, still = tone(x, r); sure = float(np.mean([q[3] for q in w])) if w else 0
-        c.append((2 * (ok > .95) + ok + sure + min(live, 9) / 9 - 12 * max(0, j - .01) + 2 * min(t, .8) - max(0, still - .7), ok, 100 * j, t, live, sure, f, [[q[0], round(float(q[1]), 3), round(float(q[2]), 3)] for q in w]))
+        c.append((2 * (ok > .95) + ok + sure + min(live, 9) / 9 - 12 * max(0, j - .01) + 2 * min(t, .8) - max(0, still - .7) - (min(4 * stray(l["text"], w, x, r), 1) + .2 * off(f, l["who"]) if ZH else 0), ok, 100 * j, t, live, sure, f, [[q[0], round(float(q[1]), 3), round(float(q[2]), 3)] for q in w]))
     if not c: print("NO TAKE", l["text"]); continue
     b = max(c, key=lambda q: q[0]); x, r = sf.read(b[6], dtype="int16"); sf.write(VOICES / f"{l['key']}.flac", x, r, subtype="PCM_16"); K[l["key"]] = dict(who=l["who"], text=l["text"], words=b[7])
-    print("LOOK" if b[1] <= .95 or b[2] > 3 or b[5] < .8 else "ok  ", f"{b[1]:.2f} breaks {b[2]:4.1f} % tone {b[3]:.2f} live {b[4]:4.1f} sure {b[5]:.2f}", l["who"], l["text"][:50], "| " + " ".join(q[0] for q in b[7])[:80] if b[1] <= .95 else "", flush=True)
+    lost = stray(l["text"], [(t, a, z, 1) for t, a, z in b[7]], x / 32768, r) if ZH else 0; print("LOOK" if lost or b[1] <= .95 or b[2] > 3 or b[5] < .8 else "ok  ", f"{b[1]:.2f} breaks {b[2]:4.1f} % tone {b[3]:.2f} live {b[4]:4.1f} sure {b[5]:.2f}" + (f" stops {lost:.2f} s where nothing is marked" if lost else ""), f"{H[b[6]]:3.0f} Hz" if ZH else "", l["who"], l["text"][:50], "| " + " ".join(q[0] for q in b[7])[:80] if b[1] <= .95 else "", flush=True)
 used = {l["key"] for l in all_}; [(VOICES / f"{k}.flac").unlink(missing_ok=True) for k in K if k not in used]; K = {k: K[k] for l in all_ for k in [l["key"]] if k in K}
 lines.KEPT.write_text("{\n" + ",\n".join(f' "{k}": ' + json.dumps(v, ensure_ascii=False) for k, v in K.items()) + "\n}\n", encoding="utf-8", newline="\n"); print(len(K), "of", len(all_), "lines have a voice")
