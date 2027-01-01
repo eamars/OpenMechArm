@@ -1,6 +1,6 @@
 # The introduction film
 
-Two parts that tell somebody who has never heard of OpenMechArm what it is and how it is designed: a project manager and five AI agents who argue about it.
+Films in several parts that tell somebody who has never heard of OpenMechArm what it is and how it is designed: a project manager and five AI agents who argue about it.
 
 **What it says** (owner, 2027-01-01): everyone makes mistakes, and so does AI. AI agents can take somebody beyond their own trade if they are run like a team of engineers from several trades: each result gets its test and is signed off by somebody else. "The robustness came from SOP, not trust, or single sourced claim." The owner knows how to run a project and had never designed an arm; each scene shows one piece of that craft at work.
 
@@ -14,7 +14,7 @@ Two parts that tell somebody who has never heard of OpenMechArm what it is and h
 
 ![The six: master coordinator, mechanical, making and assembly, software, electronics, owner](cast/all.png)
 
-They sit in this order, from left to right, and keep their seats through both parts.
+They sit in this order, from left to right, and keep their seats through every part.
 
 | Seat | Looks like | Speaks like | Colour |
 |---|---|---|---|
@@ -40,7 +40,7 @@ They sit in this order, from left to right, and keep their seats through both pa
 - **A wire that is shown is the real one** (owner, 2027-01-01: "you don't make up the wiring"): cable and plugs as they are laid in `Hardware/cables/`, tracks from the board's own file. The plugs are drawn. Only the one that is spoken of is lit, all the others stay grey.
 - **A second face** is there for those who are surprised: `cast/<name>-2.webp`. Whoever makes another one counts the hands.
 
-## What holds for both parts
+## What holds for every part
 
 - **What happened is true, the talk is re-enacted,** and the picture says so. Where the owner's own words are used, the script names them.
 - **It says "simulation" wherever one is shown,** and nothing looks as if it had been built before it is.
@@ -79,6 +79,7 @@ Everything runs on the owner's own computer. In git are the script, the portrait
 - **Its portraits,** which `faces.py mandarin` asks for. Only the owner's is the same.
 - **Its voices, a whole turn in one take.** A turn is one or two whole sentences, joined by words such as 还是, 就, 所以 and 而且 and not by commas, as the voice waits longer at a comma than a person does for a breath; what it still waits too long is cut. Only "……" and "／／", which waits for the picture, part a turn into takes. Scene 1 is older and made breath by breath, at each "／". `voice/judge.py 0 3` hears one of three shares, as there are several hundred takes.
 - **A line that the English script does not have** is named in its scene as `MORE`, so that the numbers of all the other lines hold for both.
+- **Two thumbnails,** 16:9 and 4:3, as Bilibili shows covers in both shapes, with the five colleagues under the title.
 
 - **Voices:** IndexTTS 2.5, in the voice service's folder `text_to_voice` beside this repo. It takes who speaks and how it is said as two things, which the service itself does not do well.
   1. `voice/six_voices.py` has the description of each of the six and lets the service design those it does not have yet. Nobody's voice was copied; the owner's is a made one too, and stays one (owner, 2027-01-01).

@@ -2,7 +2,7 @@
 
 **Solving mechanical and manufacturing challenges using a systems engineering approach with AI agents**
 
-Thirteen and a half minutes, in English. The film is made: `out/video/part-1/openmecharm-part-1.mp4`, and [the page above](../README.md#how-it-is-made) says how. Who speaks, how they look and the rules for both parts are on [the page above](../README.md).
+Thirteen and a half minutes, in English. The film is made: `out/video/part-1/openmecharm-part-1.mp4`, and [the page above](../README.md#how-it-is-made) says how. Who speaks, how they look and the rules for every part are on [the page above](../README.md).
 
 **What it says:** everyone makes mistakes, and so does AI. So this team works like any team of engineers from several trades: each result gets its test, and somebody else signs it off. What makes the design robust is that procedure, and not trust, nor one source's word.
 

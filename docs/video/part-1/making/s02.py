@@ -68,7 +68,7 @@ class Scene:
         if w_ > 0: fog = Image.fromarray(np.tile((np.clip(1.25 - np.arange(1920) / 980, 0, 1) * 255 * w_).astype("uint8"), (1080, 1))); im.paste((255, 255, 255), (0, 0), fog)
         return im
     def title(self, t, L, T):
-        im = self.view(t); g = ImageDraw.Draw(im); k = go(t, 2.75, 3.4); c = lambda v: tuple(int(255 - (255 - q) * k) for q in v); g.text((130, 400), "OpenMechArm", font=K.F(132, 800), fill=c(K.INK), anchor="lm") if k else None; [g.text((134, 540 + 82 * j), x, font=K.F(62), fill=c(K.COLOUR["master"]), anchor="lm") for j, x in enumerate(Z(("Part 1: research", "and development"), ("上集：研发",)))] if k else None
+        im = self.view(t); g = ImageDraw.Draw(im); k = go(t, 2.75, 3.4); c = lambda v: tuple(int(255 - (255 - q) * k) for q in v); g.text((130, 400), "OpenMechArm", font=K.F(132, 800), fill=c(K.INK), anchor="lm") if k else None; [g.text((134, 540 + 82 * j), x, font=K.F(62), fill=c(K.COLOUR["master"]), anchor="lm") for j, x in enumerate(Z(("Part 1: research", "and development"), ("第一集：研发",)))] if k else None
         return Image.blend(self.was, im.convert("RGB"), smooth(t / .55)).convert("RGBA") if t < .55 else im
     def who(self, t, L, T):
         im = K.paper(); w = lambda i, *x, **k: said(L, i, *x, **k); g = ImageDraw.Draw(im); own = K.COLOUR["owner"]; up = 210 * go(t, w(1, "run", "带") - .5, w(1, "run", "带"))

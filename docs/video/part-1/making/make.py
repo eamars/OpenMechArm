@@ -19,4 +19,4 @@ if __name__ == "__main__":
     for s in S:
         if s != "s01": run("kit.py", s, "film")
     run("join.py")
-    if not ZH: run("thumbnail.py")
+    run("thumbnail.py")
