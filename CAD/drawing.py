@@ -642,7 +642,7 @@ class Sheet(sheet.Page):
         """The letter of a face that others are measured from, on its line. `way`: up, down, left or right of it."""
         u = np.array(dict(up=(0, -1), down=(0, 1), left=(-1, 0), right=(1, 0))[way], float)
         v, tip = np.array([-u[1], u[0]]), np.array(tip, float)
-        self.axes.add_patch(plt.Polygon([tip, tip + 2.8 * u + 1.6 * v, tip + 2.8 * u - 1.6 * v], color=DARK, lw=0, zorder=5))
+        self.axes.add_patch(plt.Polygon([tip + 2.8 * u, tip + 1.6 * v, tip - 1.6 * v], color=DARK, lw=0, zorder=5))             # its flat side on the face, its tip towards the letter (ISO 5459)
         self.line(tip + 2.8 * u, tip + 6 * u)
         self.frame(*(tip + 8.8 * u - (3, 0)), [letter])
 
@@ -1342,9 +1342,9 @@ def cut_short(s, pieces, behind, only, to):
     return cut, [np.array(q) for l in behind for q in clipped(l, lo, hi)]
 
 
-def rows_of(g):
-    """What a hole is, as a shop writes it: dict(main = the thread and the hole drilled for it, or the hole, before = what lies before it)."""
-    p, rule, n = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]], g["rule"], len(g["spots"])
+def rows_of(g, n):
+    """What a hole is, as a shop writes it, for n of its kind: dict(main = the thread and the hole drilled for it, or the hole, before = what lies before it)."""
+    p, rule = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]], g["rule"]
     if g["cones"]:
         raise SystemExit(f"CAD/drawing.py: a bevel at a hole's mouth has no sign yet on a sheet with lines, Ø{p[0]['d']}")
     i = min(range(len(p)), key=lambda q: p[q]["d"])
@@ -1482,8 +1482,8 @@ def lined(part, views):
         s.size(to(a), to(b), q["off"], q["text"].format_map(found) + (limits(tolerance(part, q)) if "ask" in q else "") + q.get("more", ""), out=q.get("out", 1))
 
     for g in groups:
-        rule, v, told_ = g["rule"], g["view"], set()
-        rows, which = rows_of(g), f"the hole Ø{number(min(q[2] for q in g['pieces']))} at {g['spots'][0].round(2)} in view {v.key}"
+        rule, v, told_, spoken = g["rule"], g["view"], set(), []
+        rows, which = rows_of(g, 1), f"the hole Ø{number(min(q[2] for q in g['pieces']))} at {g['spots'][0].round(2)} in view {v.key}"
         for ask in (rule, rule.get("fit", {})):
             if "ask" in ask:
                 tolerance(part, ask)
@@ -1495,12 +1495,17 @@ def lined(part, views):
             p = min(seen_from(g, w), key=lambda p: np.linalg.norm(p - np.array(c["hole"])))
             if np.linalg.norm(p - np.array(c["hole"])) > 1:
                 part.stop(f"{which}: none of them is at {c['hole']}")
-            its = [r for q in says_ for r in rows[q]]
-            if says_ == ["before"] and len(g["spots"]) > 1:
-                its[0] = f"{len(g['spots'])} × {its[0]}"
+            n = 1 if c.get("apart") else len(g["spots"]) - sum(c_.get("apart", False) and says_[0] in c_.get("say", ["main", "before"]) for c_ in rule["call"])
+            its = [r for q in says_ for r in rows_of(g, n)[q]]
+            if says_ == ["before"] and n > 1:
+                its[0] = f"{n} × {its[0]}"
+            if not c.get("apart"):
+                spoken += [(q, n) for q in says_]
             s.leader(to(p), c["at"], its + ([c["more"]] if "more" in c else []), k * (g["pieces"][0][2] if w is v else g["pieces"][-1][2]) / 2, rule["frame"] if "main" in says_ and "frame" in rule else ())
         if missing := [q for q in rows if rows[q] and q not in told_]:
             part.stop(f"{which}: no line says what it is ({', '.join(missing)})")
+        if any([w for w, _ in spoken].count(q) != 1 for q in rows if rows[q]):
+            part.stop(f"{which}: one line speaks of them together, and those to a hole that stands apart say so (`apart`)")
         if g not in rings[v.key]:
             for i in range(len(g["spots"])):
                 if not any(all(any(is_(seen_from(g, w)[i][axis], d) for d in (0.0, *held[w.key][axis])) for axis in (0, 1)) for w in views if abs(abs(w.away @ v.away) - 1) < 1e-3):
@@ -1562,7 +1567,7 @@ def block(s, part, page, pages):
     finish = job.get("finish", "As machined: no coating, no blasting, no polishing\n保持机加工原色：不氧化、不喷砂、不抛光")
     rows = [(12, [(104, None, f"{called(part.name)}  {zh[called(part.name)]}"), (76, "Material 材料", job.get("metal", "EN AW-6061-T651"))]),
             (10, [(52, "General tolerance 未注公差", general), (52, "Surfaces 表面粗糙度", "~{Ra 3.2}  unless marked 未注处"), (40, "Threads 螺纹", "6H"), (36, "Unit 单位", "mm")]),
-            (11, [(104, "Finish 表面处理", finish), (76, "Edges 锐边", "broken 倒钝 0.2–0.5\n3-face corners 三面尖角 R1")]),
+            (11, [(104, "Finish 表面处理", finish), (76, "Edges 锐边", "broken 倒钝 0.2–0.5\n3-face corners 三面尖角 R1, by hand 手工")]),
             (11, [(104, "Sizes not shown 未注尺寸", f"as in the 3D file {part.file.name}, its threads at core size\n按 3D 文件，其中螺纹孔为底孔尺寸"), (20, "Scale 比例", scale(part.job["view"][0].get("scale", 1.0))), (17, "Sheet 张", f"{page} / {pages}"), (22, "Date 日期", f"{job['date']}"), (17, None, "")])]
     for high, cells in rows:
         at = x
